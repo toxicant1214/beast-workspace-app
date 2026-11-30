@@ -171,6 +171,44 @@ export const DEFAULT_INSPECTION_ITEMS = {
 // ---------------------------------------------------------
 // 年資基數（照往年）：年終 = 月薪 × 年資基數 × 考評基數；未滿 1 年考評基數再乘年資
 // ---------------------------------------------------------
+// ---------------------------------------------------------
+// 每個指標在類別內的比重（沒資料的項目自動略過，比重分給同類別其他項目）
+// ---------------------------------------------------------
+export const DEFAULT_ITEM_WEIGHTS = {
+  exam: 70, inspect_hw: 30,
+  retention: 50, complaint: 50,
+  tasks: 30, attendance: 20, late: 20, mistakes: 15, inspect_env: 15,
+  camp: 60, course: 40,
+  rating: 100,
+};
+
+// ---------------------------------------------------------
+// E 主管評分：5 項，每項 1～5 分；主管＋組長各評一份取平均
+// 存在學期資料：settings.semData[spring|fall][teacherId].rating = { boss:{item:score}, leader:{item:score}, notes:{item:text} }
+// ---------------------------------------------------------
+export const RATING_ITEMS = [
+  { key: "cooperate", name: "工作配合度", anchors: { 5: "主動配合，交辦事項提前完成", 3: "交辦事項會完成，但需要提醒", 1: "常拖延或拒絕配合" } },
+  { key: "initiative", name: "主動性", anchors: { 5: "主動發現問題並提出改善", 3: "做好份內工作", 1: "需要一再指示才會動" } },
+  { key: "teamwork", name: "同事合作", anchors: { 5: "主動支援、補位", 3: "正常配合", 1: "常有摩擦或推卸" } },
+  { key: "parents", name: "親師溝通", anchors: { 5: "主動回報，家長信任", 3: "有問有答", 1: "溝通不足引發誤會" } },
+  { key: "promotion", name: "閱讀／活動推廣", anchors: { 5: "積極帶動且有成果", 3: "依要求執行", 1: "不配合推廣" } },
+];
+/** 1～5 分換百分：5=100、4=85、3=70、2=55、1=40 */
+export const ratingToScore = (v) => 100 - (5 - v) * 15;
+
+export function ratingResult(settings, key, teacherId) {
+  const r = settings.semData?.[key]?.[teacherId]?.rating || {};
+  const raterAvg = (who) => {
+    const vals = RATING_ITEMS.map((it) => Number(r[who]?.[it.key])).filter((v) => v >= 1 && v <= 5);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  };
+  const boss = raterAvg("boss");
+  const leader = raterAvg("leader");
+  const both = [boss, leader].filter((x) => x !== null);
+  const avgRaw = both.length ? both.reduce((a, b) => a + b, 0) / both.length : null;
+  return { boss, leader, avgRaw, score: avgRaw === null ? null : ratingToScore(avgRaw) };
+}
+
 export const DEFAULT_SENIORITY_TABLE = [
   { min: 0, base: 0.5 },
   { min: 1, base: 1 },
@@ -212,7 +250,9 @@ export function bonusMonths(years, factor, settings) {
 
 export function defaultYearSettings(year) {
   return {
-    w: { A: 25, B: 30, C: 30, D: 15 },
+    w: { A: 22.5, B: 27, C: 27, D: 13.5, E: 10 },
+    itemWeights: { ...DEFAULT_ITEM_WEIGHTS },
+    courseMinScore: 40,
     // 2026 年度 114 下只有每月考核＋營隊，資料少 → 佔 30%
     springWeight: year <= FIRST_EVALUATION_YEAR ? 30 : 50,
     // 2026 年度的 114 下系統還沒上線 → 手動輸入每月考核與暑假營隊
@@ -245,7 +285,7 @@ export function defaultYearSettings(year) {
     examMode: "manual",
     manualExam: {},
     countScore: [100, 70, 40],
-    bonusCap: 10,
+    bonusCap: 5,
     base_months: 1,
     leader_bonus: 0,
     // 考評基數：90 以上 1.3、85 以上 1.2、80 以上 1.0、80 以下 0.8；年終月數上限 maxMonths
@@ -657,6 +697,7 @@ export function computeSystemSemester({ teacherId, range, sources, events, assig
   if (courseSize && courseAvg) {
     const ratio = courseCount / courseSize / courseAvg;
     courseScore = ratio >= 1.25 ? 100 : ratio >= 1 ? 80 + ((ratio - 1) / 0.25) * 20 : ratio * 80;
+    courseScore = Math.max(Number(settings.courseMinScore ?? 0), courseScore);
   }
 
   // ---- 抽查 ----
@@ -724,6 +765,20 @@ export function computeSystemSemester({ teacherId, range, sources, events, assig
     ],
   };
 
+  // ---- E 主管評分 ----
+  const rating = ratingResult(settings, range.key, teacherId);
+  categories.E = [
+    ind(
+      "rating",
+      "主管評分",
+      rating.avgRaw === null
+        ? "還沒評分（學期資料）"
+        : `平均 ${Math.round(rating.avgRaw * 10) / 10}／5${rating.boss !== null ? `・主管 ${Math.round(rating.boss * 10) / 10}` : ""}${rating.leader !== null ? `・組長 ${Math.round(rating.leader * 10) / 10}` : ""}`,
+      rating.score,
+      "評分"
+    ),
+  ];
+
   const disabled = new Set(settings.disabledIndicators || []);
   const semOff = new Set(settings.disabledBySem?.[range.key] || []);
   for (const list of Object.values(categories)) {
@@ -736,8 +791,16 @@ export function computeSystemSemester({ teacherId, range, sources, events, assig
     }
   }
 
+  // 類別分數＝類別內有資料的項目依比重加權平均
+  const iw = { ...DEFAULT_ITEM_WEIGHTS, ...(settings.itemWeights || {}) };
   const catScores = Object.fromEntries(
-    Object.entries(categories).map(([k, list]) => [k, avg(list.filter((i) => i.score !== null).map((i) => i.score))])
+    Object.entries(categories).map(([k, list]) => {
+      const valid = list.filter((i) => i.score !== null);
+      const wsum = valid.reduce((a, i) => a + Number(iw[i.key] ?? 1), 0);
+      if (!valid.length) return [k, null];
+      if (!wsum) return [k, avg(valid.map((i) => i.score))];
+      return [k, valid.reduce((a, i) => a + i.score * Number(iw[i.key] ?? 1), 0) / wsum];
+    })
   );
 
   return { mode: "system", taught: true, categories, catScores, score: weighted(catScores, settings.w), basics: b, admin, campScore, courseScore, courseCount, courseSize, courseAvg, examRate, baseline, adjusted };
@@ -746,7 +809,7 @@ export function computeSystemSemester({ teacherId, range, sources, events, assig
 function weighted(catScores, w) {
   let sum = 0;
   let weight = 0;
-  for (const k of ["A", "B", "C", "D"]) {
+  for (const k of ["A", "B", "C", "D", "E"]) {
     if (catScores[k] === null || catScores[k] === undefined) continue;
     sum += catScores[k] * Number(w[k] || 0);
     weight += Number(w[k] || 0);
@@ -844,6 +907,7 @@ export const TOGGLEABLE_INDICATORS = [
   { key: "inspect_env", name: "C 教室環境抽查" },
   { key: "camp", name: "D 營隊報名率" },
   { key: "course", name: "D 單日課程報名率" },
+  { key: "rating", name: "E 主管評分" },
 ];
 
 /** 老師帶的班級年級：看班級名稱（G5A → 5）；帶多班取人數最多的班 */

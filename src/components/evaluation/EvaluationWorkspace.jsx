@@ -25,6 +25,8 @@ import {
   seniorityBase,
   bonusMonths,
   DEFAULT_SENIORITY_TABLE,
+  DEFAULT_ITEM_WEIGHTS,
+  RATING_ITEMS,
   evaluationYearInfo,
   campExcluded,
   semEntry,
@@ -763,6 +765,7 @@ export default function EvaluationWorkspace({ tab }) {
                     <th style={S.thNum}>B 班經<br /><span style={S.muted}>{settings.w.B}%</span></th>
                     <th style={S.thNum}>C 行政<br /><span style={S.muted}>{settings.w.C}%</span></th>
                     <th style={S.thNum}>D 招生<br /><span style={S.muted}>{settings.w.D}%</span></th>
+                    <th style={S.thNum}>E 主管<br /><span style={S.muted}>{settings.w.E ?? 0}%</span></th>
                     <th style={S.thNum}>{fallLabel}</th>
                     <th style={S.thNum}>加分</th>
                     <th style={S.thNum}>扣分</th>
@@ -800,6 +803,7 @@ export default function EvaluationWorkspace({ tab }) {
                           {r1(cats.C)}
                         </td>
                         <td style={S.tdNum}>{r1(cats.D)}</td>
+                        <td style={S.tdNum}>{r1(cats.E)}</td>
                         <td style={{ ...S.tdNum, fontWeight: 700 }}>{r1(fallScore)}</td>
                         <td style={{ ...S.tdNum, ...S.plusText }}>{row.bonus ? `+${row.bonus}` : "—"}</td>
                         <td style={{ ...S.tdNum, ...S.minusText }}>{row.deduct ? `−${row.deduct}` : "—"}</td>
@@ -1005,7 +1009,7 @@ function CategoryCard({ code, name, weight, score, indicators }) {
   );
 }
 
-const CAT_NAMES = { A: "教學成效", B: "班級經營與親師", C: "行政與配合", D: "招生貢獻" };
+const CAT_NAMES = { A: "教學成效", B: "班級經營與親師", C: "行政與配合", D: "招生貢獻", E: "主管評分" };
 
 function MovesList({ moves, locked, onWithdrawal, onRemove }) {
   if (!moves.length) return <div style={S.empty}>這學期沒有進退班。</div>;
@@ -1078,7 +1082,7 @@ function SemesterCard({ title, sem, settings, perDay, onToggleExclusion, onWithd
     <div style={S.section}>
       <h2 style={S.sectionTitle}>{title}<span style={{ ...S.chip, ...S.chipBlue }}>系統計算</span></h2>
       <p style={S.hint}>學期分數 <strong>{r1(sem.score)}</strong>・{b.grade || "?"} 年級・開學 {b.start ?? "?"} 人 → 目前 {b.size ?? "?"} 人</p>
-      {["A", "B", "C", "D"].map((k) => (
+      {["A", "B", "C", "D", "E"].map((k) => (
         <CategoryCard key={k} code={k} name={CAT_NAMES[k]} weight={settings.w[k]} score={sem.catScores[k]} indicators={sem.categories[k]} />
       ))}
 
@@ -1233,6 +1237,7 @@ function semProgress(entry, basics, manualMode, semKey) {
     if (!examDone("mid", "midAvg", "midT")) missing.push("期中");
     if (!examDone("fin", "finAvg", "finT")) missing.push("期末");
     if (hasVal(entry.baselineOverride) && !String(entry.baselineReason || "").trim()) missing.push("調整原因");
+    if (!RATING_ITEMS.every((it) => hasVal(entry.rating?.boss?.[it.key]))) missing.push("主管評分");
   }
   if (!campExcluded(entry, semKey, basics.grade) && !hasVal(entry.campRate) && !hasVal(entry.camp)) missing.push("營隊");
   return { done: missing.length === 0, missing };
@@ -2334,6 +2339,62 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
                   {sem.courseAvg ? "" : "（上方總表還沒填完：每堂課要有全校人數，先不計分）"}
                 </p>
               ), `得分 ${r1(sem.courseScore)}`)}
+
+              {!manualMode && step(7, "主管評分（1～5 分）", (
+                <>
+                  <p style={S.hint}>每項對照描述打分；主管必填，組長可留白（有填就兩人平均）。打 1、2 或 5 分要寫一件具體的事。換算：5=100、4=85、3=70、2=55、1=40。</p>
+                  <div style={S.tableWrap}>
+                    <table style={S.table}>
+                      <thead>
+                        <tr>
+                          <th style={S.th}>項目</th>
+                          <th style={S.thNum}>主管</th>
+                          <th style={S.thNum}>組長</th>
+                          <th style={S.th}>具體事例</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {RATING_ITEMS.map((it) => {
+                          const rt = draft.rating || {};
+                          const setR = (who, v) => put("rating", { ...rt, [who]: { ...(rt[who] || {}), [it.key]: v } });
+                          const bv = rt.boss?.[it.key];
+                          const lv = rt.leader?.[it.key];
+                          const needNote = [bv, lv].some((v) => v === 1 || v === 2 || v === 5);
+                          const note = rt.notes?.[it.key] || "";
+                          const sel = (who, v) => (
+                            <select style={{ ...S.rangeSelect, ...(who === "boss" && !hasVal(v) ? { borderColor: "#c0392b" } : {}) }} disabled={locked} value={v ?? ""} onChange={(e) => setR(who, e.target.value === "" ? "" : Number(e.target.value))}>
+                              <option value="">—</option>
+                              {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+                            </select>
+                          );
+                          return (
+                            <tr key={it.key}>
+                              <td style={S.td}>
+                                <strong>{it.name}</strong>
+                                <div style={{ ...S.muted, fontSize: 12 }}>5 {it.anchors[5]}・3 {it.anchors[3]}・1 {it.anchors[1]}</div>
+                              </td>
+                              <td style={S.tdNum}>{sel("boss", bv)}</td>
+                              <td style={S.tdNum}>{sel("leader", lv)}</td>
+                              <td style={S.td}>
+                                <input
+                                  style={{ ...S.smallInput, width: 220, ...(needNote && !note.trim() ? { borderColor: "#c0392b" } : {}) }}
+                                  disabled={locked}
+                                  placeholder={needNote ? "必填：寫一件具體的事" : "可留白"}
+                                  value={note}
+                                  onChange={(e) => put("rating", { ...rt, notes: { ...(rt.notes || {}), [it.key]: e.target.value } })}
+                                />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ), (() => {
+                const c = sem.categories?.E?.[0];
+                return c?.score !== null && c?.score !== undefined ? `得分 ${r1(c.score)}` : "尚未評分";
+              })())}
             </>
           )}
 
@@ -2376,7 +2437,7 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
     });
   };
   const num = (v) => (v === "" ? "" : Number(v));
-  const wSum = ["A", "B", "C", "D"].reduce((a, k) => a + Number(draft.w[k] || 0), 0);
+  const wSum = Math.round(["A", "B", "C", "D", "E"].reduce((a, k) => a + Number(draft.w[k] || 0), 0) * 10) / 10;
   const field = (label, path, value, step = 1) => (
     <label style={S.label}>
       {label}
@@ -2389,13 +2450,35 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
       <h2 style={S.sectionTitle}>{info.label} 的設定</h2>
       <p style={S.hint}>這份設定只套用 {info.label}（{info.semesters}），改下一年度不會影響這裡。{locked && "已封存，不能修改。"}</p>
 
-      <h3 style={S.subTitle}>四大類比重 <span style={wSum === 100 ? S.muted : S.minusText}>合計 {wSum}%</span></h3>
+      <h3 style={S.subTitle}>五大類比重 <span style={wSum === 100 ? S.muted : S.minusText}>合計 {wSum}%</span></h3>
       <div style={S.settingsGrid}>
-        {field("A 教學成效 %", ["w", "A"], draft.w.A)}
-        {field("B 班級經營與親師 %", ["w", "B"], draft.w.B)}
-        {field("C 行政與配合 %", ["w", "C"], draft.w.C)}
-        {field("D 招生貢獻 %", ["w", "D"], draft.w.D)}
+        {field("A 教學成效 %", ["w", "A"], draft.w.A, 0.5)}
+        {field("B 班級經營與親師 %", ["w", "B"], draft.w.B, 0.5)}
+        {field("C 行政與配合 %", ["w", "C"], draft.w.C, 0.5)}
+        {field("D 招生貢獻 %", ["w", "D"], draft.w.D, 0.5)}
+        {field("E 主管評分 %", ["w", "E"], draft.w.E, 0.5)}
       </div>
+
+      <h3 style={S.subTitle}>各項目在類別內的比重</h3>
+      <p style={S.hint}>同一類別內依比重加權；某一項沒資料（例如還沒抽查）時，它的比重會分給同類別其他項目。</p>
+      {[
+        ["A", [["exam", "成績"], ["inspect_hw", "作業抽查"]]],
+        ["B", [["retention", "留班率"], ["complaint", "家長客訴"]]],
+        ["C", [["tasks", "任務準時"], ["attendance", "出勤（請假）"], ["late", "遲到"], ["mistakes", "工作疏失"], ["inspect_env", "環境抽查"]]],
+        ["D", [["camp", "寒暑假營隊"], ["course", "單日課程"]]],
+      ].map(([cat, items]) => (
+        <div key={cat} style={{ ...S.inlineGroup, flexWrap: "wrap" }}>
+          <strong style={{ minWidth: "28px" }}>{cat}</strong>
+          {items.map(([k, label]) => (
+            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 10 }}>
+              {label}
+              <input style={{ ...S.smallInput, width: 64 }} type="number" min="0" disabled={locked}
+                value={draft.itemWeights?.[k] ?? DEFAULT_ITEM_WEIGHTS[k]}
+                onChange={(e) => set(["itemWeights"], { ...DEFAULT_ITEM_WEIGHTS, ...(draft.itemWeights || {}), [k]: num(e.target.value) })} />
+            </span>
+          ))}
+        </div>
+      ))}
 
       <h3 style={S.subTitle}>學期</h3>
       <div style={S.settingsGrid}>
