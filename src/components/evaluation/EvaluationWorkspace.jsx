@@ -1151,7 +1151,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
     <section style={S.section}>
       <h2 style={S.sectionTitle}>年終試算</h2>
       <p style={S.hint}>
-        年終 = 月薪 × 年資基數 × 考評基數（最多 {settings.maxMonths || "不限"} 個月）＋ 組長加給（{money(settings.leader_bonus)}）。未滿 1 年：考評基數再乘年資（例如 9 個月 × 0.75）。
+        年終 = 月薪 × 年資基數 × 考評基數（最多 {settings.maxMonths || "不限"} 個月）。未滿 1 年：考評基數再乘年資（例如 9 個月 × 0.75）。
         年資算到 {info.range.to}；沒有到職日的老師請直接填年資。{locked ? "已封存，金額鎖定。" : "年資基數表、考評級距在「年度設定」改。"}
       </p>
       {missingYears > 0 && !locked && <p style={{ ...S.hint, color: "#b26a00" }}>⚠ 還有 {missingYears} 位老師沒有年資，年終算不出來。</p>}
@@ -1166,7 +1166,6 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
               <th style={S.thNum}>年資基數</th>
               <th style={S.thNum}>年終月數</th>
               <th style={S.thNum}>月薪</th>
-              <th style={S.th}>組長</th>
               <th style={S.thNum}>年終</th>
             </tr>
           </thead>
@@ -1194,24 +1193,11 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
                     <input style={S.salaryInput} type="number" min="0" value={salaries[r.id] ?? ""} onChange={(e) => setSalaries({ ...salaries, [r.id]: e.target.value })} />
                   )}
                 </td>
-                <td style={S.td}>
-                  <input
-                    type="checkbox"
-                    checked={r.isLeader}
-                    disabled={locked}
-                    onChange={() => {
-                      const next = new Set(leaders);
-                      if (next.has(r.id)) next.delete(r.id);
-                      else next.add(r.id);
-                      setLeaders(next);
-                    }}
-                  />
-                </td>
                 <td style={{ ...S.tdNum, fontWeight: 800 }}>{r.salary && r.months !== null ? money(r.pay) : "—"}</td>
               </tr>
             ))}
             <tr>
-              <td style={{ ...S.td, fontWeight: 800 }} colSpan={8}>合計</td>
+              <td style={{ ...S.td, fontWeight: 800 }} colSpan={7}>合計</td>
               <td style={{ ...S.tdNum, fontWeight: 800 }}>{money(sum)}</td>
             </tr>
           </tbody>
@@ -1220,7 +1206,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
       {!locked && (
         <div style={S.modalActions}>
           <button type="button" style={S.primaryButton} disabled={saving} onClick={() => onSave({ ...settings, salaries, leaders: [...leaders], seniorityYears: years })}>
-            {saving ? "儲存中…" : "儲存年資、月薪與組長"}
+            {saving ? "儲存中…" : "儲存年資與月薪"}
           </button>
         </div>
       )}
@@ -2575,12 +2561,6 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
             </label>
           );
         })}
-      </div>
-
-      <h3 style={S.subTitle}>年終</h3>
-      <div style={S.settingsGrid}>
-
-        {field("組長加給（元）", ["leader_bonus"], draft.leader_bonus, 500)}
       </div>
 
       <h3 style={S.subTitle}>總分級距 → 係數</h3>
