@@ -2342,7 +2342,7 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
 
               {!manualMode && step(7, "主管評分（1～5 分）", (
                 <>
-                  <p style={S.hint}>每項對照描述打分；主管必填，組長可留白（有填就兩人平均）。打 1、2 或 5 分要寫一件具體的事。換算：5=100、4=85、3=70、2=55、1=40。</p>
+                  <p style={S.hint}>每項對照描述打分，可以打 0.5；主管必填，組長可留白（有填就兩人平均）。打 2 分以下或 5 分要寫一件具體的事。換算：5=100、4=85、3=70、2=55、1=40（每 0.5 分差 7.5）。</p>
                   <div style={S.tableWrap}>
                     <table style={S.table}>
                       <thead>
@@ -2359,12 +2359,12 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
                           const setR = (who, v) => put("rating", { ...rt, [who]: { ...(rt[who] || {}), [it.key]: v } });
                           const bv = rt.boss?.[it.key];
                           const lv = rt.leader?.[it.key];
-                          const needNote = [bv, lv].some((v) => v === 1 || v === 2 || v === 5);
+                          const needNote = [bv, lv].some((v) => hasVal(v) && (Number(v) <= 2 || Number(v) === 5));
                           const note = rt.notes?.[it.key] || "";
                           const sel = (who, v) => (
                             <select style={{ ...S.rangeSelect, ...(who === "boss" && !hasVal(v) ? { borderColor: "#c0392b" } : {}) }} disabled={locked} value={v ?? ""} onChange={(e) => setR(who, e.target.value === "" ? "" : Number(e.target.value))}>
                               <option value="">—</option>
-                              {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+                              {[5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1].map((n) => <option key={n} value={n}>{n}</option>)}
                             </select>
                           );
                           return (
@@ -2545,6 +2545,7 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
               <th style={S.th}>老師</th>
               {["一", "二", "三", "四", "五"].map((d) => <th key={d} style={S.thNum}>{d}</th>)}
               <th style={S.th}>打卡名字</th>
+              <th style={S.th}>打卡異常</th>
             </tr>
           </thead>
           <tbody>
@@ -2570,6 +2571,21 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
                     value={draft.punchNames?.[t.id] || ""}
                     onChange={(e) => set(["punchNames"], { ...(draft.punchNames || {}), [t.id]: e.target.value })}
                   />
+                </td>
+                <td style={S.td}>
+                  <label style={{ ...S.muted, whiteSpace: "nowrap" }}>
+                    <input
+                      type="checkbox"
+                      disabled={locked}
+                      checked={(draft.lateFullTeachers || []).includes(t.id)}
+                      onChange={(e) => {
+                        const list = new Set(draft.lateFullTeachers || []);
+                        if (e.target.checked) list.add(t.id);
+                        else list.delete(t.id);
+                        set(["lateFullTeachers"], [...list]);
+                      }}
+                    />{" "}遲到以不扣分計
+                  </label>
                 </td>
               </tr>
             ))}

@@ -199,7 +199,7 @@ export const ratingToScore = (v) => 100 - (5 - v) * 15;
 export function ratingResult(settings, key, teacherId) {
   const r = settings.semData?.[key]?.[teacherId]?.rating || {};
   const raterAvg = (who) => {
-    const vals = RATING_ITEMS.map((it) => Number(r[who]?.[it.key])).filter((v) => v >= 1 && v <= 5);
+    const vals = RATING_ITEMS.map((it) => r[who]?.[it.key]).filter((v) => v !== "" && v !== null && v !== undefined).map(Number).filter((v) => v >= 1 && v <= 5);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   };
   const boss = raterAvg("boss");
@@ -750,10 +750,12 @@ export function computeSystemSemester({ teacherId, range, sources, events, assig
       ind(
         "late",
         "遲到",
-        hasPunch || lateCount
+        (settings.lateFullTeachers || []).includes(teacherId)
+          ? "打卡系統沒有紀錄，以不扣分計"
+          : hasPunch || lateCount
           ? `${lateCount - missingCount} 次遲到${missingCount ? `＋${missingCount} 次未打卡` : ""}、扣 ${latePts}${punchLate.length ? `：${punchLate.map((x) => `${x.date.slice(5).replace("-", "/")} ${x.missing ? "未打卡" : `晚 ${x.minutes} 分`}`).join("、")}` : ""}`
           : "還沒有打卡資料",
-        hasPunch || lateCount ? clamp(100 - latePts) : null,
+        (settings.lateFullTeachers || []).includes(teacherId) ? 100 : hasPunch || lateCount ? clamp(100 - latePts) : null,
         "打卡"
       ),
       ind("mistakes", "工作疏失／沒交接", `${mistakes} 次`, countScore(mistakes, settings), "事件"),
