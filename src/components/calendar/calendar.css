@@ -2946,3 +2946,66 @@ background 0.15s ease;
   min-width: 0;
   overflow: hidden;
 }
+/* ===== 匯入國定假日 ===== */
+.holiday-import__hint {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.holiday-import__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 52vh;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+
+.holiday-import__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.holiday-import__item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.holiday-import__item--exists {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.holiday-import__date {
+  min-width: 128px;
+  font-variant-numeric: tabular-nums;
+}
+
+.holiday-import__title {
+  flex: 1;
+  font-weight: 600;
+}
+
+.holiday-import__badge {
+  font-style: normal;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.holiday-import__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.day-override-heading__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

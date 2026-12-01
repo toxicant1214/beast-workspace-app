@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import HolidayImportModal from "./HolidayImportModal";
 
 const EMPTY_FORM = {
   overrideDate: "",
@@ -57,6 +58,7 @@ function DayOverridePanel({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState("");
+  const [showHolidayImport, setShowHolidayImport] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -325,13 +327,28 @@ function DayOverridePanel({
             </span>
           </div>
 
-          <button
-            type="button"
-            className="calendar-primary-button"
-            onClick={openCreateForm}
-          >
-            ＋新增日期
-          </button>
+          <div className="day-override-heading__actions">
+            <button
+              type="button"
+              className="calendar-text-button"
+              onClick={() => {
+                setErrorMessage("");
+                setSuccessMessage("");
+                setShowHolidayImport(true);
+              }}
+              disabled={!semesterStartDate || !semesterEndDate}
+            >
+              匯入國定假日
+            </button>
+
+            <button
+              type="button"
+              className="calendar-primary-button"
+              onClick={openCreateForm}
+            >
+              ＋新增日期
+            </button>
+          </div>
         </div>
 
         {errorMessage && !showForm && (
@@ -412,6 +429,21 @@ function DayOverridePanel({
           </div>
         )}
       </section>
+
+      {showHolidayImport && (
+        <HolidayImportModal
+          semesterId={semesterId}
+          semesterStartDate={semesterStartDate}
+          semesterEndDate={semesterEndDate}
+          existingDates={new Set(dayOverrides.map((item) => item.override_date))}
+          onClose={() => setShowHolidayImport(false)}
+          onImported={async (count) => {
+            setShowHolidayImport(false);
+            setSuccessMessage(`已匯入 ${count} 天國定假日。`);
+            await loadDayOverrides();
+          }}
+        />
+      )}
 
       {showForm && (
         <div
