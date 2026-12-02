@@ -102,7 +102,7 @@ export function certificateDateText(month) {
  * 畫一張獎狀到 canvas
  * entry: { student_name, comment, photo_transform:{x,y,scale} }
  */
-export function drawCertificate(canvas, { background, photo, layout, entry, dateText }) {
+export function drawCertificate(canvas, { background, photo, layout, entry, dateText, guides = false }) {
   const L = mergeLayout(layout);
   const W = background?.naturalWidth || L.width;
   const H = background?.naturalHeight || L.height;
@@ -180,6 +180,16 @@ export function drawCertificate(canvas, { background, photo, layout, entry, date
     ctx.textBaseline = "middle";
     ctx.font = `${L.date.size * H}px ${FONT}`;
     ctx.fillText(dateText, L.date.x * W, L.date.y * H);
+  }
+
+  // 版型設定時畫出評語框範圍（紅色虛線），實際獎狀不會出現
+  if (guides) {
+    ctx.save();
+    ctx.setLineDash([W * 0.008, W * 0.005]);
+    ctx.lineWidth = Math.max(2, W * 0.0015);
+    ctx.strokeStyle = "#e0453a";
+    ctx.strokeRect(box.x, box.y, box.w, box.h);
+    ctx.restore();
   }
 
   return { W, H, frame: { x: L.photo.x, y: L.photo.y, w: L.photo.w, h: L.photo.h } };

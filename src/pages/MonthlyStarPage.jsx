@@ -58,7 +58,7 @@ const primaryBtn = { ...btn, border: "1px solid #4d7a5c", background: "#4d7a5c",
 // 獎狀預覽（可拖拉照片）
 // ---------------------------------------------------------
 
-function CertificatePreview({ background, photo, layout, entry, dateText, onMovePhoto }) {
+function CertificatePreview({ background, photo, layout, entry, dateText, onMovePhoto, guides = false }) {
   const canvasRef = useRef(null);
   const infoRef = useRef(null);
   const dragRef = useRef(null);
@@ -67,7 +67,7 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
     if (!canvasRef.current) return;
     const draw = () => {
       if (!canvasRef.current) return;
-      infoRef.current = drawCertificate(canvasRef.current, { background, photo, layout, entry, dateText });
+      infoRef.current = drawCertificate(canvasRef.current, { background, photo, layout, entry, dateText, guides });
     };
     draw();
     let cancelled = false;
@@ -77,7 +77,7 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
     return () => {
       cancelled = true;
     };
-  }, [background, photo, layout, entry, dateText]);
+  }, [background, photo, layout, entry, dateText, guides]);
 
   function toCanvasPoint(event) {
     const rect = canvasRef.current.getBoundingClientRect();
@@ -409,7 +409,11 @@ function TemplateSettings({ template, background, onSaved }) {
         <input type="file" accept="image/png,image/jpeg" onChange={pickBackground} />
       </label>
 
-      <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026.12" />
+      <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026.12" guides />
+      <span style={{ fontSize: "12px", color: "#879088" }}>
+        紅色虛線是評語能寫的範圍（實際獎狀不會印出來）。用「評語框」的左右、上下、寬、高把它拉到跟米色框差不多大；
+        評語會在虛線裡自動換行，太長會自動縮小字。
+      </span>
 
       <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px" }}>
         照片框形狀
