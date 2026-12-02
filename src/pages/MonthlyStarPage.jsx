@@ -8,6 +8,7 @@ import {
   monthKey,
   saveEntry,
   saveTemplate,
+  setMonthLocked,
   signedUrl,
   uploadToStar,
 } from "../services/monthlyStarService";
@@ -124,7 +125,7 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
 // 老師填寫（也是主管修改用）
 // ---------------------------------------------------------
 
-function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved, onDelete }) {
+function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved, onDelete, readOnly }) {
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState(entry?.student_id || "");
   const [comment, setComment] = useState(entry?.comment || "");
@@ -317,9 +318,15 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
           <button type="button" style={btn} onClick={onClose}>
             取消
           </button>
-          <button type="button" style={primaryBtn} onClick={save} disabled={saving}>
-            {saving ? "儲存中…" : "送出"}
-          </button>
+          {readOnly ? (
+            <span style={{ alignSelf: "center", fontSize: "13px", color: "#b57a1f" }}>
+              這個月已鎖定，只能看不能改
+            </span>
+          ) : (
+            <button type="button" style={primaryBtn} onClick={save} disabled={saving}>
+              {saving ? "儲存中…" : "送出"}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -570,6 +577,22 @@ function MonthlyStarPage({ currentTeacher }) {
     XLSX.writeFile(book, `每月一星_${month}.xlsx`);
   }
 
+  async function toggleLock() {
+    const next = !ctx.locked;
+    const ok = window.confirm(
+      next
+        ? `鎖定 ${monthLabel(month)}？鎖定後老師只能看，不能再修改。你自己還是可以改。`
+        : `解除 ${monthLabel(month)} 的鎖定？老師就可以再修改。`
+    );
+    if (!ok) return;
+    try {
+      await setMonthLocked(month, next);
+      reload();
+    } catch (e) {
+      setError(`${next ? "鎖定" : "解除鎖定"}失敗：${e.message}`);
+    }
+  }
+
   async function removeEntry(entry) {
     if (!window.confirm(`確定刪除 ${entry.student_name} 的每月一星？照片和評語會一起刪掉，無法復原。`)) return;
     try {
@@ -626,6 +649,20 @@ function MonthlyStarPage({ currentTeacher }) {
               {ctx.deadline ? `繳交期限 ${dateLabel(ctx.deadline)}` : "行事曆沒有設定繳交日"}
               {isAdmin ? `｜已交 ${submittedCount}／${visibleClasses.length} 班` : ""}
             </span>
+            {ctx.locked ? (
+              <span
+                style={{
+                  padding: "2px 10px",
+                  borderRadius: "999px",
+                  background: "#fff1d6",
+                  color: "#a06a12",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                }}
+              >
+                🔒 已鎖定
+              </span>
+            ) : null}
           </div>
 
           {isAdmin ? (
@@ -635,6 +672,9 @@ function MonthlyStarPage({ currentTeacher }) {
               </button>
               <button type="button" style={btn} onClick={exportExcel}>
                 匯出 Excel
+              </button>
+              <button type="button" style={btn} onClick={toggleLock}>
+                {ctx.locked ? "🔓 解除鎖定" : "🔒 鎖定這個月"}
               </button>
             </div>
           ) : null}
@@ -678,13 +718,17 @@ function MonthlyStarPage({ currentTeacher }) {
                       </div>
                     ) : null}
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                      <button
-                        type="button"
-                        style={entry ? btn : primaryBtn}
-                        onClick={() => setEditing({ classItem: c, entry, teacherId: myTeacherId })}
-                      >
-                        {entry ? "修改" : "填寫"}
-                      </button>
+                      {isAdmin || !ctx.locked || entry ? (
+                        <button
+                          type="button"
+                          style={entry ? btn : primaryBtn}
+                          onClick={() => setEditing({ classItem: c, entry, teacherId: myTeacherId })}
+                        >
+                          {!isAdmin && ctx.locked ? "查看" : entry ? "修改" : "填寫"}
+                        </button>
+                      ) : (
+                        <span style={{ fontSize: "13px", color: "#a06a12" }}>這個月已鎖定</span>
+                      )}
                       {entry && isAdmin ? (
                         <>
                           <button type="button" style={btn} onClick={() => downloadOne(entry)}>
@@ -713,6 +757,7 @@ function MonthlyStarPage({ currentTeacher }) {
           background={background}
           teacherId={editing.teacherId}
           onDelete={isAdmin ? removeEntry : null}
+          readOnly={!isAdmin && ctx?.locked}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

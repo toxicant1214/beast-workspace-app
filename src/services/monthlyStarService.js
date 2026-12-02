@@ -16,7 +16,7 @@ function monthRange(month) {
 export async function loadMonthContext(month) {
   const { start, end } = monthRange(month);
 
-  const [classResult, linkResult, entryResult, templateResult, deadlineResult, directory] =
+  const [classResult, linkResult, entryResult, templateResult, deadlineResult, directory, lockResult] =
     await Promise.all([
       supabase
         .from("classes")
@@ -39,6 +39,7 @@ export async function loadMonthContext(month) {
         .lte("start_date", end)
         .order("start_date", { ascending: true }),
       getTeacherDirectory().catch(() => []),
+      supabase.from("monthly_star_locks").select("month, locked_at").eq("month", month).maybeSingle(),
     ]);
 
   for (const result of [classResult, linkResult, entryResult, templateResult, deadlineResult]) {
@@ -69,6 +70,8 @@ export async function loadMonthContext(month) {
     entries: entryResult.data || [],
     template: (templateResult.data || [])[0] || null,
     deadline: (deadlineResult.data || [])[0]?.end_date || (deadlineResult.data || [])[0]?.start_date || "",
+    locked: Boolean(lockResult?.data),
+    lockedAt: lockResult?.data?.locked_at || "",
   };
 }
 
@@ -175,4 +178,19 @@ export async function saveTemplate(template) {
   const { data, error } = await supabase.from("monthly_star_templates").insert(payload).select().single();
   if (error) throw error;
   return data;
+}
+
+
+/** 鎖定／解除鎖定這個月（只有主管）：鎖定後老師只能看不能改 */
+export async function setMonthLocked(month, locked) {
+  if (locked) {
+    const { data: { user } = {} } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("monthly_star_locks")
+      .upsert({ month, locked_at: new Date().toISOString(), locked_by: user?.id || null });
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from("monthly_star_locks").delete().eq("month", month);
+    if (error) throw error;
+  }
 }
