@@ -18,6 +18,7 @@ import CoursePage from "./pages/CoursePage";
 import CampPage from "./pages/CampPage";
 import CalendarPage from "./pages/CalendarPage";
 import PickupPage from "./pages/PickupPage";
+import MonthlyStarPage from "./pages/MonthlyStarPage";
 import SnackManagementPage from "./pages/SnackManagementPage";
 import ViewerManagementPage from "./pages/ViewerManagementPage";
 import ScoreManagementPage from "./pages/ScoreManagementPage";
@@ -104,6 +105,13 @@ const PAGE_OPTIONS = [
     label: "點心選擇",
     key: "snack_preferences",
     teacherOnly: true,
+    group: "學生與班級",
+  },
+  {
+    // 老師都能用：上傳自己班的每月一星
+    label: "每月一星",
+    key: "monthly_star",
+    allTeachers: true,
     group: "學生與班級",
   },
   {
@@ -385,6 +393,10 @@ function Workspace() {
             page.adminOnly
           ) {
             return false;
+          }
+
+          if (page.allTeachers) {
+            return true;
           }
 
           if (
@@ -1158,6 +1170,10 @@ function Workspace() {
       );
     }
 
+
+    if (activePage === "每月一星") {
+      return <MonthlyStarPage currentTeacher={currentTeacher} />;
+    }
 
     if (
       activePage ===

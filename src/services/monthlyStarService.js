@@ -1,0 +1,174 @@
+import { supabase } from "../lib/supabase";
+import { getTeacherDirectory } from "./leaveWorkflowService";
+
+const BUCKET = "monthly-star";
+
+export function monthKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function monthRange(month) {
+  const [y, m] = month.split("-").map(Number);
+  const last = new Date(y, m, 0).getDate();
+  return { start: `${month}-01`, end: `${month}-${String(last).padStart(2, "0")}` };
+}
+
+export async function loadMonthContext(month) {
+  const { start, end } = monthRange(month);
+
+  const [classResult, linkResult, entryResult, templateResult, deadlineResult, directory] =
+    await Promise.all([
+      supabase
+        .from("classes")
+        .select("id, class_name, start_date, end_date, is_active, course_type")
+        .eq("course_type", "AFTER_SCHOOL")
+        .order("class_name", { ascending: true }),
+      supabase.from("class_teachers").select("class_id, teacher_id, is_primary"),
+      supabase.from("monthly_star_entries").select("*").eq("month", month),
+      supabase
+        .from("monthly_star_templates")
+        .select("*")
+        .eq("is_active", true)
+        .order("updated_at", { ascending: false })
+        .limit(1),
+      supabase
+        .from("calendar_school_events")
+        .select("start_date, end_date, title")
+        .ilike("title", "%每月一星%")
+        .gte("start_date", start)
+        .lte("start_date", end)
+        .order("start_date", { ascending: true }),
+      getTeacherDirectory().catch(() => []),
+    ]);
+
+  for (const result of [classResult, linkResult, entryResult, templateResult, deadlineResult]) {
+    if (result.error) throw result.error;
+  }
+
+  const classes = (classResult.data || []).filter(
+    (item) =>
+      item.is_active !== false &&
+      (!item.start_date || item.start_date <= end) &&
+      (!item.end_date || item.end_date >= start)
+  );
+
+  const nameById = new Map((directory || []).map((t) => [String(t.id), t.chinese_name || t.english_name]));
+  const teachersByClass = {};
+  (linkResult.data || []).forEach((link) => {
+    if (!teachersByClass[link.class_id]) teachersByClass[link.class_id] = [];
+    teachersByClass[link.class_id].push({
+      id: link.teacher_id,
+      name: nameById.get(String(link.teacher_id)) || "",
+      isPrimary: link.is_primary,
+    });
+  });
+
+  return {
+    classes,
+    teachersByClass,
+    entries: entryResult.data || [],
+    template: (templateResult.data || [])[0] || null,
+    deadline: (deadlineResult.data || [])[0]?.end_date || (deadlineResult.data || [])[0]?.start_date || "",
+  };
+}
+
+export async function loadClassStudents(classId) {
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
+    today.getDate()
+  ).padStart(2, "0")}`;
+
+  const { data, error } = await supabase
+    .from("class_students")
+    .select("student_id, joined_at, left_at, students ( id, chinese_name, english_name )")
+    .eq("class_id", classId);
+  if (error) throw error;
+
+  const seen = new Set();
+  return (data || [])
+    .filter((row) => (!row.left_at || row.left_at >= todayKey) && row.students)
+    .filter((row) => {
+      if (seen.has(row.student_id)) return false;
+      seen.add(row.student_id);
+      return true;
+    })
+    .map((row) => ({
+      id: row.student_id,
+      name: row.students.chinese_name || row.students.english_name || "未命名學生",
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "zh-Hant"));
+}
+
+const urlCache = new Map();
+
+export async function signedUrl(path) {
+  if (!path) return "";
+  const cached = urlCache.get(path);
+  if (cached && cached.expires > Date.now()) return cached.url;
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+  if (error) throw error;
+  urlCache.set(path, { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 });
+  return data.signedUrl;
+}
+
+export async function uploadToStar(folder, blob, ext = "jpg") {
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
+    contentType: blob.type || "image/jpeg",
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+export async function saveEntry(entry) {
+  const payload = {
+    month: entry.month,
+    class_id: entry.class_id,
+    teacher_id: entry.teacher_id || null,
+    student_id: entry.student_id || null,
+    student_name: entry.student_name,
+    comment: entry.comment || "",
+    photo_path: entry.photo_path || null,
+    photo_transform: entry.photo_transform || { x: 0, y: 0, scale: 1 },
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data, error } = await supabase
+    .from("monthly_star_entries")
+    .upsert(payload, { onConflict: "month,class_id" })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteEntry(id) {
+  const { error } = await supabase.from("monthly_star_entries").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function saveTemplate(template) {
+  const payload = {
+    name: template.name || "每月一星",
+    background_path: template.background_path || null,
+    layout: template.layout || {},
+    is_active: true,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (template.id) {
+    const { data, error } = await supabase
+      .from("monthly_star_templates")
+      .update(payload)
+      .eq("id", template.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  const { data, error } = await supabase.from("monthly_star_templates").insert(payload).select().single();
+  if (error) throw error;
+  return data;
+}

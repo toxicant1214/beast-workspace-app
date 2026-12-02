@@ -1,0 +1,712 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { jsPDF } from "jspdf";
+import * as XLSX from "xlsx";
+import {
+  deleteEntry,
+  loadClassStudents,
+  loadMonthContext,
+  monthKey,
+  saveEntry,
+  saveTemplate,
+  signedUrl,
+  uploadToStar,
+} from "../services/monthlyStarService";
+import {
+  DEFAULT_LAYOUT,
+  drawCertificate,
+  loadImage,
+  mergeLayout,
+  shrinkImageFile,
+} from "../components/monthlyStar/starRender";
+
+const COMMENT_LIMIT = 90;
+
+function monthLabel(month) {
+  const [y, m] = month.split("-").map(Number);
+  return `${y} 年 ${m} 月`;
+}
+
+function shiftMonth(month, amount) {
+  const [y, m] = month.split("-").map(Number);
+  return monthKey(new Date(y, m - 1 + amount, 1));
+}
+
+function dateLabel(key) {
+  if (!key) return "";
+  const [, m, d] = key.split("-").map(Number);
+  return `${m}/${d}`;
+}
+
+const btn = {
+  height: "40px",
+  padding: "0 14px",
+  border: "1px solid #d4dad4",
+  borderRadius: "10px",
+  background: "#fff",
+  color: "#3f4b44",
+  font: "inherit",
+  fontWeight: 700,
+  cursor: "pointer",
+};
+
+const primaryBtn = { ...btn, border: "1px solid #4d7a5c", background: "#4d7a5c", color: "#fff" };
+
+// ---------------------------------------------------------
+// 獎狀預覽（可拖拉照片）
+// ---------------------------------------------------------
+
+function CertificatePreview({ background, photo, layout, entry, dateText, onMovePhoto }) {
+  const canvasRef = useRef(null);
+  const infoRef = useRef(null);
+  const dragRef = useRef(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    infoRef.current = drawCertificate(canvasRef.current, { background, photo, layout, entry, dateText });
+  }, [background, photo, layout, entry, dateText]);
+
+  function toCanvasPoint(event) {
+    const rect = canvasRef.current.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * canvasRef.current.width,
+      y: ((event.clientY - rect.top) / rect.height) * canvasRef.current.height,
+    };
+  }
+
+  function handleDown(event) {
+    if (!onMovePhoto || !photo || !infoRef.current) return;
+    const { W, H, frame } = infoRef.current;
+    const p = toCanvasPoint(event);
+    if (p.x < frame.x * W || p.x > (frame.x + frame.w) * W || p.y < frame.y * H || p.y > (frame.y + frame.h) * H) {
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { start: p, origin: { ...(entry.photo_transform || {}) } };
+  }
+
+  function handleMove(event) {
+    if (!dragRef.current || !infoRef.current) return;
+    const { W, H, frame } = infoRef.current;
+    const p = toCanvasPoint(event);
+    const dx = (p.x - dragRef.current.start.x) / (frame.w * W);
+    const dy = (p.y - dragRef.current.start.y) / (frame.h * H);
+    onMovePhoto({
+      ...dragRef.current.origin,
+      x: (Number(dragRef.current.origin.x) || 0) + dx,
+      y: (Number(dragRef.current.origin.y) || 0) + dy,
+    });
+  }
+
+  function handleUp() {
+    dragRef.current = null;
+  }
+
+  return (
+    <canvas
+      ref={canvasRef}
+      onPointerDown={handleDown}
+      onPointerMove={handleMove}
+      onPointerUp={handleUp}
+      onPointerCancel={handleUp}
+      style={{
+        width: "100%",
+        height: "auto",
+        border: "1px solid #e1e5df",
+        borderRadius: "10px",
+        touchAction: onMovePhoto ? "none" : "auto",
+        background: "#fff",
+      }}
+    />
+  );
+}
+
+// ---------------------------------------------------------
+// 老師填寫（也是主管修改用）
+// ---------------------------------------------------------
+
+function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved }) {
+  const [students, setStudents] = useState([]);
+  const [studentId, setStudentId] = useState(entry?.student_id || "");
+  const [comment, setComment] = useState(entry?.comment || "");
+  const [transform, setTransform] = useState(entry?.photo_transform || { x: 0, y: 0, scale: 1 });
+  const [photo, setPhoto] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    loadClassStudents(classItem.id)
+      .then((list) => {
+        setStudents(list);
+        if (!entry?.student_id && entry?.student_name) {
+          const match = list.find((s) => s.name === entry.student_name);
+          if (match) setStudentId(match.id);
+        }
+      })
+      .catch((e) => setError(e.message));
+  }, [classItem.id]);
+
+  useEffect(() => {
+    if (!entry?.photo_path) return;
+    signedUrl(entry.photo_path)
+      .then(loadImage)
+      .then(setPhoto)
+      .catch(() => {});
+  }, [entry?.photo_path]);
+
+  const student = students.find((s) => s.id === studentId);
+  const studentName = student?.name || entry?.student_name || "";
+
+  async function pickPhoto(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const blob = await shrinkImageFile(file);
+      const url = URL.createObjectURL(blob);
+      setPhoto(await loadImage(url));
+      setPhotoFile(blob);
+      setTransform({ x: 0, y: 0, scale: 1 });
+    } catch {
+      setError("照片讀取失敗，請換一張試試。");
+    }
+  }
+
+  async function save() {
+    if (!studentName) {
+      setError("請先選學生。");
+      return;
+    }
+    if (!photo) {
+      setError("請上傳照片。");
+      return;
+    }
+    if (!comment.trim()) {
+      setError("請寫評語。");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+      let photoPath = entry?.photo_path || null;
+      if (photoFile) {
+        photoPath = await uploadToStar(`photos/${month}`, photoFile);
+      }
+      const saved = await saveEntry({
+        month,
+        class_id: classItem.id,
+        teacher_id: teacherId || entry?.teacher_id || null,
+        student_id: student?.id || entry?.student_id || null,
+        student_name: studentName,
+        comment: comment.trim(),
+        photo_path: photoPath,
+        photo_transform: transform,
+      });
+      onSaved(saved);
+    } catch (e) {
+      setError(`儲存失敗：${e.message}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const previewEntry = { student_name: studentName, comment, photo_transform: transform };
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1000,
+        background: "rgba(20, 28, 24, 0.4)",
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        padding: "16px",
+        overflowY: "auto",
+      }}
+    >
+      <div
+        onClick={(event) => event.stopPropagation()}
+        style={{
+          width: "min(720px, 100%)",
+          background: "#fff",
+          borderRadius: "16px",
+          padding: "18px",
+          display: "grid",
+          gap: "12px",
+        }}
+      >
+        <strong style={{ fontSize: "17px" }}>
+          {classItem.class_name}｜{monthLabel(month)} 每月一星
+        </strong>
+
+        <label style={{ display: "grid", gap: "6px", fontSize: "14px" }}>
+          學生
+          <select
+            value={studentId}
+            onChange={(event) => setStudentId(event.target.value)}
+            style={{ height: "42px", padding: "0 10px", borderRadius: "10px", border: "1px solid #d9ded8", font: "inherit", fontSize: "16px" }}
+          >
+            <option value="">請選擇</option>
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label style={{ display: "grid", gap: "6px", fontSize: "14px" }}>
+          照片（拍照或從相簿選）
+          <input type="file" accept="image/*" onChange={pickPhoto} />
+        </label>
+
+        <CertificatePreview
+          background={background}
+          photo={photo}
+          layout={template?.layout}
+          entry={previewEntry}
+          dateText={monthLabel(month)}
+          onMovePhoto={photo ? setTransform : null}
+        />
+
+        {photo ? (
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: "#5b665f" }}>
+            照片放大
+            <input
+              type="range"
+              min="1"
+              max="3"
+              step="0.02"
+              value={transform.scale || 1}
+              onChange={(event) => setTransform({ ...transform, scale: Number(event.target.value) })}
+              style={{ flex: 1 }}
+            />
+            <button type="button" style={{ ...btn, height: "32px" }} onClick={() => setTransform({ x: 0, y: 0, scale: 1 })}>
+              重設
+            </button>
+          </div>
+        ) : null}
+        {photo ? <span style={{ fontSize: "12px", color: "#879088" }}>在照片上用手指拖動，可以調整位置。</span> : null}
+
+        <label style={{ display: "grid", gap: "6px", fontSize: "14px" }}>
+          評語（{comment.length}／{COMMENT_LIMIT}）
+          <textarea
+            value={comment}
+            maxLength={COMMENT_LIMIT}
+            onChange={(event) => setComment(event.target.value)}
+            rows={4}
+            style={{ padding: "10px", borderRadius: "10px", border: "1px solid #d9ded8", font: "inherit", fontSize: "16px", lineHeight: 1.6 }}
+          />
+        </label>
+
+        {error ? <div style={{ color: "#b2453f", fontSize: "14px" }}>{error}</div> : null}
+
+        <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+          <button type="button" style={btn} onClick={onClose}>
+            取消
+          </button>
+          <button type="button" style={primaryBtn} onClick={save} disabled={saving}>
+            {saving ? "儲存中…" : "送出"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 版型設定（主管）
+// ---------------------------------------------------------
+
+const LAYOUT_FIELDS = [
+  ["photo", "照片框", ["x", "y", "w", "h"]],
+  ["name", "名字", ["x", "y", "size"]],
+  ["comment", "評語框", ["x", "y", "w", "h", "size"]],
+  ["date", "日期", ["x", "y", "size"]],
+];
+const FIELD_LABEL = { x: "左右", y: "上下", w: "寬", h: "高", size: "字級" };
+
+function TemplateSettings({ template, background, onSaved }) {
+  const [layout, setLayout] = useState(() => mergeLayout(template?.layout));
+  const [bgImage, setBgImage] = useState(background);
+  const [bgBlob, setBgBlob] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  function setField(group, key, value) {
+    setLayout((current) => ({ ...current, [group]: { ...current[group], [key]: value } }));
+  }
+
+  async function pickBackground(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setBgImage(await loadImage(url));
+    setBgBlob(file);
+  }
+
+  async function save() {
+    try {
+      setSaving(true);
+      setMessage("");
+      let backgroundPath = template?.background_path || null;
+      if (bgBlob) {
+        const ext = (bgBlob.name || "").toLowerCase().endsWith(".png") ? "png" : "jpg";
+        backgroundPath = await uploadToStar("templates", bgBlob, ext);
+      }
+      const saved = await saveTemplate({ id: template?.id, background_path: backgroundPath, layout });
+      setMessage("✅ 已儲存");
+      onSaved(saved);
+    } catch (e) {
+      setMessage(`儲存失敗：${e.message}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const sample = {
+    student_name: "王小明",
+    comment: "這個月每天都準時完成作業，還會主動幫忙同學，是大家的好榜樣！",
+    photo_transform: { x: 0, y: 0, scale: 1 },
+  };
+
+  return (
+    <section style={{ display: "grid", gap: "14px" }}>
+      <label style={{ display: "grid", gap: "6px", fontSize: "14px" }}>
+        獎狀底圖（建議 PNG 或 JPG、300ppi）
+        <input type="file" accept="image/png,image/jpeg" onChange={pickBackground} />
+      </label>
+
+      <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026 年 12 月" />
+
+      <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px" }}>
+        照片框形狀
+        <select
+          value={layout.photo.shape}
+          onChange={(event) => setField("photo", "shape", event.target.value)}
+          style={{ height: "36px", borderRadius: "8px", border: "1px solid #d9ded8", font: "inherit" }}
+        >
+          <option value="circle">圓形</option>
+          <option value="ellipse">橢圓</option>
+          <option value="rounded">圓角方形</option>
+          <option value="square">方形</option>
+        </select>
+      </label>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "12px" }}>
+        {LAYOUT_FIELDS.map(([group, label, keys]) => (
+          <div key={group} style={{ padding: "12px", border: "1px solid #e6e9e4", borderRadius: "12px", display: "grid", gap: "6px" }}>
+            <strong style={{ fontSize: "14px" }}>{label}</strong>
+            {keys.map((key) => (
+              <label key={key} style={{ display: "grid", gridTemplateColumns: "40px 1fr", alignItems: "center", gap: "8px", fontSize: "13px" }}>
+                {FIELD_LABEL[key]}
+                <input
+                  type="range"
+                  min={key === "size" ? 0.01 : 0}
+                  max={key === "size" ? 0.12 : 1}
+                  step="0.002"
+                  value={layout[group][key]}
+                  onChange={(event) => setField(group, key, Number(event.target.value))}
+                />
+              </label>
+            ))}
+            {layout[group].color !== undefined ? (
+              <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px" }}>
+                顏色
+                <input type="color" value={layout[group].color} onChange={(event) => setField(group, "color", event.target.value)} />
+              </label>
+            ) : null}
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <button type="button" style={primaryBtn} onClick={save} disabled={saving}>
+          {saving ? "儲存中…" : "儲存版型"}
+        </button>
+        <button type="button" style={btn} onClick={() => setLayout(mergeLayout(DEFAULT_LAYOUT))}>
+          還原預設位置
+        </button>
+        <span style={{ fontSize: "13px" }}>{message}</span>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------
+// 主頁
+// ---------------------------------------------------------
+
+function MonthlyStarPage({ currentTeacher }) {
+  const isAdmin = currentTeacher?.role === "admin";
+  const [month, setMonth] = useState(() => monthKey());
+  const [ctx, setCtx] = useState(null);
+  const [background, setBackground] = useState(null);
+  const [tab, setTab] = useState("month");
+  const [editing, setEditing] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+
+  async function reload() {
+    try {
+      setError("");
+      const data = await loadMonthContext(month);
+      setCtx(data);
+    } catch (e) {
+      setError(`讀取失敗：${e.message}`);
+    }
+  }
+
+  useEffect(() => {
+    setCtx(null);
+    reload();
+  }, [month]);
+
+  useEffect(() => {
+    const path = ctx?.template?.background_path;
+    if (!path) {
+      setBackground(null);
+      return;
+    }
+    signedUrl(path)
+      .then(loadImage)
+      .then(setBackground)
+      .catch(() => setBackground(null));
+  }, [ctx?.template?.background_path]);
+
+  const visibleClasses = useMemo(() => {
+    if (!ctx) return [];
+    if (isAdmin) return ctx.classes;
+    return ctx.classes.filter((c) =>
+      (ctx.teachersByClass[c.id] || []).some((t) => t.id === currentTeacher?.id)
+    );
+  }, [ctx, isAdmin, currentTeacher?.id]);
+
+  const entryByClass = useMemo(
+    () => Object.fromEntries((ctx?.entries || []).map((e) => [e.class_id, e])),
+    [ctx]
+  );
+
+  const submittedCount = visibleClasses.filter((c) => entryByClass[c.id]).length;
+
+  async function renderAll() {
+    const items = visibleClasses.map((c) => entryByClass[c.id]).filter(Boolean);
+    const canvases = [];
+    for (const entry of items) {
+      const photo = entry.photo_path ? await loadImage(await signedUrl(entry.photo_path)).catch(() => null) : null;
+      const canvas = document.createElement("canvas");
+      drawCertificate(canvas, { background, photo, layout: ctx.template?.layout, entry, dateText: monthLabel(month) });
+      canvases.push({ entry, canvas });
+    }
+    return canvases;
+  }
+
+  async function downloadPdf() {
+    try {
+      setBusy("pdf");
+      const canvases = await renderAll();
+      if (!canvases.length) {
+        setError("這個月還沒有任何人交。");
+        return;
+      }
+      const first = canvases[0].canvas;
+      const landscape = first.width >= first.height;
+      const pdf = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "mm", format: "a4" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      canvases.forEach(({ canvas }, index) => {
+        if (index > 0) pdf.addPage("a4", landscape ? "landscape" : "portrait");
+        const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+        const w = canvas.width * ratio;
+        const h = canvas.height * ratio;
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", (pageW - w) / 2, (pageH - h) / 2, w, h);
+      });
+      pdf.save(`每月一星_${month}.pdf`);
+    } catch (e) {
+      setError(`產生 PDF 失敗：${e.message}`);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function downloadOne(entry) {
+    const photo = entry.photo_path ? await loadImage(await signedUrl(entry.photo_path)).catch(() => null) : null;
+    const canvas = document.createElement("canvas");
+    drawCertificate(canvas, { background, photo, layout: ctx.template?.layout, entry, dateText: monthLabel(month) });
+    const link = document.createElement("a");
+    link.download = `每月一星_${month}_${entry.student_name}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function exportExcel() {
+    const rows = visibleClasses.map((c) => {
+      const entry = entryByClass[c.id];
+      return {
+        月份: monthLabel(month),
+        班級: c.class_name,
+        老師: (ctx.teachersByClass[c.id] || []).map((t) => t.name).filter(Boolean).join("、"),
+        學生: entry?.student_name || "",
+        評語: entry?.comment || "",
+        繳交時間: entry?.updated_at ? new Date(entry.updated_at).toLocaleString("zh-TW") : "未交",
+      };
+    });
+    const sheet = XLSX.utils.json_to_sheet(rows);
+    sheet["!cols"] = [{ wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 60 }, { wch: 20 }];
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, "每月一星");
+    XLSX.writeFile(book, `每月一星_${month}.xlsx`);
+  }
+
+  async function removeEntry(entry) {
+    if (!window.confirm(`刪除 ${entry.student_name} 的每月一星？`)) return;
+    await deleteEntry(entry.id);
+    reload();
+  }
+
+  return (
+    <main style={{ display: "grid", gap: "14px", maxWidth: "1100px" }}>
+      <header>
+        <h1 style={{ margin: 0 }}>每月一星</h1>
+        <p style={{ margin: "4px 0 0", color: "#6d7770" }}>
+          {isAdmin ? "老師各自上傳，你檢查後一鍵下載列印。" : "選一位這個月表現最棒的孩子，上傳照片、寫評語。"}
+        </p>
+      </header>
+
+      {isAdmin ? (
+        <div style={{ display: "flex", gap: "6px" }}>
+          <button type="button" style={tab === "month" ? primaryBtn : btn} onClick={() => setTab("month")}>
+            每月繳交
+          </button>
+          <button type="button" style={tab === "template" ? primaryBtn : btn} onClick={() => setTab("template")}>
+            獎狀版型
+          </button>
+        </div>
+      ) : null}
+
+      {error ? <div style={{ color: "#b2453f" }}>{error}</div> : null}
+
+      {!ctx ? (
+        <p style={{ color: "#879088" }}>讀取中…</p>
+      ) : tab === "template" && isAdmin ? (
+        <TemplateSettings
+          key={ctx.template?.id || "new"}
+          template={ctx.template}
+          background={background}
+          onSaved={() => reload()}
+        />
+      ) : (
+        <>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <button type="button" style={btn} onClick={() => setMonth(shiftMonth(month, -1))}>
+              ‹
+            </button>
+            <strong style={{ fontSize: "18px" }}>{monthLabel(month)}</strong>
+            <button type="button" style={btn} onClick={() => setMonth(shiftMonth(month, 1))}>
+              ›
+            </button>
+            <span style={{ color: "#6d7770", fontSize: "14px" }}>
+              {ctx.deadline ? `繳交期限 ${dateLabel(ctx.deadline)}` : "行事曆沒有設定繳交日"}
+              {isAdmin ? `｜已交 ${submittedCount}／${visibleClasses.length} 班` : ""}
+            </span>
+          </div>
+
+          {isAdmin ? (
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <button type="button" style={primaryBtn} onClick={downloadPdf} disabled={busy === "pdf"}>
+                {busy === "pdf" ? "產生中…" : "下載全部（PDF 列印用）"}
+              </button>
+              <button type="button" style={btn} onClick={exportExcel}>
+                匯出 Excel
+              </button>
+            </div>
+          ) : null}
+
+          {visibleClasses.length === 0 ? (
+            <p style={{ color: "#879088" }}>{isAdmin ? "這個月沒有班級。" : "你目前沒有負責的班級，請主管在班級管理設定班級老師。"}</p>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "12px" }}>
+              {visibleClasses.map((c) => {
+                const entry = entryByClass[c.id];
+                const teachers = (ctx.teachersByClass[c.id] || []).map((t) => t.name).filter(Boolean).join("、");
+                const myTeacherId =
+                  (ctx.teachersByClass[c.id] || []).find((t) => t.id === currentTeacher?.id)?.id ||
+                  (ctx.teachersByClass[c.id] || []).find((t) => t.isPrimary)?.id ||
+                  (ctx.teachersByClass[c.id] || [])[0]?.id ||
+                  null;
+
+                return (
+                  <article
+                    key={c.id}
+                    style={{
+                      padding: "14px",
+                      border: `1px solid ${entry ? "#cfe8d6" : "#f0d49a"}`,
+                      borderRadius: "14px",
+                      background: entry ? "#f4fbf6" : "#fffaf0",
+                      display: "grid",
+                      gap: "8px",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
+                      <strong style={{ fontSize: "16px" }}>{c.class_name}</strong>
+                      <span style={{ fontSize: "13px", color: entry ? "#2f7a46" : "#b57a1f", fontWeight: 700 }}>
+                        {entry ? "已交" : "未交"}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: "13px", color: "#6d7770" }}>{teachers || "未設定老師"}</span>
+                    {entry ? (
+                      <div style={{ fontSize: "14px", lineHeight: 1.6 }}>
+                        <b>{entry.student_name}</b>
+                        <div style={{ color: "#5b665f", whiteSpace: "pre-wrap" }}>{entry.comment}</div>
+                      </div>
+                    ) : null}
+                    <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        style={entry ? btn : primaryBtn}
+                        onClick={() => setEditing({ classItem: c, entry, teacherId: myTeacherId })}
+                      >
+                        {entry ? "修改" : "填寫"}
+                      </button>
+                      {entry && isAdmin ? (
+                        <>
+                          <button type="button" style={btn} onClick={() => downloadOne(entry)}>
+                            下載這張
+                          </button>
+                          <button type="button" style={{ ...btn, color: "#b2453f" }} onClick={() => removeEntry(entry)}>
+                            刪除
+                          </button>
+                        </>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {editing ? (
+        <StarEditor
+          month={month}
+          classItem={editing.classItem}
+          entry={editing.entry}
+          template={ctx?.template}
+          background={background}
+          teacherId={editing.teacherId}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            reload();
+          }}
+        />
+      ) : null}
+    </main>
+  );
+}
+
+export default MonthlyStarPage;
