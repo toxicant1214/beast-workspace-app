@@ -14,7 +14,9 @@ import {
 } from "../services/monthlyStarService";
 import {
   DEFAULT_LAYOUT,
+  certificateDateText,
   drawCertificate,
+  prepareFonts,
   loadImage,
   mergeLayout,
   shrinkImageFile,
@@ -63,7 +65,18 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    infoRef.current = drawCertificate(canvasRef.current, { background, photo, layout, entry, dateText });
+    const draw = () => {
+      if (!canvasRef.current) return;
+      infoRef.current = drawCertificate(canvasRef.current, { background, photo, layout, entry, dateText });
+    };
+    draw();
+    let cancelled = false;
+    prepareFonts([entry?.student_name, entry?.comment, dateText]).then(() => {
+      if (!cancelled) draw();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [background, photo, layout, entry, dateText]);
 
   function toCanvasPoint(event) {
@@ -269,7 +282,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
           photo={photo}
           layout={template?.layout}
           entry={previewEntry}
-          dateText={monthLabel(month)}
+          dateText={certificateDateText(month)}
           onMovePhoto={photo ? setTransform : null}
         />
 
@@ -396,7 +409,7 @@ function TemplateSettings({ template, background, onSaved }) {
         <input type="file" accept="image/png,image/jpeg" onChange={pickBackground} />
       </label>
 
-      <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026 年 12 月" />
+      <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026.12" />
 
       <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px" }}>
         照片框形狀
@@ -510,11 +523,12 @@ function MonthlyStarPage({ currentTeacher }) {
 
   async function renderAll() {
     const items = visibleClasses.map((c) => entryByClass[c.id]).filter(Boolean);
+    await prepareFonts([...items.map((e) => e.student_name + (e.comment || "")), certificateDateText(month)]);
     const canvases = [];
     for (const entry of items) {
       const photo = entry.photo_path ? await loadImage(await signedUrl(entry.photo_path)).catch(() => null) : null;
       const canvas = document.createElement("canvas");
-      drawCertificate(canvas, { background, photo, layout: ctx.template?.layout, entry, dateText: monthLabel(month) });
+      drawCertificate(canvas, { background, photo, layout: ctx.template?.layout, entry, dateText: certificateDateText(month) });
       canvases.push({ entry, canvas });
     }
     return canvases;
@@ -549,9 +563,10 @@ function MonthlyStarPage({ currentTeacher }) {
   }
 
   async function downloadOne(entry) {
+    await prepareFonts([entry.student_name, entry.comment, certificateDateText(month)]);
     const photo = entry.photo_path ? await loadImage(await signedUrl(entry.photo_path)).catch(() => null) : null;
     const canvas = document.createElement("canvas");
-    drawCertificate(canvas, { background, photo, layout: ctx.template?.layout, entry, dateText: monthLabel(month) });
+    drawCertificate(canvas, { background, photo, layout: ctx.template?.layout, entry, dateText: certificateDateText(month) });
     const link = document.createElement("a");
     link.download = `每月一星_${month}_${entry.student_name}.png`;
     link.href = canvas.toDataURL("image/png");

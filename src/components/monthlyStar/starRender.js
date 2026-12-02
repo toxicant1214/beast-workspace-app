@@ -1,12 +1,13 @@
 // 每月一星獎狀繪製（canvas）。版面位置都用 0~1 的比例，換底圖尺寸也能用。
 
+// 預設位置對應「每月一星」獎狀底圖（A4 橫式）
 export const DEFAULT_LAYOUT = {
   width: 3508,
   height: 2480,
-  photo: { x: 0.12, y: 0.3, w: 0.24, h: 0.34, shape: "circle", radius: 0.12 },
-  name: { x: 0.62, y: 0.36, size: 0.06, color: "#2f3a33", align: "center" },
-  comment: { x: 0.44, y: 0.45, w: 0.36, h: 0.25, size: 0.032, color: "#4a4a4a" },
-  date: { x: 0.62, y: 0.82, size: 0.026, color: "#2f3a33", align: "center" },
+  photo: { x: 0.0694, y: 0.297, w: 0.172, h: 0.2426, shape: "circle", radius: 0.12 },
+  name: { x: 0.666, y: 0.433, size: 0.046, color: "#1f3563", align: "center" },
+  comment: { x: 0.327, y: 0.52, w: 0.59, h: 0.178, size: 0.031, color: "#3a3a3a" },
+  date: { x: 0.428, y: 0.777, size: 0.043, color: "#1f3563", align: "center" },
 };
 
 export function mergeLayout(layout) {
@@ -74,6 +75,28 @@ function wrapLines(ctx, text, maxWidth) {
 }
 
 const FONT = '"Iansui", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+/**
+ * 芫荽字型是網路字型，只會下載用到的字。畫圖前先把要用的字載好，
+ * 不然 canvas 會先用系統字型畫。
+ */
+export async function prepareFonts(texts) {
+  if (typeof document === "undefined" || !document.fonts?.load) return;
+  const sample = (texts || []).filter(Boolean).join("") || "每月一星";
+  try {
+    await Promise.all([
+      document.fonts.load(`40px "Iansui"`, sample),
+      document.fonts.load(`700 40px "Iansui"`, sample),
+    ]);
+  } catch {
+    // 載不到就用備用字型
+  }
+}
+
+export function certificateDateText(month) {
+  const [y, m] = String(month).split("-");
+  return `${y}.${m}`;
+}
 
 /**
  * 畫一張獎狀到 canvas
