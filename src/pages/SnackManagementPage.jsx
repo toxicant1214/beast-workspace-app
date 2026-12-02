@@ -265,6 +265,18 @@ function SnackManagementPage({
   const [bossModalOpen, setBossModalOpen] = useState(false);
   const [bossWeekStart, setBossWeekStart] = useState("");
   const [bossCopied, setBossCopied] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 760 : false
+  );
+  const [openMobileDay, setOpenMobileDay] = useState("");
+
+  useEffect(() => {
+    function handleResize() {
+      setIsNarrow(window.innerWidth < 760);
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   const [bossSending, setBossSending] = useState(false);
   const [bossResult, setBossResult] = useState("");
   const [bossLine, setBossLine] = useState(null);
@@ -2460,6 +2472,189 @@ function SnackManagementPage({
     } finally {
       setBossSending(false);
     }
+  }
+
+  function renderMobileDayList() {
+    const todayString = toDateString(new Date());
+    const thisMonday = getMondayString(new Date());
+    const nextMonday = addDaysString(thisMonday, 7);
+    const weekdayText = ["日", "一", "二", "三", "四", "五", "六"];
+
+    const weeks = [];
+    monthDays.forEach((day, index) => {
+      const monday = getMondayString(day.date);
+      let week = weeks[weeks.length - 1];
+      if (!week || week.monday !== monday) {
+        week = { monday, days: [] };
+        weeks.push(week);
+      }
+      week.days.push({ day, total: dailyTotals[index] });
+    });
+
+    return (
+      <div style={{ display: "grid", gap: "16px" }}>
+        {weeks.map((week) => {
+          const tag =
+            week.monday === thisMonday
+              ? "本週"
+              : week.monday === nextMonday
+                ? "下週"
+                : "";
+
+          return (
+            <div key={week.monday} style={{ display: "grid", gap: "8px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  color: "#5b665f",
+                }}
+              >
+                {formatMonthDay(week.monday)}～
+                {formatMonthDay(addDaysString(week.monday, 4))}
+                {tag ? (
+                  <span
+                    style={{
+                      padding: "2px 8px",
+                      borderRadius: "999px",
+                      background: tag === "下週" ? "#06c755" : "#34423a",
+                      color: "#fff",
+                      fontSize: "11px",
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ) : null}
+              </div>
+
+              {week.days.map(({ day, total }) => {
+                const closed = closedDateMap.get(day.dateString);
+                const isOpen = openMobileDay === day.dateString;
+                const isToday = day.dateString === todayString;
+                const externalCount = getExternalOrderCount(day.dateString);
+
+                return (
+                  <div
+                    key={day.dateString}
+                    style={{
+                      border: `1px solid ${isToday ? "#9fd3b0" : "#e1e5df"}`,
+                      borderRadius: "12px",
+                      background: closed ? "#f4f5f3" : "#fff",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        !closed &&
+                        setOpenMobileDay(isOpen ? "" : day.dateString)
+                      }
+                      style={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "12px 14px",
+                        border: "none",
+                        background: "transparent",
+                        font: "inherit",
+                        color: "#34423a",
+                        cursor: closed ? "default" : "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <span style={{ fontSize: "15px", fontWeight: 700 }}>
+                        {day.date.getMonth() + 1}/{day.date.getDate()}（
+                        {weekdayText[day.weekday]}）
+                        {isToday ? (
+                          <span
+                            style={{
+                              marginLeft: "6px",
+                              fontSize: "11px",
+                              color: "#2f8a4c",
+                            }}
+                          >
+                            今天
+                          </span>
+                        ) : null}
+                      </span>
+
+                      <span
+                        style={{
+                          fontSize: closed ? "13px" : "20px",
+                          fontWeight: 800,
+                          color: closed ? "#9aa29c" : "#34423a",
+                        }}
+                      >
+                        {closed
+                          ? `休${closed.title ? `（${closed.title}）` : ""}`
+                          : `${total ?? 0} 份`}
+                        {!closed ? (
+                          <span
+                            style={{
+                              marginLeft: "6px",
+                              fontSize: "12px",
+                              color: "#9aa29c",
+                            }}
+                          >
+                            {isOpen ? "▲" : "▼"}
+                          </span>
+                        ) : null}
+                      </span>
+                    </button>
+
+                    {isOpen ? (
+                      <div
+                        style={{
+                          borderTop: "1px solid #eef0ec",
+                          padding: "8px 14px 12px",
+                          display: "grid",
+                          gap: "4px",
+                          fontSize: "13px",
+                          color: "#5b665f",
+                        }}
+                      >
+                        {classRows.map((classItem) => {
+                          const cell = classItem.counts.find(
+                            (item) => item.dateString === day.dateString
+                          );
+                          return (
+                            <div
+                              key={classItem.id}
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              <span>{classItem.class_name}</span>
+                              <span>{cell?.count ?? 0}</span>
+                            </div>
+                          );
+                        })}
+                        {externalCount ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                            }}
+                          >
+                            <span>美語／班外生</span>
+                            <span>{externalCount}</span>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   function renderBossModal() {
@@ -7805,6 +8000,8 @@ function SnackManagementPage({
           >
             這個月份沒有安親班級資料
           </div>
+        ) : isNarrow ? (
+          renderMobileDayList()
         ) : (
           <div
             style={{
