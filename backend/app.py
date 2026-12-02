@@ -35,6 +35,7 @@ from services.leave_workflow_service import (
 )
 
 from services import evaluation_service
+from services import snack_notify_service
 
 
 app = Flask(__name__)
@@ -184,6 +185,58 @@ def evaluation_sync():
         return {"success": False, "message": str(error)}, 500
 
     return result, 200
+
+
+# =========================================================
+# 點心｜每週每日總計：按按鈕才推播給自己與老闆（限管理員）
+# =========================================================
+
+@app.route(
+    "/api/snack/weekly-summary",
+    methods=["POST"],
+)
+def snack_weekly_summary():
+    admin = snack_notify_service.verify_admin(
+        request.headers.get("Authorization", "")
+    )
+    if not admin:
+        return {"success": False, "message": "只有管理員可以傳送"}, 403
+
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        result = snack_notify_service.send_weekly_summary(
+            payload.get("text")
+        )
+    except Exception as error:
+        print("點心總計傳送失敗：", error)
+        return {"success": False, "message": str(error)}, 500
+
+    return result, (200 if result.get("success") else 400)
+
+
+@app.route(
+    "/api/snack/boss-line",
+    methods=["POST"],
+)
+def snack_boss_line():
+    admin = snack_notify_service.verify_admin(
+        request.headers.get("Authorization", "")
+    )
+    if not admin:
+        return {"success": False, "message": "只有管理員可以操作"}, 403
+
+    action = (request.get_json(silent=True) or {}).get("action")
+
+    try:
+        if action == "code":
+            return snack_notify_service.create_boss_binding_code(), 200
+        if action == "unbind":
+            return snack_notify_service.unbind_boss(), 200
+        return snack_notify_service.boss_status(), 200
+    except Exception as error:
+        print("老闆 LINE 設定失敗：", error)
+        return {"success": False, "message": str(error)}, 500
 
 
 # =========================================================

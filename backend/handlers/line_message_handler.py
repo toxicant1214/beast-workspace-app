@@ -34,6 +34,7 @@ from services.workflow_service import (
     update_workflow,
 )
 from services import evaluation_service
+from services import snack_notify_service
 
 ADMIN_LINE_USER_ID = os.getenv("ADMIN_LINE_USER_ID")
 
@@ -155,6 +156,27 @@ def handle_text_message(text, reply_token, line_user_id):
         binding = get_valid_teacher_binding_code(
             binding_code
         )
+
+        # 不是老師綁定碼：看看是不是老闆的綁定碼
+        if not binding:
+            recipient_binding = (
+                snack_notify_service
+                .get_valid_recipient_binding_code(binding_code)
+            )
+
+            if recipient_binding:
+                snack_notify_service.complete_recipient_binding(
+                    recipient_binding,
+                    line_user_id,
+                )
+
+                reply_message(
+                    reply_token,
+                    "🎉 LINE 綁定成功！\n\n"
+                    "之後會在這裡收到倍思學院四維校區的"
+                    "每週點心每日總計。",
+                )
+                return
 
         if not binding:
             reply_message(

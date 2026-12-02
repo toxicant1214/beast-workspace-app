@@ -32,6 +32,38 @@ const TABS = [
   },
 ];
 
+const SNACK_API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+async function callSnackApi(path, body) {
+  if (!SNACK_API_BASE_URL) {
+    return { success: false, message: "沒有設定後端網址，無法傳送 LINE。" };
+  }
+
+  const {
+    data: { session } = {},
+  } = await supabase.auth.getSession();
+
+  const response = await fetch(`${SNACK_API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session?.access_token || ""}`,
+    },
+    body: JSON.stringify(body || {}),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    return {
+      success: false,
+      message: data.message || `傳送失敗（${response.status}）`,
+    };
+  }
+
+  return data;
+}
+
 const BOSS_NOTE_DEFAULT = "*提醒您，四維校區有一位素食學生";
 const BOSS_WEEKDAY_LABELS = ["週一", "週二", "週三", "週四", "週五"];
 
@@ -233,6 +265,10 @@ function SnackManagementPage({
   const [bossModalOpen, setBossModalOpen] = useState(false);
   const [bossWeekStart, setBossWeekStart] = useState("");
   const [bossCopied, setBossCopied] = useState(false);
+  const [bossSending, setBossSending] = useState(false);
+  const [bossResult, setBossResult] = useState("");
+  const [bossLine, setBossLine] = useState(null);
+  const [bossCode, setBossCode] = useState(null);
   const [bossNote, setBossNote] = useState(() => {
     try {
       const saved = window.localStorage.getItem("snackBossNote");
@@ -2326,6 +2362,9 @@ function SnackManagementPage({
     const nextMonth = getMonthValue(nextMonday);
 
     setBossCopied(false);
+    setBossResult("");
+    setBossCode(null);
+    loadBossLineStatus();
 
     if (bossWeekOptions.includes(nextMonday)) {
       setBossWeekStart(nextMonday);
@@ -2356,14 +2395,67 @@ function SnackManagementPage({
     }
   }
 
-  function sendBossMessageToLine() {
+  async function loadBossLineStatus() {
+    try {
+      const result = await callSnackApi("/api/snack/boss-line", {
+        action: "status",
+      });
+      setBossLine(result.success ? result : null);
+    } catch {
+      setBossLine(null);
+    }
+  }
+
+  async function createBossBindingCode() {
+    try {
+      const result = await callSnackApi("/api/snack/boss-line", {
+        action: "code",
+      });
+      if (result.success) {
+        setBossCode(result);
+      } else {
+        setBossResult(result.message || "產生綁定碼失敗");
+      }
+    } catch (error) {
+      setBossResult(`產生綁定碼失敗：${error.message}`);
+    }
+  }
+
+  async function sendBossMessageToLine() {
     const text = buildBossMessage();
     if (!text) return;
-    window.open(
-      `https://line.me/R/share?text=${encodeURIComponent(text)}`,
-      "_blank",
-      "noopener"
-    );
+
+    setBossSending(true);
+    setBossResult("");
+
+    try {
+      const result = await callSnackApi("/api/snack/weekly-summary", {
+        text,
+      });
+
+      if (!result.success) {
+        setBossResult(`❌ ${result.message || "傳送失敗"}`);
+        return;
+      }
+
+      const names = (result.sent || []).map((name) =>
+        name === "boss" ? "老闆" : "你"
+      );
+      let message = `✅ 已傳給${names.join("、")}`;
+      if (!result.boss_bound) {
+        message += "（老闆還沒綁定 LINE，這次只傳給你）";
+      }
+      if ((result.failed || []).length) {
+        message += `；${result.failed
+          .map((name) => (name === "boss" ? "老闆" : "你"))
+          .join("、")}傳送失敗`;
+      }
+      setBossResult(message);
+    } catch (error) {
+      setBossResult(`❌ 傳送失敗：${error.message}`);
+    } finally {
+      setBossSending(false);
+    }
   }
 
   function renderBossModal() {
@@ -2481,6 +2573,56 @@ function SnackManagementPage({
             />
           </label>
 
+          <div
+            style={{
+              padding: "10px 12px",
+              borderRadius: "10px",
+              background: bossLine?.boss_bound ? "#eef8f1" : "#fff8ec",
+              border: `1px solid ${bossLine?.boss_bound ? "#cfe8d6" : "#f0dfbd"}`,
+              fontSize: "13px",
+              color: "#4a5650",
+              display: "grid",
+              gap: "6px",
+            }}
+          >
+            <span>
+              會傳給：你
+              {bossLine?.boss_bound ? "、老闆" : ""}
+              {bossLine && !bossLine.boss_bound ? "（老闆還沒綁定 LINE）" : ""}
+            </span>
+
+            {bossLine && !bossLine.boss_bound ? (
+              bossCode ? (
+                <span>
+                  請老闆加入系統的 LINE 機器人（老師綁定的那個），傳送
+                  <strong style={{ margin: "0 4px", letterSpacing: "1px" }}>
+                    綁定 {bossCode.binding_code}
+                  </strong>
+                  ，3 天內有效。
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={createBossBindingCode}
+                  style={{
+                    justifySelf: "start",
+                    height: "30px",
+                    padding: "0 10px",
+                    border: "1px solid #d9c9a3",
+                    borderRadius: "8px",
+                    background: "#fff",
+                    font: "inherit",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  產生老闆綁定碼
+                </button>
+              )
+            ) : null}
+          </div>
+
           <pre
             style={{
               margin: 0,
@@ -2525,7 +2667,7 @@ function SnackManagementPage({
             <button
               type="button"
               onClick={sendBossMessageToLine}
-              disabled={monthlyLoading || !message}
+              disabled={monthlyLoading || !message || bossSending}
               style={{
                 ...buttonStyle,
                 border: "1px solid #06c755",
@@ -2533,9 +2675,15 @@ function SnackManagementPage({
                 color: "#fff",
               }}
             >
-              用 LINE 傳送
+              {bossSending ? "傳送中…" : "傳送 LINE"}
             </button>
           </div>
+
+          {bossResult ? (
+            <span style={{ fontSize: "13px", color: "#4a5650" }}>
+              {bossResult}
+            </span>
+          ) : null}
         </div>
       </div>
     );
