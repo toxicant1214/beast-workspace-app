@@ -596,7 +596,7 @@ function TodayPickupPanel({
                   style={{
                     display: "grid",
                     gridTemplateColumns:
-                      "110px minmax(120px, 1fr) minmax(180px, 1.4fr)",
+                      "minmax(70px, 110px) minmax(80px, 1fr) minmax(90px, 1.4fr)",
                     alignItems: "center",
                     gap: "14px",
                     padding: "16px 18px",

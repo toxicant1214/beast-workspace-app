@@ -4797,3 +4797,60 @@ body {
     margin-bottom: 8px;
   }
 }
+
+
+/* =========================
+   手機版：全系統通用調整
+========================= */
+@media (max-width: 760px) {
+  /* 使用者列縮小 */
+  .workspace-topbar {
+    min-height: 0;
+    margin-bottom: 4px;
+  }
+
+  .workspace-user__role {
+    display: none;
+  }
+
+  .workspace-signout {
+    padding: 6px 12px;
+  }
+
+  /* 各頁最外層不再額外留左右大邊距（外框已留） */
+  .workspace > .main > *:not(.workspace-topbar):not(.workspace-signout-error):not(.card) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* 大標題縮小 */
+  .workspace > .main h1 {
+    font-size: 28px !important;
+    line-height: 1.25 !important;
+    word-break: keep-all;
+  }
+
+  /* 表格：放不下就左右滑動，不再被裁掉或擠成直排字 */
+  .workspace > .main *:has(> table) {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .workspace > .main th,
+  .workspace > .main td {
+    white-space: nowrap;
+  }
+
+  /* 頁首標題與按鈕放不下時換行 */
+  .workspace > .main > header.topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* 輸入框、選單不超出畫面 */
+  .workspace > .main input,
+  .workspace > .main select,
+  .workspace > .main textarea {
+    max-width: 100%;
+  }
+}
