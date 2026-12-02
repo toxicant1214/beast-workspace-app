@@ -226,6 +226,8 @@ function SchoolEventPanel({
             .from("teachers")
             .select("id, chinese_name, english_name, status")
             .eq("status", "active")
+            // 主管（管理員）不列入行事曆任務／通知的老師名單
+            .neq("role", "admin")
             .order("chinese_name", { ascending: true }),
         ]);
 
