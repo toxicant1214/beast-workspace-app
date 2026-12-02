@@ -1789,6 +1789,14 @@ function SnackManagementPage({
       urlMonth <= selectedSemester.end_date.slice(0, 7)
     ) {
       setSelectedMonth(urlMonth);
+      // 用過就把 ?month= 拿掉
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("month");
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch {
+        // 無法改網址就算了
+      }
       return;
     }
 

@@ -859,6 +859,15 @@ function Workspace() {
 
     if (pages.includes("點心管理")) setActivePage("點心管理");
     else if (pages.includes("月點心表")) setActivePage("月點心表");
+
+    // 用過就把 ?page= 拿掉，之後直接打開網站才會回到首頁
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("page");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch {
+      // 無法改網址就算了
+    }
   }, [currentTeacher, pages]);
 
 
