@@ -325,12 +325,32 @@ function SnackManagementPage({
       setSemesters(rows);
 
       if (rows.length > 0) {
+        // 優先：網址帶的月份（LINE 卡片連結）→ 今天所在學期 → 已確認的學期
+        let urlMonth = "";
+        try {
+          urlMonth =
+            new URL(window.location.href).searchParams.get("month") || "";
+        } catch {
+          urlMonth = "";
+        }
+
+        const today = toDateString(new Date());
+        const byMonth = /^\d{4}-\d{2}$/.test(urlMonth)
+          ? rows.find(
+              (item) =>
+                item.start_date?.slice(0, 7) <= urlMonth &&
+                item.end_date?.slice(0, 7) >= urlMonth
+            )
+          : null;
+        const byToday = rows.find(
+          (item) => item.start_date <= today && item.end_date >= today
+        );
         const confirmed = rows.find(
           (item) => item.status === "CONFIRMED"
         );
 
         setSelectedSemesterId(
-          confirmed?.id || rows[0].id
+          byMonth?.id || byToday?.id || confirmed?.id || rows[0].id
         );
       }
     } catch (error) {

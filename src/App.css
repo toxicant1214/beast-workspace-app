@@ -4645,3 +4645,76 @@ body {
     text-align: left;
   }
 }
+
+
+/* =========================
+   手機版：左側選單改成上方橫向選單
+========================= */
+@media (max-width: 760px) {
+  .workspace {
+    display: block;
+  }
+
+  .workspace > .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    padding: 10px 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    border-right: 0;
+    border-bottom: 1px solid #ece8df;
+    background: rgba(250, 248, 244, 0.97);
+    backdrop-filter: blur(6px);
+  }
+
+  .workspace > .sidebar .brand {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 10px;
+  }
+
+  .workspace > .sidebar h2 {
+    display: none;
+  }
+
+  .workspace > .sidebar nav {
+    flex: 1;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .workspace > .sidebar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workspace > .sidebar nav button,
+  .workspace > .sidebar nav button.active {
+    width: auto;
+    min-height: 36px;
+    height: 36px !important;
+    padding: 0 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .workspace > .main {
+    padding: 12px 14px 32px;
+  }
+
+  .workspace-topbar {
+    min-height: 40px;
+    margin-bottom: 8px;
+  }
+}
