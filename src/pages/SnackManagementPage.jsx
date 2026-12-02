@@ -2422,23 +2422,78 @@ function SnackManagementPage({
       : bossWeekStart.slice(0, 7);
   }
 
-  function getBossVegetarianCount(weekStart) {
-    if (!weekStart || vegetarianIds.size === 0) return 0;
+  // 素食學生這一週：每天有沒有吃點心（請假／當天不進班／臨時不吃都算沒吃）
+  function getBossVegetarianLine(weekStart) {
+    if (!weekStart || vegetarianIds.size === 0) return "";
 
-    const ids = new Set();
+    const studentIds = new Set();
+    const absentByDay = [];
+
     for (let index = 0; index < 5; index += 1) {
       const dateString = addDaysString(weekStart, index);
+      const isServiceDay =
+        selectedSemester &&
+        dateString >= selectedSemester.start_date &&
+        dateString <= selectedSemester.end_date &&
+        !closedDateMap.has(dateString);
+
+      let absent = 0;
+
       memberships.forEach((membership) => {
         if (
-          vegetarianIds.has(membership.student_id) &&
-          isMembershipActiveOnDate(membership, dateString)
+          !vegetarianIds.has(membership.student_id) ||
+          !isMembershipActiveOnDate(membership, dateString)
         ) {
-          ids.add(membership.student_id);
+          return;
         }
+
+        studentIds.add(membership.student_id);
+        if (!isServiceDay) return;
+
+        const decision = getStudentPickupDecision({
+          studentId: membership.student_id,
+          dateKey: dateString,
+          weeklyRules: studentWeeklyRules,
+          dateExceptions: studentDateExceptions,
+        });
+
+        const skipped =
+          decision.status === "ABSENT" ||
+          getDailyStudentExceptionIds(
+            membership.class_id,
+            dateString
+          ).has(membership.student_id);
+
+        if (skipped) absent += 1;
       });
+
+      absentByDay.push({ index, absent, isServiceDay });
     }
-    return ids.size;
+
+    const total = studentIds.size;
+    if (total === 0) return "";
+
+    const serviceDays = absentByDay.filter((day) => day.isServiceDay);
+    if (
+      serviceDays.length > 0 &&
+      serviceDays.every((day) => day.absent >= total)
+    ) {
+      return "";
+    }
+
+    const notes = serviceDays
+      .filter((day) => day.absent > 0)
+      .map((day) =>
+        total === 1
+          ? BOSS_WEEKDAY_LABELS[day.index]
+          : `${BOSS_WEEKDAY_LABELS[day.index]} ${day.absent} 位`
+      );
+
+    return `*提醒您，四維校區有 ${total} 位素食學生${
+      notes.length ? `（${notes.join("、")}請假）` : ""
+    }`;
   }
+
 
   function buildBossMessage({ withLink = true } = {}) {
     const days = getBossWeekDays(bossWeekStart);
@@ -2450,10 +2505,10 @@ function SnackManagementPage({
       ...days.map((day) => `${day.label}（${day.md}）：${day.text}`),
     ];
 
-    const vegetarianCount = getBossVegetarianCount(bossWeekStart);
+    const vegetarianLine = getBossVegetarianLine(bossWeekStart);
     const extraLines = [];
-    if (vegetarianCount > 0) {
-      extraLines.push(`*提醒您，四維校區有 ${vegetarianCount} 位素食學生`);
+    if (vegetarianLine) {
+      extraLines.push(vegetarianLine);
     }
     if (bossNote.trim()) {
       extraLines.push(bossNote.trim());
