@@ -1,3 +1,4 @@
+import { authHeaders } from "../lib/apiAuth";
 import { supabase } from "../lib/supabase";
 import { createLeaveRecord } from "./leaveService";
 
@@ -1180,7 +1181,7 @@ async function callLeaveApi(path, body) {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(body || {}),
     });
     const data = await response.json().catch(() => ({}));

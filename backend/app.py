@@ -36,6 +36,7 @@ from services.leave_workflow_service import (
 
 from services import evaluation_service
 from services import snack_notify_service
+from services.auth_service import require_login
 
 
 app = Flask(__name__)
@@ -73,9 +74,25 @@ def verify_signature(body, signature):
     "/api/teacher-assignments/<member_id>/complete",
     methods=["POST"],
 )
+@require_login()
 def complete_teacher_assignment_from_web(
     member_id,
 ):
+    # 老師只能回報自己的任務；主管不限
+    user = request.workspace_user
+    if user.get("role") != "admin":
+        from services.teacher_service import supabase as _supabase
+
+        rows = (
+            _supabase.table("teacher_assignment_members")
+            .select("teacher_id")
+            .eq("id", member_id)
+            .limit(1)
+            .execute()
+        ).data or []
+        if not rows or str(rows[0].get("teacher_id")) != str(user.get("id")):
+            return {"success": False, "message": "只能回報自己的任務"}, 403
+
     result = (
         complete_teacher_assignment_by_member_id(
             member_id
@@ -149,6 +166,7 @@ def complete_teacher_assignment_from_web(
     "/api/evaluation/events/<event_id>/notify",
     methods=["POST"],
 )
+@require_login(admin=True)
 def evaluation_notify_event(event_id):
     try:
         result = evaluation_service.notify_event(event_id)
@@ -163,6 +181,7 @@ def evaluation_notify_event(event_id):
     "/api/evaluation/events/<event_id>/notify-decision",
     methods=["POST"],
 )
+@require_login(admin=True)
 def evaluation_notify_decision(event_id):
     try:
         result = evaluation_service.notify_decision(event_id)
@@ -177,6 +196,7 @@ def evaluation_notify_decision(event_id):
     "/api/evaluation/sync",
     methods=["POST"],
 )
+@require_login(admin=True)
 def evaluation_sync():
     try:
         result = evaluation_service.sync_evaluation()
@@ -280,6 +300,7 @@ def snack_boss_line():
     "/api/leave-requests/<request_id>/notify-submitted",
     methods=["POST"],
 )
+@require_login()
 def leave_request_notify_submitted(request_id):
     try:
         result = notify_admin_submitted(
@@ -297,6 +318,7 @@ def leave_request_notify_submitted(request_id):
     "/api/leave-requests/<request_id>/notify-substitutes",
     methods=["POST"],
 )
+@require_login()
 def leave_request_notify_substitutes(request_id):
     payload = request.get_json(silent=True) or {}
 
@@ -317,6 +339,7 @@ def leave_request_notify_substitutes(request_id):
     "/api/leave-requests/<request_id>/notify-removed",
     methods=["POST"],
 )
+@require_login()
 def leave_request_notify_removed(request_id):
     payload = request.get_json(silent=True) or {}
 
@@ -346,6 +369,7 @@ def leave_request_notify_removed(request_id):
     "/api/announcements/<announcement_id>/send",
     methods=["POST"],
 )
+@require_login(admin=True)
 def send_announcement_to_line(
     announcement_id,
 ):
@@ -531,6 +555,7 @@ def send_announcement_to_line(
     "/api/announcements/<announcement_id>/remind",
     methods=["POST"],
 )
+@require_login(admin=True)
 def remind_unconfirmed_announcement_recipients(
     announcement_id,
 ):
@@ -682,6 +707,7 @@ def remind_unconfirmed_announcement_recipients(
     "/api/announcements/<announcement_id>",
     methods=["DELETE"],
 )
+@require_login(admin=True)
 def delete_announcement(
     announcement_id,
 ):

@@ -1,3 +1,4 @@
+import { authHeaders } from "../lib/apiAuth";
 import { supabase } from "../lib/supabase";
 
 // =========================================================
@@ -48,7 +49,7 @@ async function callApi(path) {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders({ "Content-Type": "application/json" }),
       body: "{}",
     });
     const data = await response.json().catch(() => ({}));

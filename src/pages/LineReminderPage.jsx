@@ -1,3 +1,4 @@
+import { authHeaders } from "../lib/apiAuth";
 import {
   useEffect,
   useMemo,
@@ -465,10 +466,10 @@ function LineReminderPage() {
           `${API_BASE_URL}/api/announcements/${announcementId}/send`,
           {
             method: "POST",
-            headers: {
+            headers: await authHeaders({
               "Content-Type":
                 "application/json",
-            },
+            }),
           }
         );
 
@@ -547,10 +548,10 @@ function LineReminderPage() {
           `${API_BASE_URL}/api/announcements/${announcement.id}/remind`,
           {
             method: "POST",
-            headers: {
+            headers: await authHeaders({
               "Content-Type":
                 "application/json",
-            },
+            }),
           }
         );
 
@@ -631,6 +632,7 @@ function LineReminderPage() {
           `${API_BASE_URL}/api/announcements/${announcement.id}`,
           {
             method: "DELETE",
+            headers: await authHeaders(),
           }
         );
 

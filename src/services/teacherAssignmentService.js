@@ -1,3 +1,4 @@
+import { authHeaders } from "../lib/apiAuth";
 import { supabase } from "../lib/supabase";
 
 const ASSIGNMENT_TABLE = "teacher_assignments";
@@ -325,9 +326,9 @@ export async function markTeacherAssignmentCompleted(memberId) {
     `${apiBaseUrl}/api/teacher-assignments/${memberId}/complete`,
     {
       method: "POST",
-      headers: {
+      headers: await authHeaders({
         "Content-Type": "application/json",
-      },
+      }),
     }
   );
 
