@@ -43,99 +43,141 @@ import {
 import "./App.css";
 
 
+// 左側選單分組（順序即顯示順序）
+const PAGE_GROUPS = [
+  "日常",
+  "學生與班級",
+  "課程與活動",
+  "老師",
+  "設定",
+];
+
 const PAGE_OPTIONS = [
+  // ── 日常 ──
   {
     label: "首頁",
     key: "dashboard",
+    group: "日常",
   },
   {
     label: "任務中心",
     key: "personal_tasks",
     adminOnly: true,
+    group: "日常",
   },
+  {
+    label: "行事曆",
+    key: "calendar",
+    group: "日常",
+  },
+
+  // ── 學生與班級 ──
   {
     label: "學生資料",
     key: "students",
+    group: "學生與班級",
   },
+  {
+    label: "班級管理",
+    key: "classes",
+    editOnly: true,
+    group: "學生與班級",
+  },
+  {
+    label: "接送管理",
+    key: "pickup",
+    group: "學生與班級",
+  },
+  {
+    label: "點心管理",
+    key: "snack_management",
+    adminOnly: true,
+    group: "學生與班級",
+  },
+  {
+    label: "月點心表",
+    key: "snack_monthly",
+    teacherOnly: true,
+    group: "學生與班級",
+  },
+  {
+    label: "點心選擇",
+    key: "snack_preferences",
+    teacherOnly: true,
+    group: "學生與班級",
+  },
+  {
+    // 暫時用不到：從選單隱藏，程式與資料保留
+    label: "學生成績",
+    key: "student_scores",
+    hidden: true,
+    group: "學生與班級",
+  },
+
+  // ── 課程與活動 ──
+  {
+    label: "課程管理",
+    key: "courses",
+    editOnly: true,
+    group: "課程與活動",
+  },
+  {
+    label: "營隊管理",
+    key: "camps",
+    group: "課程與活動",
+  },
+
+  // ── 老師 ──
   {
     label: "老師管理",
     key: "teachers",
     adminOnly: true,
+    group: "老師",
+  },
+  {
+    label: "老師任務",
+    key: "teacher_assignments",
+    group: "老師",
   },
   {
     // 主管看完整功能；老師要在「老師管理 → 權限」開放，進來只看得到請假流程
     label: "休假管理",
     key: "leave_management",
     editOnly: true,
-  },
-  {
-    label: "檢視帳號管理",
-    key: "viewer_management",
-    adminOnly: true,
-  },
-  {
-    label: "老師任務",
-    key: "teacher_assignments",
-  },
-  {
-    label: "班級管理",
-    key: "classes",
-    editOnly: true,
-  },
-  {
-    label: "課程管理",
-    key: "courses",
-    editOnly: true,
-  },
-  {
-    label: "營隊管理",
-    key: "camps",
-  },
-  {
-    label: "行事曆",
-    key: "calendar",
-  },
-  {
-    label: "接送管理",
-    key: "pickup",
-  },
-  {
-    label: "點心管理",
-    key: "snack_management",
-    adminOnly: true,
-  },
-  {
-    label: "月點心表",
-    key: "snack_monthly",
-    teacherOnly: true,
-  },
-  {
-    label: "點心選擇",
-    key: "snack_preferences",
-    teacherOnly: true,
-  },
-  {
-    label: "學生成績",
-    key: "student_scores",
+    group: "老師",
   },
   {
     label: "清潔分配",
     key: "cleaning",
-  },
-  {
-    label: "LINE 提醒",
-    key: "line_reminders",
-    adminOnly: true,
+    group: "老師",
   },
   {
     label: "教師考核",
     key: "teacher_evaluation",
     adminOnly: true,
+    group: "老師",
+  },
+
+  // ── 設定 ──
+  {
+    label: "LINE 提醒",
+    key: "line_reminders",
+    adminOnly: true,
+    group: "設定",
   },
   {
+    label: "檢視帳號管理",
+    key: "viewer_management",
+    adminOnly: true,
+    group: "設定",
+  },
+  {
+    // 暫時用不到：從選單隱藏，程式與資料保留
     label: "營運財務",
     key: "finance",
     adminOnly: true,
+    hidden: true,
+    group: "設定",
   },
 ];
 
@@ -318,6 +360,7 @@ function Workspace() {
   const pages =
     useMemo(() => {
       return PAGE_OPTIONS
+        .filter((page) => !page.hidden)
         .filter((page) => {
           if (
             currentTeacher?.role ===
@@ -363,6 +406,22 @@ function Workspace() {
             page.label
         );
     }, [currentTeacher]);
+
+
+  // 依分組整理選單；沒有任何可看項目的組會整組隱藏
+  const pageGroups =
+    useMemo(
+      () =>
+        PAGE_GROUPS.map((group) => ({
+          title: group,
+          pages: PAGE_OPTIONS.filter(
+            (page) =>
+              page.group === group &&
+              pages.includes(page.label)
+          ).map((page) => page.label),
+        })).filter((group) => group.pages.length > 0),
+      [pages]
+    );
 
 
   useEffect(() => {
@@ -1302,6 +1361,7 @@ function Workspace() {
     <div className="workspace">
       <Sidebar
         pages={pages}
+        groups={pageGroups}
         activePage={
           activePage
         }

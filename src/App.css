@@ -4648,6 +4648,33 @@ body {
 
 
 /* =========================
+   左側選單分組
+========================= */
+.sidebar nav {
+  gap: 18px;
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-group__title {
+  padding: 0 16px 4px;
+  color: #a39d93;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.sidebar .sidebar-group button,
+.sidebar .sidebar-group button.active {
+  min-height: 42px;
+  height: 42px !important;
+  padding: 0 16px;
+}
+
+/* =========================
    手機版：左側選單改成上方橫向選單
 ========================= */
 @media (max-width: 760px) {
@@ -4699,8 +4726,19 @@ body {
     display: none;
   }
 
+  .workspace > .sidebar .sidebar-group {
+    display: contents;
+  }
+
+  .workspace > .sidebar .sidebar-group__title {
+    display: none;
+  }
+
   .workspace > .sidebar nav button,
-  .workspace > .sidebar nav button.active {
+  .workspace > .sidebar nav button.active,
+  .workspace > .sidebar .sidebar-group button,
+  .workspace > .sidebar .sidebar-group button.active {
+    flex: 0 0 auto;
     width: auto;
     min-height: 36px;
     height: 36px !important;
