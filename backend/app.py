@@ -217,6 +217,37 @@ def snack_weekly_summary():
 
 
 @app.route(
+    "/api/snack/vegetarian",
+    methods=["POST"],
+)
+def snack_vegetarian():
+    admin = snack_notify_service.verify_admin(
+        request.headers.get("Authorization", "")
+    )
+    if not admin:
+        return {"success": False, "message": "只有管理員可以操作"}, 403
+
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        if payload.get("action") == "set":
+            result = snack_notify_service.set_vegetarian_student(
+                payload.get("semester_id"),
+                payload.get("student_id"),
+                payload.get("is_vegetarian"),
+            )
+        else:
+            result = snack_notify_service.list_vegetarian_students(
+                payload.get("semester_id")
+            )
+    except Exception as error:
+        print("素食設定失敗：", error)
+        return {"success": False, "message": str(error)}, 500
+
+    return result, (200 if result.get("success") else 400)
+
+
+@app.route(
     "/api/snack/boss-line",
     methods=["POST"],
 )

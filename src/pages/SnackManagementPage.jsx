@@ -64,7 +64,7 @@ async function callSnackApi(path, body) {
   return data;
 }
 
-const BOSS_NOTE_DEFAULT = "*提醒您，四維校區有一位素食學生";
+const BOSS_NOTE_DEFAULT = "";
 const BOSS_WEEKDAY_LABELS = ["週一", "週二", "週三", "週四", "週五"];
 
 function getMondayString(date) {
@@ -265,6 +265,9 @@ function SnackManagementPage({
   const [bossModalOpen, setBossModalOpen] = useState(false);
   const [bossWeekStart, setBossWeekStart] = useState("");
   const [bossCopied, setBossCopied] = useState(false);
+  const [vegetarianIds, setVegetarianIds] = useState(() => new Set());
+  const [vegetarianReady, setVegetarianReady] = useState(false);
+  const [savingVegetarianId, setSavingVegetarianId] = useState("");
   const [isNarrow, setIsNarrow] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth < 760 : false
   );
@@ -283,7 +286,7 @@ function SnackManagementPage({
   const [bossCode, setBossCode] = useState(null);
   const [bossNote, setBossNote] = useState(() => {
     try {
-      const saved = window.localStorage.getItem("snackBossNote");
+      const saved = window.localStorage.getItem("snackBossNoteExtra");
       return saved ?? BOSS_NOTE_DEFAULT;
     } catch {
       return BOSS_NOTE_DEFAULT;
@@ -293,6 +296,59 @@ function SnackManagementPage({
   useEffect(() => {
     loadSemesters();
   }, []);
+
+  const canManageVegetarian = !readOnly && !teacherMode;
+
+  useEffect(() => {
+    if (!canManageVegetarian || !selectedSemesterId) return;
+
+    let cancelled = false;
+    setVegetarianReady(false);
+
+    callSnackApi("/api/snack/vegetarian", {
+      action: "list",
+      semester_id: selectedSemesterId,
+    })
+      .then((result) => {
+        if (cancelled) return;
+        if (result.success) {
+          setVegetarianIds(new Set(result.student_ids || []));
+          setVegetarianReady(true);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [canManageVegetarian, selectedSemesterId]);
+
+  async function toggleVegetarian(studentId) {
+    if (!selectedSemesterId || savingVegetarianId) return;
+
+    const next = !vegetarianIds.has(studentId);
+    setSavingVegetarianId(studentId);
+
+    try {
+      const result = await callSnackApi("/api/snack/vegetarian", {
+        action: "set",
+        semester_id: selectedSemesterId,
+        student_id: studentId,
+        is_vegetarian: next,
+      });
+
+      if (result.success) {
+        setVegetarianIds(new Set(result.student_ids || []));
+        setVegetarianReady(true);
+      } else {
+        setErrorMessage(result.message || "素食設定失敗");
+      }
+    } catch (error) {
+      setErrorMessage(`素食設定失敗：${error.message}`);
+    } finally {
+      setSavingVegetarianId("");
+    }
+  }
 
   useEffect(() => {
     if (teacherMode === "PREFERENCES") {
@@ -2366,6 +2422,24 @@ function SnackManagementPage({
       : bossWeekStart.slice(0, 7);
   }
 
+  function getBossVegetarianCount(weekStart) {
+    if (!weekStart || vegetarianIds.size === 0) return 0;
+
+    const ids = new Set();
+    for (let index = 0; index < 5; index += 1) {
+      const dateString = addDaysString(weekStart, index);
+      memberships.forEach((membership) => {
+        if (
+          vegetarianIds.has(membership.student_id) &&
+          isMembershipActiveOnDate(membership, dateString)
+        ) {
+          ids.add(membership.student_id);
+        }
+      });
+    }
+    return ids.size;
+  }
+
   function buildBossMessage({ withLink = true } = {}) {
     const days = getBossWeekDays(bossWeekStart);
     if (days.length === 0) return "";
@@ -2376,8 +2450,16 @@ function SnackManagementPage({
       ...days.map((day) => `${day.label}（${day.md}）：${day.text}`),
     ];
 
+    const vegetarianCount = getBossVegetarianCount(bossWeekStart);
+    const extraLines = [];
+    if (vegetarianCount > 0) {
+      extraLines.push(`*提醒您，四維校區有 ${vegetarianCount} 位素食學生`);
+    }
     if (bossNote.trim()) {
-      lines.push("", bossNote.trim());
+      extraLines.push(bossNote.trim());
+    }
+    if (extraLines.length) {
+      lines.push("", ...extraLines);
     }
 
     if (withLink) {
@@ -2770,14 +2852,14 @@ function SnackManagementPage({
               color: "#5b665f",
             }}
           >
-            提醒文字（會記住，留空就不顯示）
+            另外補充（選填，會記住；素食人數會自動帶入）
             <input
               value={bossNote}
               onChange={(event) => {
                 setBossNote(event.target.value);
                 setBossCopied(false);
                 try {
-                  window.localStorage.setItem("snackBossNote", event.target.value);
+                  window.localStorage.setItem("snackBossNoteExtra", event.target.value);
                 } catch {
                   // 無法儲存就算了
                 }
@@ -6857,6 +6939,48 @@ function SnackManagementPage({
                             }}
                           >
                             {student.name}
+                            {canManageVegetarian ? (
+                              <button
+                                type="button"
+                                title="標記為素食學生（會自動帶入傳給總校主管的提醒）"
+                                onClick={() =>
+                                  toggleVegetarian(
+                                    student.student_id
+                                  )
+                                }
+                                disabled={
+                                  !vegetarianReady ||
+                                  savingVegetarianId ===
+                                    student.student_id
+                                }
+                                style={{
+                                  marginLeft: "8px",
+                                  padding: "1px 8px",
+                                  border: vegetarianIds.has(
+                                    student.student_id
+                                  )
+                                    ? "1px solid #4d9a63"
+                                    : "1px dashed #c9d0c9",
+                                  borderRadius: "999px",
+                                  background: vegetarianIds.has(
+                                    student.student_id
+                                  )
+                                    ? "#e6f4ea"
+                                    : "transparent",
+                                  color: vegetarianIds.has(
+                                    student.student_id
+                                  )
+                                    ? "#2f7a46"
+                                    : "#a7aea8",
+                                  font: "inherit",
+                                  fontSize: "11px",
+                                  fontWeight: 700,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                素
+                              </button>
+                            ) : null}
                           </th>
 
                           {activeItems.map(
@@ -8606,8 +8730,9 @@ function SnackManagementPage({
       <nav
         style={{
           display: "flex",
-          gap: "8px",
-          flexWrap: "wrap",
+          gap: isNarrow ? "4px" : "8px",
+          flexWrap: isNarrow ? "nowrap" : "wrap",
+          overflowX: isNarrow ? "auto" : undefined,
           padding: "6px",
           borderRadius: "14px",
           background: "#eef0eb",
@@ -8622,8 +8747,10 @@ function SnackManagementPage({
               type="button"
               onClick={() => setActiveTab(tab.key)}
               style={{
-                flex: "1 1 180px",
-                minHeight: "44px",
+                flex: isNarrow ? "0 0 auto" : "1 1 180px",
+                padding: isNarrow ? "0 14px" : undefined,
+                whiteSpace: "nowrap",
+                minHeight: isNarrow ? "38px" : "44px",
                 border: "none",
                 borderRadius: "10px",
                 background: active

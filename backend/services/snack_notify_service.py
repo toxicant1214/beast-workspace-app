@@ -194,3 +194,43 @@ def send_weekly_summary(text, month=None):
         "boss_bound": bool(boss_line_user_id),
         "message": "" if sent else "LINE 傳送失敗",
     }
+
+
+# =========================================================
+# 素食學生（snack_student_settings.is_vegetarian）
+# 資料表只開放後端讀寫，所以由這裡代管理員處理。
+# =========================================================
+
+def list_vegetarian_students(semester_id):
+    if not semester_id:
+        return {"success": False, "message": "缺少學期"}
+
+    rows = (
+        supabase.table("snack_student_settings")
+        .select("student_id")
+        .eq("semester_id", semester_id)
+        .eq("is_vegetarian", True)
+        .execute()
+    ).data or []
+
+    return {
+        "success": True,
+        "student_ids": [row["student_id"] for row in rows],
+    }
+
+
+def set_vegetarian_student(semester_id, student_id, is_vegetarian):
+    if not semester_id or not student_id:
+        return {"success": False, "message": "缺少學期或學生"}
+
+    supabase.table("snack_student_settings").upsert(
+        {
+            "semester_id": semester_id,
+            "student_id": student_id,
+            "is_vegetarian": bool(is_vegetarian),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        },
+        on_conflict="semester_id,student_id",
+    ).execute()
+
+    return list_vegetarian_students(semester_id)
