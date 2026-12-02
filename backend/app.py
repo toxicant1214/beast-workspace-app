@@ -188,7 +188,7 @@ def evaluation_sync():
 
 
 # =========================================================
-# 點心｜每週每日總計：按按鈕才推播給自己與老闆（限管理員）
+# 點心｜每週每日總計：按按鈕才推播給自己與總校主管（限管理員）
 # =========================================================
 
 @app.route(
@@ -236,7 +236,7 @@ def snack_boss_line():
             return snack_notify_service.unbind_boss(), 200
         return snack_notify_service.boss_status(), 200
     except Exception as error:
-        print("老闆 LINE 設定失敗：", error)
+        print("總校主管 LINE 設定失敗：", error)
         return {"success": False, "message": str(error)}, 500
 
 

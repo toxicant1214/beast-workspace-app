@@ -261,7 +261,7 @@ function SnackManagementPage({
   const [monthlyLoading, setMonthlyLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // 「傳給老闆」每週點心總計
+  // 「傳給總校主管」每週點心總計
   const [bossModalOpen, setBossModalOpen] = useState(false);
   const [bossWeekStart, setBossWeekStart] = useState("");
   const [bossCopied, setBossCopied] = useState(false);
@@ -2443,15 +2443,15 @@ function SnackManagementPage({
       }
 
       const names = (result.sent || []).map((name) =>
-        name === "boss" ? "老闆" : "你"
+        name === "boss" ? "總校主管" : "你"
       );
       let message = `✅ 已傳給${names.join("、")}`;
       if (!result.boss_bound) {
-        message += "（老闆還沒綁定 LINE，這次只傳給你）";
+        message += "（總校主管還沒綁定 LINE，這次只傳給你）";
       }
       if ((result.failed || []).length) {
         message += `；${result.failed
-          .map((name) => (name === "boss" ? "老闆" : "你"))
+          .map((name) => (name === "boss" ? "總校主管" : "你"))
           .join("、")}傳送失敗`;
       }
       setBossResult(message);
@@ -2512,7 +2512,7 @@ function SnackManagementPage({
           }}
         >
           <strong style={{ color: "#34423a", fontSize: "16px" }}>
-            傳給老闆：每日點心總計
+            傳給總校主管：每日點心總計
           </strong>
 
           <label
@@ -2591,14 +2591,14 @@ function SnackManagementPage({
           >
             <span>
               會傳給：你
-              {bossLine?.boss_bound ? "、老闆" : ""}
-              {bossLine && !bossLine.boss_bound ? "（老闆還沒綁定 LINE）" : ""}
+              {bossLine?.boss_bound ? "、總校主管" : ""}
+              {bossLine && !bossLine.boss_bound ? "（總校主管還沒綁定 LINE）" : ""}
             </span>
 
             {bossLine && !bossLine.boss_bound ? (
               bossCode ? (
                 <span>
-                  請老闆加入系統的 LINE 機器人（老師綁定的那個），傳送
+                  請總校主管加入系統的 LINE 機器人（老師綁定的那個），傳送
                   <strong style={{ margin: "0 4px", letterSpacing: "1px" }}>
                     綁定 {bossCode.binding_code}
                   </strong>
@@ -2621,7 +2621,7 @@ function SnackManagementPage({
                     cursor: "pointer",
                   }}
                 >
-                  產生老闆綁定碼
+                  產生總校主管綁定碼
                 </button>
               )
             ) : null}
@@ -7732,7 +7732,7 @@ function SnackManagementPage({
                   cursor: "pointer",
                 }}
               >
-                傳給老闆
+                傳給總校主管
               </button>
             ) : null}
 

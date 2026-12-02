@@ -157,7 +157,7 @@ def handle_text_message(text, reply_token, line_user_id):
             binding_code
         )
 
-        # 不是老師綁定碼：看看是不是老闆的綁定碼
+        # 不是老師綁定碼：看看是不是總校主管的綁定碼
         if not binding:
             recipient_binding = (
                 snack_notify_service
