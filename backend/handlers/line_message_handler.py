@@ -35,6 +35,7 @@ from services.workflow_service import (
 )
 from services import evaluation_service
 from services import snack_notify_service
+from services import snack_order_service
 
 ADMIN_LINE_USER_ID = os.getenv("ADMIN_LINE_USER_ID")
 
@@ -59,6 +60,16 @@ def handle_text_message(text, reply_token, line_user_id):
 
     if dispute_reply:
         reply_message(reply_token, dispute_reply)
+        return
+
+    # -------------------------------------------------
+    # 點心口味數量（主管、總校主管）
+    # -------------------------------------------------
+    if (
+        text in snack_order_service.TRIGGER_WORDS
+        and snack_order_service.can_use(line_user_id)
+    ):
+        snack_order_service.reply_date_picker(reply_token)
         return
 
     # -------------------------------------------------

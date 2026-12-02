@@ -40,6 +40,7 @@ from services.workflow_service import (
     update_workflow,
 )
 from services import evaluation_service
+from services import snack_order_service
 
 
 
@@ -60,6 +61,31 @@ def handle_postback(event):
     reminder_option = values.get("reminder", [""])[0]
     task_type = values.get("task_type", [""])[0]
     event_id = values.get("event_id", [""])[0]
+
+    # 點心口味數量：選日期 → 選品項 → 回覆份數（主管、總校主管）
+    if action in ("snack_date", "snack_item"):
+        if not snack_order_service.can_use(line_user_id):
+            if reply_token:
+                reply_message(reply_token, "這個功能只開放主管使用。")
+            return
+
+        snack_date = (
+            values.get("date", [""])[0]
+            or event.get("postback", {}).get("params", {}).get("date", "")
+        )
+
+        if action == "snack_date" and snack_date:
+            snack_order_service.reply_item_choices(reply_token, snack_date)
+            return
+
+        item_id = values.get("item", [""])[0]
+        if action == "snack_item" and snack_date and item_id:
+            snack_order_service.reply_item_counts(reply_token, snack_date, item_id)
+            return
+
+        if reply_token:
+            reply_message(reply_token, "請重新傳「點心」選日期。")
+        return
 
     # 教師考核：老師確認／提出異議
     if action == "evaluation_confirm" and event_id:
