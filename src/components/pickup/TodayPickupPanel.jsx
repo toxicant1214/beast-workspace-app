@@ -114,8 +114,32 @@ function getTodayDateKey() {
     .slice(0, 10);
 }
 
+// 接車名單裡的老師名字是全名後兩個字（例：陳芝尹 → 芝尹）
+function getShortName(name) {
+  const trimmed = String(name || "").trim();
+  return trimmed.length > 2 ? trimmed.slice(-2) : trimmed;
+}
+
+function staffIncludes(teacherNames, shortName) {
+  return (teacherNames || []).some((name) =>
+    String(name)
+      .split(/[\/、,，\s]+/)
+      .map((part) => part.trim())
+      .includes(shortName)
+  );
+}
+
+function getNowTime() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes()
+  ).padStart(2, "0")}`;
+}
+
 function TodayPickupPanel({
   selectedDate,
+  mobile = false,
+  currentTeacher = null,
 }) {
   const [students, setStudents] = useState([]);
   const [rules, setRules] = useState([]);
@@ -125,6 +149,26 @@ function TodayPickupPanel({
   const [studentWeeklyRules, setStudentWeeklyRules] = useState([]);
   const [studentDateExceptions, setStudentDateExceptions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // 手機版：依老師篩選
+  const [myTeachers, setMyTeachers] = useState([]);
+  const [staffFilter, setStaffFilter] = useState(() =>
+    currentTeacher?.role === "teacher"
+      ? getShortName(currentTeacher.chinese_name)
+      : "ALL"
+  );
+  const [openGroupKey, setOpenGroupKey] = useState("");
+
+  useEffect(() => {
+    if (!mobile) return;
+    supabase
+      .from("teachers")
+      .select("id, chinese_name")
+      .eq("status", "active")
+      .neq("role", "admin")
+      .order("chinese_name", { ascending: true })
+      .then(({ data }) => setMyTeachers(data || []));
+  }, [mobile]);
   const [errorMessage, setErrorMessage] = useState("");
 
   const effectiveSelectedDate =
@@ -434,6 +478,255 @@ function TodayPickupPanel({
       ),
     [pickupGroups]
   );
+
+  if (mobile && !isLoading) {
+    return renderMobile();
+  }
+
+  function renderMobile() {
+    const isToday = effectiveSelectedDate === getTodayDateKey();
+    const nowTime = getNowTime();
+
+    const groups =
+      staffFilter === "ALL"
+        ? pickupGroups
+        : pickupGroups.filter((group) =>
+            staffIncludes(group.teacherNames, staffFilter)
+          );
+
+    const nextKey = isToday
+      ? groups.find((group) => group.pickupTime >= nowTime)?.key || ""
+      : "";
+
+    const schoolClosures = closures.filter(
+      (closure) =>
+        closure.closure_date === effectiveSelectedDate &&
+        closure.closure_scope === "SCHOOL"
+    );
+
+    const totalStudents = groups.reduce(
+      (sum, group) => sum + group.students.length,
+      0
+    );
+
+    function studentTag(student) {
+      if (student.pickupPeriodOverride === "NOON") return "改中午";
+      if (student.pickupPeriodOverride === "AFTERNOON") return "改下午";
+      if (student.pickupDecisionSource === "DATE_EXCEPTION") return "今日特殊";
+      return "";
+    }
+
+    return (
+      <section style={{ display: "grid", gap: "12px" }}>
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            fontSize: "14px",
+            color: "#5b665f",
+          }}
+        >
+          接車老師
+          <select
+            value={staffFilter}
+            onChange={(event) => {
+              setStaffFilter(event.target.value);
+              setOpenGroupKey("");
+            }}
+            style={{
+              flex: 1,
+              height: "42px",
+              padding: "0 12px",
+              border: "1px solid #d9ded8",
+              borderRadius: "12px",
+              background: "#fff",
+              font: "inherit",
+              fontSize: "16px",
+            }}
+          >
+            <option value="ALL">全部</option>
+            {myTeachers.map((teacher) => (
+              <option key={teacher.id} value={getShortName(teacher.chinese_name)}>
+                {teacher.chinese_name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {errorMessage ? (
+          <div className="pickupStaffError">{errorMessage}</div>
+        ) : null}
+
+        {sharedDayOff || allClosure ? (
+          <div
+            style={{
+              padding: "14px 16px",
+              borderRadius: "14px",
+              background: "#fbeceb",
+              color: "#b2453f",
+              fontWeight: 700,
+            }}
+          >
+            今天全體停接：
+            {sharedDayOff?.title || allClosure?.reason || "沒有接車安排"}
+          </div>
+        ) : null}
+
+        {schoolClosures.map((closure) => (
+          <div
+            key={closure.id || closure.school}
+            style={{
+              padding: "10px 14px",
+              borderRadius: "12px",
+              background: "#fbeceb",
+              color: "#b2453f",
+              fontSize: "14px",
+              fontWeight: 700,
+            }}
+          >
+            {closure.school}停接{closure.reason ? `：${closure.reason}` : ""}
+          </div>
+        ))}
+
+        {!sharedDayOff && !allClosure && !selectedConfig ? (
+          <div style={{ padding: "28px 0", textAlign: "center", color: "#879088" }}>
+            週末沒有接車
+          </div>
+        ) : null}
+
+        {!sharedDayOff && !allClosure && selectedConfig ? (
+          groups.length === 0 ? (
+            <div
+              style={{
+                padding: "28px 16px",
+                textAlign: "center",
+                color: "#879088",
+                border: "1px dashed #d6ddd6",
+                borderRadius: "14px",
+              }}
+            >
+              {staffFilter === "ALL" ? "今天沒有接車資料" : "這位老師今天沒有接車"}
+            </div>
+          ) : (
+            <>
+              <div style={{ fontSize: "13px", color: "#6d7770" }}>
+                共 {groups.length} 趟、{totalStudents} 位學生
+              </div>
+
+              {groups.map((group) => {
+                const isOpen = openGroupKey === group.key;
+                const isNext = group.key === nextKey;
+                const isPast = isToday && group.pickupTime < nowTime && !isNext;
+
+                return (
+                  <article
+                    key={group.key}
+                    style={{
+                      border: `1px solid ${isNext ? "#4d9a63" : "#e1e5df"}`,
+                      borderRadius: "14px",
+                      background: "#fff",
+                      opacity: isPast ? 0.55 : 1,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroupKey(isOpen ? "" : group.key)}
+                      style={{
+                        width: "100%",
+                        display: "grid",
+                        gridTemplateColumns: "64px 1fr auto",
+                        alignItems: "center",
+                        gap: "10px",
+                        padding: "12px 14px",
+                        border: "none",
+                        background: isNext ? "#eef8f1" : "transparent",
+                        font: "inherit",
+                        textAlign: "left",
+                        cursor: "pointer",
+                        color: "#34423a",
+                      }}
+                    >
+                      <span style={{ fontSize: "20px", fontWeight: 800 }}>
+                        {group.pickupTime}
+                      </span>
+                      <span style={{ minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: "16px", fontWeight: 700 }}>
+                          {group.school}
+                          {isNext ? (
+                            <span
+                              style={{
+                                marginLeft: "6px",
+                                padding: "1px 8px",
+                                borderRadius: "999px",
+                                background: "#4d9a63",
+                                color: "#fff",
+                                fontSize: "11px",
+                                verticalAlign: "middle",
+                              }}
+                            >
+                              下一趟
+                            </span>
+                          ) : null}
+                        </span>
+                        <span style={{ display: "block", fontSize: "13px", color: "#6d7770" }}>
+                          {group.teacherNames.length
+                            ? group.teacherNames.join("、")
+                            : "未指派老師"}
+                        </span>
+                      </span>
+                      <span style={{ fontSize: "15px", fontWeight: 700, whiteSpace: "nowrap" }}>
+                        {group.students.length} 人
+                        <span style={{ marginLeft: "4px", fontSize: "11px", color: "#9aa29c" }}>
+                          {isOpen ? "▲" : "▼"}
+                        </span>
+                      </span>
+                    </button>
+
+                    {isOpen ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "6px",
+                          padding: "10px 14px 14px",
+                          borderTop: "1px solid #eef0ec",
+                        }}
+                      >
+                        {group.students.map((student) => {
+                          const tag = studentTag(student);
+                          return (
+                            <span
+                              key={student.id}
+                              style={{
+                                padding: "5px 10px",
+                                border: `1px solid ${tag ? "#e7b36a" : "#deded8"}`,
+                                borderRadius: "999px",
+                                background: tag ? "#fff5e6" : "#fbfbf8",
+                                fontSize: "14px",
+                              }}
+                            >
+                              {getStudentName(student)}
+                              {tag ? (
+                                <span style={{ marginLeft: "4px", fontSize: "11px", color: "#b57a1f" }}>
+                                  {tag}
+                                </span>
+                              ) : null}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </>
+          )
+        ) : null}
+      </section>
+    );
+  }
 
   if (isLoading) {
     return (

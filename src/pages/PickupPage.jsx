@@ -163,6 +163,18 @@ function PickupPage({
       getLocalDateKey()
   );
 
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 760
+  );
+
+  useEffect(() => {
+    function handleResize() {
+      setIsNarrow(window.innerWidth < 760);
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
 
   const {
     canEdit,
@@ -439,6 +451,79 @@ function PickupPage({
     );
   }
 
+
+  // 手機：只看「今天接誰」，設定頁留給電腦
+  if (isNarrow) {
+    const isToday = selectedDate === getLocalDateKey();
+    const [y, m, d] = selectedDate.split("-").map(Number);
+    const weekdayText = ["日", "一", "二", "三", "四", "五", "六"][
+      new Date(y, m - 1, d, 12).getDay()
+    ];
+    const navStyle = {
+      height: "40px",
+      minWidth: "40px",
+      padding: "0 12px",
+      border: "1px solid #d9ded8",
+      borderRadius: "12px",
+      background: "#fff",
+      color: "#445149",
+      font: "inherit",
+      fontSize: "15px",
+      cursor: "pointer",
+    };
+
+    return (
+      <div className="pickupPage" style={{ display: "grid", gap: "12px" }}>
+        <h1 style={{ margin: "4px 0 0" }}>接送</h1>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+          }}
+        >
+          <button type="button" onClick={goPreviousDay} style={navStyle} aria-label="前一天">
+            ‹
+          </button>
+          <div style={{ textAlign: "center" }}>
+            <strong style={{ display: "block", fontSize: "18px", color: "#34423a" }}>
+              {m}/{d}（{weekdayText}）
+            </strong>
+            {isToday ? (
+              <span style={{ fontSize: "12px", color: "#2f8a4c" }}>今天</span>
+            ) : (
+              <button
+                type="button"
+                onClick={goToday}
+                style={{
+                  border: "none",
+                  background: "none",
+                  color: "#4a78b5",
+                  font: "inherit",
+                  fontSize: "12px",
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                回到今天
+              </button>
+            )}
+          </div>
+          <button type="button" onClick={goNextDay} style={navStyle} aria-label="後一天">
+            ›
+          </button>
+        </div>
+
+        <TodayPickupPanel
+          selectedDate={selectedDate}
+          mobile
+          currentTeacher={currentTeacher}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="pickupPage">
