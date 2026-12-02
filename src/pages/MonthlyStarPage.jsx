@@ -22,7 +22,7 @@ import {
   shrinkImageFile,
 } from "../components/monthlyStar/starRender";
 
-const COMMENT_LIMIT = 90;
+const COMMENT_LIMIT = 120;
 
 function monthLabel(month) {
   const [y, m] = month.split("-").map(Number);
