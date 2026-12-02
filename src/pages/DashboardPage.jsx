@@ -7,6 +7,7 @@ import {
   localDateKey,
 } from "../services/homeService";
 import { loadPickupDay } from "../components/pickup/pickupDay";
+import { loadSnackDayTotal } from "../services/snackDayService";
 import {
   EmptyLine,
   HomeCard,
@@ -24,6 +25,7 @@ function DashboardPage({ currentTeacher, onNavigate }) {
   const [pickup, setPickup] = useState(null);
   const [upcoming, setUpcoming] = useState(null);
   const [stats, setStats] = useState(null);
+  const [snack, setSnack] = useState(null);
 
   const name =
     currentTeacher?.display_name ||
@@ -46,6 +48,10 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       setUpcoming([]);
     });
     getDashboardEnrollmentStats().then(setStats).catch(() => {});
+    loadSnackDayTotal(todayKey).then(setSnack).catch((e) => {
+      console.error("首頁點心：", e);
+      setSnack({ total: null, offReason: "讀取失敗" });
+    });
   }, [todayKey]);
 
   const go = (page) => () => onNavigate?.(page);
@@ -102,6 +108,20 @@ function DashboardPage({ currentTeacher, onNavigate }) {
         </div>
 
         <div className="homeCol">
+          <HomeCard title="今天點心" action="點心管理" onAction={go("點心管理")}>
+            {!snack ? (
+              <EmptyLine>讀取中…</EmptyLine>
+            ) : snack.total === null ? (
+              <EmptyLine>今天沒有點心（{snack.offReason}）</EmptyLine>
+            ) : (
+              <div className="homeMini">
+                <span>
+                  共 <b>{snack.total}</b> 份
+                </span>
+              </div>
+            )}
+          </HomeCard>
+
           <HomeCard title="接下來 7 天" action="行事曆" onAction={go("行事曆")}>
             <UpcomingList items={upcoming} todayKey={todayKey} />
           </HomeCard>
