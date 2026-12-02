@@ -2327,7 +2327,14 @@ function SnackManagementPage({
     });
   }
 
-  function buildBossMessage() {
+  function getBossLinkMonth() {
+    return bossWeekStart.slice(0, 7) === selectedMonth ||
+      getMonthValue(addDaysString(bossWeekStart, 4)) === selectedMonth
+      ? selectedMonth
+      : bossWeekStart.slice(0, 7);
+  }
+
+  function buildBossMessage({ withLink = true } = {}) {
     const days = getBossWeekDays(bossWeekStart);
     if (days.length === 0) return "";
 
@@ -2341,16 +2348,12 @@ function SnackManagementPage({
       lines.push("", bossNote.trim());
     }
 
-    const month = bossWeekStart.slice(0, 7) === selectedMonth
-      ? selectedMonth
-      : getMonthValue(addDaysString(bossWeekStart, 4)) === selectedMonth
-        ? selectedMonth
-        : bossWeekStart.slice(0, 7);
-
-    lines.push(
-      "",
-      `點心頁面：${window.location.origin}/?page=snack&month=${month}`
-    );
+    if (withLink) {
+      lines.push(
+        "",
+        `點心頁面：${window.location.origin}/?page=snack&month=${getBossLinkMonth()}`
+      );
+    }
 
     return lines.join("\n");
   }
@@ -2422,7 +2425,7 @@ function SnackManagementPage({
   }
 
   async function sendBossMessageToLine() {
-    const text = buildBossMessage();
+    const text = buildBossMessage({ withLink: false });
     if (!text) return;
 
     setBossSending(true);
@@ -2431,6 +2434,7 @@ function SnackManagementPage({
     try {
       const result = await callSnackApi("/api/snack/weekly-summary", {
         text,
+        month: getBossLinkMonth(),
       });
 
       if (!result.success) {
@@ -2465,7 +2469,7 @@ function SnackManagementPage({
       ? bossWeekOptions
       : [...bossWeekOptions, bossWeekStart].sort();
 
-    const message = monthlyLoading ? "" : buildBossMessage();
+    const message = monthlyLoading ? "" : buildBossMessage({ withLink: false });
 
     const buttonStyle = {
       height: "38px",
@@ -2639,6 +2643,7 @@ function SnackManagementPage({
             }}
           >
             {monthlyLoading ? "讀取中…" : message}
+            {monthlyLoading ? "" : "\n\n［打開點心表］按鈕"}
           </pre>
 
           <div

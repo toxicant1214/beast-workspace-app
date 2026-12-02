@@ -6,10 +6,11 @@
 """
 
 import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from services.line_service import send_line_message_to_user
+from services.leave_workflow_service import WEB_APP_URL, push_link_card
 from services.teacher_service import supabase
 
 ADMIN_LINE_USER_ID = os.getenv("ADMIN_LINE_USER_ID")
@@ -139,13 +140,23 @@ def complete_recipient_binding(binding, line_user_id):
     return get_boss_recipient()
 
 
-def send_weekly_summary(text):
+def send_weekly_summary(text, month=None):
     text = (text or "").strip()
     if not text:
         return {"success": False, "message": "沒有內容可以傳送"}
 
     if len(text) > MAX_TEXT_LENGTH:
         text = text[:MAX_TEXT_LENGTH]
+
+    lines = text.split("\n")
+    title = lines[0].strip() or "點心每日總計"
+    body_lines = lines[1:]
+    while body_lines and not body_lines[0].strip():
+        body_lines.pop(0)
+
+    url = f"{WEB_APP_URL}/?page=snack"
+    if month and re.fullmatch(r"\d{4}-\d{2}", str(month)):
+        url += f"&month={month}"
 
     boss = get_boss_recipient()
     boss_line_user_id = (boss or {}).get("line_user_id")
@@ -163,7 +174,14 @@ def send_weekly_summary(text):
     failed = []
     for name, line_user_id in targets:
         try:
-            send_line_message_to_user(line_user_id, text)
+            push_link_card(
+                line_user_id,
+                text,
+                title,
+                body_lines,
+                "打開點心表",
+                url,
+            )
             sent.append(name)
         except Exception as error:
             print(f"[SNACK] 推播給 {name} 失敗：", error)

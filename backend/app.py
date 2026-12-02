@@ -206,7 +206,8 @@ def snack_weekly_summary():
 
     try:
         result = snack_notify_service.send_weekly_summary(
-            payload.get("text")
+            payload.get("text"),
+            payload.get("month"),
         )
     except Exception as error:
         print("點心總計傳送失敗：", error)
