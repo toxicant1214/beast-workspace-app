@@ -22,7 +22,7 @@ import {
   shrinkImageFile,
 } from "../components/monthlyStar/starRender";
 
-const COMMENT_LIMIT = 90;
+const COMMENT_LIMIT = 120;
 
 function monthLabel(month) {
   const [y, m] = month.split("-").map(Number);
@@ -413,7 +413,7 @@ function TemplateSettings({ template, background, onSaved }) {
 
       <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026.12" guides />
       <span style={{ fontSize: "12px", color: "#879088" }}>
-        紅色虛線是評語能寫的範圍（實際獎狀不會印出來）。評語會用「最大字級」排，字多到放不下時自動縮小，不會超出虛線。
+        紅色虛線是評語框（實際獎狀不會印出來），把它拉到跟米色框一樣大。評語會在框內留邊、上下置中，自動選放得下的最大字；「最大字級」是字很少時的上限，避免字太大。
       </span>
 
       <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px" }}>

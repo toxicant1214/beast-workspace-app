@@ -6,7 +6,7 @@ export const DEFAULT_LAYOUT = {
   height: 2480,
   photo: { x: 0.0694, y: 0.297, w: 0.172, h: 0.2426, shape: "circle", radius: 0.12 },
   name: { x: 0.666, y: 0.433, size: 0.046, color: "#1f3563", align: "center" },
-  comment: { x: 0.327, y: 0.52, w: 0.59, h: 0.178, size: 0.031, color: "#3a3a3a" },
+  comment: { x: 0.309, y: 0.499, w: 0.628, h: 0.217, size: 0.04, color: "#3a3a3a" },
   date: { x: 0.428, y: 0.777, size: 0.043, color: "#1f3563", align: "center" },
 };
 
@@ -54,6 +54,8 @@ function framePath(ctx, frame, W, H) {
   return { x, y, w, h };
 }
 
+const NO_LINE_START = new Set("，。、！？；：」』）》〉…,.!?;:)".split(""));
+
 function wrapLines(ctx, text, maxWidth) {
   const lines = [];
   String(text || "")
@@ -62,7 +64,8 @@ function wrapLines(ctx, text, maxWidth) {
       let line = "";
       for (const char of paragraph) {
         const test = line + char;
-        if (ctx.measureText(test).width > maxWidth && line) {
+        // 標點不放行首：寧可讓這一行稍微超出一點點
+        if (ctx.measureText(test).width > maxWidth && line && !NO_LINE_START.has(char)) {
           lines.push(line);
           line = char;
         } else {
@@ -156,21 +159,55 @@ export function drawCertificate(canvas, { background, photo, layout, entry, date
   ctx.font = `700 ${L.name.size * H}px ${FONT}`;
   ctx.fillText(entry?.student_name || "", L.name.x * W, L.name.y * H);
 
-  // 評語：放不下就自動縮小
+  // 評語：在框內留邊距，找「放得下的最大字」（不超過設定的最大字級），整段上下置中
   const box = { x: L.comment.x * W, y: L.comment.y * H, w: L.comment.w * W, h: L.comment.h * H };
-  let size = L.comment.size * H;
-  let lines = [];
-  for (let i = 0; i < 30; i += 1) {
-    ctx.font = `${size}px ${FONT}`;
-    lines = wrapLines(ctx, entry?.comment || "", box.w);
-    if (lines.length * size * 1.55 <= box.h || size < H * 0.012) break;
-    size *= 0.92;
+  // 左右、上下各留邊，避免字貼到框
+  const padX = box.w * 0.06;
+  const padY = box.h * 0.12;
+  const inner = { x: box.x + padX, y: box.y + padY, w: box.w - padX * 2, h: box.h - padY * 2 };
+  const LINE_HEIGHT = 1.5;
+  const maxSize = L.comment.size * H;
+  const minSize = H * 0.012;
+
+  const fits = (fontSize) => {
+    ctx.font = `${fontSize}px ${FONT}`;
+    const wrapped = wrapLines(ctx, entry?.comment || "", inner.w * 0.97);
+    const widest = Math.max(0, ...wrapped.map((line) => ctx.measureText(line).width));
+    return {
+      ok: wrapped.length * fontSize * LINE_HEIGHT <= inner.h && widest <= inner.w,
+      lines: wrapped,
+    };
+  };
+
+  let size = minSize;
+  let lines = fits(minSize).lines;
+  let low = minSize;
+  let high = maxSize;
+  if (fits(maxSize).ok) {
+    size = maxSize;
+    lines = fits(maxSize).lines;
+  } else {
+    for (let i = 0; i < 18; i += 1) {
+      const mid = (low + high) / 2;
+      const result = fits(mid);
+      if (result.ok) {
+        low = mid;
+        size = mid;
+        lines = result.lines;
+      } else {
+        high = mid;
+      }
+    }
   }
+
+  ctx.font = `${size}px ${FONT}`;
   ctx.fillStyle = L.comment.color;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const blockHeight = lines.length * size * LINE_HEIGHT;
+  const firstY = inner.y + (inner.h - blockHeight) / 2 + (size * LINE_HEIGHT) / 2;
   lines.forEach((line, index) => {
-    ctx.fillText(line, box.x, box.y + index * size * 1.55);
+    ctx.fillText(line, inner.x + inner.w / 2, firstY + index * size * LINE_HEIGHT);
   });
 
   // 日期
