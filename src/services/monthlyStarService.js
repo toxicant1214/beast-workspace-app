@@ -143,9 +143,13 @@ export async function saveEntry(entry) {
   return data;
 }
 
-export async function deleteEntry(id) {
-  const { error } = await supabase.from("monthly_star_entries").delete().eq("id", id);
+/** 刪除一筆（連照片檔一起刪），只有主管可以 */
+export async function deleteEntry(entry) {
+  const { error } = await supabase.from("monthly_star_entries").delete().eq("id", entry.id);
   if (error) throw error;
+  if (entry.photo_path) {
+    await supabase.storage.from(BUCKET).remove([entry.photo_path]).catch(() => {});
+  }
 }
 
 export async function saveTemplate(template) {

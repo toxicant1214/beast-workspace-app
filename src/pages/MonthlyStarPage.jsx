@@ -124,7 +124,7 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
 // 老師填寫（也是主管修改用）
 // ---------------------------------------------------------
 
-function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved }) {
+function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved, onDelete }) {
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState(entry?.student_id || "");
   const [comment, setComment] = useState(entry?.comment || "");
@@ -305,6 +305,15 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         {error ? <div style={{ color: "#b2453f", fontSize: "14px" }}>{error}</div> : null}
 
         <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+          {entry && onDelete ? (
+            <button
+              type="button"
+              style={{ ...btn, marginRight: "auto", color: "#b2453f" }}
+              onClick={() => onDelete(entry)}
+            >
+              刪除
+            </button>
+          ) : null}
           <button type="button" style={btn} onClick={onClose}>
             取消
           </button>
@@ -562,9 +571,14 @@ function MonthlyStarPage({ currentTeacher }) {
   }
 
   async function removeEntry(entry) {
-    if (!window.confirm(`刪除 ${entry.student_name} 的每月一星？`)) return;
-    await deleteEntry(entry.id);
-    reload();
+    if (!window.confirm(`確定刪除 ${entry.student_name} 的每月一星？照片和評語會一起刪掉，無法復原。`)) return;
+    try {
+      await deleteEntry(entry);
+      setEditing(null);
+      reload();
+    } catch (e) {
+      setError(`刪除失敗：${e.message}`);
+    }
   }
 
   return (
@@ -698,6 +712,7 @@ function MonthlyStarPage({ currentTeacher }) {
           template={ctx?.template}
           background={background}
           teacherId={editing.teacherId}
+          onDelete={isAdmin ? removeEntry : null}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
