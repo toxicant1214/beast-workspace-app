@@ -1,9 +1,120 @@
-function TeacherDashboard() {
+import { useEffect, useState } from "react";
+import {
+  loadMySubstitutes,
+  loadMyTasks,
+  loadUpcoming,
+  localDateKey,
+} from "../services/homeService";
+import { getShortName, loadPickupDay, staffIncludes } from "../components/pickup/pickupDay";
+import {
+  EmptyLine,
+  HomeCard,
+  HomeHeader,
+  PickupList,
+  UpcomingList,
+} from "../components/home/HomeParts";
+
+function formatDeadline(deadline) {
+  if (!deadline) return "";
+  const date = new Date(deadline);
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+}
+
+// 老師首頁：今天要做什麼
+function TeacherDashboard({ currentTeacher, onNavigate }) {
+  const todayKey = localDateKey();
+  const [pickup, setPickup] = useState(null);
+  const [tasks, setTasks] = useState(null);
+  const [subs, setSubs] = useState(null);
+  const [upcoming, setUpcoming] = useState(null);
+
+  const name = currentTeacher?.chinese_name || currentTeacher?.english_name || "老師";
+  const shortName = getShortName(currentTeacher?.chinese_name);
+
+  useEffect(() => {
+    if (!currentTeacher?.id) return;
+
+    loadPickupDay(todayKey)
+      .then((data) =>
+        setPickup({
+          ...data,
+          groups: data.groups.filter((g) => staffIncludes(g.teacherNames, shortName)),
+        })
+      )
+      .catch((e) => {
+        console.error("首頁接車：", e);
+        setPickup({ groups: [], offReason: "" });
+      });
+    loadMyTasks(currentTeacher.id).then(setTasks).catch((e) => {
+      console.error("首頁任務：", e);
+      setTasks([]);
+    });
+    loadMySubstitutes(currentTeacher.id, todayKey).then(setSubs).catch((e) => {
+      console.error("首頁代班：", e);
+      setSubs([]);
+    });
+    loadUpcoming(todayKey).then(setUpcoming).catch(() => setUpcoming([]));
+  }, [currentTeacher?.id, todayKey, shortName]);
+
+  const go = (page) => () => onNavigate?.(page);
+  const nowIso = new Date().toISOString();
+
   return (
-    <section>
-      <h1>老師首頁</h1>
-      <p>歡迎登入 BEAST Workspace。</p>
-    </section>
+    <div className="homePage">
+      <HomeHeader name={name} />
+
+      <div className="homeGrid">
+        <div className="homeCol">
+          <HomeCard title="我今天要接的車" action="接送" onAction={go("接送管理")}>
+            <PickupList data={pickup} emptyText="今天沒有你負責的接車" />
+          </HomeCard>
+
+          {subs && subs.length ? (
+            <HomeCard title="我今天的代班" action="請假流程" onAction={go("休假管理")}>
+              <div className="homeList">
+                {subs.map((item) => (
+                  <div key={item.id} className="homeList__row">
+                    <strong className="homeList__time">{item.time || "—"}</strong>
+                    <span className="homeList__main">
+                      {item.title}
+                      <small>{item.forName ? `代 ${item.forName}` : ""}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </HomeCard>
+          ) : null}
+
+          <HomeCard title="我的任務" action="老師任務" onAction={go("老師任務")}>
+            {!tasks ? (
+              <EmptyLine>讀取中…</EmptyLine>
+            ) : tasks.length === 0 ? (
+              <EmptyLine>目前沒有未完成的任務</EmptyLine>
+            ) : (
+              <div className="homeList">
+                {tasks.map((task) => {
+                  const overdue = task.deadline && task.deadline < nowIso;
+                  return (
+                    <div key={task.id} className="homeList__row">
+                      <span className="homeList__main">{task.title}</span>
+                      <span className={`homeList__end${overdue ? " is-alert" : ""}`}>
+                        {task.deadline ? `${overdue ? "已逾期 " : "截止 "}${formatDeadline(task.deadline)}` : ""}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </HomeCard>
+        </div>
+
+        <div className="homeCol">
+          <HomeCard title="接下來 7 天" action="行事曆" onAction={go("行事曆")}>
+            <UpcomingList items={upcoming} todayKey={todayKey} />
+          </HomeCard>
+        </div>
+      </div>
+    </div>
   );
 }
 

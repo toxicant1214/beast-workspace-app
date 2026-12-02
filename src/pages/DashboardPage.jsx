@@ -1,236 +1,126 @@
 import { useEffect, useState } from "react";
-import { getWeather } from "../services/weatherService";
+import { getDashboardEnrollmentStats } from "../services/dashboardService";
 import {
-  getDashboardEnrollmentStats,
-} from "../services/dashboardService";
+  loadAdminPending,
+  loadTodayLeaves,
+  loadUpcoming,
+  localDateKey,
+} from "../services/homeService";
+import { loadPickupDay } from "../components/pickup/pickupDay";
+import {
+  EmptyLine,
+  HomeCard,
+  HomeHeader,
+  PickupList,
+  StatTile,
+  UpcomingList,
+} from "../components/home/HomeParts";
 
-function DashboardPage({ currentTeacher }) {
-  const [weather, setWeather] = useState(null);
+// 主管首頁：今天要做什麼
+function DashboardPage({ currentTeacher, onNavigate }) {
+  const todayKey = localDateKey();
+  const [pending, setPending] = useState(null);
+  const [leaves, setLeaves] = useState(null);
+  const [pickup, setPickup] = useState(null);
+  const [upcoming, setUpcoming] = useState(null);
+  const [stats, setStats] = useState(null);
 
-  const [enrollmentStats, setEnrollmentStats] = useState({
-    afterSchoolCount: null,
-    englishCount: null,
-    talentCount: null,
-    talentEnrollmentCount: null,
-  });
-
-  const displayName =
+  const name =
     currentTeacher?.display_name ||
     currentTeacher?.chinese_name ||
     currentTeacher?.english_name ||
-    "使用者";
-
-  const today = new Date();
-
-  const dateText = today.toLocaleDateString("zh-TW", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    weekday: "long",
-  });
-
-  const hour = today.getHours();
-
-  let greeting = "早安";
-
-  if (hour >= 11 && hour < 17) {
-    greeting = "午安";
-  } else if (hour >= 17 && hour < 24) {
-    greeting = "晚安";
-  } else if (hour >= 0 && hour < 5) {
-    greeting = "夜深了";
-  }
+    "主任";
 
   useEffect(() => {
-    async function loadDashboardData() {
-      try {
-        const [weatherData, enrollmentData] =
-          await Promise.all([
-            getWeather(),
-            getDashboardEnrollmentStats(),
-          ]);
+    loadAdminPending().then(setPending).catch((e) => console.error("首頁待處理：", e));
+    loadTodayLeaves(todayKey).then(setLeaves).catch((e) => {
+      console.error("首頁請假：", e);
+      setLeaves([]);
+    });
+    loadPickupDay(todayKey).then(setPickup).catch((e) => {
+      console.error("首頁接車：", e);
+      setPickup({ groups: [], offReason: "" });
+    });
+    loadUpcoming(todayKey).then(setUpcoming).catch((e) => {
+      console.error("首頁行事曆：", e);
+      setUpcoming([]);
+    });
+    getDashboardEnrollmentStats().then(setStats).catch(() => {});
+  }, [todayKey]);
 
-        setWeather(weatherData);
-        setEnrollmentStats(enrollmentData);
-      } catch (error) {
-        console.error(
-          "首頁資料讀取失敗：",
-          error
-        );
-      }
-    }
+  const go = (page) => () => onNavigate?.(page);
 
-    loadDashboardData();
-  }, []);
-
-  function getWeatherEmoji(condition) {
-    if (!condition) return "🌤️";
-
-    if (condition.includes("晴")) return "☀️";
-    if (condition.includes("雲")) return "☁️";
-    if (condition.includes("雨")) return "🌧️";
-    if (condition.includes("雷")) return "⛈️";
-    if (condition.includes("霧")) return "🌫️";
-
-    return "🌤️";
-  }
+  const pickupStudents = pickup?.groups?.reduce((sum, g) => sum + g.count, 0) || 0;
 
   return (
-    <div className="dashboardPage">
+    <div className="homePage">
+      <HomeHeader name={name} />
 
-      <section className="welcomeCard">
-        <div>
-          <p className="eyebrow">
-            TODAY WORKSPACE
-          </p>
+      <div className="homeStats">
+        <StatTile label="老師回報待確認" value={pending?.waitingConfirm} tone="warn" onClick={go("老師任務")} />
+        <StatTile label="請假待確認" value={pending?.leaveToApprove} tone="warn" onClick={go("休假管理")} />
+        <StatTile label="逾期任務" value={pending?.overdue} tone="alert" onClick={go("老師任務")} />
+        <StatTile label="我的待辦" value={pending?.todos} onClick={go("任務中心")} />
+      </div>
 
-          <h1>
-            {greeting}，{displayName}
-          </h1>
-
-          <p className="summary">
-            今天是 {dateText}，先看看今天需要注意的事情。
-          </p>
-        </div>
-
-        <div className="weatherBox">
-          {weather ? (
-            <>
-              <div className="weatherEmoji">
-                {getWeatherEmoji(
-                  weather.condition
-                )}
+      <div className="homeGrid">
+        <div className="homeCol">
+          <HomeCard title="今天請假與代班" action="休假管理" onAction={go("休假管理")}>
+            {!leaves ? (
+              <EmptyLine>讀取中…</EmptyLine>
+            ) : leaves.length === 0 ? (
+              <EmptyLine>今天沒有老師請假</EmptyLine>
+            ) : (
+              <div className="homeList">
+                {leaves.map((leave) => (
+                  <div key={leave.id} className="homeList__row">
+                    <span className="homeList__main">
+                      {leave.teacherName}
+                      <small>{leave.leaveType}</small>
+                    </span>
+                    <span className="homeList__end">
+                      {leave.substitutes.length ? `代：${leave.substitutes.join("、")}` : "—"}
+                      {leave.uncovered ? <em>{leave.uncovered} 格沒排代理</em> : null}
+                    </span>
+                  </div>
+                ))}
               </div>
+            )}
+          </HomeCard>
 
-              <div>
-                <div className="weatherLocation">
-                  林口
-                </div>
-
-                <div className="weatherText">
-                  {weather.condition}
-                  ｜
-                  {weather.temperature}°C
-                </div>
-
-                <div className="weatherRain">
-                  濕度 {weather.humidity}%
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="weatherText">
-              天氣讀取中...
-            </div>
-          )}
+          <HomeCard
+            title={
+              pickup && !pickup.offReason && pickup.groups.length
+                ? `今天接車　${pickup.groups.length} 趟・${pickupStudents} 人`
+                : "今天接車"
+            }
+            action="接送管理"
+            onAction={go("接送管理")}
+          >
+            <PickupList data={pickup} emptyText="今天沒有接車資料" />
+          </HomeCard>
         </div>
-      </section>
 
+        <div className="homeCol">
+          <HomeCard title="接下來 7 天" action="行事曆" onAction={go("行事曆")}>
+            <UpcomingList items={upcoming} todayKey={todayKey} />
+          </HomeCard>
 
-      <section className="dashboardCard">
-        <p className="eyebrow">
-          OPERATIONS
-        </p>
-
-        <h2>
-          營運概況
-        </h2>
-
-        <div className="dashboardStatsGrid">
-
-          <div className="dashboardStatCard">
-            <span>
-              安親在籍
-            </span>
-
-            <strong>
-              {enrollmentStats.afterSchoolCount ?? "—"}
-            </strong>
-
-            <small>
-              人
-            </small>
-          </div>
-
-
-          <div className="dashboardStatCard">
-            <span>
-              美語在籍
-            </span>
-
-            <strong>
-              {enrollmentStats.englishCount ?? "—"}
-            </strong>
-
-            <small>
-              人
-            </small>
-          </div>
-
-
-          <div className="dashboardStatCard">
-            <span>
-              才藝在籍
-            </span>
-
-            <strong>
-              {enrollmentStats.talentCount ?? "—"}
-            </strong>
-
-            <small>
-              不重複學生數
-            </small>
-          </div>
-
-
-          <div className="dashboardStatCard">
-            <span>
-              才藝人次
-            </span>
-
-            <strong>
-              {enrollmentStats.talentEnrollmentCount ?? "—"}
-            </strong>
-
-            <small>
-              修課人次
-            </small>
-          </div>
-
+          <HomeCard title="在籍人數">
+            <div className="homeMini">
+              <span>
+                安親 <b>{stats?.afterSchoolCount ?? "—"}</b>
+              </span>
+              <span>
+                美語 <b>{stats?.englishCount ?? "—"}</b>
+              </span>
+              <span>
+                才藝 <b>{stats?.talentCount ?? "—"}</b>
+              </span>
+            </div>
+          </HomeCard>
         </div>
-      </section>
-
-
-      {currentTeacher?.role !== "viewer" && (
-        <section className="dashboardCard">
-          <p className="eyebrow">
-            TODAY
-          </p>
-
-          <h2>
-            今日概況
-          </h2>
-
-          <div className="todoList">
-            <div>
-              🚌 接送提醒
-            </div>
-
-            <div>
-              🎂 今日生日
-            </div>
-
-            <div>
-              🎒 今日補課
-            </div>
-
-            <div>
-              📅 今日行程
-            </div>
-          </div>
-        </section>
-      )}
-
+      </div>
     </div>
   );
 }

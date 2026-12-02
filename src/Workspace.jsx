@@ -995,6 +995,7 @@ function Workspace() {
             currentTeacher={
               currentTeacher
             }
+            onNavigate={setActivePage}
           />
         );
       }
@@ -1004,6 +1005,7 @@ function Workspace() {
           currentTeacher={
             currentTeacher
           }
+          onNavigate={setActivePage}
         />
       );
     }
