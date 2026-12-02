@@ -22,7 +22,7 @@ import {
   shrinkImageFile,
 } from "../components/monthlyStar/starRender";
 
-const COMMENT_LIMIT = 120;
+const COMMENT_LIMIT = 90;
 
 function monthLabel(month) {
   const [y, m] = month.split("-").map(Number);
@@ -396,6 +396,8 @@ function TemplateSettings({ template, background, onSaved }) {
     }
   }
 
+  const bgHeight = bgImage?.naturalHeight || layout.height || 2480;
+
   const sample = {
     student_name: "王小明",
     comment: "這個月每天都準時完成作業，還會主動幫忙同學，是大家的好榜樣！",
@@ -411,8 +413,7 @@ function TemplateSettings({ template, background, onSaved }) {
 
       <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026.12" guides />
       <span style={{ fontSize: "12px", color: "#879088" }}>
-        紅色虛線是評語能寫的範圍（實際獎狀不會印出來）。用「評語框」的左右、上下、寬、高把它拉到跟米色框差不多大；
-        評語會在虛線裡自動換行，太長會自動縮小字。
+        紅色虛線是評語能寫的範圍（實際獎狀不會印出來）。評語會用「最大字級」排，字多到放不下時自動縮小，不會超出虛線。
       </span>
 
       <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px" }}>
@@ -433,19 +434,45 @@ function TemplateSettings({ template, background, onSaved }) {
         {LAYOUT_FIELDS.map(([group, label, keys]) => (
           <div key={group} style={{ padding: "12px", border: "1px solid #e6e9e4", borderRadius: "12px", display: "grid", gap: "6px" }}>
             <strong style={{ fontSize: "14px" }}>{label}</strong>
-            {keys.map((key) => (
-              <label key={key} style={{ display: "grid", gridTemplateColumns: "40px 1fr", alignItems: "center", gap: "8px", fontSize: "13px" }}>
-                {FIELD_LABEL[key]}
-                <input
-                  type="range"
-                  min={key === "size" ? 0.01 : 0}
-                  max={key === "size" ? 0.12 : 1}
-                  step="0.002"
-                  value={layout[group][key]}
-                  onChange={(event) => setField(group, key, Number(event.target.value))}
-                />
-              </label>
-            ))}
+            {keys.map((key) =>
+              key === "size" ? (
+                // 字級用底圖的像素表示（跟舊產生器一樣），評語太長時會自動縮小
+                <label key={key} style={{ display: "grid", gridTemplateColumns: "40px 1fr 64px", alignItems: "center", gap: "8px", fontSize: "13px" }}>
+                  {group === "comment" ? "最大字級" : "字級"}
+                  <input
+                    type="range"
+                    min="20"
+                    max="400"
+                    step="1"
+                    value={Math.round(layout[group].size * bgHeight)}
+                    onChange={(event) => setField(group, "size", Number(event.target.value) / bgHeight)}
+                  />
+                  <input
+                    type="number"
+                    min="10"
+                    max="600"
+                    value={Math.round(layout[group].size * bgHeight)}
+                    onChange={(event) => {
+                      const px = Number(event.target.value);
+                      if (px > 0) setField(group, "size", px / bgHeight);
+                    }}
+                    style={{ width: "64px", height: "30px", border: "1px solid #d9ded8", borderRadius: "6px", font: "inherit" }}
+                  />
+                </label>
+              ) : (
+                <label key={key} style={{ display: "grid", gridTemplateColumns: "40px 1fr", alignItems: "center", gap: "8px", fontSize: "13px" }}>
+                  {FIELD_LABEL[key]}
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.002"
+                    value={layout[group][key]}
+                    onChange={(event) => setField(group, key, Number(event.target.value))}
+                  />
+                </label>
+              )
+            )}
             {layout[group].color !== undefined ? (
               <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px" }}>
                 顏色
