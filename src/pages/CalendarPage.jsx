@@ -3,6 +3,7 @@ import SemesterSetupPanel from "../components/calendar/SemesterSetupPanel";
 import SemesterTableView from "../components/calendar/SemesterTableView";
 import { usePagePermission } from "../hooks/usePagePermission";
 import MonthCalendarView from "../components/calendar/MonthCalendarView";
+import MobileMonthAgenda from "../components/calendar/MobileMonthAgenda";
 import "../components/calendar/calendar.css";
 
 
@@ -34,6 +35,17 @@ const CURRENT_SEMESTER = {
 
 function CalendarPage({ currentTeacher }) {
   const [activeView, setActiveView] = useState("semester");
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 760
+  );
+
+  useEffect(() => {
+    function handleResize() {
+      setIsNarrow(window.innerWidth < 760);
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const {
     canEdit,
@@ -55,6 +67,22 @@ function CalendarPage({ currentTeacher }) {
     }
   }, [canEdit, activeView]);
 
+
+  // 手機：只看月份清單，不能編輯
+  if (isNarrow) {
+    return (
+      <section className="calendar-page">
+        <header className="calendar-page__header calendar-page__header--workspace">
+          <div>
+            <p className="calendar-page__eyebrow">CALENDAR</p>
+            <h1>行事曆</h1>
+          </div>
+        </header>
+
+        <MobileMonthAgenda />
+      </section>
+    );
+  }
 
   return (
     <section className="calendar-page">
