@@ -786,6 +786,23 @@ function Workspace() {
   }, [currentTeacher, pages]);
 
 
+  // 從點心通知連結進來（網址帶 ?page=snack）：直接打開點心頁
+  useEffect(() => {
+    if (!currentTeacher || !pages.length) return;
+
+    let pageParam = null;
+    try {
+      pageParam = new URL(window.location.href).searchParams.get("page");
+    } catch {
+      pageParam = null;
+    }
+    if (pageParam !== "snack") return;
+
+    if (pages.includes("點心管理")) setActivePage("點心管理");
+    else if (pages.includes("月點心表")) setActivePage("月點心表");
+  }, [currentTeacher, pages]);
+
+
   async function handleSignOut() {
     try {
       setIsSigningOut(

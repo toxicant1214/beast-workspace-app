@@ -32,6 +32,29 @@ const TABS = [
   },
 ];
 
+const BOSS_NOTE_DEFAULT = "*提醒您，四維校區有一位素食學生";
+const BOSS_WEEKDAY_LABELS = ["週一", "週二", "週三", "週四", "週五"];
+
+function getMondayString(date) {
+  const shift = (date.getDay() + 6) % 7;
+  return toDateString(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - shift)
+  );
+}
+
+function formatMonthDay(dateString) {
+  const date = parseLocalDate(dateString);
+  if (!date) return "";
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+}
+
+function addDaysString(dateString, days) {
+  const date = parseLocalDate(dateString);
+  return toDateString(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+  );
+}
+
 const CLOSED_EVENT_TYPES = new Set([
   "HOLIDAY",
   "CLASSROOM_CLOSED",
@@ -205,6 +228,19 @@ function SnackManagementPage({
   const [loading, setLoading] = useState(true);
   const [monthlyLoading, setMonthlyLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // 「傳給老闆」每週點心總計
+  const [bossModalOpen, setBossModalOpen] = useState(false);
+  const [bossWeekStart, setBossWeekStart] = useState("");
+  const [bossCopied, setBossCopied] = useState(false);
+  const [bossNote, setBossNote] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("snackBossNote");
+      return saved ?? BOSS_NOTE_DEFAULT;
+    } catch {
+      return BOSS_NOTE_DEFAULT;
+    }
+  });
 
   useEffect(() => {
     loadSemesters();
@@ -1614,6 +1650,24 @@ function SnackManagementPage({
       return;
     }
 
+    // 從通知連結進來（網址帶 ?month=YYYY-MM）：直接切到那個月份
+    let urlMonth = "";
+    try {
+      urlMonth =
+        new URL(window.location.href).searchParams.get("month") || "";
+    } catch {
+      urlMonth = "";
+    }
+
+    if (
+      /^\d{4}-\d{2}$/.test(urlMonth) &&
+      urlMonth >= selectedSemester.start_date.slice(0, 7) &&
+      urlMonth <= selectedSemester.end_date.slice(0, 7)
+    ) {
+      setSelectedMonth(urlMonth);
+      return;
+    }
+
     const today = toDateString(new Date());
 
     if (
@@ -1637,6 +1691,14 @@ function SnackManagementPage({
   const monthStart = monthDays[0]?.dateString || "";
   const monthEnd =
     monthDays[monthDays.length - 1]?.dateString || "";
+
+  // 讀取範圍擴到整週（週一～週五），跨月的那一週也算得到每日總計。
+  const loadStart = monthStart
+    ? getMondayString(parseLocalDate(monthStart))
+    : "";
+  const loadEnd = monthEnd
+    ? addDaysString(getMondayString(parseLocalDate(monthEnd)), 4)
+    : "";
 
   useEffect(() => {
     if (
@@ -1683,14 +1745,14 @@ function SnackManagementPage({
         (classItem) => {
           if (
             classItem.start_date &&
-            classItem.start_date > monthEnd
+            classItem.start_date > loadEnd
           ) {
             return false;
           }
 
           if (
             classItem.end_date &&
-            classItem.end_date < monthStart
+            classItem.end_date < loadStart
           ) {
             return false;
           }
@@ -1739,7 +1801,7 @@ function SnackManagementPage({
             )
           `)
           .in("class_id", classIds)
-          .lte("joined_at", monthEnd),
+          .lte("joined_at", loadEnd),
 
         supabase
           .from("calendar_day_overrides")
@@ -1764,8 +1826,8 @@ function SnackManagementPage({
           .from("pickup_student_date_exceptions")
           .select("*")
           .eq("is_active", true)
-          .gte("pickup_date", monthStart)
-          .lte("pickup_date", monthEnd),
+          .gte("pickup_date", loadStart)
+          .lte("pickup_date", loadEnd),
 
         supabase
           .from("snack_class_settings")
@@ -1777,22 +1839,22 @@ function SnackManagementPage({
           .select("*")
           .eq("semester_id", selectedSemesterId)
           .eq("subject_type", "STUDENT")
-          .gte("service_date", monthStart)
-          .lte("service_date", monthEnd),
+          .gte("service_date", loadStart)
+          .lte("service_date", loadEnd),
 
         supabase
           .from("snack_daily_adjustments")
           .select("*")
           .eq("semester_id", selectedSemesterId)
-          .gte("service_date", monthStart)
-          .lte("service_date", monthEnd),
+          .gte("service_date", loadStart)
+          .lte("service_date", loadEnd),
 
         supabase
           .from("snack_external_orders")
           .select("*")
           .eq("semester_id", selectedSemesterId)
-          .gte("service_date", monthStart)
-          .lte("service_date", monthEnd)
+          .gte("service_date", loadStart)
+          .lte("service_date", loadEnd)
           .order("service_date", { ascending: true })
           .order("created_at", { ascending: true }),
       ]);
@@ -1833,7 +1895,7 @@ function SnackManagementPage({
         (membershipResult.data || []).filter(
           (item) =>
             !item.left_at ||
-            item.left_at >= monthStart
+            item.left_at >= loadStart
         )
       );
 
@@ -2183,6 +2245,301 @@ function SnackManagementPage({
       externalOrders,
     ]
   );
+
+  const bossWeekOptions = useMemo(() => {
+    const set = new Set();
+    monthDays.forEach((day) => set.add(getMondayString(day.date)));
+    return Array.from(set).sort();
+  }, [monthDays]);
+
+  function getBossWeekDays(weekStart) {
+    if (!weekStart) return [];
+
+    return BOSS_WEEKDAY_LABELS.map((label, index) => {
+      const dateString = addDaysString(weekStart, index);
+      const md = formatMonthDay(dateString);
+
+      if (
+        !selectedSemester ||
+        dateString < selectedSemester.start_date ||
+        dateString > selectedSemester.end_date ||
+        dateString < loadStart ||
+        dateString > loadEnd
+      ) {
+        return { label, md, dateString, text: "—" };
+      }
+
+      if (closedDateMap.has(dateString)) {
+        const closed = closedDateMap.get(dateString);
+        return {
+          label,
+          md,
+          dateString,
+          text: closed?.title ? `休（${closed.title}）` : "休",
+        };
+      }
+
+      const total =
+        classes.reduce(
+          (sum, classItem) =>
+            sum +
+            (getCellBreakdown(classItem.id, dateString).finalCount || 0),
+          0
+        ) + getExternalOrderCount(dateString);
+
+      return { label, md, dateString, text: `${total} 份` };
+    });
+  }
+
+  function buildBossMessage() {
+    const days = getBossWeekDays(bossWeekStart);
+    if (days.length === 0) return "";
+
+    const lines = [
+      `【點心每日總計】${days[0].md}～${days[4].md}`,
+      "",
+      ...days.map((day) => `${day.label}（${day.md}）：${day.text}`),
+    ];
+
+    if (bossNote.trim()) {
+      lines.push("", bossNote.trim());
+    }
+
+    const month = bossWeekStart.slice(0, 7) === selectedMonth
+      ? selectedMonth
+      : getMonthValue(addDaysString(bossWeekStart, 4)) === selectedMonth
+        ? selectedMonth
+        : bossWeekStart.slice(0, 7);
+
+    lines.push(
+      "",
+      `點心頁面：${window.location.origin}/?page=snack&month=${month}`
+    );
+
+    return lines.join("\n");
+  }
+
+  function openBossModal() {
+    const today = new Date();
+    const thisMonday = getMondayString(today);
+    const nextMonday = addDaysString(thisMonday, 7);
+    const nextMonth = getMonthValue(nextMonday);
+
+    setBossCopied(false);
+
+    if (bossWeekOptions.includes(nextMonday)) {
+      setBossWeekStart(nextMonday);
+    } else if (
+      selectedSemester &&
+      nextMonday <= selectedSemester.end_date &&
+      availableMonths.includes(nextMonth)
+    ) {
+      // 下週在下個月：切過去，讀完就有數字
+      setSelectedMonth(nextMonth);
+      setBossWeekStart(nextMonday);
+    } else if (bossWeekOptions.includes(thisMonday)) {
+      setBossWeekStart(thisMonday);
+    } else {
+      setBossWeekStart(bossWeekOptions[0] || "");
+    }
+
+    setBossModalOpen(true);
+  }
+
+  async function copyBossMessage() {
+    try {
+      await navigator.clipboard.writeText(buildBossMessage());
+      setBossCopied(true);
+    } catch (error) {
+      console.error("複製失敗：", error);
+      setErrorMessage("複製失敗，請手動選取文字複製。");
+    }
+  }
+
+  function sendBossMessageToLine() {
+    const text = buildBossMessage();
+    if (!text) return;
+    window.open(
+      `https://line.me/R/share?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener"
+    );
+  }
+
+  function renderBossModal() {
+    if (!bossModalOpen) return null;
+
+    const weekValues = bossWeekOptions.includes(bossWeekStart) || !bossWeekStart
+      ? bossWeekOptions
+      : [...bossWeekOptions, bossWeekStart].sort();
+
+    const message = monthlyLoading ? "" : buildBossMessage();
+
+    const buttonStyle = {
+      height: "38px",
+      padding: "0 14px",
+      border: "1px solid #cfd7d0",
+      borderRadius: "10px",
+      background: "#fff",
+      color: "#445149",
+      font: "inherit",
+      fontWeight: 700,
+      cursor: "pointer",
+    };
+
+    return (
+      <div
+        onClick={() => setBossModalOpen(false)}
+        style={{
+          position: "fixed",
+          inset: 0,
+          background: "rgba(20, 28, 24, 0.35)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1000,
+          padding: "16px",
+        }}
+      >
+        <div
+          onClick={(event) => event.stopPropagation()}
+          style={{
+            width: "min(440px, 100%)",
+            maxHeight: "90vh",
+            overflowY: "auto",
+            background: "#fff",
+            borderRadius: "16px",
+            padding: "20px",
+            display: "grid",
+            gap: "12px",
+            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.18)",
+          }}
+        >
+          <strong style={{ color: "#34423a", fontSize: "16px" }}>
+            傳給老闆：每日點心總計
+          </strong>
+
+          <label
+            style={{
+              display: "grid",
+              gap: "6px",
+              fontSize: "13px",
+              color: "#5b665f",
+            }}
+          >
+            週次
+            <select
+              value={bossWeekStart}
+              onChange={(event) => {
+                setBossWeekStart(event.target.value);
+                setBossCopied(false);
+              }}
+              style={{
+                height: "38px",
+                padding: "0 12px",
+                border: "1px solid #d9ded8",
+                borderRadius: "10px",
+                background: "#fff",
+                font: "inherit",
+              }}
+            >
+              {weekValues.map((week) => (
+                <option key={week} value={week}>
+                  {formatMonthDay(week)}～{formatMonthDay(addDaysString(week, 4))}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label
+            style={{
+              display: "grid",
+              gap: "6px",
+              fontSize: "13px",
+              color: "#5b665f",
+            }}
+          >
+            提醒文字（會記住，留空就不顯示）
+            <input
+              value={bossNote}
+              onChange={(event) => {
+                setBossNote(event.target.value);
+                setBossCopied(false);
+                try {
+                  window.localStorage.setItem("snackBossNote", event.target.value);
+                } catch {
+                  // 無法儲存就算了
+                }
+              }}
+              style={{
+                height: "38px",
+                padding: "0 12px",
+                border: "1px solid #d9ded8",
+                borderRadius: "10px",
+                font: "inherit",
+              }}
+            />
+          </label>
+
+          <pre
+            style={{
+              margin: 0,
+              padding: "12px",
+              background: "#f6f8f5",
+              border: "1px solid #e1e5df",
+              borderRadius: "10px",
+              fontSize: "13px",
+              lineHeight: 1.7,
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-all",
+              fontFamily: "inherit",
+              color: "#34423a",
+            }}
+          >
+            {monthlyLoading ? "讀取中…" : message}
+          </pre>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              justifyContent: "flex-end",
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setBossModalOpen(false)}
+              style={buttonStyle}
+            >
+              關閉
+            </button>
+            <button
+              type="button"
+              onClick={copyBossMessage}
+              disabled={monthlyLoading || !message}
+              style={buttonStyle}
+            >
+              {bossCopied ? "已複製" : "複製文字"}
+            </button>
+            <button
+              type="button"
+              onClick={sendBossMessageToLine}
+              disabled={monthlyLoading || !message}
+              style={{
+                ...buttonStyle,
+                border: "1px solid #06c755",
+                background: "#06c755",
+                color: "#fff",
+              }}
+            >
+              用 LINE 傳送
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const availableMonths = useMemo(() => {
     if (!selectedSemester) return [];
@@ -7139,6 +7496,8 @@ function SnackManagementPage({
           gap: "14px",
         }}
       >
+        {renderBossModal()}
+
         <div
           style={{
             display: "flex",
@@ -7202,6 +7561,27 @@ function SnackManagementPage({
                 </option>
               ))}
             </select>
+
+            {!readOnly && !teacherMode ? (
+              <button
+                type="button"
+                onClick={openBossModal}
+                disabled={classRows.length === 0}
+                style={{
+                  height: "38px",
+                  padding: "0 14px",
+                  border: "1px solid #06c755",
+                  borderRadius: "10px",
+                  background: "#06c755",
+                  color: "#fff",
+                  font: "inherit",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                傳給老闆
+              </button>
+            ) : null}
 
             <button
               type="button"
