@@ -4651,7 +4651,7 @@ body {
    左側選單分組
 ========================= */
 .sidebar nav {
-  gap: 18px;
+  gap: 6px;
 }
 
 .sidebar-group {
@@ -4667,11 +4667,43 @@ body {
   letter-spacing: 0.12em;
 }
 
-.sidebar .sidebar-group button,
-.sidebar .sidebar-group button.active {
+.sidebar .sidebar-group button.sidebar-group__item,
+.sidebar .sidebar-group button.sidebar-group__item.active {
   min-height: 42px;
   height: 42px !important;
   padding: 0 16px;
+}
+
+.sidebar .sidebar-group button.sidebar-group__toggle {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  height: 40px !important;
+  padding: 0 16px;
+  border-radius: 12px;
+  color: #5d5850;
+  font-size: 15px;
+  font-weight: 700;
+  background: transparent;
+}
+
+.sidebar .sidebar-group button.sidebar-group__toggle:hover {
+  background: #f1efea;
+  color: #4d4842;
+}
+
+.sidebar-group__arrow {
+  color: #a39d93;
+  font-size: 12px;
+}
+
+.sidebar-group.is-collapsed .sidebar-group__item {
+  display: none !important;
+}
+
+.sidebar-group:not(.is-collapsed) .sidebar-group__item {
+  padding-left: 28px !important;
 }
 
 /* =========================
@@ -4730,8 +4762,17 @@ body {
     display: contents;
   }
 
-  .workspace > .sidebar .sidebar-group__title {
-    display: none;
+  .workspace > .sidebar .sidebar-group__title,
+  .workspace > .sidebar .sidebar-group button.sidebar-group__toggle {
+    display: none !important;
+  }
+
+  .workspace > .sidebar .sidebar-group.is-collapsed .sidebar-group__item {
+    display: block !important;
+  }
+
+  .workspace > .sidebar .sidebar-group .sidebar-group__item {
+    padding: 0 12px !important;
   }
 
   .workspace > .sidebar nav button,
