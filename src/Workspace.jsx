@@ -21,6 +21,7 @@ import PickupPage from "./pages/PickupPage";
 import MonthlyStarPage from "./pages/MonthlyStarPage";
 import TeacherSnackToday from "./components/snack/TeacherSnackToday";
 import TeacherSnackMobile from "./components/snack/TeacherSnackMobile";
+import LeaveDayMobile from "./components/leave/LeaveDayMobile";
 import SnackManagementPage from "./pages/SnackManagementPage";
 import ViewerManagementPage from "./pages/ViewerManagementPage";
 import ScoreManagementPage from "./pages/ScoreManagementPage";
@@ -428,6 +429,21 @@ function Workspace() {
     }, [currentTeacher]);
 
 
+  const [isNarrowScreen, setIsNarrowScreen] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 760
+  );
+
+  useEffect(() => {
+    function handleResize() {
+      setIsNarrowScreen(window.innerWidth < 760);
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // 手機版老師選單不放「休假管理」（請假在電腦填；LINE 連結仍可直接打開）
+  const MOBILE_TEACHER_HIDDEN = ["休假管理"];
+
   // 依分組整理選單；沒有任何可看項目的組會整組隱藏
   const pageGroups =
     useMemo(
@@ -437,10 +453,15 @@ function Workspace() {
           pages: PAGE_OPTIONS.filter(
             (page) =>
               page.group === group &&
-              pages.includes(page.label)
+              pages.includes(page.label) &&
+              !(
+                isNarrowScreen &&
+                currentTeacher?.role !== "admin" &&
+                MOBILE_TEACHER_HIDDEN.includes(page.label)
+              )
           ).map((page) => page.label),
         })).filter((group) => group.pages.length > 0),
-      [pages]
+      [pages, isNarrowScreen, currentTeacher?.role]
     );
 
 
@@ -1078,6 +1099,10 @@ function Workspace() {
         return (
           <MyLeavePage />
         );
+      }
+
+      if (window.innerWidth < 760) {
+        return <LeaveDayMobile />;
       }
 
       return (
