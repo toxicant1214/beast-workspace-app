@@ -20,6 +20,7 @@ import CalendarPage from "./pages/CalendarPage";
 import PickupPage from "./pages/PickupPage";
 import MonthlyStarPage from "./pages/MonthlyStarPage";
 import TeacherSnackToday from "./components/snack/TeacherSnackToday";
+import TeacherSnackMobile from "./components/snack/TeacherSnackMobile";
 import SnackManagementPage from "./pages/SnackManagementPage";
 import ViewerManagementPage from "./pages/ViewerManagementPage";
 import ScoreManagementPage from "./pages/ScoreManagementPage";
@@ -1219,9 +1220,18 @@ function Workspace() {
       "點心選擇"
     ) {
       return (
-        <SnackManagementPage
-          teacherMode="PREFERENCES"
-        />
+        window.innerWidth < 760 ? (
+          <TeacherSnackMobile
+            currentTeacher={currentTeacher}
+            renderPreferences={() => (
+              <SnackManagementPage teacherMode="PREFERENCES" />
+            )}
+          />
+        ) : (
+          <SnackManagementPage
+            teacherMode="PREFERENCES"
+          />
+        )
       );
     }
 

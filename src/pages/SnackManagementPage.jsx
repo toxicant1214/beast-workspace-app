@@ -636,8 +636,27 @@ function SnackManagementPage({
         throw preferenceSettingResult.error;
       }
 
-      const teacherRelations =
+      const rawRelations =
         classTeacherResult.data || [];
+
+      // 老師帳號讀不到其他老師的資料（權限保護），姓名改從通訊錄補上
+      let teacherRelations = rawRelations;
+      if (rawRelations.some((row) => !row.teachers)) {
+        const { data: directoryRows } = await supabase
+          .from("cleaning_teacher_directory")
+          .select("id, chinese_name, english_name");
+        const directoryById = new Map(
+          (directoryRows || []).map((row) => [row.id, row])
+        );
+        teacherRelations = rawRelations.map((row) =>
+          row.teachers
+            ? row
+            : {
+                ...row,
+                teachers: directoryById.get(row.teacher_id) || null,
+              }
+        );
+      }
 
       setPreferenceClassTeachers(
         teacherRelations
