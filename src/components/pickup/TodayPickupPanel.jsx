@@ -158,6 +158,8 @@ function TodayPickupPanel({
       : "ALL"
   );
   const [openGroupKey, setOpenGroupKey] = useState("");
+  // 老師帳號：只能看自己的接車，不能切換看別人
+  const isTeacherSelf = currentTeacher?.role === "teacher";
 
   useEffect(() => {
     if (!mobile) return;
@@ -518,6 +520,11 @@ function TodayPickupPanel({
 
     return (
       <section style={{ display: "grid", gap: "12px" }}>
+        {isTeacherSelf ? (
+          <div style={{ fontSize: "14px", color: "#5b665f" }}>
+            {currentTeacher?.chinese_name} 的接車
+          </div>
+        ) : (
         <label
           style={{
             display: "flex",
@@ -553,6 +560,7 @@ function TodayPickupPanel({
             ))}
           </select>
         </label>
+        )}
 
         {errorMessage ? (
           <div className="pickupStaffError">{errorMessage}</div>
