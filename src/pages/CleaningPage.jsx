@@ -11,6 +11,7 @@ import {
 } from "../services/cleaningService";
 import "./CleaningPage.css";
 import MyCleaningCard from "../components/cleaning/MyCleaningCard";
+import CleaningDayView from "../components/cleaning/CleaningDayView";
 
 const EMPTY_ITEM_FORM = {
   name: "",
@@ -1482,11 +1483,15 @@ async function refreshSemesterStatus(
   const activeItems = items.filter((item) => item.is_active);
   const activeRules = rules.filter((rule) => rule.is_active);
 
-  if (isNarrow && !isAdmin) {
+  if (isNarrow) {
     return (
       <div className="cleaningMobile">
         <div className="cleaningMobile__card">
-          <MyCleaningCard teacherId={currentTeacher?.id} />
+          {isAdmin ? (
+            <CleaningDayView />
+          ) : (
+            <MyCleaningCard teacherId={currentTeacher?.id} />
+          )}
         </div>
       </div>
     );
