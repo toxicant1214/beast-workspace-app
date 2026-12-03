@@ -33,28 +33,52 @@ function CleaningDayView() {
 
   const { m, d, w } = parts(dateKey);
   const weekend = w === 0 || w === 6;
+  // 這週一到週五（週末時顯示下一週）
+  const monday = addDaysKey(dateKey, w === 0 ? 1 : w === 6 ? 2 : 1 - w);
+  const weekKeys = [0, 1, 2, 3, 4].map((i) => addDaysKey(monday, i));
 
   return (
     <div className="myCleaning">
       <div className="cleaningDay__nav">
         <button type="button" onClick={() => setDateKey(addDaysKey(dateKey, -1))} aria-label="前一天">‹</button>
-        <div className="cleaningDay__date">
-          <strong>{m}/{d}（{WEEKDAYS[w]}）</strong>
-          {dateKey === todayKey ? (
-            <small>今天</small>
-          ) : (
-            <button type="button" className="cleaningDay__today" onClick={() => setDateKey(todayKey)}>回到今天</button>
-          )}
-        </div>
+        <label className="cleaningDay__date">
+          <strong>{m}/{d}（{WEEKDAYS[w]}）▾</strong>
+          <small>{dateKey === todayKey ? "今天" : "點日期可選其他天"}</small>
+          <input
+            type="date"
+            className="cleaningDay__picker"
+            value={dateKey}
+            onChange={(e) => e.target.value && setDateKey(e.target.value)}
+            aria-label="選擇日期"
+          />
+        </label>
         <button type="button" onClick={() => setDateKey(addDaysKey(dateKey, 1))} aria-label="後一天">›</button>
       </div>
 
-      <input
-        type="date"
-        className="cleaningDay__picker"
-        value={dateKey}
-        onChange={(e) => e.target.value && setDateKey(e.target.value)}
-      />
+      <div className="cleaningDay__week">
+        {weekKeys.map((key) => {
+          const p = parts(key);
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`cleaningDay__chip${key === dateKey ? " is-active" : ""}${key === todayKey ? " is-today" : ""}`}
+              onClick={() => setDateKey(key)}
+            >
+              <small>{WEEKDAYS[p.w]}</small>
+              <strong>{p.d}</strong>
+            </button>
+          );
+        })}
+      </div>
+
+      {dateKey !== todayKey ? (
+        <button type="button" className="cleaningDay__today" onClick={() => setDateKey(todayKey)}>回到今天</button>
+      ) : null}
+
+      <h3 className="cleaningDay__heading">
+        當天分工{tasks && tasks.length ? `（${tasks.length} 項）` : ""}
+      </h3>
 
       {error ? (
         <p className="myCleaning__empty">{error}</p>
