@@ -5165,3 +5165,21 @@ body {
 .cleaningDay__list { display: flex; flex-direction: column; gap: 8px; }
 .cleaningDay__row { display: flex; justify-content: space-between; align-items: center; background: #f6f8fb; border-radius: 12px; padding: 12px 14px; font-size: 16px; }
 .cleaningDay__row strong { color: #1f3563; }
+
+/* ── 老師手機版點心 ── */
+.snackToday { display: flex; flex-direction: column; gap: 12px; }
+.snackToday__muted { margin: 0; color: #6b7280; font-size: 14px; }
+.snackToday__class { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #eef0ee; padding-top: 12px; }
+.snackToday__total { display: flex; align-items: baseline; gap: 6px; background: #eef5ef; border-radius: 14px; padding: 14px 16px; color: #2f3a33; font-size: 16px; }
+.snackToday__total strong { font-size: 40px; line-height: 1; color: #4f7259; }
+.snackToday__items { display: flex; flex-direction: column; gap: 8px; }
+.snackToday__item { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff; }
+.snackToday__item > button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: none; border: 0; font-size: 16px; color: #2f3a33; cursor: pointer; -webkit-appearance: none; }
+.snackToday__item > button span:last-child { font-size: 13px; color: #4f7259; }
+.snackToday__item.is-open { border-color: #4f7259; }
+.snackToday__flavors { display: flex; flex-direction: column; gap: 6px; padding: 0 14px 12px; }
+.snackToday__flavor { background: #f6f8fb; border-radius: 10px; padding: 8px 12px; }
+.snackToday__flavor.is-warn { background: #fff4e5; }
+.snackToday__flavorHead { display: flex; justify-content: space-between; font-size: 16px; }
+.snackToday__flavorHead strong { font-size: 18px; color: #1f3563; }
+.snackToday__flavor small { display: block; margin-top: 2px; color: #6b7280; font-size: 12px; line-height: 1.5; }

@@ -19,6 +19,7 @@ import CampPage from "./pages/CampPage";
 import CalendarPage from "./pages/CalendarPage";
 import PickupPage from "./pages/PickupPage";
 import MonthlyStarPage from "./pages/MonthlyStarPage";
+import TeacherSnackToday from "./components/snack/TeacherSnackToday";
 import SnackManagementPage from "./pages/SnackManagementPage";
 import ViewerManagementPage from "./pages/ViewerManagementPage";
 import ScoreManagementPage from "./pages/ScoreManagementPage";
@@ -1202,9 +1203,13 @@ function Workspace() {
       "月點心表"
     ) {
       return (
-        <SnackManagementPage
-          teacherMode="MONTHLY"
-        />
+        window.innerWidth < 760 ? (
+          <TeacherSnackToday currentTeacher={currentTeacher} />
+        ) : (
+          <SnackManagementPage
+            teacherMode="MONTHLY"
+          />
+        )
       );
     }
 
