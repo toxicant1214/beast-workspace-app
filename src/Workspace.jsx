@@ -441,8 +441,16 @@ function Workspace() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // 手機版老師選單不放「休假管理」（請假在電腦填；LINE 連結仍可直接打開）
-  const MOBILE_TEACHER_HIDDEN = ["休假管理"];
+  // 手機版老師選單統一只放這幾頁（不管多開了哪些權限；多的功能在電腦版用）
+  // 休假管理不放：請假在電腦填，LINE 連結仍可直接打開
+  const MOBILE_TEACHER_PAGES = [
+    "首頁",
+    "行事曆",
+    "點心選擇",
+    "每月一星",
+    "老師任務",
+    "清潔分配",
+  ];
 
   // 依分組整理選單；沒有任何可看項目的組會整組隱藏
   const pageGroups =
@@ -457,12 +465,23 @@ function Workspace() {
               !(
                 isNarrowScreen &&
                 currentTeacher?.role !== "admin" &&
-                MOBILE_TEACHER_HIDDEN.includes(page.label)
+                !MOBILE_TEACHER_PAGES.includes(page.label)
               )
           ).map((page) => page.label),
         })).filter((group) => group.pages.length > 0),
       [pages, isNarrowScreen, currentTeacher?.role]
     );
+
+  // 手機版老師：若停在選單沒有的頁面（例如電腦版才有的頁），換到選單第一頁
+  // 例外：從 LINE 連結打開的休假管理（網址帶 ?leave=）
+  useEffect(() => {
+    if (!isNarrowScreen || !currentTeacher || currentTeacher.role === "admin") return;
+    const visible = pageGroups.flatMap((group) => group.pages);
+    if (!visible.length || visible.includes(activePage)) return;
+    if (activePage === "休假管理" && window.location.search.includes("leave=")) return;
+    setActivePage(visible[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNarrowScreen, currentTeacher?.role, pageGroups]);
 
 
   useEffect(() => {
