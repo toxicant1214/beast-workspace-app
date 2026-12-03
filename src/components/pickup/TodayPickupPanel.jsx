@@ -619,7 +619,7 @@ function TodayPickupPanel({
           ) : (
             <>
               <div style={{ fontSize: "13px", color: "#6d7770" }}>
-                共 {groups.length} 趟、{totalStudents} 位學生
+                共 {groups.length} 趟、{groups.reduce((sum, g) => sum + g.students.length, 0)} 位學生
               </div>
 
               {groups.map((group) => {
@@ -731,6 +731,45 @@ function TodayPickupPanel({
               })}
             </>
           )
+        ) : null}
+
+        {isTeacherSelf && !sharedDayOff && !allClosure && selectedConfig && pickupGroups.length ? (
+          <div
+            style={{
+              marginTop: "8px",
+              border: "1px solid #e1e5df",
+              borderRadius: "14px",
+              background: "#fff",
+              padding: "12px 14px",
+              display: "grid",
+              gap: "6px",
+            }}
+          >
+            <strong style={{ fontSize: "15px", color: "#34423a" }}>今天各校接車老師</strong>
+            <span style={{ fontSize: "12px", color: "#879088" }}>
+              學生請假要通知時，可以看這裡找對應的老師
+            </span>
+            {pickupGroups.map((group) => (
+              <div
+                key={`all-${group.key}`}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "52px 1fr auto",
+                  gap: "8px",
+                  alignItems: "baseline",
+                  fontSize: "14px",
+                  padding: "6px 0",
+                  borderTop: "1px solid #f0f2ef",
+                }}
+              >
+                <span style={{ color: "#6d7770" }}>{group.pickupTime}</span>
+                <span style={{ color: "#34423a" }}>{group.school}</span>
+                <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right" }}>
+                  {group.teacherNames.length ? group.teacherNames.join("、") : "未安排"}
+                </span>
+              </div>
+            ))}
+          </div>
         ) : null}
       </section>
     );
