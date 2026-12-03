@@ -921,7 +921,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
               </>
             ) : null}
 
-            <LineBindingCard />
+            {!currentTeacher?.line_user_id && <LineBindingCard />}
           </>
         )}
       </main>
@@ -956,7 +956,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
         )}
             </section>
 
-      {!adminMode && <LineBindingCard />}
+      {!adminMode && !currentTeacher?.line_user_id && <LineBindingCard />}
 
       <section className="teacher-assignment-workbar">
         <div className="teacher-assignment-workbar__main">

@@ -576,7 +576,8 @@ function Workspace() {
               email,
               role,
               status,
-              auth_user_id
+              auth_user_id,
+              line_user_id
               `
             )
             .eq(
