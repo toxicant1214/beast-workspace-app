@@ -2342,15 +2342,14 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
 
               {!manualMode && step(7, "主管評分（1～5 分）", (
                 <>
-                  <p style={S.hint}>每項對照描述打分，可以打 0.5；主管必填，組長可留白（有填就兩人平均）。打 2 分以下或 5 分要寫一件具體的事。換算：5=100、4=85、3=70、2=55、1=40（每 0.5 分差 7.5）。</p>
+                  <p style={S.hint}>憑這學期的印象，每項對照描述打分（1～5，可以打 0.5），4 分、2 分就是介於中間。系統取 4 項平均。具體事例可留白。換算：5=100、4=85、3=70、2=55、1=40（每 0.5 分差 7.5）。</p>
                   <div style={S.tableWrap}>
                     <table style={S.table}>
                       <thead>
                         <tr>
                           <th style={S.th}>項目</th>
-                          <th style={S.thNum}>主管</th>
-                          <th style={S.thNum}>組長</th>
-                          <th style={S.th}>具體事例</th>
+                          <th style={S.thNum}>分數</th>
+                          <th style={S.th}>具體事例（選填）</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2358,8 +2357,7 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
                           const rt = draft.rating || {};
                           const setR = (who, v) => put("rating", { ...rt, [who]: { ...(rt[who] || {}), [it.key]: v } });
                           const bv = rt.boss?.[it.key];
-                          const lv = rt.leader?.[it.key];
-                          const needNote = [bv, lv].some((v) => hasVal(v) && (Number(v) <= 2 || Number(v) === 5));
+                          const needNote = false;
                           const note = rt.notes?.[it.key] || "";
                           const sel = (who, v) => (
                             <select style={{ ...S.rangeSelect, ...(who === "boss" && !hasVal(v) ? { borderColor: "#c0392b" } : {}) }} disabled={locked} value={v ?? ""} onChange={(e) => setR(who, e.target.value === "" ? "" : Number(e.target.value))}>
@@ -2371,10 +2369,14 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
                             <tr key={it.key}>
                               <td style={S.td}>
                                 <strong>{it.name}</strong>
-                                <div style={{ ...S.muted, fontSize: 12 }}>5 {it.anchors[5]}・3 {it.anchors[3]}・1 {it.anchors[1]}</div>
+                                {it.sub ? <span style={{ ...S.muted, fontSize: 12, marginLeft: 6 }}>（{it.sub}）</span> : null}
+                                <div style={{ ...S.muted, fontSize: 12, lineHeight: 1.6 }}>
+                                  <div>5｜{it.anchors[5]}</div>
+                                  <div>3｜{it.anchors[3]}</div>
+                                  <div>1｜{it.anchors[1]}</div>
+                                </div>
                               </td>
                               <td style={S.tdNum}>{sel("boss", bv)}</td>
-                              <td style={S.tdNum}>{sel("leader", lv)}</td>
                               <td style={S.td}>
                                 <input
                                   style={{ ...S.smallInput, width: 220, ...(needNote && !note.trim() ? { borderColor: "#c0392b" } : {}) }}

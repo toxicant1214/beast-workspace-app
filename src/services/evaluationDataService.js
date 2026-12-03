@@ -183,15 +183,34 @@ export const DEFAULT_ITEM_WEIGHTS = {
 };
 
 // ---------------------------------------------------------
-// E 主管評分：5 項，每項 1～5 分；主管＋組長各評一份取平均
-// 存在學期資料：settings.semData[spring|fall][teacherId].rating = { boss:{item:score}, leader:{item:score}, notes:{item:text} }
+// E 主管評分：4 項，每項 1～5 分（可打 0.5），只有主管評
+// 存在學期資料：settings.semData[spring|fall][teacherId].rating = { boss:{item:score}, notes:{item:text} }
 // ---------------------------------------------------------
 export const RATING_ITEMS = [
-  { key: "cooperate", name: "工作配合度", anchors: { 5: "主動配合，交辦事項提前完成", 3: "交辦事項會完成，但需要提醒", 1: "常拖延或拒絕配合" } },
-  { key: "initiative", name: "主動性", anchors: { 5: "主動發現問題並提出改善", 3: "做好份內工作", 1: "需要一再指示才會動" } },
-  { key: "teamwork", name: "同事合作", anchors: { 5: "主動支援、補位", 3: "正常配合", 1: "常有摩擦或推卸" } },
-  { key: "parents", name: "親師溝通", anchors: { 5: "主動回報，家長信任", 3: "有問有答", 1: "溝通不足引發誤會" } },
-  { key: "promotion", name: "閱讀／活動推廣", anchors: { 5: "積極帶動且有成果", 3: "依要求執行", 1: "不配合推廣" } },
+  {
+    key: "class_control",
+    name: "班控",
+    sub: "學生互動、班級氣氛、秩序",
+    anchors: { 5: "孩子信服他，班上穩定又有笑聲，很少需要我出面", 3: "秩序大致可以，偶爾要我幫忙壓", 1: "常吵鬧失控或氣氛緊繃，常要我處理" },
+  },
+  {
+    key: "parent_trust",
+    name: "家長信任度",
+    sub: "家長互動、家長回饋",
+    anchors: { 5: "家長常主動稱讚或指名要他，有事願意找他談", 3: "互動正常，沒有特別好或不好", 1: "家長常繞過他直接找我，或對他有疑慮" },
+  },
+  {
+    key: "programs",
+    name: "多元課程",
+    sub: "設計、討論、參與、執行",
+    anchors: { 5: "會主動提想法、設計活動，執行到位", 3: "分配到的有做好", 1: "消極參與，常要催或做得草率" },
+  },
+  {
+    key: "teamwork",
+    name: "團隊配合",
+    sub: "補位、回報、同事相處",
+    anchors: { 5: "缺人主動補位，有狀況先回報，同事喜歡搭班", 3: "被安排就會做，沒有問題", 1: "推託、狀況不回報，或常有摩擦" },
+  },
 ];
 /** 1～5 分換百分：5=100、4=85、3=70、2=55、1=40 */
 export const ratingToScore = (v) => 100 - (5 - v) * 15;
@@ -202,11 +221,10 @@ export function ratingResult(settings, key, teacherId) {
     const vals = RATING_ITEMS.map((it) => r[who]?.[it.key]).filter((v) => v !== "" && v !== null && v !== undefined).map(Number).filter((v) => v >= 1 && v <= 5);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   };
+  // 只有主管評分（組長評分已取消）
   const boss = raterAvg("boss");
-  const leader = raterAvg("leader");
-  const both = [boss, leader].filter((x) => x !== null);
-  const avgRaw = both.length ? both.reduce((a, b) => a + b, 0) / both.length : null;
-  return { boss, leader, avgRaw, score: avgRaw === null ? null : ratingToScore(avgRaw) };
+  const avgRaw = boss;
+  return { boss, leader: null, avgRaw, score: avgRaw === null ? null : ratingToScore(avgRaw) };
 }
 
 export const DEFAULT_SENIORITY_TABLE = [
