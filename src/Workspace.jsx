@@ -401,6 +401,15 @@ function Workspace() {
             return false;
           }
 
+          // 手機版：老師都能看自己的接車（只能看，不能登記）
+          if (
+            page.key === "pickup" &&
+            typeof window !== "undefined" &&
+            window.innerWidth < 760
+          ) {
+            return true;
+          }
+
           if (
             page.defaultOn &&
             !currentTeacher
@@ -447,6 +456,7 @@ function Workspace() {
   // 休假管理不放：請假在電腦填，LINE 連結仍可直接打開
   const MOBILE_TEACHER_PAGES = [
     "首頁",
+    "接送管理",
     "行事曆",
     "點心選擇",
     "每月一星",
