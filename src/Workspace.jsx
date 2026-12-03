@@ -61,6 +61,8 @@ const PAGE_OPTIONS = [
   {
     label: "首頁",
     key: "dashboard",
+    // 沒設定過的老師預設開啟
+    defaultOn: true,
     group: "日常",
   },
   {

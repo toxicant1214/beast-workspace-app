@@ -15,7 +15,8 @@ const PERMISSION_MODULES = [
   {
     key: "dashboard",
     label: "首頁",
-    description: "老師登入後的首頁與工作摘要",
+    description: "老師登入後的首頁與工作摘要。預設開啟",
+    defaultLevel: "view",
   },
   {
     key: "students",
