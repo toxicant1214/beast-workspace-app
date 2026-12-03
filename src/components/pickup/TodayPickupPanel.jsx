@@ -160,6 +160,8 @@ function TodayPickupPanel({
   const [openGroupKey, setOpenGroupKey] = useState("");
   // 老師帳號：只能看自己的接車，不能切換看別人
   const isTeacherSelf = currentTeacher?.role === "teacher";
+  // 主管手機版：週一到週五接車老師總表，目前看哪一天
+  const [weekViewDay, setWeekViewDay] = useState(null);
 
   useEffect(() => {
     if (!mobile) return;
@@ -732,6 +734,89 @@ function TodayPickupPanel({
             </>
           )
         ) : null}
+
+        {!isTeacherSelf ? (() => {
+          const labels = ["一", "二", "三", "四", "五"];
+          const [yy, mm, dd] = effectiveSelectedDate.split("-").map(Number);
+          const dateWeekday = new Date(yy, mm - 1, dd, 12).getDay();
+          const day = weekViewDay || (dateWeekday >= 1 && dateWeekday <= 5 ? dateWeekday : 1);
+          const rows = staffRules
+            .filter((rule) => Number(rule.weekday) === day)
+            .map((rule) => ({
+              id: rule.id,
+              time: normalizeTime(rule.pickup_time),
+              school: rule.school,
+              names: Array.isArray(rule.staff_names) ? rule.staff_names : [],
+            }))
+            .sort((a, b) => a.time.localeCompare(b.time) || String(a.school).localeCompare(String(b.school), "zh-Hant"));
+          return (
+            <div
+              style={{
+                marginTop: "8px",
+                border: "1px solid #e1e5df",
+                borderRadius: "14px",
+                background: "#fff",
+                padding: "12px 14px",
+                display: "grid",
+                gap: "8px",
+              }}
+            >
+              <strong style={{ fontSize: "15px", color: "#34423a" }}>每週接車老師（固定排班）</strong>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px" }}>
+                {labels.map((label, index) => {
+                  const value = index + 1;
+                  const active = value === day;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setWeekViewDay(value)}
+                      style={{
+                        padding: "8px 0",
+                        borderRadius: "10px",
+                        border: `1px solid ${active ? "#4f7259" : "#e1e5df"}`,
+                        background: active ? "#4f7259" : "#fff",
+                        color: active ? "#fff" : "#4b5563",
+                        font: "inherit",
+                        fontSize: "15px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      週{label}
+                    </button>
+                  );
+                })}
+              </div>
+              {rows.length === 0 ? (
+                <span style={{ fontSize: "14px", color: "#879088" }}>這天沒有設定接車老師</span>
+              ) : (
+                rows.map((row) => (
+                  <div
+                    key={row.id}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "52px 1fr auto",
+                      gap: "8px",
+                      alignItems: "baseline",
+                      fontSize: "14px",
+                      padding: "6px 0",
+                      borderTop: "1px solid #f0f2ef",
+                    }}
+                  >
+                    <span style={{ color: "#6d7770" }}>{row.time}</span>
+                    <span style={{ color: "#34423a" }}>{row.school}</span>
+                    <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right" }}>
+                      {row.names.length ? row.names.join("、") : "未安排"}
+                    </span>
+                  </div>
+                ))
+              )}
+              <span style={{ fontSize: "12px", color: "#879088" }}>
+                這是每週固定的安排；放假、停接等當天變動請看上面的當日接車。
+              </span>
+            </div>
+          );
+        })() : null}
 
         {isTeacherSelf && !sharedDayOff && !allClosure && selectedConfig && pickupGroups.length ? (
           <div
