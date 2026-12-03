@@ -33,13 +33,27 @@ export async function loadLeavesForDay(day) {
           id: i.id,
           time: [hhmm(i.start_time), hhmm(i.end_time)].filter(Boolean).join("–"),
           sortKey: hhmm(i.start_time) || "99",
-          title: i.title || "",
+          // 標題常以時間開頭（例如「16:30–16:45 點心」），去掉重複的時間
+          title: (i.title || "").replace(/^\s*\d{1,2}:\d{2}\s*[–~\-－]\s*\d{1,2}:\d{2}\s*/, "").trim(),
           substitute:
             personName(byId.get(String(i.substitute_teacher_id))) ||
             personName(i.substitute_external) ||
             (i.substitute_name || "").trim(),
         }))
-        .sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+        .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+        // 同一時段、同一內容有多位代班：合併成一行
+        .reduce((list, slot) => {
+          const same = list.find((x) => x.time === slot.time && x.title === slot.title);
+          if (!same) return [...list, slot];
+          if (slot.substitute) {
+            same.substitute = same.substitute
+              ? same.substitute.split("、").includes(slot.substitute)
+                ? same.substitute
+                : `${same.substitute}、${slot.substitute}`
+              : slot.substitute;
+          }
+          return list;
+        }, []);
       return {
         id: request.id,
         teacherName: personName(byId.get(String(request.teacher_id))) || "老師",

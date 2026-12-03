@@ -5195,6 +5195,6 @@ body {
 .leaveDay__slot { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f6f8fb; border-radius: 10px; padding: 8px 12px; }
 .leaveDay__slot b { display: block; font-size: 15px; }
 .leaveDay__slot small { display: block; font-size: 12px; color: #6b7280; }
-.leaveDay__slot > span { font-weight: 700; color: #1f3563; white-space: nowrap; }
+.leaveDay__slot > span { font-weight: 700; color: #1f3563; text-align: right; }
 .leaveDay__slot.is-missing { background: #fff4e5; }
 .leaveDay__slot.is-missing > span { color: #b45309; }
