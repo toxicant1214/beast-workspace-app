@@ -1412,7 +1412,22 @@ function avg(list) {
 function PunchSection({ info, sources, settings, teachers, locked, onSave, onToggle, onLeave }) {
   const [busy, setBusy] = useState(false);
   const [openTid, setOpenTid] = useState("");
+  const [month, setMonth] = useState("ALL"); // "ALL" 或 "YYYY-MM"
   const fileRef = useRef(null);
+
+  // 這個學期範圍內的月份
+  const months = [];
+  {
+    const [fy, fm] = info.range.from.split("-").map(Number);
+    const [ty, tm] = info.range.to.split("-").map(Number);
+    let y = fy, m = fm;
+    while (y < ty || (y === ty && m <= tm)) {
+      months.push(`${y}-${String(m).padStart(2, "0")}`);
+      m += 1;
+      if (m > 12) { m = 1; y += 1; }
+    }
+  }
+  const inMonth = (date) => month === "ALL" || String(date).startsWith(month);
 
   const nameMap = new Map();
   for (const t of teachers) {
@@ -1460,11 +1475,27 @@ function PunchSection({ info, sources, settings, teachers, locked, onSave, onTog
   }
 
   const summary = teachers.map((t) => {
-    const days = Object.keys(settings.punches?.[t.id] || {}).filter((d) => d >= info.range.from && d <= info.range.to).length;
-    const list = lateList(t.id, info.range, settings, sources);
+    const days = Object.keys(settings.punches?.[t.id] || {}).filter((d) => d >= info.range.from && d <= info.range.to && inMonth(d)).length;
+    const list = lateList(t.id, info.range, settings, sources).filter((x) => inMonth(x.date));
     const hasSched = Object.values(settings.workSchedule?.[t.id] || {}).some(Boolean);
-    return { t, days, list, counted: list.filter((x) => !x.exempt).length, hasSched };
+    const active = list.filter((x) => !x.exempt);
+    const missing = active.filter((x) => x.missing).length;
+    return {
+      t,
+      days,
+      list,
+      counted: active.length,
+      hasSched,
+      missing,
+      late: active.length - missing,
+      points: active.reduce((a, x) => a + x.points, 0),
+    };
   });
+  const total = summary.reduce(
+    (acc, r) => ({ missing: acc.missing + r.missing, late: acc.late + r.late, points: acc.points + r.points }),
+    { missing: 0, late: 0, points: 0 }
+  );
+  const monthLabelOf = (key) => `${Number(key.slice(5))} 月`;
 
   return (
     <section style={S.section}>
@@ -1481,6 +1512,26 @@ function PunchSection({ info, sources, settings, teachers, locked, onSave, onTog
           <button type="button" style={S.primaryButton} disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "匯入中…" : "＋ 上傳打卡檔"}</button>
         </div>
       )}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+        {["ALL", ...months].map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => { setMonth(key); setOpenTid(""); }}
+            style={{
+              padding: "5px 12px",
+              borderRadius: 999,
+              border: `1px solid ${month === key ? "#5b4636" : "#d9d2c5"}`,
+              background: month === key ? "#5b4636" : "#fff",
+              color: month === key ? "#fff" : "#5b4636",
+              fontSize: 14,
+              cursor: "pointer",
+            }}
+          >
+            {key === "ALL" ? "整學期" : monthLabelOf(key)}
+          </button>
+        ))}
+      </div>
       <div style={{ ...S.list, marginTop: 8 }}>
         {summary.map(({ t, days, list, counted, hasSched }) => (
           <div key={t.id}>
@@ -1519,6 +1570,15 @@ function PunchSection({ info, sources, settings, teachers, locked, onSave, onTog
             )}
           </div>
         ))}
+        <div style={{ ...S.listRow, background: "#f6efe2", borderRadius: 10, fontWeight: 700 }}>
+          <div style={S.listMain}>
+            <strong>總計｜{month === "ALL" ? "整學期" : monthLabelOf(month)}</strong>
+            <span style={S.muted}>・{summary.length} 位老師</span>
+          </div>
+          <span style={total.points ? S.minusText : S.muted}>
+            {total.missing ? `未打卡 ${total.missing}・` : ""}遲到 {total.late} 次{total.points ? `・扣 ${total.points}` : ""}
+          </span>
+        </div>
       </div>
     </section>
   );
