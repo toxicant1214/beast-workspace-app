@@ -10,6 +10,7 @@ import {
   saveCleaningTeacherSetting,
 } from "../services/cleaningService";
 import "./CleaningPage.css";
+import MyCleaningCard from "../components/cleaning/MyCleaningCard";
 
 const EMPTY_ITEM_FORM = {
   name: "",
@@ -191,6 +192,18 @@ function CleaningPage({
 }) {
   const isAdmin =
     currentTeacher?.role === "admin";
+
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 760
+  );
+
+  useEffect(() => {
+    function handleResize() {
+      setIsNarrow(window.innerWidth < 760);
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   const [activeTab, setActiveTab] = useState("MONTH");
   const [items, setItems] = useState([]);
   const [rules, setRules] = useState([]);
@@ -1468,6 +1481,16 @@ async function refreshSemesterStatus(
 
   const activeItems = items.filter((item) => item.is_active);
   const activeRules = rules.filter((rule) => rule.is_active);
+
+  if (isNarrow && !isAdmin) {
+    return (
+      <div className="cleaningMobile">
+        <div className="cleaningMobile__card">
+          <MyCleaningCard teacherId={currentTeacher?.id} />
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

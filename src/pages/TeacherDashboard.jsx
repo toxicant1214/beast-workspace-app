@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MyCleaningCard from "../components/cleaning/MyCleaningCard";
 import {
   loadMySubstitutes,
   loadMyTasks,
@@ -84,6 +85,10 @@ function TeacherDashboard({ currentTeacher, onNavigate }) {
               </div>
             </HomeCard>
           ) : null}
+
+          <HomeCard title="今天的清潔" action="清潔分配" onAction={go("清潔分配")}>
+            <MyCleaningCard teacherId={currentTeacher?.id} showTitle={false} />
+          </HomeCard>
 
           <HomeCard title="我的任務" action="老師任務" onAction={go("老師任務")}>
             {!tasks ? (
