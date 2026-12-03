@@ -141,12 +141,17 @@ export async function saveEntry(entry) {
     photo_transform: entry.photo_transform || { x: 0, y: 0, scale: 1 },
     updated_at: new Date().toISOString(),
   };
+  // 主管要求修改後，老師重新送出 → 標成「已修改」
+  if (entry.markRevised) {
+    payload.review_status = "revised";
+    payload.revised_at = new Date().toISOString();
+  }
 
-  const { data, error } = await supabase
-    .from("monthly_star_entries")
-    .upsert(payload, { onConflict: "month,class_id" })
-    .select()
-    .single();
+  // 已經有資料就用 update（月份鎖定後，被退回的那一筆只能用 update 修改）
+  const query = entry.id
+    ? supabase.from("monthly_star_entries").update(payload).eq("id", entry.id)
+    : supabase.from("monthly_star_entries").upsert(payload, { onConflict: "month,class_id" });
+  const { data, error } = await query.select().single();
   if (error) throw error;
   return data;
 }
@@ -198,4 +203,22 @@ export async function setMonthLocked(month, locked) {
     const { error } = await supabase.from("monthly_star_locks").delete().eq("month", month);
     if (error) throw error;
   }
+}
+
+/** 主管：請老師修改（後端會改狀態並用 LINE 通知那班老師） */
+export async function requestRevision(entryId, note) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址，無法傳送 LINE。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const response = await fetch(`${base}/api/monthly-star/request-revision`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session?.access_token || ""}`,
+    },
+    body: JSON.stringify({ entry_id: entryId, note }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.message || "傳送失敗");
+  return data;
 }

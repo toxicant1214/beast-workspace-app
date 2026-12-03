@@ -69,14 +69,15 @@ def _status(month, start, end):
         and (not c.get("start_date") or c["start_date"] <= end)
         and (not c.get("end_date") or c["end_date"] >= start)
     ]
-    submitted = {
-        row["class_id"]
-        for row in (
-            supabase.table("monthly_star_entries").select("class_id").eq("month", month).execute()
-        ).data
-        or []
-    }
-    return classes, submitted
+    entries = (
+        supabase.table("monthly_star_entries")
+        .select("id, class_id, review_status, reviewed_at")
+        .eq("month", month)
+        .execute()
+    ).data or []
+    # 「待修改」不算已交
+    submitted = {e["class_id"] for e in entries if e.get("review_status") != "needs_revision"}
+    return classes, submitted, entries
 
 
 def _teachers_by_class(class_ids):
@@ -125,6 +126,74 @@ def _send_once(source_type, source_id, recipient_type, line_id, reminder_type, s
         return False
 
 
+def _already_sent(source_type, source_id, reminder_type):
+    rows = (
+        supabase.table("notification_delivery_logs")
+        .select("id")
+        .eq("source_type", source_type)
+        .eq("source_id", source_id)
+        .eq("reminder_type", reminder_type)
+        .eq("status", "sent")
+        .limit(1)
+        .execute()
+    ).data or []
+    return bool(rows)
+
+
+def request_revision(entry_id, note, admin_name=""):
+    """主管請老師修改：改狀態＋ LINE 通知那班老師。"""
+    note = (note or "").strip()
+    if not entry_id or not note:
+        return {"success": False, "message": "缺少修改說明"}
+    rows = (
+        supabase.table("monthly_star_entries")
+        .select("id, month, class_id, student_name")
+        .eq("id", entry_id)
+        .limit(1)
+        .execute()
+    ).data or []
+    if not rows:
+        return {"success": False, "message": "找不到這筆每月一星"}
+    entry = rows[0]
+    now_iso = datetime.now(TAIPEI_TZ).isoformat()
+    supabase.table("monthly_star_entries").update(
+        {"review_status": "needs_revision", "review_note": note, "reviewed_at": now_iso}
+    ).eq("id", entry_id).execute()
+
+    class_rows = (
+        supabase.table("classes").select("class_name").eq("id", entry["class_id"]).limit(1).execute()
+    ).data or []
+    class_name = (class_rows[0].get("class_name") if class_rows else "") or "你的班"
+    month = entry["month"]
+    month_label = f"{int(month.split('-')[1])} 月"
+
+    sent = 0
+    failed = []
+    for t in _teachers_by_class([entry["class_id"]]).get(entry["class_id"], []):
+        try:
+            push_link_card(
+                t["line_user_id"],
+                f"每月一星需要修改：{class_name}",
+                "⭐ 每月一星需要修改",
+                [
+                    f"{month_label}｜{class_name}｜{entry.get('student_name') or ''}",
+                    f"主管說：{note}",
+                    "改好後按「送出」就完成了。",
+                ],
+                "打開每月一星",
+                STAR_URL,
+            )
+            sent += 1
+        except Exception as error:  # noqa: BLE001
+            failed.append(t.get("chinese_name") or "")
+            print("每月一星修改通知失敗：", error)
+
+    message = f"已通知 {sent} 位老師" if sent else "已標成待修改，但這班沒有綁定 LINE 的老師"
+    if failed:
+        message += f"（{'、'.join(failed)} 傳送失敗）"
+    return {"success": True, "sent": sent, "message": message}
+
+
 def process_monthly_star_notifications(now, reminder_window_start=None):
     """
     now：台灣時間。
@@ -135,7 +204,7 @@ def process_monthly_star_notifications(now, reminder_window_start=None):
     month, start, end = _month_info(today)
 
     try:
-        classes, submitted = _status(month, start, end)
+        classes, submitted, entries = _status(month, start, end)
     except Exception as error:  # noqa: BLE001
         print("讀取每月一星狀態失敗：", error)
         return result
@@ -144,20 +213,45 @@ def process_monthly_star_notifications(now, reminder_window_start=None):
 
     month_label = f"{today.month} 月"
 
-    # 1) 全部交齊 → 通知主管（每月一次）
+    # 1) 全部交齊（而且沒有待修改）→ 通知主管
+    #    第一次交齊通知一次；之後每一輪「請老師修改」全部改好，再通知一次
     if ADMIN_LINE_USER_ID and all(c["id"] in submitted for c in classes):
+        class_name_by_id = {c["id"]: c.get("class_name") or "" for c in classes}
+        reviewed = [e for e in entries if e.get("reviewed_at")]
+        first_done_sent = _already_sent("monthly_star", month, "all_submitted")
+        if not first_done_sent or not reviewed:
+            source_id, title, lines = (
+                month,
+                f"⭐ {month_label}每月一星全部交齊",
+                [f"{len(classes)} 個班都已上傳，可以下載列印了。"],
+            )
+        else:
+            latest = max(str(e["reviewed_at"]) for e in reviewed)
+            revised_names = [
+                class_name_by_id.get(e["class_id"], "")
+                for e in entries
+                if e.get("review_status") == "revised"
+            ]
+            source_id, title, lines = (
+                f"{month}:revised:{latest}",
+                f"⭐ {month_label}每月一星：要修改的都改好了",
+                [
+                    f"{'、'.join([n for n in revised_names if n]) or '退回的班級'} 已修改完成。",
+                    "全部班級都交齊了，可以下載列印。",
+                ],
+            )
         result["all_done"] = _send_once(
             "monthly_star",
-            month,
+            source_id,
             "admin",
             ADMIN_LINE_USER_ID,
             "all_submitted",
             _midnight(date(today.year, today.month, 1)),
             lambda: push_link_card(
                 ADMIN_LINE_USER_ID,
-                f"{month_label}每月一星全部交齊了",
-                f"⭐ {month_label}每月一星全部交齊",
-                [f"{len(classes)} 個班都已上傳，可以下載列印了。"],
+                title,
+                title,
+                lines,
                 "打開每月一星",
                 STAR_URL,
             ),

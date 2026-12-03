@@ -6,6 +6,7 @@ import {
   loadClassStudents,
   loadMonthContext,
   monthKey,
+  requestRevision,
   saveEntry,
   saveTemplate,
   setMonthLocked,
@@ -138,7 +139,7 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
 // 老師填寫（也是主管修改用）
 // ---------------------------------------------------------
 
-function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved, onDelete, readOnly }) {
+function StarEditor({ month, classItem, entry, template, background, teacherId, onClose, onSaved, onDelete, readOnly, isAdmin }) {
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState(entry?.student_id || "");
   const [comment, setComment] = useState(entry?.comment || "");
@@ -207,6 +208,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         photoPath = await uploadToStar(`photos/${month}`, photoFile);
       }
       const saved = await saveEntry({
+        id: entry?.id || null,
         month,
         class_id: classItem.id,
         teacher_id: teacherId || entry?.teacher_id || null,
@@ -215,6 +217,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         comment: comment.trim(),
         photo_path: photoPath,
         photo_transform: transform,
+        markRevised: !isAdmin && entry?.review_status === "needs_revision",
       });
       onSaved(saved);
     } catch (e) {
@@ -255,6 +258,23 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         <strong style={{ fontSize: "17px" }}>
           {classItem.class_name}｜{monthLabel(month)} 每月一星
         </strong>
+
+        {entry?.review_status === "needs_revision" ? (
+          <div
+            style={{
+              background: "#fff4e5",
+              border: "1px solid #f0c98a",
+              borderRadius: "12px",
+              padding: "10px 12px",
+              fontSize: "14px",
+              color: "#8a5a12",
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            <b>主管請你修改：</b>
+            {entry.review_note || "請再檢查一次"}
+          </div>
+        ) : null}
 
         <label style={{ display: "grid", gap: "6px", fontSize: "14px" }}>
           學生
@@ -507,6 +527,7 @@ function MonthlyStarPage({ currentTeacher }) {
   const [background, setBackground] = useState(null);
   const [tab, setTab] = useState("month");
   const [editing, setEditing] = useState(null);
+  const [revising, setRevising] = useState(null); // { entry, className, note }
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -551,6 +572,24 @@ function MonthlyStarPage({ currentTeacher }) {
   );
 
   const submittedCount = visibleClasses.filter((c) => entryByClass[c.id]).length;
+
+  async function sendRevision() {
+    if (!revising?.note?.trim()) {
+      setError("請寫要修改的地方。");
+      return;
+    }
+    try {
+      setBusy("revise");
+      setError("");
+      await requestRevision(revising.entry.id, revising.note.trim());
+      setRevising(null);
+      await reload();
+    } catch (e) {
+      setError(`送出失敗：${e.message}`);
+    } finally {
+      setBusy("");
+    }
+  }
 
   async function renderAll() {
     const items = visibleClasses.map((c) => entryByClass[c.id]).filter(Boolean);
@@ -731,6 +770,7 @@ function MonthlyStarPage({ currentTeacher }) {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "12px" }}>
               {visibleClasses.map((c) => {
                 const entry = entryByClass[c.id];
+                const needsRevision = entry?.review_status === "needs_revision";
                 const teachers = (ctx.teachersByClass[c.id] || []).map((t) => t.name).filter(Boolean).join("、");
                 const myTeacherId =
                   (ctx.teachersByClass[c.id] || []).find((t) => t.id === currentTeacher?.id)?.id ||
@@ -743,17 +783,17 @@ function MonthlyStarPage({ currentTeacher }) {
                     key={c.id}
                     style={{
                       padding: "14px",
-                      border: `1px solid ${entry ? "#cfe8d6" : "#f0d49a"}`,
+                      border: `1px solid ${needsRevision ? "#f0b45a" : entry ? "#cfe8d6" : "#f0d49a"}`,
                       borderRadius: "14px",
-                      background: entry ? "#f4fbf6" : "#fffaf0",
+                      background: needsRevision ? "#fff4e5" : entry ? "#f4fbf6" : "#fffaf0",
                       display: "grid",
                       gap: "8px",
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
                       <strong style={{ fontSize: "16px" }}>{c.class_name}</strong>
-                      <span style={{ fontSize: "13px", color: entry ? "#2f7a46" : "#b57a1f", fontWeight: 700 }}>
-                        {entry ? "已交" : "未交"}
+                      <span style={{ fontSize: "13px", color: needsRevision ? "#c2410c" : entry ? "#2f7a46" : "#b57a1f", fontWeight: 700 }}>
+                        {needsRevision ? "待修改" : entry?.review_status === "revised" ? "已修改" : entry ? "已交" : "未交"}
                       </span>
                     </div>
                     <span style={{ fontSize: "13px", color: "#6d7770" }}>{teachers || "未設定老師"}</span>
@@ -763,14 +803,19 @@ function MonthlyStarPage({ currentTeacher }) {
                         <div style={{ color: "#5b665f", whiteSpace: "pre-wrap" }}>{entry.comment}</div>
                       </div>
                     ) : null}
+                    {needsRevision ? (
+                      <div style={{ fontSize: "13px", color: "#8a5a12", background: "#fff", borderRadius: "10px", padding: "6px 10px" }}>
+                        修改說明：{entry.review_note}
+                      </div>
+                    ) : null}
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                       {isAdmin || !ctx.locked || entry ? (
                         <button
                           type="button"
-                          style={entry ? btn : primaryBtn}
+                          style={entry && !needsRevision ? btn : primaryBtn}
                           onClick={() => setEditing({ classItem: c, entry, teacherId: myTeacherId })}
                         >
-                          {!isAdmin && ctx.locked ? "查看" : entry ? "修改" : "填寫"}
+                          {!isAdmin && ctx.locked && !needsRevision ? "查看" : entry ? "修改" : "填寫"}
                         </button>
                       ) : (
                         <span style={{ fontSize: "13px", color: "#a06a12" }}>這個月已鎖定</span>
@@ -780,6 +825,15 @@ function MonthlyStarPage({ currentTeacher }) {
                           <button type="button" style={btn} onClick={() => downloadOne(entry)}>
                             下載這張
                           </button>
+                          {!needsRevision ? (
+                            <button
+                              type="button"
+                              style={{ ...btn, color: "#c2410c" }}
+                              onClick={() => setRevising({ entry, className: c.class_name, note: "" })}
+                            >
+                              請老師修改
+                            </button>
+                          ) : null}
                           <button type="button" style={{ ...btn, color: "#b2453f" }} onClick={() => removeEntry(entry)}>
                             刪除
                           </button>
@@ -794,6 +848,43 @@ function MonthlyStarPage({ currentTeacher }) {
         </>
       )}
 
+      {revising ? (
+        <div
+          onClick={() => setRevising(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            background: "rgba(20, 28, 24, 0.4)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            style={{ width: "min(440px, 100%)", background: "#fff", borderRadius: "16px", padding: "18px", display: "grid", gap: "10px" }}
+          >
+            <strong style={{ fontSize: "17px" }}>請 {revising.className} 修改</strong>
+            <span style={{ fontSize: "13px", color: "#6d7770" }}>老師會收到 LINE，打開就能看到你寫的說明。</span>
+            <textarea
+              rows={4}
+              value={revising.note}
+              onChange={(e) => setRevising({ ...revising, note: e.target.value })}
+              placeholder="例如：照片太暗，換一張；評語再多寫一點孩子的具體表現"
+              style={{ width: "100%", boxSizing: "border-box", padding: "10px", borderRadius: "10px", border: "1px solid #d9ded8", font: "inherit", fontSize: "15px" }}
+            />
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+              <button type="button" style={btn} onClick={() => setRevising(null)}>取消</button>
+              <button type="button" style={primaryBtn} onClick={sendRevision} disabled={busy === "revise"}>
+                {busy === "revise" ? "傳送中…" : "送出並通知老師"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {editing ? (
         <StarEditor
           month={month}
@@ -803,7 +894,8 @@ function MonthlyStarPage({ currentTeacher }) {
           background={background}
           teacherId={editing.teacherId}
           onDelete={isAdmin ? removeEntry : null}
-          readOnly={!isAdmin && ctx?.locked}
+          readOnly={!isAdmin && ctx?.locked && editing.entry?.review_status !== "needs_revision"}
+          isAdmin={isAdmin}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

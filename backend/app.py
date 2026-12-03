@@ -36,6 +36,7 @@ from services.leave_workflow_service import (
 
 from services import evaluation_service
 from services import snack_notify_service
+from services import monthly_star_notify_service
 from services.auth_service import require_login
 
 
@@ -210,6 +211,24 @@ def evaluation_sync():
 # =========================================================
 # 點心｜每週每日總計：按按鈕才推播給自己與總校主管（限管理員）
 # =========================================================
+
+@app.route(
+    "/api/monthly-star/request-revision",
+    methods=["POST"],
+)
+@require_login(admin=True)
+def monthly_star_request_revision():
+    payload = request.get_json(silent=True) or {}
+    try:
+        result = monthly_star_notify_service.request_revision(
+            payload.get("entry_id"),
+            payload.get("note"),
+        )
+    except Exception as error:
+        print("每月一星退回失敗：", error)
+        return {"success": False, "message": str(error)}, 500
+    return result, (200 if result.get("success") else 400)
+
 
 @app.route(
     "/api/snack/weekly-summary",
