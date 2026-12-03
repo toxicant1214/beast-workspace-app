@@ -66,6 +66,13 @@ const PERMISSION_MODULES = [
     description: "查看並設定學生與班級老師的點心口味",
   },
   {
+    key: "monthly_star",
+    label: "每月一星",
+    description: "上傳自己班的每月一星（照片、姓名、評語）。預設開啟",
+    editOnly: true,
+    defaultLevel: "edit",
+  },
+  {
     key: "learning_reports",
     label: "學習報告書",
     description: "學生學習報告與相關資料",
@@ -139,7 +146,7 @@ function createDefaultPermissions() {
     PERMISSION_MODULES.map(
       (module) => [
         module.key,
-        "hidden",
+        module.defaultLevel || "hidden",
       ]
     )
   );

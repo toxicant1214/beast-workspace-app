@@ -108,10 +108,11 @@ const PAGE_OPTIONS = [
     group: "學生與班級",
   },
   {
-    // 老師都能用：上傳自己班的每月一星
+    // 權限設定裡可關閉；沒設定過的老師預設開啟
     label: "每月一星",
     key: "monthly_star",
-    allTeachers: true,
+    editOnly: true,
+    defaultOn: true,
     group: "學生與班級",
   },
   {
@@ -395,7 +396,12 @@ function Workspace() {
             return false;
           }
 
-          if (page.allTeachers) {
+          if (
+            page.defaultOn &&
+            !currentTeacher
+              ?.permissions
+              ?.[page.key]
+          ) {
             return true;
           }
 
