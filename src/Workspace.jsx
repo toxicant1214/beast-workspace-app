@@ -928,9 +928,11 @@ function Workspace() {
     } catch {
       pageParam = null;
     }
-    if (pageParam !== "snack") return;
+    if (pageParam !== "snack" && pageParam !== "star") return;
 
-    if (pages.includes("點心管理")) setActivePage("點心管理");
+    if (pageParam === "star") {
+      if (pages.includes("每月一星")) setActivePage("每月一星");
+    } else if (pages.includes("點心管理")) setActivePage("點心管理");
     else if (pages.includes("月點心表")) setActivePage("月點心表");
 
     // 用過就把 ?page= 拿掉，之後直接打開網站才會回到首頁

@@ -69,7 +69,12 @@ export async function loadMonthContext(month) {
     teachersByClass,
     entries: entryResult.data || [],
     template: (templateResult.data || [])[0] || null,
-    deadline: (deadlineResult.data || [])[0]?.end_date || (deadlineResult.data || [])[0]?.start_date || "",
+    deadline: (() => {
+      // 以「每月一星填寫」為截止日，不要抓到「頒獎」
+      const rows = (deadlineResult.data || []).filter((r) => !String(r.title || "").includes("頒獎"));
+      const pick = rows.find((r) => String(r.title || "").includes("填寫")) || rows[0];
+      return pick ? pick.end_date || pick.start_date || "" : "";
+    })(),
     locked: Boolean(lockResult?.data),
     lockedAt: lockResult?.data?.locked_at || "",
   };

@@ -27,6 +27,9 @@ from services.leave_workflow_service import (
     append_admin_leave_overview,
     append_substitute_section,
 )
+from services.monthly_star_notify_service import (
+    process_monthly_star_notifications,
+)
 from send_teacher_daily_summary import (
     build_teacher_daily_summary,
     get_active_line_teachers,
@@ -1015,11 +1018,32 @@ def main():
         )
     )
 
+    # 每月一星：截止前提醒（跟老師每日摘要同一時段）＋全部交齊通知主管
+    try:
+        (
+            star_window_start,
+            star_window_end,
+        ) = get_teacher_report_window(now)
+        in_star_window = bool(
+            star_window_start
+            and star_window_start <= now < star_window_end
+        )
+        monthly_star_result = process_monthly_star_notifications(
+            now,
+            star_window_start if in_star_window else None,
+        )
+    except Exception as error:  # noqa: BLE001
+        monthly_star_result = {"error": str(error)}
+
     print(
         "================================="
     )
     print(
         "BEAST Workspace 雲端排程完成"
+    )
+    print(
+        "每月一星通知結果：",
+        monthly_star_result,
     )
     print(
         "待辦提醒結果：",
