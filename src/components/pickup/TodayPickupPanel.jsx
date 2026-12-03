@@ -795,7 +795,7 @@ function TodayPickupPanel({
                     key={row.id}
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "52px 1fr auto",
+                      gridTemplateColumns: "48px minmax(0, 1fr) auto",
                       gap: "8px",
                       alignItems: "baseline",
                       fontSize: "14px",
@@ -805,7 +805,7 @@ function TodayPickupPanel({
                   >
                     <span style={{ color: "#6d7770" }}>{row.time}</span>
                     <span style={{ color: "#34423a" }}>{row.school}</span>
-                    <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right" }}>
+                    <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right", whiteSpace: "nowrap" }}>
                       {row.names.length ? row.names.join("、") : "未安排"}
                     </span>
                   </div>
@@ -839,7 +839,7 @@ function TodayPickupPanel({
                 key={`all-${group.key}`}
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "52px 1fr auto",
+                  gridTemplateColumns: "48px minmax(0, 1fr) auto",
                   gap: "8px",
                   alignItems: "baseline",
                   fontSize: "14px",
@@ -849,7 +849,7 @@ function TodayPickupPanel({
               >
                 <span style={{ color: "#6d7770" }}>{group.pickupTime}</span>
                 <span style={{ color: "#34423a" }}>{group.school}</span>
-                <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right" }}>
+                <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right", whiteSpace: "nowrap" }}>
                   {group.teacherNames.length ? group.teacherNames.join("、") : "未安排"}
                 </span>
               </div>
