@@ -1,0 +1,717 @@
+import { useEffect, useMemo, useState } from "react";
+import * as XLSX from "xlsx";
+import {
+  addOrder,
+  buildSummaryText,
+  dayLabel,
+  givenName,
+  isPastCutoff,
+  isWeekend,
+  loadDinnerDay,
+  loadDinnerMonth,
+  localDay,
+  orderNamesForClass,
+  removeOrder,
+  saveDinnerDay,
+  saveVendor,
+  setOrderPrice,
+  shiftDay,
+} from "../services/dinnerService";
+
+const C = {
+  green: "#4f7259",
+  ink: "#2f3a33",
+  muted: "#6b7280",
+  line: "#e5e7eb",
+  late: "#c2410c",
+};
+
+const btn = {
+  padding: "8px 14px",
+  border: "1px solid #d9ded8",
+  borderRadius: 10,
+  background: "#fff",
+  color: C.ink,
+  font: "inherit",
+  fontSize: 14,
+  cursor: "pointer",
+};
+const primaryBtn = { ...btn, background: C.green, borderColor: C.green, color: "#fff" };
+const input = {
+  padding: "8px 10px",
+  border: "1px solid #d9ded8",
+  borderRadius: 10,
+  font: "inherit",
+  fontSize: 15,
+  boxSizing: "border-box",
+};
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 760);
+  useEffect(() => {
+    const f = () => setNarrow(window.innerWidth < 760);
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
+  return narrow;
+}
+
+function DayNav({ day, setDay }) {
+  const today = localDay();
+  const navBtn = { ...btn, width: 44, height: 44, padding: 0, borderRadius: "50%", fontSize: 22, color: C.green };
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <button type="button" style={navBtn} onClick={() => setDay(shiftDay(day, -1))} aria-label="前一天">‹</button>
+      <div style={{ textAlign: "center" }}>
+        <strong style={{ fontSize: 20, color: C.ink }}>{dayLabel(day)}</strong>
+        <div style={{ fontSize: 12 }}>
+          {day === today ? (
+            <span style={{ color: C.green }}>今天</span>
+          ) : (
+            <button type="button" onClick={() => setDay(today)} style={{ border: 0, background: "none", color: C.green, textDecoration: "underline", cursor: "pointer", padding: 0, font: "inherit" }}>
+              回到今天
+            </button>
+          )}
+        </div>
+      </div>
+      <button type="button" style={navBtn} onClick={() => setDay(shiftDay(day, 1))} aria-label="後一天">›</button>
+    </div>
+  );
+}
+
+function useDinnerDay(day, teacherId) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    setError("");
+    loadDinnerDay(day, { teacherId })
+      .then((d) => alive && setData(d))
+      .catch((e) => alive && setError(`讀取失敗：${e.message}`));
+    return () => {
+      alive = false;
+    };
+  }, [day, teacherId, tick]);
+  return { data, error, reload: () => setTick((t) => t + 1), setData };
+}
+
+// ---------------------------------------------------------
+// 老師：只能訂餐（手機、電腦都是這個畫面）
+// ---------------------------------------------------------
+function TeacherDinner({ currentTeacher }) {
+  const [day, setDay] = useState(localDay());
+  const { data, error, reload } = useDinnerDay(day, currentTeacher?.id);
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState("");
+  const past = isPastCutoff(day);
+
+  async function toggle({ classId, studentId = null, teacherId = null, order }) {
+    const key = studentId || teacherId;
+    setBusy(key);
+    setMsg("");
+    try {
+      if (order) {
+        if (past) throw new Error("已過 5 點，不能取消，請找主管處理。");
+        await removeOrder(order.id);
+      } else {
+        const created = await addOrder({ day, classId, studentId, teacherId });
+        if (created?.is_late) setMsg("已加訂，主管會收到 LINE 通知。");
+      }
+      reload();
+    } catch (e) {
+      setMsg(e.message.includes("duplicate") ? "已經訂過了。" : e.message);
+      reload();
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const chip = (selected, late, disabled) => ({
+    padding: "10px 6px",
+    borderRadius: 12,
+    border: `1.5px solid ${selected ? (late ? C.late : C.green) : C.line}`,
+    background: selected ? (late ? "#fff1e6" : "#eef5ef") : "#fff",
+    color: selected ? (late ? C.late : C.green) : C.ink,
+    fontWeight: selected ? 700 : 400,
+    fontSize: 15,
+    cursor: disabled ? "not-allowed" : "pointer",
+    opacity: disabled ? 0.6 : 1,
+    font: "inherit",
+  });
+
+  const myClassId = data?.classes?.[0]?.id || null;
+  const myOrder = data?.orders.find((o) => o.teacher_id === currentTeacher?.id);
+
+  return (
+    <div style={{ padding: 16, display: "grid", gap: 12, maxWidth: 720, margin: "0 auto" }}>
+      <div style={{ background: "#fff", borderRadius: 16, padding: 16, display: "grid", gap: 12, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
+        <DayNav day={day} setDay={setDay} />
+        {isWeekend(day) ? (
+          <p style={{ color: C.muted, margin: 0 }}>週末不用訂晚餐。</p>
+        ) : (
+          <>
+            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#fff4e5" : "#eef5ef", color: past ? "#8a5a12" : C.green }}>
+              {past
+                ? "已過 5 點：還可以加訂（會通知主管），但不能取消。"
+                : "點名字就是訂餐，再點一次取消。下午 5 點截止。"}
+            </div>
+            {data?.dayRow?.vendor_name ? (
+              <div style={{ fontSize: 14, color: C.muted }}>今天店家：{data.dayRow.vendor_name}</div>
+            ) : null}
+            {msg ? <div style={{ fontSize: 14, color: C.late }}>{msg}</div> : null}
+          </>
+        )}
+      </div>
+
+      {error ? <p style={{ color: C.late }}>{error}</p> : null}
+      {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
+
+      {data && !isWeekend(day) ? (
+        <>
+          <div style={{ background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
+            <strong style={{ display: "block", marginBottom: 8 }}>我自己</strong>
+            <button
+              type="button"
+              disabled={busy === currentTeacher?.id || (myOrder && past)}
+              style={{ ...chip(Boolean(myOrder), myOrder?.is_late, myOrder && past), width: "100%" }}
+              onClick={() => toggle({ classId: myClassId, teacherId: currentTeacher?.id, order: myOrder })}
+            >
+              {myOrder ? `✓ ${currentTeacher?.chinese_name || "我"}要吃${myOrder.is_late ? "（加訂）" : ""}` : `${currentTeacher?.chinese_name || "我"}（點一下訂自己的）`}
+            </button>
+          </div>
+
+          {data.classes.length === 0 ? (
+            <p style={{ color: C.muted }}>你目前沒有負責的班級，請主管在班級管理設定班級老師。</p>
+          ) : (
+            data.classes.map((c) => {
+              const count = data.orders.filter((o) => o.class_id === c.id && o.student_id).length;
+              return (
+                <div key={c.id} style={{ background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
+                    <strong style={{ fontSize: 17 }}>{c.class_name}</strong>
+                    <span style={{ color: C.green, fontWeight: 700 }}>{count} 份</span>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8 }}>
+                    {c.students.map((s) => {
+                      const order = data.orders.find((o) => o.student_id === s.id);
+                      const locked = order && past;
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          disabled={busy === s.id || locked}
+                          style={chip(Boolean(order), order?.is_late, locked)}
+                          onClick={() => toggle({ classId: c.id, studentId: s.id, order })}
+                        >
+                          {order ? "✓ " : ""}
+                          {givenName(s.name)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 主管手機：看各班點餐狀況
+// ---------------------------------------------------------
+function AdminDinnerMobile() {
+  const [day, setDay] = useState(localDay());
+  const { data, error } = useDinnerDay(day, null);
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(buildSummaryText(data));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* 複製失敗就算了 */
+    }
+  }
+
+  return (
+    <div style={{ padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ background: "#fff", borderRadius: 16, padding: 16, display: "grid", gap: 10, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
+        <DayNav day={day} setDay={setDay} />
+        {data && !isWeekend(day) ? (
+          <div style={{ display: "flex", alignItems: "baseline", gap: 6, background: "#eef5ef", borderRadius: 12, padding: "12px 14px" }}>
+            <span>共</span>
+            <strong style={{ fontSize: 34, color: C.green, lineHeight: 1 }}>{data.orders.length}</strong>
+            <span>份</span>
+            <span style={{ marginLeft: "auto", fontSize: 13, color: C.muted }}>
+              {data.dayRow?.vendor_name ? `${data.dayRow.vendor_name}${data.dayRow.price ? `｜${data.dayRow.price} 元` : ""}` : "店家未填"}
+            </span>
+          </div>
+        ) : null}
+        {data && !isWeekend(day) ? (
+          <button type="button" style={primaryBtn} onClick={copy}>
+            {copied ? "已複製 ✓" : "複製訂餐彙整（貼給店家）"}
+          </button>
+        ) : null}
+      </div>
+      {error ? <p style={{ color: C.late }}>{error}</p> : null}
+      {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
+      {data && isWeekend(day) ? <p style={{ color: C.muted }}>週末沒有晚餐。</p> : null}
+      {data && !isWeekend(day)
+        ? data.classes.map((c) => {
+            const names = orderNamesForClass(c, data.orders, data.teacherName);
+            return (
+              <div key={c.id} style={{ background: "#fff", borderRadius: 14, padding: "12px 14px", border: `1px solid ${C.line}` }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <strong>{c.class_name}</strong>
+                  <strong style={{ color: names.length ? C.green : C.muted }}>{names.length}</strong>
+                </div>
+                {names.length ? (
+                  <div style={{ marginTop: 4, fontSize: 14, lineHeight: 1.7 }}>
+                    {names.map((n, i) => (
+                      <span key={n.id} style={{ color: n.late ? C.late : C.ink, fontWeight: n.late ? 700 : 400 }}>
+                        {n.label}
+                        {i < names.length - 1 ? "、" : ""}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })
+        : null}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 主管電腦：每日（店家、價錢、明細）、月結、店家管理
+// ---------------------------------------------------------
+function AdminDayTab() {
+  const [day, setDay] = useState(localDay());
+  const { data, error, reload } = useDinnerDay(day, null);
+  const [form, setForm] = useState({ vendorId: "", vendorName: "", price: "", note: "" });
+  const [msg, setMsg] = useState("");
+  const [adding, setAdding] = useState("");
+
+  useEffect(() => {
+    if (!data) return;
+    setForm({
+      vendorId: data.dayRow?.vendor_id || (data.dayRow?.vendor_name ? "__other" : ""),
+      vendorName: data.dayRow?.vendor_name || "",
+      price: data.dayRow?.price ?? "",
+      note: data.dayRow?.note || "",
+    });
+  }, [data?.day, data?.dayRow?.updated_at]);
+
+  const activeVendors = (data?.vendors || []).filter((v) => v.is_active);
+
+  async function saveDay() {
+    try {
+      const vendor = activeVendors.find((v) => v.id === form.vendorId);
+      await saveDinnerDay(day, {
+        vendorId: vendor?.id || null,
+        vendorName: vendor ? vendor.name : form.vendorName.trim(),
+        price: form.price,
+        note: form.note,
+      });
+      setMsg("已儲存。");
+      reload();
+    } catch (e) {
+      setMsg(`儲存失敗：${e.message}`);
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(buildSummaryText(data));
+      setMsg("已複製彙整。");
+    } catch {
+      setMsg("複製失敗。");
+    }
+  }
+
+  async function toggleStudent(c, s, order) {
+    try {
+      if (order) await removeOrder(order.id);
+      else await addOrder({ day, classId: c.id, studentId: s.id });
+      reload();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
+
+  async function addTeacher(c, teacherId) {
+    if (!teacherId) return;
+    try {
+      await addOrder({ day, classId: c.id, teacherId });
+      setAdding("");
+      reload();
+    } catch (e) {
+      setMsg(e.message.includes("duplicate") ? "這位老師已經訂過了。" : e.message);
+    }
+  }
+
+  const dayPrice = data?.dayRow?.price;
+
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ width: 280 }}><DayNav day={day} setDay={setDay} /></div>
+        <input type="date" style={input} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+        {data ? <strong style={{ fontSize: 18 }}>共 {data.orders.length} 份</strong> : null}
+        {data ? <button type="button" style={btn} onClick={copy}>複製訂餐彙整</button> : null}
+      </div>
+
+      <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: 14, display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
+        <label style={{ display: "grid", gap: 4, fontSize: 13, color: C.muted }}>
+          店家
+          <select
+            style={{ ...input, minWidth: 180 }}
+            value={form.vendorId}
+            onChange={(e) => {
+              const v = activeVendors.find((x) => x.id === e.target.value);
+              setForm({
+                ...form,
+                vendorId: e.target.value,
+                vendorName: v ? v.name : e.target.value === "__other" ? form.vendorName : "",
+                price: v && v.default_price !== null ? v.default_price : form.price,
+              });
+            }}
+          >
+            <option value="">（還沒決定）</option>
+            {activeVendors.map((v) => (
+              <option key={v.id} value={v.id}>{v.name}{v.default_price !== null ? `｜${v.default_price}` : ""}</option>
+            ))}
+            <option value="__other">其他（自己輸入）</option>
+          </select>
+        </label>
+        {form.vendorId === "__other" ? (
+          <label style={{ display: "grid", gap: 4, fontSize: 13, color: C.muted }}>
+            店名
+            <input style={input} value={form.vendorName} onChange={(e) => setForm({ ...form, vendorName: e.target.value })} placeholder="例如：巷口炒飯" />
+          </label>
+        ) : null}
+        <label style={{ display: "grid", gap: 4, fontSize: 13, color: C.muted }}>
+          每份價錢
+          <input style={{ ...input, width: 100 }} type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="可之後補" />
+        </label>
+        <label style={{ display: "grid", gap: 4, fontSize: 13, color: C.muted, flex: 1, minWidth: 160 }}>
+          備註
+          <input style={input} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+        </label>
+        <button type="button" style={primaryBtn} onClick={saveDay}>儲存</button>
+      </div>
+      {msg ? <div style={{ color: C.green, fontSize: 14 }}>{msg}</div> : null}
+      {error ? <div style={{ color: C.late }}>{error}</div> : null}
+      {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
+
+      {data ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 12 }}>
+          {data.classes.map((c) => {
+            const classOrders = data.orders.filter((o) => o.class_id === c.id);
+            const teacherOrders = classOrders.filter((o) => o.teacher_id);
+            return (
+              <div key={c.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                  <strong>{c.class_name}</strong>
+                  <strong style={{ color: C.green }}>{classOrders.length} 份</strong>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {c.students.map((s) => {
+                    const order = data.orders.find((o) => o.student_id === s.id);
+                    return (
+                      <span key={s.id} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <button
+                          type="button"
+                          onClick={() => toggleStudent(c, s, order)}
+                          style={{
+                            ...btn,
+                            padding: "5px 10px",
+                            fontSize: 13,
+                            borderColor: order ? (order.is_late ? C.late : C.green) : C.line,
+                            background: order ? (order.is_late ? "#fff1e6" : "#eef5ef") : "#fff",
+                            color: order ? (order.is_late ? C.late : C.green) : C.muted,
+                            fontWeight: order ? 700 : 400,
+                          }}
+                          title={order ? "點一下取消" : "點一下訂餐"}
+                        >
+                          {givenName(s.name)}
+                        </button>
+                        {order ? (
+                          <input
+                            style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13 }}
+                            type="number"
+                            placeholder={dayPrice ?? "價"}
+                            defaultValue={order.price ?? ""}
+                            onBlur={(e) => {
+                              const v = e.target.value;
+                              if (String(v) !== String(order.price ?? "")) setOrderPrice(order.id, v).then(reload).catch((er) => setMsg(er.message));
+                            }}
+                            title="跟當天價錢不同才填"
+                          />
+                        ) : null}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 13 }}>
+                  {teacherOrders.map((o) => (
+                    <span key={o.id} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <button type="button" style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: C.green, background: "#eef5ef", color: C.green, fontWeight: 700 }} onClick={() => removeOrder(o.id).then(reload).catch((er) => setMsg(er.message))} title="點一下取消">
+                        {givenName(data.teacherName(o.teacher_id))}老師
+                      </button>
+                      <input
+                        style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13 }}
+                        type="number"
+                        placeholder={dayPrice ?? "價"}
+                        defaultValue={o.price ?? ""}
+                        onBlur={(e) => {
+                          const v = e.target.value;
+                          if (String(v) !== String(o.price ?? "")) setOrderPrice(o.id, v).then(reload).catch((er) => setMsg(er.message));
+                        }}
+                      />
+                    </span>
+                  ))}
+                  {adding === c.id ? (
+                    <select style={{ ...input, padding: "4px 6px", fontSize: 13 }} defaultValue="" onChange={(e) => addTeacher(c, e.target.value)}>
+                      <option value="">選老師…</option>
+                      {c.teachers.filter((t) => !teacherOrders.some((o) => o.teacher_id === t.id) && !data.orders.some((o) => o.teacher_id === t.id)).map((t) => (
+                        <option key={t.id} value={t.id}>{t.name}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <button type="button" style={{ ...btn, padding: "4px 10px", fontSize: 13 }} onClick={() => setAdding(c.id)}>＋ 老師</button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+      <p style={{ color: C.muted, fontSize: 13 }}>
+        點名字可以幫忙訂或取消（主管不受 5 點限制）。名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。橘色是 5 點後加訂。
+      </p>
+    </div>
+  );
+}
+
+function AdminMonthTab() {
+  const [month, setMonth] = useState(() => localDay().slice(0, 7));
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    setData(null);
+    loadDinnerMonth(month)
+      .then((d) => alive && setData(d))
+      .catch((e) => alive && setError(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [month]);
+
+  const table = useMemo(() => {
+    if (!data) return null;
+    const dayMap = new Map(data.days.map((d) => [d.order_date, d]));
+    const dates = [...new Set(data.orders.map((o) => o.order_date))].sort();
+    const classMap = new Map(data.classes.map((c) => [c.id, c.class_name]));
+    const dirMap = new Map(data.directory.map((t) => [t.id, t.chinese_name || t.english_name || "老師"]));
+    const rows = new Map();
+    for (const o of data.orders) {
+      const key = o.student_id ? `s:${o.student_id}` : `t:${o.teacher_id}`;
+      if (!rows.has(key)) {
+        rows.set(key, {
+          key,
+          className: o.teacher_id ? "老師" : classMap.get(o.class_id) || "",
+          name: o.teacher_id ? `${dirMap.get(o.teacher_id)}` : o.students?.chinese_name || o.students?.english_name || "",
+          isTeacher: Boolean(o.teacher_id),
+          cells: {},
+        });
+      }
+      const price = o.price ?? dayMap.get(o.order_date)?.price ?? null;
+      rows.get(key).cells[o.order_date] = { price, late: o.is_late };
+    }
+    const list = [...rows.values()].sort((a, b) =>
+      a.isTeacher !== b.isTeacher ? (a.isTeacher ? 1 : -1) : a.className.localeCompare(b.className, "zh-Hant") || a.name.localeCompare(b.name, "zh-Hant")
+    );
+    for (const r of list) {
+      const vals = Object.values(r.cells);
+      r.total = vals.reduce((s, c) => s + (c.price === null ? 0 : Number(c.price)), 0);
+      r.missing = vals.filter((c) => c.price === null).length;
+    }
+    const missingDays = dates.filter((d) => data.orders.some((o) => o.order_date === d && o.price === null && (dayMap.get(d)?.price === null || dayMap.get(d)?.price === undefined)));
+    const colTotals = Object.fromEntries(dates.map((d) => [d, list.reduce((s, r) => s + (r.cells[d]?.price ? Number(r.cells[d].price) : 0), 0)]));
+    const colCounts = Object.fromEntries(dates.map((d) => [d, list.filter((r) => r.cells[d]).length]));
+    return { dates, list, dayMap, missingDays, colTotals, colCounts, grand: list.reduce((s, r) => s + r.total, 0) };
+  }, [data]);
+
+  function exportExcel() {
+    if (!table) return;
+    const header1 = ["班級", "姓名", ...table.dates.map((d) => dayLabel(d)), "總計"];
+    const header2 = ["", "店家", ...table.dates.map((d) => table.dayMap.get(d)?.vendor_name || ""), ""];
+    const body = table.list.map((r) => [
+      r.className,
+      r.name,
+      ...table.dates.map((d) => (r.cells[d] ? (r.cells[d].price === null ? "待補" : Number(r.cells[d].price)) : "")),
+      r.total,
+    ]);
+    const foot = ["", "份數", ...table.dates.map((d) => table.colCounts[d]), ""];
+    const foot2 = ["", "金額", ...table.dates.map((d) => table.colTotals[d]), table.grand];
+    const ws = XLSX.utils.aoa_to_sheet([header1, header2, ...body, foot, foot2]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, month);
+    XLSX.writeFile(wb, `晚餐月結_${month}.xlsx`);
+  }
+
+  const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#f6f3ec", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };
+  const td = { padding: "5px 8px", borderBottom: "1px solid #f0f0ee", fontSize: 13.5, textAlign: "center", whiteSpace: "nowrap" };
+
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <input type="month" style={input} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+        {table ? <strong>本月合計 {table.grand.toLocaleString()} 元</strong> : null}
+        <button type="button" style={primaryBtn} onClick={exportExcel} disabled={!table}>匯出 Excel</button>
+      </div>
+      {error ? <p style={{ color: C.late }}>{error}</p> : null}
+      {table?.missingDays.length ? (
+        <div style={{ background: "#fff4e5", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
+          ⚠️ 這幾天還沒填價錢：{table.missingDays.map((d) => `${dayLabel(d)}${table.dayMap.get(d)?.vendor_name ? ` ${table.dayMap.get(d).vendor_name}` : ""}`).join("、")}。請到「每日」補上。
+        </div>
+      ) : null}
+      {!table ? <p style={{ color: C.muted }}>讀取中…</p> : table.list.length === 0 ? <p style={{ color: C.muted }}>這個月沒有訂餐紀錄。</p> : (
+        <div style={{ overflow: "auto", maxHeight: "70vh", border: `1px solid ${C.line}`, borderRadius: 12, background: "#fff" }}>
+          <table style={{ borderCollapse: "collapse", width: "max-content", minWidth: "100%" }}>
+            <thead>
+              <tr>
+                <th style={th}>班級</th>
+                <th style={th}>姓名</th>
+                {table.dates.map((d) => (
+                  <th key={d} style={th}>
+                    {dayLabel(d)}
+                    <div style={{ fontWeight: 400, color: C.muted }}>{table.dayMap.get(d)?.vendor_name || "—"}</div>
+                  </th>
+                ))}
+                <th style={th}>總計</th>
+              </tr>
+            </thead>
+            <tbody>
+              {table.list.map((r) => (
+                <tr key={r.key}>
+                  <td style={{ ...td, textAlign: "left" }}>{r.className}</td>
+                  <td style={{ ...td, textAlign: "left", fontWeight: 600 }}>{r.name}</td>
+                  {table.dates.map((d) => {
+                    const c = r.cells[d];
+                    return (
+                      <td key={d} style={{ ...td, background: c ? (c.price === null ? "#fff4e5" : "#f4faf5") : "transparent", color: c?.late ? C.late : C.ink }}>
+                        {c ? (c.price === null ? "待補" : c.price) : ""}
+                      </td>
+                    );
+                  })}
+                  <td style={{ ...td, fontWeight: 700 }}>{r.total.toLocaleString()}{r.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{r.missing} 筆待補）</span> : null}</td>
+                </tr>
+              ))}
+              <tr>
+                <td style={{ ...td, fontWeight: 700 }} colSpan={2}>份數／金額</td>
+                {table.dates.map((d) => (
+                  <td key={d} style={{ ...td, fontWeight: 700 }}>{table.colCounts[d]}<div style={{ fontWeight: 400, color: C.muted, fontSize: 12 }}>{table.colTotals[d].toLocaleString()}</div></td>
+                ))}
+                <td style={{ ...td, fontWeight: 700 }}>{table.grand.toLocaleString()}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function VendorTab() {
+  const [vendors, setVendors] = useState(null);
+  const [form, setForm] = useState({ name: "", default_price: "" });
+  const [msg, setMsg] = useState("");
+
+  async function load() {
+    try {
+      const d = await loadDinnerDay(localDay());
+      setVendors(d.vendors);
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function add() {
+    if (!form.name.trim()) return;
+    try {
+      await saveVendor(form);
+      setForm({ name: "", default_price: "" });
+      load();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
+
+  return (
+    <div style={{ display: "grid", gap: 12, maxWidth: 640 }}>
+      <p style={{ color: C.muted, fontSize: 14, margin: 0 }}>合作店家設定好之後，每天在「每日」直接從選單選，價錢會自動帶入（還是可以改）。</p>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <input style={{ ...input, flex: 1 }} placeholder="店名，例如：梁社漢" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input style={{ ...input, width: 110 }} type="number" placeholder="預設價錢" value={form.default_price} onChange={(e) => setForm({ ...form, default_price: e.target.value })} />
+        <button type="button" style={primaryBtn} onClick={add}>新增</button>
+      </div>
+      {msg ? <div style={{ color: C.late }}>{msg}</div> : null}
+      {!vendors ? <p style={{ color: C.muted }}>讀取中…</p> : vendors.length === 0 ? <p style={{ color: C.muted }}>還沒有店家。</p> : (
+        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12 }}>
+          {vendors.map((v) => (
+            <div key={v.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "8px 12px", borderBottom: "1px solid #f0f0ee", opacity: v.is_active ? 1 : 0.5 }}>
+              <input style={{ ...input, flex: 1 }} defaultValue={v.name} onBlur={(e) => e.target.value.trim() && e.target.value !== v.name && saveVendor({ ...v, name: e.target.value }).then(load)} />
+              <input style={{ ...input, width: 100 }} type="number" defaultValue={v.default_price ?? ""} onBlur={(e) => String(e.target.value) !== String(v.default_price ?? "") && saveVendor({ ...v, default_price: e.target.value }).then(load)} />
+              <button type="button" style={btn} onClick={() => saveVendor({ ...v, is_active: !v.is_active }).then(load)}>{v.is_active ? "停用" : "啟用"}</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminDinnerDesktop() {
+  const [tab, setTab] = useState("day");
+  const tabs = [
+    ["day", "每日訂餐"],
+    ["month", "月結"],
+    ["vendor", "合作店家"],
+  ];
+  return (
+    <main style={{ padding: 24, display: "grid", gap: 16 }}>
+      <div>
+        <h1 style={{ margin: 0 }}>晚餐訂餐</h1>
+        <p style={{ color: C.muted, margin: "4px 0 0" }}>老師在手機點名字訂餐，下午 5 點截止，5 點會自動 LINE 彙整給你。</p>
+      </div>
+      <div style={{ display: "flex", gap: 6 }}>
+        {tabs.map(([k, label]) => (
+          <button key={k} type="button" onClick={() => setTab(k)} style={tab === k ? primaryBtn : btn}>{label}</button>
+        ))}
+      </div>
+      {tab === "day" ? <AdminDayTab /> : tab === "month" ? <AdminMonthTab /> : <VendorTab />}
+    </main>
+  );
+}
+
+function DinnerPage({ currentTeacher }) {
+  const narrow = useNarrow();
+  const isAdmin = currentTeacher?.role === "admin";
+  if (!isAdmin) return <TeacherDinner currentTeacher={currentTeacher} />;
+  return narrow ? <AdminDinnerMobile /> : <AdminDinnerDesktop />;
+}
+
+export default DinnerPage;

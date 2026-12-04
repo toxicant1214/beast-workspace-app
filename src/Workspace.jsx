@@ -19,6 +19,7 @@ import CampPage from "./pages/CampPage";
 import CalendarPage from "./pages/CalendarPage";
 import PickupPage from "./pages/PickupPage";
 import MonthlyStarPage from "./pages/MonthlyStarPage";
+import DinnerPage from "./pages/DinnerPage";
 import TeacherSnackToday from "./components/snack/TeacherSnackToday";
 import TeacherSnackMobile from "./components/snack/TeacherSnackMobile";
 import LeaveDayMobile from "./components/leave/LeaveDayMobile";
@@ -110,6 +111,14 @@ const PAGE_OPTIONS = [
     label: "點心選擇",
     key: "snack_preferences",
     teacherOnly: true,
+    group: "學生與班級",
+  },
+  {
+    // 老師手機點名字訂晚餐；權限可關閉，預設開啟
+    label: "晚餐訂餐",
+    key: "dinner",
+    editOnly: true,
+    defaultOn: true,
     group: "學生與班級",
   },
   {
@@ -458,6 +467,7 @@ function Workspace() {
     "首頁",
     "接送管理",
     "行事曆",
+    "晚餐訂餐",
     "點心選擇",
     "每月一星",
     "老師任務",
@@ -1237,6 +1247,10 @@ function Workspace() {
       );
     }
 
+
+    if (activePage === "晚餐訂餐") {
+      return <DinnerPage currentTeacher={currentTeacher} />;
+    }
 
     if (activePage === "每月一星") {
       return <MonthlyStarPage currentTeacher={currentTeacher} />;

@@ -67,6 +67,13 @@ const PERMISSION_MODULES = [
     description: "查看並設定學生與班級老師的點心口味",
   },
   {
+    key: "dinner",
+    label: "晚餐訂餐",
+    description: "幫自己班的學生和自己訂晚餐。預設開啟",
+    editOnly: true,
+    defaultLevel: "edit",
+  },
+  {
     key: "monthly_star",
     label: "每月一星",
     description: "上傳自己班的每月一星（照片、姓名、評語）。預設開啟",

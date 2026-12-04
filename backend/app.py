@@ -37,6 +37,7 @@ from services.leave_workflow_service import (
 from services import evaluation_service
 from services import snack_notify_service
 from services import monthly_star_notify_service
+from services import dinner_service
 from services.auth_service import require_login
 
 
@@ -211,6 +212,38 @@ def evaluation_sync():
 # =========================================================
 # 點心｜每週每日總計：按按鈕才推播給自己與總校主管（限管理員）
 # =========================================================
+
+@app.route(
+    "/api/dinner/late-notify",
+    methods=["POST"],
+)
+@require_login()
+def dinner_late_notify():
+    payload = request.get_json(silent=True) or {}
+    try:
+        result = dinner_service.notify_late_orders(
+            payload.get("order_ids") or [],
+            request.workspace_user,
+        )
+    except Exception as error:
+        print("晚餐加訂通知失敗：", error)
+        return {"success": False, "message": str(error)}, 500
+    return result
+
+
+@app.route(
+    "/api/dinner/summary",
+    methods=["POST"],
+)
+@require_login(admin=True)
+def dinner_summary():
+    payload = request.get_json(silent=True) or {}
+    try:
+        text, count = dinner_service.build_day_summary(payload.get("date"))
+    except Exception as error:
+        return {"success": False, "message": str(error)}, 500
+    return {"success": True, "text": text, "count": count}
+
 
 @app.route(
     "/api/monthly-star/request-revision",

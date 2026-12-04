@@ -27,6 +27,9 @@ from services.leave_workflow_service import (
     append_admin_leave_overview,
     append_substitute_section,
 )
+from services.dinner_service import (
+    send_daily_summary_if_due as send_dinner_summary_if_due,
+)
 from services.monthly_star_notify_service import (
     process_monthly_star_notifications,
 )
@@ -1018,6 +1021,12 @@ def main():
         )
     )
 
+    # 晚餐訂餐：平日 17:00 彙整推給主管
+    try:
+        dinner_result = send_dinner_summary_if_due(now)
+    except Exception as error:  # noqa: BLE001
+        dinner_result = {"error": str(error)}
+
     # 每月一星：截止前提醒（跟老師每日摘要同一時段）＋全部交齊通知主管
     try:
         (
@@ -1044,6 +1053,10 @@ def main():
     print(
         "每月一星通知結果：",
         monthly_star_result,
+    )
+    print(
+        "晚餐彙整結果：",
+        dinner_result,
     )
     print(
         "待辦提醒結果：",

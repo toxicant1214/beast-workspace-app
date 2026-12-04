@@ -1,0 +1,229 @@
+// 晚餐訂餐：資料讀寫
+import { supabase } from "../lib/supabase";
+
+export const CUTOFF_HOUR = 17;
+
+export function localDay(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function shiftDay(day, n) {
+  const [y, m, d] = day.split("-").map(Number);
+  return localDay(new Date(y, m - 1, d + n, 12));
+}
+
+export function dayLabel(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const w = "日一二三四五六"[new Date(y, m - 1, d, 12).getDay()];
+  return `${m}/${d}（${w}）`;
+}
+
+export function isWeekend(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const w = new Date(y, m - 1, d, 12).getDay();
+  return w === 0 || w === 6;
+}
+
+/** 這一天 5 點（台灣時間）是否已經過了 */
+export function isPastCutoff(day, now = new Date()) {
+  const cutoff = new Date(`${day}T${String(CUTOFF_HOUR).padStart(2, "0")}:00:00+08:00`);
+  return now >= cutoff;
+}
+
+/** 名單只寫名字：王小明 → 小明 */
+export function givenName(name) {
+  const n = String(name || "").trim();
+  return n.length >= 3 ? n.slice(1) : n;
+}
+
+function memberActive(m, day) {
+  if (!m?.joined_at || m.joined_at > day) return false;
+  if (m.left_at && m.left_at < day) return false;
+  return true;
+}
+
+/** 某一天：班級、每班學生、老師、訂單、店家設定 */
+export async function loadDinnerDay(day, { teacherId = null } = {}) {
+  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes] = await Promise.all([
+    supabase
+      .from("classes")
+      .select("id, class_name, start_date, end_date, is_active, course_type")
+      .eq("course_type", "AFTER_SCHOOL")
+      .order("class_name", { ascending: true }),
+    supabase.from("class_teachers").select("class_id, teacher_id, is_primary"),
+    supabase.from("dinner_orders").select("*").eq("order_date", day),
+    supabase.from("dinner_days").select("*").eq("order_date", day).maybeSingle(),
+    supabase.from("dinner_vendors").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true }),
+    supabase.from("cleaning_teacher_directory").select("id, chinese_name, english_name"),
+  ]);
+  for (const r of [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes]) if (r.error) throw r.error;
+
+  let classes = (classRes.data || []).filter(
+    (c) =>
+      c.is_active !== false &&
+      (!c.start_date || c.start_date <= day) &&
+      (!c.end_date || c.end_date >= day)
+  );
+  const links = linkRes.data || [];
+  if (teacherId) {
+    const mine = new Set(links.filter((l) => l.teacher_id === teacherId).map((l) => l.class_id));
+    classes = classes.filter((c) => mine.has(c.id));
+  }
+
+  const classIds = classes.map((c) => c.id);
+  let members = [];
+  if (classIds.length) {
+    const { data, error } = await supabase
+      .from("class_students")
+      .select("class_id, student_id, joined_at, left_at, students ( id, chinese_name, english_name, student_status )")
+      .in("class_id", classIds)
+      .lte("joined_at", day);
+    if (error) throw error;
+    members = (data || []).filter((m) => memberActive(m, day) && m.students);
+  }
+
+  const directory = new Map((dirRes.data || []).map((t) => [t.id, t]));
+  const teacherName = (id) => directory.get(id)?.chinese_name || directory.get(id)?.english_name || "老師";
+
+  const byClass = classes.map((c) => ({
+    ...c,
+    students: members
+      .filter((m) => m.class_id === c.id)
+      .map((m) => ({ id: m.student_id, name: m.students.chinese_name || m.students.english_name || "未命名" }))
+      .sort((a, b) => a.name.localeCompare(b.name, "zh-Hant")),
+    teachers: links
+      .filter((l) => l.class_id === c.id)
+      .map((l) => ({ id: l.teacher_id, name: teacherName(l.teacher_id), isPrimary: l.is_primary })),
+  }));
+
+  return {
+    day,
+    classes: byClass,
+    orders: orderRes.data || [],
+    dayRow: dayRes.data || null,
+    vendors: vendorRes.data || [],
+    teacherName,
+  };
+}
+
+export async function addOrder({ day, classId, studentId = null, teacherId = null }) {
+  const { data, error } = await supabase
+    .from("dinner_orders")
+    .insert({ order_date: day, class_id: classId || null, student_id: studentId, teacher_id: teacherId })
+    .select()
+    .single();
+  if (error) throw error;
+  if (data?.is_late) notifyLate([data.id]).catch(() => {});
+  return data;
+}
+
+export async function removeOrder(orderId) {
+  const { error, count } = await supabase.from("dinner_orders").delete({ count: "exact" }).eq("id", orderId);
+  if (error) throw error;
+  if (count === 0) throw new Error("已過 5 點，不能取消，請找主管處理。");
+}
+
+export async function setOrderPrice(orderId, price) {
+  const { error } = await supabase
+    .from("dinner_orders")
+    .update({ price: price === "" || price === null ? null : Number(price) })
+    .eq("id", orderId);
+  if (error) throw error;
+}
+
+export async function saveDinnerDay(day, { vendorId, vendorName, price, note }) {
+  const { error } = await supabase.from("dinner_days").upsert(
+    {
+      order_date: day,
+      vendor_id: vendorId || null,
+      vendor_name: vendorName || null,
+      price: price === "" || price === null || price === undefined ? null : Number(price),
+      note: note || null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "order_date" }
+  );
+  if (error) throw error;
+}
+
+export async function saveVendor(vendor) {
+  const payload = {
+    name: vendor.name.trim(),
+    default_price: vendor.default_price === "" || vendor.default_price === null ? null : Number(vendor.default_price),
+    is_active: vendor.is_active !== false,
+    sort_order: Number(vendor.sort_order || 0),
+    updated_at: new Date().toISOString(),
+  };
+  const query = vendor.id
+    ? supabase.from("dinner_vendors").update(payload).eq("id", vendor.id)
+    : supabase.from("dinner_vendors").insert(payload);
+  const { error } = await query;
+  if (error) throw error;
+}
+
+/** 一個月的訂單與店家設定（月結用） */
+export async function loadDinnerMonth(month) {
+  const [y, m] = month.split("-").map(Number);
+  const start = `${month}-01`;
+  const end = `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+  const [orderRes, dayRes, classRes, dirRes] = await Promise.all([
+    supabase
+      .from("dinner_orders")
+      .select("*, students ( chinese_name, english_name )")
+      .gte("order_date", start)
+      .lte("order_date", end),
+    supabase.from("dinner_days").select("*").gte("order_date", start).lte("order_date", end),
+    supabase.from("classes").select("id, class_name").eq("course_type", "AFTER_SCHOOL"),
+    supabase.from("cleaning_teacher_directory").select("id, chinese_name, english_name"),
+  ]);
+  for (const r of [orderRes, dayRes, classRes, dirRes]) if (r.error) throw r.error;
+  return {
+    orders: orderRes.data || [],
+    days: dayRes.data || [],
+    classes: classRes.data || [],
+    directory: dirRes.data || [],
+  };
+}
+
+async function notifyLate(orderIds) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) return;
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  await fetch(`${base}/api/dinner/late-notify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({ order_ids: orderIds }),
+  });
+}
+
+/** 群組格式的彙整文字（給主管複製） */
+export function buildSummaryText(data) {
+  const { day, classes, orders, dayRow, teacherName } = data;
+  const lines = [`🍱 ${dayLabel(day)} 晚餐｜共 ${orders.length} 份`];
+  if (dayRow?.vendor_name || dayRow?.price) {
+    lines.push(`店家：${dayRow.vendor_name || "未填"}${dayRow.price !== null && dayRow.price !== undefined ? `｜${dayRow.price} 元` : ""}`);
+  }
+  lines.push("");
+  for (const c of classes) {
+    const names = orderNamesForClass(c, orders, teacherName);
+    if (names.length) lines.push(`${c.class_name}：${names.length}（${names.map((n) => n.label).join("、")}）`);
+  }
+  const others = orders.filter((o) => !classes.some((c) => c.id === o.class_id));
+  if (others.length) lines.push(`其他：${others.length}`);
+  if (!orders.length) lines.push("今天沒有人訂晚餐。");
+  return lines.join("\n");
+}
+
+export function orderNamesForClass(c, orders, teacherName) {
+  return orders
+    .filter((o) => o.class_id === c.id)
+    .map((o) => {
+      const base = o.teacher_id
+        ? `${givenName(teacherName(o.teacher_id))}老師`
+        : givenName(c.students.find((s) => s.id === o.student_id)?.name);
+      return { id: o.id, label: o.is_late ? `${base}（加訂）` : base, late: o.is_late, teacher: Boolean(o.teacher_id) };
+    });
+}
