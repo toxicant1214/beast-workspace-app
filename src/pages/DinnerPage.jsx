@@ -259,7 +259,7 @@ function TeacherDinner({ currentTeacher }) {
   const weekend = isWeekend(day);
 
   return (
-    <div style={{ padding: 16, paddingBottom: 110, display: "grid", gap: 12, maxWidth: 720, margin: "0 auto" }}>
+    <div style={{ padding: 16, paddingBottom: 0, display: "grid", gap: 12, maxWidth: 720, margin: "0 auto" }}>
       <div style={{ ...card, display: "grid", gap: 12 }}>
         <DayNav day={day} setDay={setDay} />
         {weekend ? (
@@ -338,7 +338,7 @@ function TeacherDinner({ currentTeacher }) {
       ) : null}
 
       {data && draft && !weekend && plan && !data.locked ? (
-        <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, padding: "12px 16px calc(12px + env(safe-area-inset-bottom))", background: "rgba(255,255,255,.96)", borderTop: `1px solid ${C.line}`, zIndex: 50 }}>
+        <div style={{ position: "sticky", bottom: 0, margin: "0 -16px", padding: "12px 16px calc(12px + env(safe-area-inset-bottom))", background: "rgba(255,255,255,.97)", borderTop: `1px solid ${C.line}`, boxShadow: "0 -4px 12px rgba(0,0,0,.05)", zIndex: 50 }}>
           <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", gap: 10, alignItems: "center" }}>
             <span style={{ fontSize: 13, color: plan.dirty || plan.unconfirmed ? C.late : C.muted, flex: 1 }}>
               {plan.dirty ? "有變更還沒送出" : plan.unconfirmed ? "今天還沒送出" : "已送出，沒有新變更"}
@@ -586,6 +586,37 @@ function AdminDayTab({ currentTeacher }) {
     }
   }
 
+  async function confirmClass(c, count) {
+    if (!count && !window.confirm(`${c.class_name} 今天 0 份，確定沒有人要訂嗎？`)) return;
+    try {
+      await submitDinner({ day, adds: [], removes: [], classIds: [c.id], teacherId: currentTeacher?.id, counts: { [c.id]: count } });
+      reload();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
+
+  async function confirmAll() {
+    const pending = (data?.classes || []).filter((c) => !data.confirmations.some((x) => x.class_id === c.id));
+    if (!pending.length) return;
+    const zero = pending.filter((c) => !data.orders.some((o) => o.class_id === c.id));
+    const lines = pending.map((c) => `${c.class_name}：${data.orders.filter((o) => o.class_id === c.id).length} 份`).join("\n");
+    if (!window.confirm(`確認以下 ${pending.length} 班？\n${lines}${zero.length ? `\n\n其中 ${zero.map((c) => c.class_name).join("、")} 是 0 份。` : ""}`)) return;
+    try {
+      await submitDinner({
+        day,
+        adds: [],
+        removes: [],
+        classIds: pending.map((c) => c.id),
+        teacherId: currentTeacher?.id,
+        counts: Object.fromEntries(pending.map((c) => [c.id, data.orders.filter((o) => o.class_id === c.id).length])),
+      });
+      reload();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
+
   async function addTeacher(c, teacherId) {
     if (!teacherId) return;
     try {
@@ -606,6 +637,11 @@ function AdminDayTab({ currentTeacher }) {
         <input type="date" style={input} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
         {data ? <strong style={{ fontSize: 18 }}>共 {data.orders.length} 份</strong> : null}
         {data ? <button type="button" style={btn} onClick={copy}>複製訂餐彙整</button> : null}
+        {data && !isWeekend(day) && data.classes.some((c) => !data.confirmations.some((x) => x.class_id === c.id)) ? (
+          <button type="button" style={{ ...btn, borderColor: C.late, color: C.late }} onClick={confirmAll}>
+            確認全部未確認的班（{data.classes.filter((c) => !data.confirmations.some((x) => x.class_id === c.id)).length}）
+          </button>
+        ) : null}
         <DayLockButton day={day} data={data} currentTeacher={currentTeacher} reload={reload} />
       </div>
 
@@ -666,10 +702,19 @@ function AdminDayTab({ currentTeacher }) {
               <div key={c.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                   <strong>{c.class_name}</strong>
-                  <span>
-                    <span style={{ fontSize: 12, marginRight: 8, color: data.confirmations.some((x) => x.class_id === c.id) ? C.green : C.late }}>
-                      {data.confirmations.some((x) => x.class_id === c.id) ? "✓ 老師已確認" : "老師未確認"}
-                    </span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    {data.confirmations.some((x) => x.class_id === c.id) ? (
+                      <span style={{ fontSize: 12, color: C.green }}>✓ 已確認</span>
+                    ) : (
+                      <button
+                        type="button"
+                        style={{ ...btn, padding: "3px 10px", fontSize: 12, borderColor: C.late, color: C.late }}
+                        onClick={() => confirmClass(c, classOrders.length)}
+                        title="點完名字後按這裡，就跟老師按確認送出一樣"
+                      >
+                        確認這班
+                      </button>
+                    )}
                     <strong style={{ color: C.green }}>{classOrders.length} 份</strong>
                   </span>
                 </div>
