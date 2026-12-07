@@ -327,7 +327,8 @@ def build_billing_summary(month):
     for o in orders:
         day = days.get(o["order_date"]) or {}
         price = o.get("price")
-        if price is None and not o.get("is_other"):
+        same_vendor = bool(o.get("is_other")) and (o.get("other_vendor") or "").strip() and (o.get("other_vendor") or "").strip() == (day.get("vendor_name") or "").strip()
+        if price is None and (not o.get("is_other") or same_vendor):
             price = day.get("price")
         if o.get("is_other"):
             name = (o.get("other_vendor") or "").strip() or "未填店家"

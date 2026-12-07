@@ -391,7 +391,8 @@ export function buildPayouts(monthData, selfName = "秋萍老師") {
   const byVendor = new Map();
   for (const o of monthData.orders) {
     const day = dayMap.get(o.order_date);
-    const price = o.price ?? (o.is_other ? null : day?.price ?? null);
+    const sameVendor = o.is_other && (o.other_vendor || "").trim() && (o.other_vendor || "").trim() === (day?.vendor_name || "").trim();
+    const price = o.price ?? (!o.is_other || sameVendor ? day?.price ?? null : null);
     let name;
     let vendor = null;
     if (o.is_other) {

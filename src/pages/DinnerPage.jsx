@@ -694,6 +694,11 @@ function AdminDayTab({ currentTeacher }) {
       {error ? <div style={{ color: C.late }}>{error}</div> : null}
       {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
 
+      <datalist id="dinner-vendor-list">
+        {(data?.vendors || []).filter((v) => v.is_active).map((v) => (
+          <option key={v.id} value={v.name} />
+        ))}
+      </datalist>
       {data ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 12, pointerEvents: data.locked ? "none" : "auto", opacity: data.locked ? 0.6 : 1 }}>
           {data.classes.map((c) => {
@@ -760,6 +765,7 @@ function AdminDayTab({ currentTeacher }) {
                         ) : null}
                         {order?.is_other ? (
                           <input
+                            list="dinner-vendor-list"
                             style={{ ...input, width: 96, padding: "4px 6px", fontSize: 13, borderColor: "#9db8f0" }}
                             placeholder="店家"
                             defaultValue={order.other_vendor || ""}
@@ -771,9 +777,9 @@ function AdminDayTab({ currentTeacher }) {
                         ) : null}
                         {order ? (
                           <input
-                            style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13, ...(order.is_other && (order.price === null || order.price === undefined) ? { borderColor: C.late } : {}) }}
+                            style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13, ...(order.is_other && (order.price === null || order.price === undefined) && !((order.other_vendor || "").trim() && (order.other_vendor || "").trim() === (data.dayRow?.vendor_name || "").trim() && dayPrice !== null && dayPrice !== undefined) ? { borderColor: C.late } : {}) }}
                             type="number"
-                            placeholder={order.is_other ? "價" : dayPrice ?? "價"}
+                            placeholder={order.is_other && (order.other_vendor || "").trim() !== (data.dayRow?.vendor_name || "").trim() ? "價" : dayPrice ?? "價"}
                             defaultValue={order.price ?? ""}
                             onBlur={(e) => {
                               const v = e.target.value;
@@ -910,7 +916,10 @@ function AdminMonthTab({ currentTeacher }) {
           cells: {},
         });
       }
-      const price = o.price ?? (o.is_other ? null : dayMap.get(o.order_date)?.price ?? null);
+      const dayRow = dayMap.get(o.order_date);
+      // 加點選的剛好是當天的廠商 → 用當天價錢
+      const sameVendor = o.is_other && (o.other_vendor || "").trim() && (o.other_vendor || "").trim() === (dayRow?.vendor_name || "").trim();
+      const price = o.price ?? (!o.is_other || sameVendor ? dayRow?.price ?? null : null);
       rows.get(key).cells[o.order_date] = { price, late: o.is_late, other: o.is_other, vendor: o.other_vendor };
     }
     const list = [...rows.values()].sort((a, b) =>
@@ -926,7 +935,9 @@ function AdminMonthTab({ currentTeacher }) {
         (o) =>
           o.order_date === d &&
           (o.price === null || o.price === undefined) &&
-          (o.is_other || dayMap.get(d)?.price === null || dayMap.get(d)?.price === undefined)
+          ((o.is_other && (o.other_vendor || "").trim() !== (dayMap.get(d)?.vendor_name || "").trim()) ||
+            dayMap.get(d)?.price === null ||
+            dayMap.get(d)?.price === undefined)
       )
     );
     const colTotals = Object.fromEntries(dates.map((d) => [d, list.reduce((s, r) => s + (r.cells[d]?.price ? Number(r.cells[d].price) : 0), 0)]));
