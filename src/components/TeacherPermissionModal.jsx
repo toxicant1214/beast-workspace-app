@@ -74,6 +74,12 @@ const PERMISSION_MODULES = [
     defaultLevel: "edit",
   },
   {
+    key: "dinner_input",
+    label: "晚餐電腦版輸入",
+    description: "電腦版可以幫各班訂餐、填店家價錢、鎖單（看不到月結和匯款帳號；手機版仍只看自己班）",
+    editOnly: true,
+  },
+  {
     key: "monthly_star",
     label: "每月一星",
     description: "上傳自己班的每月一星（照片、姓名、評語）。預設開啟",

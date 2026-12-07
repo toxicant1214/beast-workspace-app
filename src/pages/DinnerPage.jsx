@@ -1094,11 +1094,15 @@ function VendorTab() {
 
 function AdminDinnerDesktop({ currentTeacher }) {
   const [tab, setTab] = useState("day");
-  const tabs = [
-    ["day", "每日訂餐"],
-    ["month", "月結"],
-    ["vendor", "合作店家"],
-  ];
+  const isAdmin = currentTeacher?.role === "admin";
+  // 月結、合作店家（含匯款帳號）只有主管看得到
+  const tabs = isAdmin
+    ? [
+        ["day", "每日訂餐"],
+        ["month", "月結"],
+        ["vendor", "合作店家"],
+      ]
+    : [["day", "每日訂餐"]];
   return (
     <main style={{ padding: 24, display: "grid", gap: 16 }}>
       <div>
@@ -1118,8 +1122,13 @@ function AdminDinnerDesktop({ currentTeacher }) {
 function DinnerPage({ currentTeacher }) {
   const narrow = useNarrow();
   const isAdmin = currentTeacher?.role === "admin";
-  if (!isAdmin) return <TeacherDinner currentTeacher={currentTeacher} />;
-  return narrow ? <AdminDinnerMobile currentTeacher={currentTeacher} /> : <AdminDinnerDesktop currentTeacher={currentTeacher} />;
+  // 有「晚餐電腦版輸入」權限的老師：電腦版可以幫各班輸入；手機版維持自己的班
+  const canInput = isAdmin || Boolean(currentTeacher?.permissions?.dinner_input?.edit);
+  if (isAdmin) {
+    return narrow ? <AdminDinnerMobile currentTeacher={currentTeacher} /> : <AdminDinnerDesktop currentTeacher={currentTeacher} />;
+  }
+  if (canInput && !narrow) return <AdminDinnerDesktop currentTeacher={currentTeacher} />;
+  return <TeacherDinner currentTeacher={currentTeacher} />;
 }
 
 export default DinnerPage;
