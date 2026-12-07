@@ -39,10 +39,28 @@ def build_day_summary(day_text):
     day_row = (
         supabase.table("dinner_days").select("vendor_name, price").eq("order_date", day_text).limit(1).execute()
     ).data or []
-    classes = {
-        c["id"]: c.get("class_name") or ""
-        for c in (supabase.table("classes").select("id, class_name").execute().data or [])
+    class_rows = (
+        supabase.table("classes")
+        .select("id, class_name, start_date, end_date, is_active, course_type")
+        .execute()
+    ).data or []
+    classes = {c["id"]: c.get("class_name") or "" for c in class_rows}
+    active_classes = [
+        c
+        for c in class_rows
+        if c.get("course_type") == "AFTER_SCHOOL"
+        and c.get("is_active") is not False
+        and (not c.get("start_date") or c["start_date"] <= day_text)
+        and (not c.get("end_date") or c["end_date"] >= day_text)
+    ]
+    confirmed = {
+        r["class_id"]
+        for r in (
+            supabase.table("dinner_confirmations").select("class_id").eq("order_date", day_text).execute()
+        ).data
+        or []
     }
+    unconfirmed = sorted(c.get("class_name") or "" for c in active_classes if c["id"] not in confirmed)
 
     groups = {}
     for o in orders:
@@ -66,6 +84,9 @@ def build_day_summary(day_text):
     for cname in sorted(groups):
         names = groups[cname]
         lines.append(f"{cname}：{len(names)}（{'、'.join(names)}）")
+    if unconfirmed:
+        lines.append("")
+        lines.append(f"⚠️ 老師還沒確認：{'、'.join(unconfirmed)}")
     return "\n".join(lines), len(orders)
 
 

@@ -48,7 +48,7 @@ function memberActive(m, day) {
 
 /** 某一天：班級、每班學生、老師、訂單、店家設定 */
 export async function loadDinnerDay(day, { teacherId = null } = {}) {
-  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes] = await Promise.all([
+  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes] = await Promise.all([
     supabase
       .from("classes")
       .select("id, class_name, start_date, end_date, is_active, course_type")
@@ -59,8 +59,9 @@ export async function loadDinnerDay(day, { teacherId = null } = {}) {
     supabase.from("dinner_days").select("*").eq("order_date", day).maybeSingle(),
     supabase.from("dinner_vendors").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true }),
     supabase.from("cleaning_teacher_directory").select("id, chinese_name, english_name"),
+    supabase.from("dinner_confirmations").select("*").eq("order_date", day),
   ]);
-  for (const r of [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes]) if (r.error) throw r.error;
+  for (const r of [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes]) if (r.error) throw r.error;
 
   let classes = (classRes.data || []).filter(
     (c) =>
@@ -106,6 +107,7 @@ export async function loadDinnerDay(day, { teacherId = null } = {}) {
     orders: orderRes.data || [],
     dayRow: dayRes.data || null,
     vendors: vendorRes.data || [],
+    confirmations: confRes.data || [],
     teacherName,
   };
 }
@@ -227,4 +229,38 @@ export function orderNamesForClass(c, orders, teacherName) {
         : givenName(c.students.find((s) => s.id === o.student_id)?.name);
       return { id: o.id, label: o.is_late ? `${base}（加訂）` : base, late: o.is_late, teacher: Boolean(o.teacher_id) };
     });
+}
+
+/**
+ * 老師按「確認送出」：一次套用新增／取消，並記錄每班已確認。
+ * adds: [{classId, studentId?, teacherId?}]，removes: [orderId]，classIds: 要標記已確認的班
+ */
+export async function submitDinner({ day, adds, removes, classIds, teacherId, counts }) {
+  const lateIds = [];
+  for (const id of removes) {
+    await removeOrder(id);
+  }
+  if (adds.length) {
+    const { data, error } = await supabase
+      .from("dinner_orders")
+      .insert(adds.map((a) => ({ order_date: day, class_id: a.classId || null, student_id: a.studentId || null, teacher_id: a.teacherId || null })))
+      .select();
+    if (error) throw error;
+    (data || []).forEach((o) => o.is_late && lateIds.push(o.id));
+  }
+  if (classIds.length) {
+    const { error } = await supabase.from("dinner_confirmations").upsert(
+      classIds.map((cid) => ({
+        order_date: day,
+        class_id: cid,
+        teacher_id: teacherId || null,
+        order_count: counts?.[cid] ?? 0,
+        confirmed_at: new Date().toISOString(),
+      })),
+      { onConflict: "order_date,class_id" }
+    );
+    if (error) throw error;
+  }
+  if (lateIds.length) notifyLate(lateIds).catch(() => {});
+  return { lateCount: lateIds.length };
 }
