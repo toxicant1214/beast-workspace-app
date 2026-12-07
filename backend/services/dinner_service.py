@@ -326,6 +326,7 @@ def build_billing_summary(month, with_payees=False):
     missing = 0
     payees = {}
     self_parts = {}
+    teacher_amount = {}
     by_class = {}
     for o in orders:
         day = days.get(o["order_date"]) or {}
@@ -345,6 +346,8 @@ def build_billing_summary(month, with_payees=False):
             continue
         amount = float(price)
         total += amount
+        if o.get("teacher_id"):
+            teacher_amount[o["teacher_id"]] = teacher_amount.get(o["teacher_id"], 0) + amount
         by_class[cname] = by_class.get(cname, 0) + amount
         if vendor and vendor["id"] in accounts:
             payees[name] = payees.get(name, 0) + amount
@@ -368,15 +371,24 @@ def build_billing_summary(month, with_payees=False):
 
     for name, amt in sorted(payees.items(), key=lambda x: -x[1]):
         lines.append(f"{label(name)}　{money(amt)} 元")
-    if self_parts:
-        lines.append(f"秋萍老師　{money(sum(self_parts.values()))} 元")
+    paid_teachers = {
+        r["teacher_id"]
+        for r in (supabase.table("dinner_teacher_meal_payments").select("teacher_id, paid_on").eq("month", month).execute().data or [])
+        if r.get("paid_on")
+    }
+    teacher_deduct = sum(v for t, v in teacher_amount.items() if t in paid_teachers)
+    self_net = sum(self_parts.values()) - teacher_deduct
+    if self_parts or teacher_deduct:
+        lines.append(f"秋萍老師　{money(self_net)} 元" if self_net >= 0 else f"秋萍老師　需退回 {money(-self_net)} 元")
+        if teacher_deduct:
+            lines.append(f"（已扣老師自付 {money(teacher_deduct)} 元）")
     if missing:
         lines.append("")
         lines.append(f"⚠️ 還有 {missing} 筆沒填價錢，金額未含這些")
     if with_payees:
         payee_list = [{"payee": n, "label": label(n), "amount": round(a)} for n, a in sorted(payees.items(), key=lambda x: -x[1])]
-        if self_parts:
-            payee_list.append({"payee": "秋萍老師", "label": "秋萍老師", "amount": round(sum(self_parts.values()))})
+        if self_parts or teacher_deduct:
+            payee_list.append({"payee": "秋萍老師", "label": "秋萍老師", "amount": round(self_net)})
         return f"🍱 {m_label} 月晚餐月結", lines, payee_list
     return f"🍱 {m_label} 月晚餐月結", lines
 

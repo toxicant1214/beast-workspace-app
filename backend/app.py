@@ -1287,8 +1287,6 @@ body{{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif
 .date{{position:relative;flex:1;min-width:0}}
 .date input{{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;border:1px solid #d9cfb8;border-radius:10px;background:#fbf9f4;font-size:16px;color:#24324a;padding:0 10px;text-align:left}}
 .date input::-webkit-date-and-time-value{{text-align:left}}
-.date .ph{{position:absolute;left:11px;top:0;line-height:40px;color:#9a8f78;font-size:15px;pointer-events:none}}
-.date input:valid + .ph{{display:none}}
 .mini{{border:0;background:#eef2f8;color:#1f3563;font-size:13px;font-weight:600;border-radius:10px;height:40px;padding:0 10px;white-space:nowrap}}
 .mini.x{{background:none;color:#b42318;padding:0 4px}}
 .bar{{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f6f1e6 30%)}}
@@ -1338,7 +1336,7 @@ def dinner_pay_page(token):
             f"""<div class="row"><div class="top"><span class="name">{shown}</span><span class="amt">{int(it['amount']):,} 元</span></div>
 <input type="hidden" name="n_{i}" value="{name}">
 <div class="bottom">{pill}
-<div class="date"><input type="date" name="d_{i}" id="d_{i}" value="{value}" required><span class="ph">選匯款日期</span></div>
+<div class="date"><input type="date" name="d_{i}" id="d_{i}" value="{value}" aria-label="匯款日期"></div>
 <button type="button" class="mini" onclick="document.getElementById('d_{i}').value='{today}'">今天</button>
 <button type="button" class="mini x" onclick="document.getElementById('d_{i}').value=''">清除</button>
 </div></div>"""

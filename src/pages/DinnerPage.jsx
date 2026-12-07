@@ -9,6 +9,8 @@ import {
   uploadBillingExcel,
   reportPayment,
   bossAccess,
+  loadTeacherMealPayments,
+  setTeacherMealPaid,
   loadVendorLinks,
   ensureVendorLink,
   setVendorLinkActive,
@@ -853,6 +855,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
   const [data, setData] = useState(null);
   const [lock, setLock] = useState(null);
   const [payments, setPayments] = useState(new Map());
+  const [teacherPaid, setTeacherPaid] = useState(new Map());
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
   const range = billingRange(month);
@@ -862,12 +865,18 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
     let alive = true;
     setData(null);
     setError("");
-    Promise.all([loadDinnerMonth(month), loadBillingLock(month), loadPayments(month).catch(() => new Map())])
-      .then(([d, l, pm]) => {
+    Promise.all([
+      loadDinnerMonth(month),
+      loadBillingLock(month),
+      loadPayments(month).catch(() => new Map()),
+      loadTeacherMealPayments(month).catch(() => new Map()),
+    ])
+      .then(([d, l, pm, tp]) => {
         if (!alive) return;
         setData(d);
         setLock(l);
         setPayments(pm);
+        setTeacherPaid(tp);
       })
       .catch((e) => alive && setError(e.message));
     return () => {
@@ -1014,6 +1023,21 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
   }, [data]);
 
   const payouts = useMemo(() => (data ? buildPayouts(data) : null), [data]);
+  // 老師自己訂的餐（私下付給主管）
+  const teacherMeals = useMemo(() => (table ? table.list.filter((r) => r.isTeacher) : []), [table]);
+  const teacherPaidSum = teacherMeals.filter((r) => teacherPaid.get(r.key.slice(2))?.paid_on).reduce((sum, r) => sum + r.total, 0);
+  const selfNet = payouts ? payouts.self.amount - teacherPaidSum : 0;
+
+  async function toggleTeacherPaid(row) {
+    const id = row.key.slice(2);
+    const paid = !teacherPaid.get(id)?.paid_on;
+    try {
+      await setTeacherMealPaid(month, id, paid);
+      setTeacherPaid(await loadTeacherMealPayments(month));
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
 
   function excelName() {
     return `晚餐月結_${month}（${range.start.slice(5).replace("-", "")}-${range.lastFriday.slice(5).replace("-", "")}）${lock ? "_已結算" : ""}.xlsx`;
@@ -1054,7 +1078,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
         rows.push([
           payouts.self.name,
           payouts.self.count,
-          payouts.self.amount,
+          Math.round(selfNet),
           payouts.self.missing || "",
           "",
           "",
@@ -1124,13 +1148,46 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
             <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
               <b style={{ minWidth: 170 }}>{payouts.self.name}</b>
               <span style={{ color: C.muted }}>{payouts.self.count} 份</span>
-              <b style={{ fontSize: 17, color: C.green }}>
-                {payouts.self.amount.toLocaleString()} 元{payouts.self.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{payouts.self.missing} 筆待補）</span> : null}
+              <b style={{ fontSize: 17, color: selfNet < 0 ? C.late : C.green }}>
+                {selfNet < 0 ? `需退回 ${(-selfNet).toLocaleString()} 元` : `${selfNet.toLocaleString()} 元`}
+                {payouts.self.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{payouts.self.missing} 筆待補）</span> : null}
               </b>
-              <PaidCell payee={payouts.self.name} amount={Math.round(payouts.self.amount)} />
+              {teacherPaidSum ? (
+                <span style={{ fontSize: 13, color: C.muted }}>
+                  {payouts.self.amount.toLocaleString()} − 老師已付 {teacherPaidSum.toLocaleString()}
+                </span>
+              ) : null}
+              <PaidCell payee={payouts.self.name} amount={Math.round(selfNet)} />
             </div>
           ) : null}
           <span style={{ fontSize: 12, color: C.muted }}>合作店家在「合作店家」填了帳號就會直接列出；沒填帳號的店家都歸給秋萍老師。</span>
+        </div>
+      ) : null}
+      {teacherMeals.length ? (
+        <div style={{ background: "rgba(255,255,255,0.66)", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
+          <strong style={{ fontSize: 16 }}>🧑‍🏫 老師自己訂的餐</strong>
+          <span style={{ fontSize: 13, color: C.muted }}>老師私下付給你之後勾「已收」，這筆會從秋萍老師的款項扣掉；店家的錢照樣要付給店家。</span>
+          {teacherMeals.map((r) => {
+            const paid = teacherPaid.get(r.key.slice(2))?.paid_on;
+            return (
+              <div key={r.key} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+                <b style={{ minWidth: 120 }}>{r.name}</b>
+                <span style={{ color: C.muted }}>{Object.keys(r.cells).length} 份</span>
+                <b style={{ color: C.green }}>{r.total.toLocaleString()} 元</b>
+                {viewer ? (
+                  paid ? <Chip tone="green" icon="check">已收</Chip> : <Chip tone="amber">未收</Chip>
+                ) : (
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                    <input type="checkbox" checked={Boolean(paid)} onChange={() => toggleTeacherPaid(r)} />
+                    {paid ? <Chip tone="green" icon="check">已收 {paid.slice(5).replace("-", "/")}</Chip> : <Chip tone="amber">未收</Chip>}
+                  </label>
+                )}
+              </div>
+            );
+          })}
+          <div style={{ fontSize: 14, textAlign: "right" }}>
+            已收 <b>{teacherPaidSum.toLocaleString()}</b> 元／共 {teacherMeals.reduce((s, r) => s + r.total, 0).toLocaleString()} 元
+          </div>
         </div>
       ) : null}
       {!table ? <Skeleton /> : table.list.length === 0 ? <p style={{ color: C.muted }}>這個月沒有訂餐紀錄。</p> : (

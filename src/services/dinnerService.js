@@ -514,6 +514,20 @@ export async function regenerateVendorLink(vendorId) {
   if (error) throw error;
 }
 
+/** 老師自己訂的餐：老師私下付給主管，主管勾「已收」 */
+export async function loadTeacherMealPayments(month) {
+  const { data, error } = await supabase.from("dinner_teacher_meal_payments").select("*").eq("month", month);
+  if (error) throw error;
+  return new Map((data || []).map((r) => [r.teacher_id, r]));
+}
+
+export async function setTeacherMealPaid(month, teacherId, paid) {
+  const { error } = await supabase
+    .from("dinner_teacher_meal_payments")
+    .upsert({ month, teacher_id: teacherId, paid_on: paid ? localDay() : null, updated_at: new Date().toISOString() }, { onConflict: "month,teacher_id" });
+  if (error) throw error;
+}
+
 /** 月結一鍵推送給主管和總校主管 */
 export async function uploadBillingExcel(month, buffer) {
   const path = `${month}/billing-${Date.now()}.xlsx`;
