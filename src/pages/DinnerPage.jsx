@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   addOrder,
+  billingRange,
   buildSummaryText,
+  loadBillingLock,
+  lockBilling,
+  unlockBilling,
   dayLabel,
   givenName,
   isPastCutoff,
@@ -17,6 +21,7 @@ import {
   setOrderPrice,
   shiftDay,
   submitDinner,
+  billingMonthOf,
 } from "../services/dinnerService";
 
 const C = {
@@ -142,6 +147,10 @@ function TeacherDinner({ currentTeacher }) {
 
   function toggle(key) {
     if (!draft) return;
+    if (data?.locked) {
+      setMsg("這天已結算，不能再修改。");
+      return;
+    }
     const saved = savedKeys.has(key);
     if (saved && draft.has(key) && past) {
       setMsg("已過 5 點，已送出的不能取消，請找主管處理。");
@@ -247,6 +256,7 @@ function TeacherDinner({ currentTeacher }) {
                 ? "已過 5 點：還可以加訂（會通知主管），已送出的不能取消。"
                 : "點名字勾選，最後按下方「確認送出」才算訂好。下午 5 點截止。"}
             </div>
+            {data?.locked ? <div style={{ fontSize: 14, color: C.late, fontWeight: 700 }}>🔒 這天已結算，不能再修改。</div> : null}
             {data?.dayRow?.vendor_name ? <div style={{ fontSize: 14, color: C.muted }}>今天店家：{data.dayRow.vendor_name}</div> : null}
             {msg ? <div style={{ fontSize: 14, color: msg.startsWith("已送出") ? C.green : C.late, fontWeight: 700 }}>{msg}</div> : null}
           </>
@@ -307,7 +317,7 @@ function TeacherDinner({ currentTeacher }) {
         </>
       ) : null}
 
-      {data && draft && !weekend && plan ? (
+      {data && draft && !weekend && plan && !data.locked ? (
         <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, padding: "12px 16px calc(12px + env(safe-area-inset-bottom))", background: "rgba(255,255,255,.96)", borderTop: `1px solid ${C.line}`, zIndex: 50 }}>
           <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", gap: 10, alignItems: "center" }}>
             <span style={{ fontSize: 13, color: plan.dirty || plan.unconfirmed ? C.late : C.muted, flex: 1 }}>
@@ -557,12 +567,17 @@ function AdminDayTab() {
         </label>
         <button type="button" style={primaryBtn} onClick={saveDay}>儲存</button>
       </div>
-      {msg ? <div style={{ color: C.green, fontSize: 14 }}>{msg}</div> : null}
+      {data?.locked ? (
+        <div style={{ background: "#fdecea", color: "#9b2c2c", borderRadius: 10, padding: "8px 12px", fontSize: 14, fontWeight: 700 }}>
+          🔒 這天所在的帳期已結算鎖定，不能修改。要改請到「月結」解除鎖定。
+        </div>
+      ) : null}
+      {msg ? <div style={{ color: msg.includes("鎖定") || msg.includes("失敗") ? C.late : C.green, fontSize: 14 }}>{msg}</div> : null}
       {error ? <div style={{ color: C.late }}>{error}</div> : null}
       {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
 
       {data ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 12, pointerEvents: data.locked ? "none" : "auto", opacity: data.locked ? 0.6 : 1 }}>
           {data.classes.map((c) => {
             const classOrders = data.orders.filter((o) => o.class_id === c.id);
             const teacherOrders = classOrders.filter((o) => o.teacher_id);
@@ -656,21 +671,53 @@ function AdminDayTab() {
   );
 }
 
-function AdminMonthTab() {
-  const [month, setMonth] = useState(() => localDay().slice(0, 7));
+function AdminMonthTab({ currentTeacher }) {
+  const [month, setMonth] = useState(() => billingMonthOf(localDay()));
   const [data, setData] = useState(null);
+  const [lock, setLock] = useState(null);
   const [error, setError] = useState("");
+  const [tick, setTick] = useState(0);
+  const range = billingRange(month);
+  const rangeLabel = `${dayLabel(range.start)}～${dayLabel(range.lastFriday)}`;
 
   useEffect(() => {
     let alive = true;
     setData(null);
-    loadDinnerMonth(month)
-      .then((d) => alive && setData(d))
+    setError("");
+    Promise.all([loadDinnerMonth(month), loadBillingLock(month)])
+      .then(([d, l]) => {
+        if (!alive) return;
+        setData(d);
+        setLock(l);
+      })
       .catch((e) => alive && setError(e.message));
     return () => {
       alive = false;
     };
-  }, [month]);
+  }, [month, tick]);
+
+  async function doLock() {
+    if (table?.missingDays.length) {
+      if (!window.confirm(`還有 ${table.missingDays.length} 天沒填價錢，確定要先鎖定嗎？`)) return;
+    }
+    if (!window.confirm(`確定結算 ${Number(month.slice(5))} 月帳期（${rangeLabel}）？\n鎖定後這段期間的訂單和價錢都不能再改。`)) return;
+    try {
+      await lockBilling(month, currentTeacher?.id);
+      setTick((t) => t + 1);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  async function doUnlock() {
+    if (!window.confirm(`確定解除 ${Number(month.slice(5))} 月的結算鎖定？\n解除後老師和你都可以再修改這段期間的訂單。`)) return;
+    try {
+      await unlockBilling(month);
+      setTick((t) => t + 1);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
 
   const table = useMemo(() => {
     if (!data) return null;
@@ -722,7 +769,7 @@ function AdminMonthTab() {
     const ws = XLSX.utils.aoa_to_sheet([header1, header2, ...body, foot, foot2]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, month);
-    XLSX.writeFile(wb, `晚餐月結_${month}.xlsx`);
+    XLSX.writeFile(wb, `晚餐月結_${month}（${range.start.slice(5).replace("-", "")}-${range.lastFriday.slice(5).replace("-", "")}）${lock ? "_已結算" : ""}.xlsx`);
   }
 
   const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#f6f3ec", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };
@@ -732,9 +779,19 @@ function AdminMonthTab() {
     <div style={{ display: "grid", gap: 12 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <input type="month" style={input} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
-        {table ? <strong>本月合計 {table.grand.toLocaleString()} 元</strong> : null}
-        <button type="button" style={primaryBtn} onClick={exportExcel} disabled={!table}>匯出 Excel</button>
+        <span style={{ color: C.muted }}>帳期 {rangeLabel}</span>
+        {table ? <strong>合計 {table.grand.toLocaleString()} 元</strong> : null}
+        <button type="button" style={btn} onClick={exportExcel} disabled={!table}>匯出 Excel</button>
+        {lock ? (
+          <>
+            <span style={{ color: "#9b2c2c", fontWeight: 700 }}>🔒 已結算（{new Date(lock.locked_at).toLocaleDateString("zh-TW")}）</span>
+            <button type="button" style={{ ...btn, color: "#9b2c2c" }} onClick={doUnlock}>解除鎖定</button>
+          </>
+        ) : (
+          <button type="button" style={primaryBtn} onClick={doLock} disabled={!table}>結算並鎖定</button>
+        )}
       </div>
+      <p style={{ color: C.muted, fontSize: 13, margin: 0 }}>帳期規則：每一週看週五落在哪個月，整週就算那個月。</p>
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
       {table?.missingDays.length ? (
         <div style={{ background: "#fff4e5", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
@@ -840,7 +897,7 @@ function VendorTab() {
   );
 }
 
-function AdminDinnerDesktop() {
+function AdminDinnerDesktop({ currentTeacher }) {
   const [tab, setTab] = useState("day");
   const tabs = [
     ["day", "每日訂餐"],
@@ -858,7 +915,7 @@ function AdminDinnerDesktop() {
           <button key={k} type="button" onClick={() => setTab(k)} style={tab === k ? primaryBtn : btn}>{label}</button>
         ))}
       </div>
-      {tab === "day" ? <AdminDayTab /> : tab === "month" ? <AdminMonthTab /> : <VendorTab />}
+      {tab === "day" ? <AdminDayTab /> : tab === "month" ? <AdminMonthTab currentTeacher={currentTeacher} /> : <VendorTab />}
     </main>
   );
 }
@@ -867,7 +924,7 @@ function DinnerPage({ currentTeacher }) {
   const narrow = useNarrow();
   const isAdmin = currentTeacher?.role === "admin";
   if (!isAdmin) return <TeacherDinner currentTeacher={currentTeacher} />;
-  return narrow ? <AdminDinnerMobile /> : <AdminDinnerDesktop />;
+  return narrow ? <AdminDinnerMobile /> : <AdminDinnerDesktop currentTeacher={currentTeacher} />;
 }
 
 export default DinnerPage;

@@ -33,6 +33,52 @@ export function isPastCutoff(day, now = new Date()) {
   return now >= cutoff;
 }
 
+/**
+ * 帳期：一週看「週五」落在哪個月，整週就算那個月。
+ * 例：2026-12 → 11/30（一）～12/27（日）
+ */
+export function billingRange(month) {
+  const [y, m] = month.split("-").map(Number);
+  const first = new Date(y, m - 1, 1, 12);
+  while (first.getDay() !== 5) first.setDate(first.getDate() + 1);
+  const start = new Date(first);
+  start.setDate(start.getDate() - 4);
+  const last = new Date(y, m, 0, 12);
+  while (last.getDay() !== 5) last.setDate(last.getDate() - 1);
+  const end = new Date(last);
+  end.setDate(end.getDate() + 2);
+  return { start: localDay(start), end: localDay(end), lastFriday: localDay(last) };
+}
+
+/** 某一天屬於哪個帳期（看那一週的週五） */
+export function billingMonthOf(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const date = new Date(y, m - 1, d, 12);
+  const w = date.getDay();
+  const offset = w === 0 ? -2 : w === 6 ? -1 : 5 - w;
+  date.setDate(date.getDate() + offset);
+  return localDay(date).slice(0, 7);
+}
+
+export async function loadBillingLock(month) {
+  const { data, error } = await supabase.from("dinner_billing_locks").select("*").eq("month", month).maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function lockBilling(month, lockedBy) {
+  const { start, end } = billingRange(month);
+  const { error } = await supabase
+    .from("dinner_billing_locks")
+    .upsert({ month, start_date: start, end_date: end, locked_at: new Date().toISOString(), locked_by: lockedBy || null }, { onConflict: "month" });
+  if (error) throw error;
+}
+
+export async function unlockBilling(month) {
+  const { error } = await supabase.from("dinner_billing_locks").delete().eq("month", month);
+  if (error) throw error;
+}
+
 /** 名單只寫名字：王小明 → 小明 */
 export function givenName(name) {
   // 去掉所有空白（含全形空白），例如「洪　顥」→「洪顥」
@@ -48,7 +94,7 @@ function memberActive(m, day) {
 
 /** 某一天：班級、每班學生、老師、訂單、店家設定 */
 export async function loadDinnerDay(day, { teacherId = null } = {}) {
-  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes] = await Promise.all([
+  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes, lockRes] = await Promise.all([
     supabase
       .from("classes")
       .select("id, class_name, start_date, end_date, is_active, course_type")
@@ -60,8 +106,9 @@ export async function loadDinnerDay(day, { teacherId = null } = {}) {
     supabase.from("dinner_vendors").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true }),
     supabase.from("cleaning_teacher_directory").select("id, chinese_name, english_name"),
     supabase.from("dinner_confirmations").select("*").eq("order_date", day),
+    supabase.from("dinner_billing_locks").select("month").lte("start_date", day).gte("end_date", day),
   ]);
-  for (const r of [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes]) if (r.error) throw r.error;
+  for (const r of [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes, lockRes]) if (r.error) throw r.error;
 
   let classes = (classRes.data || []).filter(
     (c) =>
@@ -108,6 +155,7 @@ export async function loadDinnerDay(day, { teacherId = null } = {}) {
     dayRow: dayRes.data || null,
     vendors: vendorRes.data || [],
     confirmations: confRes.data || [],
+    locked: (lockRes.data || []).length > 0,
     teacherName,
   };
 }
@@ -169,9 +217,7 @@ export async function saveVendor(vendor) {
 
 /** 一個月的訂單與店家設定（月結用） */
 export async function loadDinnerMonth(month) {
-  const [y, m] = month.split("-").map(Number);
-  const start = `${month}-01`;
-  const end = `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+  const { start, end } = billingRange(month);
   const [orderRes, dayRes, classRes, dirRes] = await Promise.all([
     supabase
       .from("dinner_orders")
@@ -184,6 +230,8 @@ export async function loadDinnerMonth(month) {
   ]);
   for (const r of [orderRes, dayRes, classRes, dirRes]) if (r.error) throw r.error;
   return {
+    start,
+    end,
     orders: orderRes.data || [],
     days: dayRes.data || [],
     classes: classRes.data || [],

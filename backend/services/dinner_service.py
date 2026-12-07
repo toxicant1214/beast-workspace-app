@@ -112,10 +112,13 @@ def send_daily_summary_if_due(now):
         text, count = build_day_summary(now.date().isoformat())
         send_line_message_to_user(ADMIN_LINE_USER_ID, text)
         mark_notification_delivery_sent(delivery["id"])
-        supabase.table("dinner_days").upsert(
-            {"order_date": now.date().isoformat(), "summary_sent_at": now.isoformat()},
-            on_conflict="order_date",
-        ).execute()
+        try:
+            supabase.table("dinner_days").upsert(
+                {"order_date": now.date().isoformat(), "summary_sent_at": now.isoformat()},
+                on_conflict="order_date",
+            ).execute()
+        except Exception:  # noqa: BLE001  已結算鎖定時寫不進去，不影響通知
+            pass
         return {"due": True, "sent": True, "count": count}
     except Exception as error:  # noqa: BLE001
         mark_notification_delivery_failed(delivery["id"], str(error))
