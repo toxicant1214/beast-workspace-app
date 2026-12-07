@@ -89,7 +89,7 @@
   padding: 18px 20px;
   border: 1px solid #d7dde4;
   border-radius: 15px;
-  background: #fafcfe;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .singleDayCourse__cardTop {
@@ -141,7 +141,7 @@
   padding: 18px 20px;
   border: 1px solid #d7dde4;
   border-radius: 15px;
-  background: #fafcfe;
+  background: rgba(255, 255, 255, 0.66);
   color: inherit;
   font: inherit;
   text-align: left;

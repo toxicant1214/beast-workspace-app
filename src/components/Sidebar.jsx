@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Icon } from "./ui/ui";
 
 const OPEN_GROUPS_KEY = "sidebarOpenGroups";
 
@@ -106,14 +108,105 @@ function Sidebar({ pages, groups, activePage, setActivePage }) {
                   }`}
                   onClick={() => setActivePage(page)}
                 >
-                  {page}
+                  <Icon name={page} size={18} />
+                  <span>{page}</span>
                 </button>
               ))}
             </div>
           );
         })}
       </nav>
+
+      <MobileTabBar sections={sections} activePage={activePage} setActivePage={setActivePage} />
     </aside>
+  );
+}
+
+// 手機底部選單：常用 4 頁＋更多
+const TAB_PREFS = [["首頁"], ["行事曆"], ["點心選擇", "點心管理"], ["晚餐訂餐"]];
+
+function MobileTabBar({ sections, activePage, setActivePage }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const all = sections.flatMap((section) => section.pages);
+  const tabs = [];
+  TAB_PREFS.forEach((choices) => {
+    const hit = choices.find((page) => all.includes(page));
+    if (hit) tabs.push(hit);
+  });
+  all.forEach((page) => {
+    if (tabs.length < 4 && !tabs.includes(page)) tabs.push(page);
+  });
+  const inMore = !tabs.includes(activePage);
+
+  function go(page) {
+    setActivePage(page);
+    setMoreOpen(false);
+  }
+
+  const short = (page) => (page === "點心選擇" || page === "點心管理" ? "點心" : page === "晚餐訂餐" ? "晚餐" : page);
+
+  return createPortal(
+    <>
+      <div className="ui-tabbar" role="navigation" aria-label="主選單">
+        {tabs.map((page) => (
+          <button
+            key={page}
+            type="button"
+            className={`ui-tabbar__item${activePage === page && !moreOpen ? " is-active" : ""}`}
+            onClick={() => go(page)}
+          >
+            <span className="ui-tabbar__pill">
+              <Icon name={page} size={22} />
+            </span>
+            {short(page)}
+          </button>
+        ))}
+        {all.length > tabs.length ? (
+          <button
+            type="button"
+            className={`ui-tabbar__item${inMore || moreOpen ? " is-active" : ""}`}
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+          >
+            <span className="ui-tabbar__pill">
+              <Icon name="more" size={24} stroke={3} />
+            </span>
+            {inMore && !moreOpen ? short(activePage) : "更多"}
+          </button>
+        ) : null}
+      </div>
+
+      {moreOpen ? (
+        <div className="ui-more" onClick={() => setMoreOpen(false)}>
+          <div className="ui-more__sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="ui-more__grab" />
+            {sections.map((section) => {
+              const pages = section.pages.filter((page) => !tabs.includes(page));
+              if (!pages.length) return null;
+              return (
+                <div key={section.title || "all"}>
+                  {section.title ? <div className="ui-more__group">{section.title}</div> : null}
+                  <div className="ui-more__grid">
+                    {pages.map((page) => (
+                      <button
+                        key={page}
+                        type="button"
+                        className={`ui-more__item${activePage === page ? " is-active" : ""}`}
+                        onClick={() => go(page)}
+                      >
+                        <Icon name={page} size={24} />
+                        {page}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </>,
+    document.body
   );
 }
 

@@ -288,7 +288,7 @@ tbody tr:hover td {
 }
 
 .welcomeCard {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #e1e5ea;
   border-radius: 28px;
   padding: 34px;
@@ -359,7 +359,7 @@ tbody tr:hover td {
 }
 
 .dashboardCard {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #e1e5ea;
   border-radius: 28px;
   padding: 28px;
@@ -472,7 +472,7 @@ tbody tr:hover td {
 }
 
 .taskPanel {
-  background: #fafcfe;
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #dadfe5;
   border-radius: 28px;
   padding: 28px 34px;
@@ -861,7 +861,7 @@ tbody tr:hover td {
   padding: 22px 24px;
   border-radius: 24px;
   border: 1px solid rgba(92, 99, 108, 0.12);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 16px 36px rgba(50, 68, 88, 0.05);
   display: flex;
   flex-direction: column;
@@ -891,7 +891,7 @@ tbody tr:hover td {
   padding: 28px;
   border-radius: 28px;
   border: 1px solid rgba(92, 99, 108, 0.12);
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 18px 42px rgba(50, 68, 88, 0.055);
 }
 
@@ -1249,7 +1249,7 @@ tbody tr:hover td {
   padding: 15px;
   border: 1px solid #d8dbde;
   border-radius: 14px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
   cursor: pointer;
   transition:
     border-color 0.18s ease,
@@ -1523,7 +1523,7 @@ tbody tr:hover td {
   padding: 30px;
   border: 1px solid rgba(92, 99, 108, 0.12);
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 18px 42px rgba(50, 68, 88, 0.05);
 }
 
@@ -1949,7 +1949,7 @@ tbody tr:hover td {
   padding: 17px;
   border: 1px solid #e0e6ec;
   border-radius: 16px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .pickupGradeRuleCard__header {
@@ -2434,7 +2434,7 @@ tbody tr:hover td {
   overflow: hidden;
   border: 1px solid #dce1e7;
   border-radius: 18px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .pickupStaffWeekCard__header {
@@ -2914,7 +2914,7 @@ tbody tr:hover td {
 }
 
 .legendBox--afternoon {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .legendBox--missing {
@@ -2946,7 +2946,7 @@ tbody tr:hover td {
 
   padding: 18px 22px;
 
-  background: #fff;
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #e8ecef;
   border-radius: 16px;
 
@@ -3122,7 +3122,7 @@ tbody tr:hover td {
     width: 100%;
     padding: 0;
     margin: 0;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.66);
     border: 0;
     box-shadow: none;
   }
@@ -3496,7 +3496,7 @@ body {
   justify-content: space-between;
   gap: 30px;
 
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #dde2e7;
   border-radius: 26px;
 
@@ -3577,7 +3577,7 @@ body {
 .dashboardPage .dashboardCard {
   padding: 26px 28px;
 
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #dde2e7;
   border-radius: 24px;
 
@@ -3957,7 +3957,7 @@ body {
 
 .financeMetricCard,
 .financePanel {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #dde2e7;
   box-shadow: 0 14px 34px rgba(45, 61, 80, 0.04);
 }
@@ -4117,7 +4117,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid #dde2e7;
   border-radius: 17px;
 }
@@ -4899,7 +4899,7 @@ body {
   padding: 14px 16px;
   border: 1px solid #dfe2e5;
   border-radius: 14px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.66);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -4953,7 +4953,7 @@ body {
   padding: 16px 18px;
   border: 1px solid #e0e6ed;
   border-radius: 16px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .homeCard__head {
@@ -5184,7 +5184,7 @@ body {
 .myCleaning__row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; }
 .myCleaning__row.is-me { font-weight: 700; color: #1f3563; }
 .cleaningMobile { padding: 16px; }
-.cleaningMobile__card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.cleaningMobile__card { background: rgba(255, 255, 255, 0.66); border-radius: 16px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 .cleaningDay__nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cleaningDay__nav > button { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #dfe2e6; background: #f1f5fa; color: #306491; font-size: 26px; line-height: 1; cursor: pointer; padding: 0; -webkit-appearance: none; }
 .cleaningDay__date { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }

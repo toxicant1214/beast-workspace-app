@@ -42,7 +42,7 @@
 .semester-detail-card {
   border: 1px solid #dae0e6;
   border-radius: 18px;
-  background: #fafcfe;
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 10px 30px rgba(44, 58, 74, 0.05);
 }
 
@@ -835,7 +835,7 @@
 
 .calendar-day-result__status span {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.66);
   padding: 5px 10px;
   font-size: 12px;
   font-weight: 700;

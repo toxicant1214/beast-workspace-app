@@ -68,7 +68,7 @@
   padding: 24px;
   border: 1px solid #cfd6dd;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 10px 30px rgba(39, 51, 64, 0.04);
 }
 
@@ -166,7 +166,7 @@
   padding: 15px;
   border: 1px solid #cfd6dd;
   border-radius: 16px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.66);
   color: inherit;
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;

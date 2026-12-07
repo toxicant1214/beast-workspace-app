@@ -76,7 +76,7 @@
   padding: 20px 22px;
   border: 1px solid rgba(94, 102, 112, 0.12);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 8px 30px rgba(28, 57, 83, 0.05);
 }
 
@@ -192,7 +192,7 @@
   padding: 20px;
   border: 1px solid #e2e5e9;
   border-radius: 19px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 8px 24px rgba(26, 54, 78, 0.045);
   transition:
     transform 0.18s ease,
@@ -592,7 +592,7 @@ overflow: hidden;
   padding: 17px;
   border: 1px solid #e1e4e8;
   border-radius: 15px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .courseDrawer__statusField > div {

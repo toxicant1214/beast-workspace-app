@@ -116,7 +116,7 @@
   padding: 22px;
   border: 1px solid #dadfe5;
   border-radius: 22px;
-  background: #fafcfe;
+  background: rgba(255, 255, 255, 0.66);
   box-shadow: 0 12px 28px rgba(44, 58, 74, 0.04);
 }
 
@@ -1051,7 +1051,7 @@
   justify-content: center;
   border: 1px solid #c8cfd8;
   border-radius: 7px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.66);
   color: #6d7a89;
   font-size: 14px;
   font-weight: 700;
