@@ -371,10 +371,6 @@ def build_billing_summary(month, with_payees=False):
     if self_parts:
         lines.append(f"秋萍老師　{money(sum(self_parts.values()))} 元")
         lines.append("（" + "、".join(f"{n} {money(a)}" for n, a in sorted(self_parts.items(), key=lambda x: -x[1])) + "）")
-    lines.append("")
-    lines.append("【各班】")
-    for cname in sorted(by_class):
-        lines.append(f"{cname}　{money(by_class[cname])} 元")
     if missing:
         lines.append("")
         lines.append(f"⚠️ 還有 {missing} 筆沒填價錢，金額未含這些")
