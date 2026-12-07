@@ -1122,7 +1122,6 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
               <b style={{ fontSize: 17, color: C.green }}>
                 {payouts.self.amount.toLocaleString()} 元{payouts.self.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{payouts.self.missing} 筆待補）</span> : null}
               </b>
-              <span style={{ fontSize: 13, color: C.muted }}>{payouts.self.parts.map((p) => `${p.name} ${p.count} 份 ${p.amount.toLocaleString()} 元`).join("、")}</span>
               <PaidCell payee={payouts.self.name} amount={Math.round(payouts.self.amount)} />
             </div>
           ) : null}
