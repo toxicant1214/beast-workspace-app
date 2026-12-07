@@ -1400,7 +1400,7 @@ def dinner_vendor_page(token):
 <details{' open' if i == 0 else ''}><summary>每天份數</summary>{rows}</details>{miss}</div>"""
         )
     body = f"""<div class="hero"><h1>{escape(vendor['name'])}｜訂餐與付款查詢</h1>
-<div class="sub">倍思學院四維分校・每週看週五落在哪個月，整週算那個月</div></div>
+<div class="sub">倍思學院四維分校</div></div>
 {''.join(cards)}
 <div class="note">金額以系統紀錄為準，有疑問請跟秋萍老師聯絡。<br>此連結為貴店專用，請勿轉傳。</div>"""
     extra = """<style>.mcard{background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:14px 16px;margin-bottom:12px}
