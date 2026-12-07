@@ -214,8 +214,3 @@ tr:hover td {
   object-fit: contain;
 }
 
-@media (max-width: 760px) {
-  .workspace-logo {
-    display: inline-flex;
-  }
-}
