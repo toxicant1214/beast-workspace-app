@@ -11,14 +11,14 @@
   padding: 8px 0;
   border: 0;
   background: transparent;
-  color: #7e776e;
+  color: #6d757f;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 
 .studentProfile__back:hover {
-  color: #4c4944;
+  color: #34475c;
 }
 
 .studentProfile__hero {
@@ -27,7 +27,7 @@
   justify-content: space-between;
   gap: 32px;
   padding-bottom: 30px;
-  border-bottom: 1px solid #e8e1d8;
+  border-bottom: 1px solid #dae0e6;
 }
 
 .studentProfile__heroMain {
@@ -37,7 +37,7 @@
 .studentProfile__eyebrow,
 .studentProfile__sectionHeading p {
   margin: 0;
-  color: #a09a91;
+  color: #9098a1;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -53,7 +53,7 @@
 
 .studentProfile__nameRow h1 {
   margin: 0;
-  color: #302f2d;
+  color: #212e3c;
   font-size: clamp(48px, 5vw, 72px);
   font-weight: 700;
   line-height: 1.08;
@@ -62,7 +62,7 @@
 
 .studentProfile__studentNo {
   margin: 14px 0 0;
-  color: #7d776e;
+  color: #6c757f;
   font-size: 17px;
   letter-spacing: 0.05em;
 }
@@ -81,20 +81,20 @@
   min-height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  background: #f1eee8;
-  color: #756f67;
+  background: #e7ecf2;
+  color: #656d77;
   font-size: 13px;
   font-weight: 700;
 }
 
 .studentProfile__chip--status {
-  background: #eaf1ec;
-  color: #64806b;
+  background: #e6eef5;
+  color: #647180;
 }
 
 .studentProfile__testBadge {
   background: #f2e7da;
-  color: #986f49;
+  color: #546f8d;
 }
 
 .studentProfile__editButton {
@@ -102,7 +102,7 @@
   padding: 12px 22px;
   border: 0;
   border-radius: 14px;
-  background: #82a58e;
+  background: #5e97c9;
   color: #ffffff;
   font: inherit;
   font-size: 14px;
@@ -120,29 +120,29 @@
   gap: 1px;
   margin: 26px 0;
   overflow: hidden;
-  border: 1px solid #e8e2d9;
+  border: 1px solid #dbe0e6;
   border-radius: 22px;
-  background: #e8e2d9;
+  background: #dbe0e6;
 }
 
 .studentProfile__overview > div {
   min-width: 0;
   padding: 20px 22px;
-  background: #fffdf9;
+  background: #fafcfe;
 }
 
 .studentProfile__overview span,
 .studentProfile__detailList span {
   display: block;
   margin-bottom: 7px;
-  color: #918a81;
+  color: #808892;
   font-size: 13px;
   letter-spacing: 0.05em;
 }
 
 .studentProfile__overview strong {
   display: block;
-  color: #35332f;
+  color: #243140;
   font-size: 18px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -157,10 +157,10 @@
 .studentProfile__panel {
   min-width: 0;
   padding: 28px;
-  border: 1px solid #e8e2d9;
+  border: 1px solid #dbe0e6;
   border-radius: 26px;
-  background: rgba(255, 253, 249, 0.86);
-  box-shadow: 0 14px 34px rgba(70, 60, 48, 0.04);
+  background: rgba(250, 252, 254, 0.86);
+  box-shadow: 0 14px 34px rgba(44, 58, 74, 0.04);
 }
 
 .studentProfile__panel--wide {
@@ -173,7 +173,7 @@
 
 .studentProfile__sectionHeading h2 {
   margin: 8px 0 0;
-  color: #302f2d;
+  color: #212e3c;
   font-size: 27px;
   line-height: 1.25;
 }
@@ -187,7 +187,7 @@
 .studentProfile__detailList > div {
   min-width: 0;
   padding: 15px 0;
-  border-bottom: 1px solid #eee8df;
+  border-bottom: 1px solid #dee6f0;
 }
 
 .studentProfile__detailList > div:nth-last-child(-n + 2) {
@@ -195,7 +195,7 @@
 }
 
 .studentProfile__detailList strong {
-  color: #3e3b37;
+  color: #2a394b;
   font-size: 17px;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -208,9 +208,9 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  border: 1px dashed #dcd4c9;
+  border: 1px dashed #cad2db;
   border-radius: 18px;
-  background: #faf8f4;
+  background: #f3f7fb;
   text-align: center;
 }
 
@@ -222,20 +222,20 @@
   justify-content: center;
   margin-bottom: 12px;
   border-radius: 999px;
-  background: #edf2ee;
-  color: #73907a;
+  background: #e9f0f6;
+  color: #738190;
   font-size: 20px;
 }
 
 .studentProfile__emptyState strong {
-  color: #4c4842;
+  color: #33465b;
   font-size: 16px;
 }
 
 .studentProfile__emptyState span {
   max-width: 520px;
   margin-top: 7px;
-  color: #999289;
+  color: #88909a;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -252,7 +252,7 @@
   bottom: 8px;
   left: 6px;
   width: 1px;
-  background: #ddd6cc;
+  background: #cdd4dc;
   content: "";
 }
 
@@ -269,28 +269,28 @@
   width: 11px;
   height: 11px;
   margin-top: 5px;
-  border: 3px solid #fffdf9;
+  border: 3px solid #fafcfe;
   border-radius: 999px;
-  background: #7e9f88;
-  box-shadow: 0 0 0 1px #cfd9d1;
+  background: #7e8d9f;
+  box-shadow: 0 0 0 1px #cfd4d9;
 }
 
 .studentProfile__timelineItem strong,
 .studentProfile__auditItem strong {
-  color: #46423d;
+  color: #2f4054;
   font-size: 15px;
 }
 
 .studentProfile__timelineItem p,
 .studentProfile__auditItem p {
   margin: 5px 0 0;
-  color: #969087;
+  color: #868e98;
   font-size: 14px;
   line-height: 1.6;
 }
 
 .studentProfile__timelineItem--muted .studentProfile__timelineDot {
-  background: #d5cfc6;
+  background: #c6cdd5;
 }
 
 .studentProfile__auditList {
@@ -303,7 +303,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 17px 0;
-  border-top: 1px solid #eee8df;
+  border-top: 1px solid #dee6f0;
 }
 
 .studentProfile__auditItem:first-child {
@@ -313,7 +313,7 @@
 
 .studentProfile__auditItem > span {
   flex: 0 0 auto;
-  color: #999289;
+  color: #88909a;
   font-size: 13px;
 }
 
@@ -321,8 +321,8 @@
   min-height: 90px;
   padding: 20px;
   border-radius: 16px;
-  background: #f7f4ee;
-  color: #514d47;
+  background: #ecf2f9;
+  color: #374b61;
   line-height: 1.8;
   white-space: pre-wrap;
 }
@@ -364,7 +364,7 @@
   }
 
   .studentProfile__detailList > div:nth-last-child(2) {
-    border-bottom: 1px solid #eee8df;
+    border-bottom: 1px solid #dee6f0;
   }
 
   .studentProfile__panel {
@@ -390,17 +390,17 @@
   justify-content: space-between;
   gap: 22px;
   padding: 18px 20px;
-  border: 1px solid #e8e2d9;
+  border: 1px solid #dbe0e6;
   border-radius: 17px;
-  background: #fffdf9;
+  background: #fafcfe;
   transition:
     background 0.15s ease,
     border-color 0.15s ease;
 }
 
 .studentProfile__enrollmentItem:hover {
-  border-color: #d8d0c5;
-  background: #faf8f4;
+  border-color: #c6ced7;
+  background: #f3f7fb;
 }
 
 .studentProfile__enrollmentItem > div {
@@ -410,14 +410,14 @@
 }
 
 .studentProfile__enrollmentItem strong {
-  color: #3f3c38;
+  color: #2b3a4c;
   font-size: 17px;
   font-weight: 700;
 }
 
 .studentProfile__enrollmentItem span {
   overflow: hidden;
-  color: #918a81;
+  color: #808892;
   font-size: 13px;
   line-height: 1.5;
   text-overflow: ellipsis;
@@ -428,8 +428,8 @@
   flex: 0 0 auto;
   padding: 7px 10px;
   border-radius: 999px;
-  background: #f1eee8;
-  color: #7e776e;
+  background: #e7ecf2;
+  color: #6d757f;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -438,15 +438,15 @@
 /* 目前班級第一筆稍微強調 */
 .studentProfile__enrollmentList
   .studentProfile__enrollmentItem:first-child {
-  border-color: #d9e4dc;
-  background: #fbfdfb;
+  border-color: #d2dfeb;
+  background: #fafcfe;
 }
 
 .studentProfile__enrollmentList
   .studentProfile__enrollmentItem:first-child
   small {
-  background: #eaf1ec;
-  color: #64806b;
+  background: #e6eef5;
+  color: #647180;
 }
 
 /* Timeline 因為現在會有較多事件，稍微增加可讀性 */

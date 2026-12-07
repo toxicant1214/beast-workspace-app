@@ -324,18 +324,18 @@ function PickupPage({
             "11px 18px",
           border:
             isActive
-              ? "1px solid #8faa98"
-              : "1px solid #dedbd4",
+              ? "1px solid #8f9caa"
+              : "1px solid #d4d9de",
           borderRadius:
             "13px",
           background:
             isActive
-              ? "#edf3ee"
+              ? "#e8f0f8"
               : "#ffffff",
           color:
             isActive
-              ? "#466252"
-              : "#625f59",
+              ? "#2a577e"
+              : "#565d65",
           fontFamily:
             "inherit",
           fontSize:
@@ -350,7 +350,7 @@ function PickupPage({
             "all 0.18s ease",
           boxShadow:
             isActive
-              ? "0 5px 14px rgba(94, 116, 101, 0.07)"
+              ? "0 5px 14px rgba(94, 104, 116, 0.07)"
               : "none",
           whiteSpace:
             "nowrap",
@@ -463,10 +463,10 @@ function PickupPage({
       height: "40px",
       minWidth: "40px",
       padding: "0 12px",
-      border: "1px solid #d9ded8",
+      border: "1px solid #d8dbde",
       borderRadius: "12px",
       background: "#fff",
-      color: "#445149",
+      color: "#36495f",
       font: "inherit",
       fontSize: "15px",
       cursor: "pointer",
@@ -488,7 +488,7 @@ function PickupPage({
             ‹
           </button>
           <div style={{ textAlign: "center" }}>
-            <strong style={{ display: "block", fontSize: "18px", color: "#34423a" }}>
+            <strong style={{ display: "block", fontSize: "18px", color: "#2a3a4c" }}>
               {m}/{d}（{weekdayText}）
             </strong>
             {isToday ? (
@@ -558,11 +558,11 @@ function PickupPage({
           padding:
             "20px 22px",
           border:
-            "1px solid #e5e1d9",
+            "1px solid #d9dfe5",
           borderRadius:
             "18px",
           background:
-            "#fbfaf7",
+            "#f6f9fc",
         }}
       >
         <div
@@ -601,7 +601,7 @@ function PickupPage({
                   borderRadius:
                     "999px",
                   background:
-                    "#92a995",
+                    "#929da9",
                 }}
               />
 
@@ -614,7 +614,7 @@ function PickupPage({
                   letterSpacing:
                     "0.14em",
                   color:
-                    "#89867f",
+                    "#7a838e",
                 }}
               >
                 日常作業
@@ -646,7 +646,7 @@ function PickupPage({
                 paddingLeft:
                   "26px",
                 borderLeft:
-                  "1px solid #e3dfd7",
+                  "1px solid #d7dde3",
               }}
             >
               <div
@@ -670,7 +670,7 @@ function PickupPage({
                     borderRadius:
                       "999px",
                     background:
-                      "#c5b9a7",
+                      "#a9b5c3",
                   }}
                 />
 
@@ -683,7 +683,7 @@ function PickupPage({
                     letterSpacing:
                       "0.14em",
                     color:
-                      "#89867f",
+                      "#7a838e",
                   }}
                 >
                   管理設定
@@ -734,7 +734,7 @@ function PickupPage({
               margin:
                 "6px 0 0",
               color:
-                "#85817a",
+                "#757f8a",
               fontSize:
                 "14px",
               lineHeight:

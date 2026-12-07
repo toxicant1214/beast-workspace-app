@@ -8,7 +8,7 @@
 
 .courseHub__eyebrow {
   margin: 0 0 8px;
-  color: #9b958d;
+  color: #8b939d;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -16,13 +16,13 @@
 
 .courseHub__header h1 {
   margin: 0;
-  color: #35322e;
+  color: #24313f;
   font-size: 34px;
 }
 
 .courseHub__summary {
   margin: 8px 0 0;
-  color: #8b857d;
+  color: #7a838e;
   font-size: 14px;
 }
 
@@ -39,9 +39,9 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 18px 20px;
-  border: 1px solid #e5dfd6;
+  border: 1px solid #d7dde4;
   border-radius: 18px;
-  background: #fffdf9;
+  background: #fafcfe;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -53,13 +53,13 @@
 }
 
 .courseHub__tab:hover {
-  border-color: #d4ccc1;
-  background: #faf8f4;
+  border-color: #c1cad4;
+  background: #f3f7fb;
   transform: translateY(-1px);
 }
 
 .courseHub__tab > span {
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -67,25 +67,25 @@
 
 .courseHub__tab > strong {
   margin-top: 7px;
-  color: #44403b;
+  color: #2e3e51;
   font-size: 18px;
 }
 
 .courseHub__tab > small {
   margin-top: 7px;
-  color: #969087;
+  color: #868e98;
   font-size: 12px;
   line-height: 1.55;
 }
 
 .courseHub__tab--active {
-  border-color: #9eb3a4;
-  background: #f1f5f2;
+  border-color: #9ea8b3;
+  background: #edf3f9;
 }
 
 .courseHub__tab--active > span,
 .courseHub__tab--active > strong {
-  color: #66816d;
+  color: #667381;
 }
 
 .courseHub__content {
@@ -99,15 +99,15 @@
   align-items: center;
   justify-content: center;
   padding: 40px;
-  border: 1px dashed #dcd5cb;
+  border: 1px dashed #ccd3db;
   border-radius: 24px;
-  background: #faf8f4;
+  background: #f3f7fb;
   text-align: center;
 }
 
 .courseHub__comingSoon > p {
   margin: 0;
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -115,13 +115,13 @@
 
 .courseHub__comingSoon h2 {
   margin: 10px 0 0;
-  color: #45413c;
+  color: #2e3f53;
   font-size: 27px;
 }
 
 .courseHub__comingSoon > span {
   margin-top: 8px;
-  color: #918b83;
+  color: #818993;
   font-size: 14px;
 }
 
@@ -129,8 +129,8 @@
   margin-top: 24px;
   padding: 10px 15px;
   border-radius: 999px;
-  background: #ede9e2;
-  color: #817a72;
+  background: #e1e7ee;
+  color: #707983;
   font-size: 12px;
 }
 

@@ -5,8 +5,8 @@ const WEEKDAY_TEXT = ["日", "一", "二", "三", "四", "五", "六"];
 
 const CATEGORY_COLORS = {
   SCHOOL: "#4a78b5",
-  ADMIN: "#8a7a66",
-  ACADEMIC: "#4d9a63",
+  ADMIN: "#66778a",
+  ACADEMIC: "#3a77ad",
   CLASSROOM: "#d08a3c",
   SOCIAL: "#8b6bb8",
 };
@@ -125,7 +125,7 @@ export function UpcomingList({ items, todayKey }) {
                     <b>放假｜{item.title}</b>
                   ) : (
                     <>
-                      <i style={{ background: CATEGORY_COLORS[item.category] || "#8a948d" }} />
+                      <i style={{ background: CATEGORY_COLORS[item.category] || "#868e98" }} />
                       <span>
                         {item.title}
                         {item.endDate ? (

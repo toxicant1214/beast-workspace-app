@@ -36,16 +36,16 @@ import {
 } from "../services/dinnerService";
 
 const C = {
-  green: "#4f7259",
-  ink: "#2f3a33",
-  muted: "#6b7280",
-  line: "#e5e7eb",
+  green: "#306491",
+  ink: "#263443",
+  muted: "#6b7580",
+  line: "#e2e8ee",
   late: "#c2410c",
 };
 
 const btn = {
   padding: "8px 14px",
-  border: "1px solid #d9ded8",
+  border: "1px solid #d8dbde",
   borderRadius: 10,
   background: "#fff",
   color: C.ink,
@@ -56,7 +56,7 @@ const btn = {
 const primaryBtn = { ...btn, background: C.green, borderColor: C.green, color: "#fff" };
 const input = {
   padding: "8px 10px",
-  border: "1px solid #d9ded8",
+  border: "1px solid #d8dbde",
   borderRadius: 10,
   font: "inherit",
   fontSize: 15,
@@ -248,7 +248,7 @@ function TeacherDinner({ currentTeacher }) {
       padding: "10px 6px",
       borderRadius: 12,
       border: `1.5px solid ${st ? color : C.line}`,
-      background: !st ? "#fff" : late ? "#fff1e6" : st.other ? "#eaf1ff" : "#eef5ef",
+      background: !st ? "#fff" : late ? "#ecf2f9" : st.other ? "#eaf1ff" : "#ebf1f8",
       color,
       fontWeight: st ? 700 : 400,
       fontSize: 15,
@@ -270,7 +270,7 @@ function TeacherDinner({ currentTeacher }) {
           <p style={{ color: C.muted, margin: 0 }}>週末不用訂晚餐。</p>
         ) : (
           <>
-            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#fff4e5" : "#eef5ef", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
+            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#ebf2f8" : "#ebf1f8", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
               {past ? (
                 "🔒 主管已鎖單（已經跟店家訂好）。還可以加訂（主管會另外訂，並收到通知），已送出的不能更改。"
               ) : (
@@ -360,7 +360,7 @@ function TeacherDinner({ currentTeacher }) {
       ) : null}
 
       {confirming && plan ? (
-        <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(20,28,24,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(12, 25, 36,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "#fff", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12 }}>
             <strong style={{ fontSize: 18 }}>確認 {dayLabel(day)} 晚餐</strong>
             {past ? <div style={{ fontSize: 14, color: C.late }}>主管已鎖單，這次新增的會算「加訂」，主管會另外訂並收到通知。</div> : null}
@@ -377,7 +377,7 @@ function TeacherDinner({ currentTeacher }) {
             {plan.perClass.map((p) => {
               const total = p.normal.length + p.other.length;
               return (
-                <div key={p.c.id} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 12px", background: total ? "#fff" : "#fff8ee", display: "grid", gap: 6 }}>
+                <div key={p.c.id} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 12px", background: total ? "#fff" : "#f2f6fb", display: "grid", gap: 6 }}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <b>{p.c.class_name}</b>
                     <b style={{ color: total ? C.green : C.late }}>{total} 份</b>
@@ -482,7 +482,7 @@ function AdminDinnerMobile({ currentTeacher }) {
       <div style={{ background: "#fff", borderRadius: 16, padding: 16, display: "grid", gap: 10, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
         <DayNav day={day} setDay={setDay} />
         {data && !isWeekend(day) ? (
-          <div style={{ display: "flex", alignItems: "baseline", gap: 6, background: "#eef5ef", borderRadius: 12, padding: "12px 14px" }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 6, background: "#ebf1f8", borderRadius: 12, padding: "12px 14px" }}>
             <span>共</span>
             <strong style={{ fontSize: 34, color: C.green, lineHeight: 1 }}>{data.orders.length}</strong>
             <span>份</span>
@@ -740,7 +740,7 @@ function AdminDayTab({ currentTeacher }) {
                             padding: "5px 10px",
                             fontSize: 13,
                             borderColor: order ? (order.is_late ? C.late : order.is_other ? "#2563eb" : C.green) : C.line,
-                            background: order ? (order.is_late ? "#fff1e6" : order.is_other ? "#eaf1ff" : "#eef5ef") : "#fff",
+                            background: order ? (order.is_late ? "#ecf2f9" : order.is_other ? "#eaf1ff" : "#ebf1f8") : "#fff",
                             color: order ? (order.is_late ? C.late : order.is_other ? "#2563eb" : C.green) : C.muted,
                             fontWeight: order ? 700 : 400,
                           }}
@@ -798,7 +798,7 @@ function AdminDayTab({ currentTeacher }) {
                 <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 13 }}>
                   {teacherOrders.map((o) => (
                     <span key={o.id} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <button type="button" style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: C.green, background: "#eef5ef", color: C.green, fontWeight: 700 }} onClick={() => removeOrder(o.id).then(reload).catch((er) => setMsg(er.message))} title="點一下取消">
+                      <button type="button" style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: C.green, background: "#ebf1f8", color: C.green, fontWeight: 700 }} onClick={() => removeOrder(o.id).then(reload).catch((er) => setMsg(er.message))} title="點一下取消">
                         {givenName(data.teacherName(o.teacher_id))}老師
                       </button>
                       <input
@@ -1040,8 +1040,8 @@ function AdminMonthTab({ currentTeacher }) {
     return wb;
   }
 
-  const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#f6f3ec", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };
-  const td = { padding: "5px 8px", borderBottom: "1px solid #f0f0ee", fontSize: 13.5, textAlign: "center", whiteSpace: "nowrap" };
+  const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#eaf1f8", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };
+  const td = { padding: "5px 8px", borderBottom: "1px solid #ebeff3", fontSize: 13.5, textAlign: "center", whiteSpace: "nowrap" };
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
@@ -1063,7 +1063,7 @@ function AdminMonthTab({ currentTeacher }) {
       <p style={{ color: C.muted, fontSize: 13, margin: 0 }}>帳期規則：每一週看週五落在哪個月，整週就算那個月。</p>
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
       {table?.missingDays.length ? (
-        <div style={{ background: "#fff4e5", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
+        <div style={{ background: "#ebf2f8", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
           ⚠️ 這幾天還沒填價錢：{table.missingDays.map((d) => `${dayLabel(d)}${table.dayMap.get(d)?.vendor_name ? ` ${table.dayMap.get(d).vendor_name}` : ""}`).join("、")}。請到「每日」補上。
         </div>
       ) : null}
@@ -1071,7 +1071,7 @@ function AdminMonthTab({ currentTeacher }) {
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>💰 付款明細｜{rangeLabel}</strong>
           {payouts.direct.map((p) => (
-            <div key={p.name} style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
+            <div key={p.name} style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
               <b>{p.name}</b>
               <span style={{ color: C.muted }}>{p.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
@@ -1085,7 +1085,7 @@ function AdminMonthTab({ currentTeacher }) {
             </div>
           ))}
           {payouts.self.count ? (
-            <div style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
               <b>{payouts.self.name}</b>
               <span style={{ color: C.muted }}>{payouts.self.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
@@ -1125,7 +1125,7 @@ function AdminMonthTab({ currentTeacher }) {
                       <td
                         key={d}
                         title={c?.other ? `另外點${c.vendor ? `：${c.vendor}` : ""}` : ""}
-                        style={{ ...td, background: c ? (c.price === null ? "#fff4e5" : c.other ? "#eaf1ff" : "#f4faf5") : "transparent", color: c?.late ? C.late : c?.other ? "#2563eb" : C.ink }}
+                        style={{ ...td, background: c ? (c.price === null ? "#ebf2f8" : c.other ? "#eaf1ff" : "#f3f7fb") : "transparent", color: c?.late ? C.late : c?.other ? "#2563eb" : C.ink }}
                       >
                         {c ? (c.price === null ? "待補" : c.price) : ""}
                         {c?.other ? <div style={{ fontSize: 11 }}>{c.vendor || "另外點"}</div> : null}
@@ -1203,7 +1203,7 @@ function VendorTab() {
       {!vendors ? <p style={{ color: C.muted }}>讀取中…</p> : vendors.length === 0 ? <p style={{ color: C.muted }}>還沒有店家。</p> : (
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12 }}>
           {vendors.map((v) => (
-            <div key={v.id} style={{ display: "grid", gap: 6, padding: "10px 12px", borderBottom: "1px solid #f0f0ee", opacity: v.is_active ? 1 : 0.5 }}>
+            <div key={v.id} style={{ display: "grid", gap: 6, padding: "10px 12px", borderBottom: "1px solid #ebeff3", opacity: v.is_active ? 1 : 0.5 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <input style={{ ...input, flex: 1, fontWeight: 700 }} defaultValue={v.name} onBlur={(e) => e.target.value.trim() && e.target.value !== v.name && saveVendor({ ...v, name: e.target.value }).then(load)} />
                 <input style={{ ...input, width: 100 }} type="number" placeholder="預設價錢" defaultValue={v.default_price ?? ""} onBlur={(e) => String(e.target.value) !== String(v.default_price ?? "") && saveVendor({ ...v, default_price: e.target.value }).then(load)} />

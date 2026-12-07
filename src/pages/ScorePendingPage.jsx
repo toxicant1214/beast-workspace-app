@@ -21,11 +21,11 @@ const REQUEST_STATUS = {
 
 const styles = {
   page: { maxWidth: 1350, margin: "0 auto", padding: 28 },
-  heading: { fontSize: 28, margin: "0 0 8px", color: "#252525" },
+  heading: { fontSize: 28, margin: "0 0 8px", color: "#1b242f" },
   muted: { color: "#888", fontSize: 13 },
   panel: {
     background: "#fff",
-    border: "1px solid #e7e7e7",
+    border: "1px solid #e1e7ed",
     borderRadius: 14,
     padding: 22,
     marginTop: 20,
@@ -56,16 +56,16 @@ const styles = {
   },
   stat: {
     padding: 18,
-    border: "1px solid #e8e8e8",
+    border: "1px solid #e2e8ee",
     borderRadius: 12,
-    background: "#fafafa",
+    background: "#f7fafc",
   },
   table: { width: "100%", borderCollapse: "collapse", minWidth: 700, fontSize: 14 },
   th: {
     padding: "13px 10px",
     textAlign: "left",
     borderBottom: "1px solid #ddd",
-    background: "#f7f7f7",
+    background: "#f3f7fb",
     whiteSpace: "nowrap",
   },
   td: { padding: "13px 10px", borderBottom: "1px solid #eee", verticalAlign: "top" },
@@ -371,9 +371,9 @@ export default function ScorePendingPage({ onBack, currentTeacher }) {
 
   const tabButton = (active) => ({
     ...styles.button,
-    background: active ? "#242424" : "#f5f5f5",
+    background: active ? "#1a232e" : "#f0f5fa",
     color: active ? "#fff" : "#555",
-    borderColor: active ? "#242424" : "#eee",
+    borderColor: active ? "#1a232e" : "#eee",
     fontWeight: active ? 700 : 400,
   });
 

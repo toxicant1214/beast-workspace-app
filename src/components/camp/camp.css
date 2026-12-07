@@ -7,12 +7,12 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 28px;
-  color: #514a43;
+  color: #35495f;
 }
 
 .campEyebrow {
   margin: 0 0 6px;
-  color: #9a8f84;
+  color: #848e9a;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -30,7 +30,7 @@
 .campPage__header h1,
 .campDetailHeader h1 {
   margin: 0;
-  color: #3f3933;
+  color: #293849;
   font-size: 30px;
   font-weight: 700;
 }
@@ -38,7 +38,7 @@
 .campPage__summary {
   max-width: 680px;
   margin: 9px 0 0;
-  color: #81776d;
+  color: #6d7681;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -55,25 +55,25 @@
 }
 
 .campPrimaryButton {
-  border: 1px solid #51483f;
-  background: #51483f;
+  border: 1px solid #34475c;
+  background: #34475c;
   color: #fff;
 }
 
 .campPrimaryButton:hover:not(:disabled) {
-  background: #403930;
+  background: #283748;
 }
 
 .campSecondaryButton,
 .campBackButton {
-  border: 1px solid #ddd4c9;
+  border: 1px solid #cbd2db;
   background: #fff;
-  color: #62584e;
+  color: #3f5671;
 }
 
 .campSecondaryButton:hover:not(:disabled),
 .campBackButton:hover:not(:disabled) {
-  background: #f8f4ef;
+  background: #eef3f9;
 }
 
 .campPrimaryButton:disabled,
@@ -94,22 +94,22 @@
 }
 
 .campStatCard {
-  border: 1px solid #e5ddd4;
+  border: 1px solid #d6dce3;
   border-radius: 13px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 15px 17px;
 }
 
 .campStatCard span {
   display: block;
-  color: #8d8278;
+  color: #78828d;
   font-size: 11px;
 }
 
 .campStatCard strong {
   display: block;
   margin-top: 5px;
-  color: #4a433c;
+  color: #304256;
   font-size: 25px;
 }
 
@@ -125,21 +125,21 @@
 .campFolderCard__main {
   width: 100%;
   min-height: 235px;
-  border: 1px solid #ded5ca;
+  border: 1px solid #ccd3dc;
   border-radius: 16px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 0;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  box-shadow: 0 7px 20px rgba(88, 74, 61, 0.06);
+  box-shadow: 0 7px 20px rgba(56, 73, 93, 0.06);
 }
 
 .campFolderCard__main:hover {
-  border-color: #cfc2b3;
-  box-shadow: 0 13px 30px rgba(88, 74, 61, 0.11);
+  border-color: #b6c0cc;
+  box-shadow: 0 13px 30px rgba(56, 73, 93, 0.11);
 }
 
 .campFolderCard__folder {
@@ -172,7 +172,7 @@
 }
 
 .campFolderCard__type {
-  color: #8c7862;
+  color: #597595;
   font-size: 11px;
   font-weight: 700;
 }
@@ -180,26 +180,26 @@
 .campFolderCard__status,
 .campDetailHeader__status {
   border-radius: 999px;
-  background: #f1ebe3;
+  background: #e2e9f2;
   padding: 4px 8px;
-  color: #86796c;
+  color: #6c7886;
   font-size: 9px;
   font-weight: 700;
 }
 
 .campFolderCard__status--active {
-  background: #e8f1e9;
-  color: #617a63;
+  background: #e5edf4;
+  color: #616d7a;
 }
 
 .campFolderCard__status--archived {
-  background: #efefed;
-  color: #91908c;
+  background: #eaeef2;
+  color: #868e98;
 }
 
 .campFolderCard h2 {
   margin: 12px 0 8px;
-  color: #453e37;
+  color: #2d3d4f;
   font-size: 19px;
 }
 
@@ -207,27 +207,27 @@
   display: flex;
   gap: 6px;
   margin: 0;
-  color: #786e65;
+  color: #656e78;
   font-size: 12px;
 }
 
 .campFolderCard__note {
   margin: 10px 0 0;
-  color: #958a80;
+  color: #808a95;
   font-size: 11px;
   line-height: 1.55;
 }
 
 .campFolderCard__footer {
   margin-top: 22px;
-  border-top: 1px solid #ece5dc;
+  border-top: 1px solid #dfe4e9;
   padding-top: 12px;
-  color: #9a9086;
+  color: #868f9a;
   font-size: 10px;
 }
 
 .campFolderCard__footer strong {
-  color: #66594d;
+  color: #4d5966;
   font-size: 11px;
 }
 
@@ -241,9 +241,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px dashed #dcd2c7;
+  border: 1px dashed #c9d1da;
   border-radius: 17px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 28px;
   text-align: center;
 }
@@ -256,7 +256,7 @@
 .campEmptyState p {
   max-width: 500px;
   margin: 9px 0 18px;
-  color: #91867c;
+  color: #7c8691;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -281,7 +281,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(53, 47, 41, 0.38);
+  background: rgba(34, 46, 60, 0.38);
   padding: 20px;
 }
 
@@ -289,10 +289,10 @@
   width: min(540px, 100%);
   max-height: calc(100vh - 40px);
   overflow-y: auto;
-  border: 1px solid #ded5cb;
+  border: 1px solid #cdd4dc;
   border-radius: 18px;
-  background: #fffdf9;
-  box-shadow: 0 24px 60px rgba(55, 45, 37, 0.18);
+  background: #fafcfe;
+  box-shadow: 0 24px 60px rgba(35, 45, 58, 0.18);
 }
 
 .campModal__header {
@@ -300,13 +300,13 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid #ece4db;
+  border-bottom: 1px solid #dfe3e8;
   padding: 21px 23px 17px;
 }
 
 .campModal__header h2 {
   margin: 0;
-  color: #453e37;
+  color: #2d3d4f;
   font-size: 20px;
 }
 
@@ -316,7 +316,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #9a8f84;
+  color: #848e9a;
   font-size: 23px;
   cursor: pointer;
 }
@@ -335,7 +335,7 @@
 }
 
 .campForm__field > span {
-  color: #665d54;
+  color: #545c66;
   font-size: 11px;
   font-weight: 700;
 }
@@ -345,11 +345,11 @@
 .campForm__field textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #ddd4ca;
+  border: 1px solid #ccd3db;
   border-radius: 10px;
   background: #fff;
   padding: 10px 11px;
-  color: #514940;
+  color: #34475d;
   font: inherit;
   font-size: 13px;
   outline: none;
@@ -369,32 +369,32 @@
 }
 
 .campDetailHeader {
-  border-bottom: 1px solid #e9e1d8;
+  border-bottom: 1px solid #dbe0e6;
   padding-bottom: 20px;
 }
 
 .campDetailHeader p {
   margin: 8px 0 0;
-  color: #8e8379;
+  color: #79838e;
   font-size: 12px;
 }
 
 .campDetailIntro {
   margin-bottom: 20px;
-  border-left: 4px solid #c8b298;
+  border-left: 4px solid #a2afbe;
   border-radius: 0 12px 12px 0;
-  background: #faf5ef;
+  background: #eff4fa;
   padding: 14px 17px;
 }
 
 .campDetailIntro strong {
-  color: #5c5147;
+  color: #3b5068;
   font-size: 13px;
 }
 
 .campDetailIntro p {
   margin: 4px 0 0;
-  color: #8b8076;
+  color: #76808b;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -410,9 +410,9 @@
 
 .campSectionCard {
   min-height: 155px;
-  border: 1px solid #e3dbd2;
+  border: 1px solid #d4dae1;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 17px 18px;
 }
 
@@ -421,18 +421,18 @@
   width: 9px;
   height: 9px;
   border-radius: 999px;
-  background: #c8b298;
+  background: #a2afbe;
 }
 
 .campSectionCard h2 {
   margin: 12px 0 6px;
-  color: #4e463e;
+  color: #32455a;
   font-size: 15px;
 }
 
 .campSectionCard p {
   margin: 0;
-  color: #91867c;
+  color: #7c8691;
   font-size: 11px;
   line-height: 1.65;
 }
@@ -442,7 +442,7 @@
   border: 0;
   background: transparent;
   padding: 0;
-  color: #b0a79f;
+  color: #9fa7b0;
   font: inherit;
   font-size: 10px;
 }
@@ -466,13 +466,13 @@
   }
 }
 .campSectionCard--ready {
-  border-color: #cfc0ad;
-  background: #fffaf3;
+  border-color: #b2bdca;
+  background: #f6f9fc;
 }
 
 .campSectionCard__open {
   cursor: pointer !important;
-  color: #695a4b !important;
+  color: #435870 !important;
   font-weight: 700 !important;
 }
 
@@ -481,7 +481,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 28px;
-  color: #514a43;
+  color: #35495f;
 }
 
 .campStudentsPanel__header {
@@ -494,13 +494,13 @@
 
 .campStudentsPanel__header h2 {
   margin: 0;
-  color: #403a34;
+  color: #2a394a;
   font-size: 28px;
 }
 
 .campStudentsPanel__header p:last-child {
   margin: 7px 0 0;
-  color: #91857a;
+  color: #7a8591;
   font-size: 12px;
 }
 
@@ -509,27 +509,27 @@
   align-items: baseline;
   gap: 8px;
   margin-bottom: 16px;
-  border: 1px solid #e2d9cf;
+  border: 1px solid #d2d8df;
   border-radius: 12px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 11px 15px;
 }
 
 .campStudentsPanel__summary span {
-  color: #8c8177;
+  color: #77818c;
   font-size: 11px;
 }
 
 .campStudentsPanel__summary strong {
-  color: #50473f;
+  color: #33465c;
   font-size: 17px;
 }
 
 .campStudentsTableWrap {
   overflow-x: auto;
-  border: 1px solid #e2d9cf;
+  border: 1px solid #d2d8df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
 }
 
 .campStudentsTable {
@@ -540,18 +540,18 @@
 }
 
 .campStudentsTable th {
-  border-bottom: 1px solid #ddd4ca;
-  background: #f3eee7;
+  border-bottom: 1px solid #ccd3db;
+  background: #e6edf4;
   padding: 11px 12px;
-  color: #61574e;
+  color: #3f5670;
   font-size: 10px;
   text-align: left;
 }
 
 .campStudentsTable td {
-  border-bottom: 1px solid #eee7df;
+  border-bottom: 1px solid #dee6f0;
   padding: 11px 12px;
-  color: #6c6259;
+  color: #59626c;
   vertical-align: middle;
 }
 
@@ -560,7 +560,7 @@
 }
 
 .campStudentsTable__name {
-  color: #443d37 !important;
+  color: #2c3c4f !important;
   font-weight: 700;
 }
 
@@ -573,7 +573,7 @@
   border: 0;
   background: transparent;
   padding: 3px 5px;
-  color: #76685b;
+  color: #5b6876;
   font: inherit;
   font-size: 10px;
   cursor: pointer;
@@ -585,7 +585,7 @@
 
 .campStudentsTable__empty {
   padding: 45px 16px !important;
-  color: #a2978d !important;
+  color: #8d97a2 !important;
   text-align: center;
 }
 
@@ -608,7 +608,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 28px;
-  color: #514a43;
+  color: #35495f;
 }
 
 .campPeriodsPanel__header {
@@ -621,13 +621,13 @@
 
 .campPeriodsPanel__header h2 {
   margin: 0;
-  color: #403a34;
+  color: #2a394a;
   font-size: 28px;
 }
 
 .campPeriodsPanel__header p:last-child {
   margin: 7px 0 0;
-  color: #91857a;
+  color: #7a8591;
   font-size: 12px;
 }
 
@@ -638,9 +638,9 @@
 }
 
 .campPeriodCard {
-  border: 1px solid #e1d8ce;
+  border: 1px solid #d0d7df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 16px 18px;
 }
 
@@ -653,19 +653,19 @@
 
 .campPeriodCard h3 {
   margin: 0;
-  color: #443d36;
+  color: #2c3c4e;
   font-size: 18px;
 }
 
 .campPeriodCard__date {
   margin: 7px 0 0;
-  color: #756b61;
+  color: #616a75;
   font-size: 12px;
 }
 
 .campPeriodCard__note {
   margin: 7px 0 0;
-  color: #988d83;
+  color: #838d98;
   font-size: 11px;
 }
 
@@ -679,14 +679,14 @@
 
 .campPeriodCard__count span {
   display: block;
-  color: #8e8277;
+  color: #77828e;
   font-size: 9px;
 }
 
 .campPeriodCard__count strong {
   display: block;
   margin-top: 3px;
-  color: #5b5147;
+  color: #3a4f68;
   font-size: 15px;
 }
 
@@ -695,7 +695,7 @@
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 14px;
-  border-top: 1px solid #eee6dd;
+  border-top: 1px solid #e1e5ea;
   padding-top: 12px;
 }
 
@@ -721,7 +721,7 @@
 
 .campPeriodStudentsModal__sub {
   margin: 5px 0 0;
-  color: #91867b;
+  color: #7b8591;
   font-size: 11px;
 }
 
@@ -730,18 +730,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid #ebe3da;
+  border-bottom: 1px solid #dde2e8;
   padding: 15px 20px;
 }
 
 .campPeriodStudentsModal__toolbar input {
   flex: 1;
   min-width: 0;
-  border: 1px solid #ddd4ca;
+  border: 1px solid #ccd3db;
   border-radius: 10px;
   background: #fff;
   padding: 9px 11px;
-  color: #514940;
+  color: #34475d;
   font: inherit;
   font-size: 12px;
 }
@@ -762,33 +762,33 @@
   grid-template-columns: 24px 72px minmax(120px, 1fr) minmax(120px, 1.3fr);
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid #eee7df;
+  border-bottom: 1px solid #dee6f0;
   padding: 10px 8px;
   cursor: pointer;
 }
 
 .campPeriodStudentRow.is-selected {
-  background: #faf4eb;
+  background: #ecf2f9;
 }
 
 .campPeriodStudentRow__grade {
-  color: #7d7166;
+  color: #66717d;
   font-size: 10px;
 }
 
 .campPeriodStudentRow strong {
-  color: #4a423b;
+  color: #304155;
   font-size: 12px;
 }
 
 .campPeriodStudentRow__school {
-  color: #91867c;
+  color: #7c8691;
   font-size: 11px;
 }
 
 .campPeriodStudentsModal__empty {
   padding: 45px 15px;
-  color: #9d9288;
+  color: #88929d;
   text-align: center;
   font-size: 12px;
 }
@@ -798,7 +798,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #e9e1d8;
+  border-top: 1px solid #dbe0e6;
   padding: 15px 20px;
 }
 
@@ -808,7 +808,7 @@
 }
 
 .campPeriodStudentsModal__footer strong {
-  color: #5e544a;
+  color: #3c526c;
   font-size: 12px;
 }
 
@@ -839,7 +839,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 28px;
-  color: #514a43;
+  color: #35495f;
 }
 
 .campDailyPanel__header {
@@ -852,13 +852,13 @@
 
 .campDailyPanel__header h2 {
   margin: 0;
-  color: #403a34;
+  color: #2a394a;
   font-size: 28px;
 }
 
 .campDailyPanel__header p:last-child {
   margin: 7px 0 0;
-  color: #91857a;
+  color: #7a8591;
   font-size: 12px;
 }
 
@@ -867,9 +867,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 18px;
-  border: 1px solid #e1d8ce;
+  border: 1px solid #d0d7df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 16px;
 }
 
@@ -881,26 +881,26 @@
 }
 
 .campDailySelectors label > span {
-  color: #62584f;
+  color: #405771;
   font-size: 11px;
   font-weight: 700;
 }
 
 .campDailySelectors select {
   width: 100%;
-  border: 1px solid #dcd3c9;
+  border: 1px solid #cad2db;
   border-radius: 10px;
   background: #fff;
   padding: 10px 11px;
-  color: #4f473f;
+  color: #33465b;
   font: inherit;
   font-size: 12px;
 }
 
 .campMessage--success {
-  border: 1px solid #cfe1d1;
-  background: #f2faf3;
-  color: #5d7a62;
+  border: 1px solid #c4d9ec;
+  background: #f1f6fa;
+  color: #5d6b7a;
 }
 
 .campDailyGrid {
@@ -910,9 +910,9 @@
 }
 
 .campDailyCard {
-  border: 1px solid #e1d9d0;
+  border: 1px solid #d2d8df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 15px;
 }
 
@@ -921,27 +921,27 @@
   grid-template-columns: auto auto 1fr;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid #eee6de;
+  border-bottom: 1px solid #dce5f0;
   padding-bottom: 11px;
 }
 
 .campDailyCard__top strong {
-  color: #443d36;
+  color: #2c3c4e;
   font-size: 12px;
 }
 
 .campDailyCard__top > span {
-  color: #9a8f84;
+  color: #848e9a;
   font-size: 10px;
 }
 
 .campDailyCard__top select {
   justify-self: end;
-  border: 1px solid #ddd4ca;
+  border: 1px solid #ccd3db;
   border-radius: 8px;
   background: #fff;
   padding: 6px 8px;
-  color: #655b51;
+  color: #515a65;
   font: inherit;
   font-size: 10px;
 }
@@ -951,10 +951,10 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  border: 1px solid #e9e1d8;
+  border: 1px solid #dbe0e6;
   border-radius: 10px;
   padding: 10px 11px;
-  color: #5a5149;
+  color: #3b5068;
   font-size: 11px;
   font-weight: 700;
 }
@@ -970,10 +970,10 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #ebe3da;
+  border: 1px solid #dde2e8;
   border-radius: 10px;
   padding: 9px 10px;
-  color: #625950;
+  color: #405772;
   font-size: 10px;
 }
 
@@ -981,11 +981,11 @@
 .campDailyCard__note {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #e2d9d0;
+  border: 1px solid #d2d9e0;
   border-radius: 9px;
   background: #fff;
   padding: 9px 10px;
-  color: #5a5149;
+  color: #3b5068;
   font: inherit;
   font-size: 10px;
 }
@@ -1028,9 +1028,9 @@
 
 .campPeriodsSidebar,
 .campPeriodDatesArea {
-  border: 1px solid #e2d9cf;
+  border: 1px solid #d2d8df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
 }
 
 .campPeriodsSidebar {
@@ -1042,35 +1042,35 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
-  color: #5d5349;
+  color: #3c516a;
   font-size: 12px;
   font-weight: 700;
 }
 
 .campPeriodsSidebar__title span {
   border-radius: 999px;
-  background: #eee8e0;
+  background: #dfe6ef;
   padding: 3px 8px;
-  color: #8a7e72;
+  color: #727d8a;
   font-size: 9px;
 }
 
 .campPeriodSelectCard {
   width: 100%;
   margin-bottom: 8px;
-  border: 1px solid #e8e0d7;
+  border: 1px solid #dadfe5;
   border-radius: 12px;
   background: #fff;
   padding: 13px;
-  color: #5e554d;
+  color: #3e546d;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .campPeriodSelectCard.is-active {
-  border-color: #b8a58f;
-  background: #fbf5ed;
+  border-color: #93a2b4;
+  background: #eef4fa;
 }
 
 .campPeriodSelectCard strong,
@@ -1084,7 +1084,7 @@
 
 .campPeriodSelectCard span {
   margin-top: 5px;
-  color: #93877c;
+  color: #7c8793;
   font-size: 10px;
 }
 
@@ -1101,13 +1101,13 @@
 
 .campPeriodDatesArea__header h3 {
   margin: 0;
-  color: #51483f;
+  color: #34475c;
   font-size: 15px;
 }
 
 .campPeriodDatesArea__header p {
   margin: 4px 0 0;
-  color: #94887d;
+  color: #7d8894;
   font-size: 10px;
 }
 
@@ -1125,7 +1125,7 @@
 }
 
 .campPeriodDateCard {
-  border: 1px solid #e8e0d7;
+  border: 1px solid #dadfe5;
   border-radius: 11px;
   background: #fff;
   padding: 11px;
@@ -1140,22 +1140,22 @@
 }
 
 .campPeriodDateCard strong {
-  color: #4d453e;
+  color: #324459;
   font-size: 11px;
 }
 
 .campPeriodDateCard span {
-  color: #9a8f84;
+  color: #848e9a;
   font-size: 9px;
 }
 
 .campPeriodDateCard select {
   width: 100%;
-  border: 1px solid #ddd4ca;
+  border: 1px solid #ccd3db;
   border-radius: 8px;
   background: #fff;
   padding: 7px 8px;
-  color: #655b51;
+  color: #515a65;
   font: inherit;
   font-size: 10px;
 }
@@ -1164,7 +1164,7 @@
   margin-top: 14px;
   border: 0;
   background: transparent;
-  color: #76685a;
+  color: #5a6776;
   font: inherit;
   font-size: 10px;
   font-weight: 700;
@@ -1176,7 +1176,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 28px;
-  color: #514a43;
+  color: #35495f;
 }
 
 .campPeriodStudentsPage__header {
@@ -1189,13 +1189,13 @@
 
 .campPeriodStudentsPage__header h2 {
   margin: 0;
-  color: #403a34;
+  color: #2a394a;
   font-size: 28px;
 }
 
 .campPeriodStudentsPage__header p:last-child {
   margin: 7px 0 0;
-  color: #91857a;
+  color: #7a8591;
   font-size: 12px;
 }
 
@@ -1205,9 +1205,9 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 12px;
-  border: 1px solid #e1d8ce;
+  border: 1px solid #d0d7df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 15px 16px;
 }
 
@@ -1219,7 +1219,7 @@
 }
 
 .campPeriodStudentsPage__selector label span {
-  color: #62584f;
+  color: #405771;
   font-size: 11px;
   font-weight: 700;
 }
@@ -1228,23 +1228,23 @@
 .campPeriodStudentsPage__search input {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #dcd3c9;
+  border: 1px solid #cad2db;
   border-radius: 10px;
   background: #fff;
   padding: 10px 11px;
-  color: #4f473f;
+  color: #33465b;
   font: inherit;
   font-size: 12px;
 }
 
 .campPeriodStudentsPage__count {
-  color: #867a6f;
+  color: #6f7a86;
   font-size: 11px;
 }
 
 .campPeriodStudentsPage__count strong {
   margin: 0 5px;
-  color: #51483f;
+  color: #34475c;
   font-size: 20px;
 }
 
@@ -1254,9 +1254,9 @@
 
 .campPeriodStudentsTableWrap {
   overflow-x: auto;
-  border: 1px solid #e2d9cf;
+  border: 1px solid #d2d8df;
   border-radius: 14px;
-  background: #fffdf9;
+  background: #fafcfe;
 }
 
 .campPeriodStudentsTable {
@@ -1266,26 +1266,26 @@
 }
 
 .campPeriodStudentsTable th {
-  border-bottom: 1px solid #ddd4ca;
-  background: #f3eee7;
+  border-bottom: 1px solid #ccd3db;
+  background: #e6edf4;
   padding: 11px 12px;
-  color: #61574e;
+  color: #3f5670;
   font-size: 10px;
   text-align: left;
 }
 
 .campPeriodStudentsTable td {
-  border-bottom: 1px solid #eee7df;
+  border-bottom: 1px solid #dee6f0;
   padding: 11px 12px;
-  color: #6c6259;
+  color: #59626c;
 }
 
 .campPeriodStudentsTable tr.is-selected {
-  background: #fbf5ed;
+  background: #eef4fa;
 }
 
 .campPeriodStudentsTable__name {
-  color: #443d37 !important;
+  color: #2c3c4f !important;
   font-weight: 700;
 }
 
@@ -1327,17 +1327,17 @@
    ========================================================= */
 
 .campPeriodSidebarEmpty {
-  border: 1px dashed #ddd3c8;
+  border: 1px dashed #cad2db;
   border-radius: 10px;
   padding: 24px 12px;
-  color: #9c9187;
+  color: #87919c;
   font-size: 11px;
   text-align: center;
 }
 
 .campPeriodFormHint {
   margin: -2px 0 0;
-  color: #95897e;
+  color: #7e8995;
   font-size: 10px;
   line-height: 1.6;
 }
@@ -1347,17 +1347,17 @@
    ========================================================= */
 
 .campPeriodSidebarEmpty {
-  border: 1px dashed #ddd3c8;
+  border: 1px dashed #cad2db;
   border-radius: 10px;
   padding: 24px 12px;
-  color: #9c9187;
+  color: #87919c;
   font-size: 11px;
   text-align: center;
 }
 
 .campPeriodFormHint {
   margin: -2px 0 0;
-  color: #95897e;
+  color: #7e8995;
   font-size: 10px;
   line-height: 1.6;
 }

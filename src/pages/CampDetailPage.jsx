@@ -77,9 +77,9 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
       <div
         style={{
           minHeight: 420,
-          border: "1px dashed #ddd1c3",
+          border: "1px dashed #c8cfd8",
           borderRadius: 18,
-          background: "#fffdfa",
+          background: "#fbfcfe",
           display: "grid",
           placeItems: "center",
           textAlign: "center",
@@ -102,15 +102,15 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
     <div
       style={{
         minHeight: "100vh",
-        background: "#fbf8f3",
+        background: "#f3f7fb",
         display: "grid",
         gridTemplateColumns: "250px minmax(0, 1fr)",
       }}
     >
       <aside
         style={{
-          background: "#fffdfa",
-          borderRight: "1px solid #e7dfd4",
+          background: "#fbfcfe",
+          borderRight: "1px solid #d7dde4",
           padding: "24px 18px",
           position: "sticky",
           top: 0,
@@ -127,7 +127,7 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
           ← 返回營隊列表
         </button>
 
-        <div style={{ padding: "0 8px 20px", borderBottom: "1px solid #eee7dd" }}>
+        <div style={{ padding: "0 8px 20px", borderBottom: "1px solid #e1e5ea" }}>
           <p className="campEyebrow" style={{ marginBottom: 6 }}>
             CAMP FOLDER
           </p>
@@ -158,13 +158,13 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
               type="button"
               onClick={() => switchWorkspace(key)}
               style={{
-                border: "1px solid #dfd6ca",
+                border: "1px solid #cdd4dc",
                 borderRadius: 12,
                 padding: "10px 8px",
                 cursor: "pointer",
                 fontWeight: 700,
-                background: workspace === key ? "#5b5147" : "#fffdfa",
-                color: workspace === key ? "#fff" : "#5b5147",
+                background: workspace === key ? "#3a4f68" : "#fbfcfe",
+                color: workspace === key ? "#fff" : "#3a4f68",
               }}
             >
               {label}
@@ -187,8 +187,8 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
                   borderRadius: 12,
                   padding: "13px 14px",
                   textAlign: "left",
-                  background: active ? "#f0ebe4" : "transparent",
-                  color: ready ? "#4f473f" : "#aaa098",
+                  background: active ? "#e3eaf1" : "transparent",
+                  color: ready ? "#33465b" : "#98a0aa",
                   cursor: ready ? "pointer" : "default",
                   opacity: ready ? 1 : 0.72,
                 }}
@@ -215,7 +215,7 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
             gap: 20,
             alignItems: "flex-start",
             paddingBottom: 18,
-            borderBottom: "1px solid #e7dfd4",
+            borderBottom: "1px solid #d7dde4",
             marginBottom: 22,
           }}
         >

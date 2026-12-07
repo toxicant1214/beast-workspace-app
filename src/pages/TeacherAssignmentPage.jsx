@@ -768,7 +768,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
           key={assignment.id}
           style={{
             padding: "14px",
-            border: `1px solid ${overdue ? "#efc2bf" : "#e1e5df"}`,
+            border: `1px solid ${overdue ? "#efc2bf" : "#dfe2e5"}`,
             borderRadius: "14px",
             background: overdue ? "#fdf5f4" : "#fff",
             display: "grid",
@@ -785,7 +785,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
               font: "inherit",
               textAlign: "left",
               cursor: "pointer",
-              color: "#34423a",
+              color: "#2a3a4c",
             }}
           >
             <strong style={{ display: "block", fontSize: "16px", lineHeight: 1.4 }}>
@@ -796,7 +796,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
                 display: "block",
                 marginTop: "2px",
                 fontSize: "13px",
-                color: overdue ? "#b2453f" : "#6d7770",
+                color: overdue ? "#b2453f" : "#69717b",
                 fontWeight: overdue ? 700 : 400,
               }}
             >
@@ -814,7 +814,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
                 margin: 0,
                 fontSize: "14px",
                 lineHeight: 1.6,
-                color: "#5b665f",
+                color: "#596068",
                 whiteSpace: "pre-wrap",
               }}
             >
@@ -831,7 +831,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
                 height: "44px",
                 border: "none",
                 borderRadius: "12px",
-                background: "#4d7a5c",
+                background: "#326795",
                 color: "#fff",
                 font: "inherit",
                 fontSize: "16px",
@@ -851,10 +851,10 @@ function TeacherAssignmentPage({ currentTeacher }) {
               style={{
                 justifySelf: "start",
                 padding: "6px 12px",
-                border: "1px solid #d9ded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "10px",
                 background: "#fff",
-                color: "#6d7770",
+                color: "#69717b",
                 font: "inherit",
                 fontSize: "13px",
                 cursor: "pointer",
@@ -868,7 +868,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
     };
 
     const sectionTitle = (text, count) => (
-      <h2 style={{ margin: "8px 0 0", fontSize: "15px", color: "#5b665f" }}>
+      <h2 style={{ margin: "8px 0 0", fontSize: "15px", color: "#596068" }}>
         {text}（{count}）
       </h2>
     );
@@ -882,14 +882,14 @@ function TeacherAssignmentPage({ currentTeacher }) {
         ) : null}
 
         {loading ? (
-          <p style={{ color: "#879088" }}>讀取中…</p>
+          <p style={{ color: "#828b95" }}>讀取中…</p>
         ) : (
           <>
             {sectionTitle("待完成", todo.length)}
             {todo.length ? (
               todo.map((row) => card(row, "todo"))
             ) : (
-              <p style={{ margin: 0, color: "#9aa29c" }}>目前沒有要完成的任務 🎉</p>
+              <p style={{ margin: 0, color: "#969da6" }}>目前沒有要完成的任務 🎉</p>
             )}
 
             {reported.length ? (
@@ -907,10 +907,10 @@ function TeacherAssignmentPage({ currentTeacher }) {
                   style={{
                     marginTop: "8px",
                     padding: "10px",
-                    border: "1px dashed #d6ddd6",
+                    border: "1px dashed #d6d9dd",
                     borderRadius: "12px",
                     background: "transparent",
-                    color: "#6d7770",
+                    color: "#69717b",
                     font: "inherit",
                     cursor: "pointer",
                   }}

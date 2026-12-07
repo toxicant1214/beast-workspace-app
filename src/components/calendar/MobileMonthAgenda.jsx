@@ -7,8 +7,8 @@ const WEEKDAY_TEXT = ["日", "一", "二", "三", "四", "五", "六"];
 
 const CATEGORY_META = {
   SCHOOL: { label: "學校事務", color: "#4a78b5" },
-  ADMIN: { label: "行政事務", color: "#8a7a66" },
-  ACADEMIC: { label: "學科事務", color: "#4d9a63" },
+  ADMIN: { label: "行政事務", color: "#66778a" },
+  ACADEMIC: { label: "學科事務", color: "#3a77ad" },
   CLASSROOM: { label: "教室活動", color: "#d08a3c" },
   SOCIAL: { label: "臉書發文", color: "#8b6bb8" },
 };
@@ -178,10 +178,10 @@ function MobileMonthAgenda() {
   const navButton = (disabled) => ({
     width: "40px",
     height: "40px",
-    border: "1px solid #d9ded8",
+    border: "1px solid #d8dbde",
     borderRadius: "12px",
     background: "#fff",
-    color: disabled ? "#c9ceca" : "#445149",
+    color: disabled ? "#c7cbd0" : "#36495f",
     fontSize: "20px",
     cursor: disabled ? "default" : "pointer",
   });
@@ -200,7 +200,7 @@ function MobileMonthAgenda() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "8px 0",
-          background: "rgba(250, 248, 244, 0.97)",
+          background: "rgba(243, 247, 251, 0.97)",
         }}
       >
         <button
@@ -212,7 +212,7 @@ function MobileMonthAgenda() {
         >
           ‹
         </button>
-        <strong style={{ fontSize: "18px", color: "#34423a" }}>
+        <strong style={{ fontSize: "18px", color: "#2a3a4c" }}>
           {year} 年 {monthNumber} 月
         </strong>
         <button
@@ -231,7 +231,7 @@ function MobileMonthAgenda() {
       ) : null}
 
       {loading ? (
-        <div style={{ padding: "32px 0", textAlign: "center", color: "#879088" }}>
+        <div style={{ padding: "32px 0", textAlign: "center", color: "#828b95" }}>
           讀取中…
         </div>
       ) : days.length === 0 ? (
@@ -239,8 +239,8 @@ function MobileMonthAgenda() {
           style={{
             padding: "32px 16px",
             textAlign: "center",
-            color: "#879088",
-            border: "1px dashed #d6ddd6",
+            color: "#828b95",
+            border: "1px dashed #d6d9dd",
             borderRadius: "14px",
           }}
         >
@@ -268,14 +268,14 @@ function MobileMonthAgenda() {
                 gridTemplateColumns: "54px 1fr",
                 gap: "12px",
                 padding: "12px 14px",
-                border: `1px solid ${isToday ? "#9fd3b0" : "#e1e5df"}`,
+                border: `1px solid ${isToday ? "#96bbdc" : "#dfe2e5"}`,
                 borderRadius: "14px",
                 background: offMeta ? offMeta.bg : "#fff",
                 opacity: isPast && !isToday ? 0.6 : 1,
                 cursor: hasDetail ? "pointer" : "default",
               }}
             >
-              <div style={{ textAlign: "center", color: offMeta ? offMeta.color : "#34423a" }}>
+              <div style={{ textAlign: "center", color: offMeta ? offMeta.color : "#2a3a4c" }}>
                 <div style={{ fontSize: "22px", fontWeight: 800, lineHeight: 1.1 }}>
                   {date.getDate()}
                 </div>
@@ -298,7 +298,7 @@ function MobileMonthAgenda() {
                       {meta.label}
                       {item.title ? `｜${item.title}` : ""}
                       {isOpen && item.notes ? (
-                        <div style={{ marginTop: "4px", fontSize: "13px", fontWeight: 400, color: "#5b665f" }}>
+                        <div style={{ marginTop: "4px", fontSize: "13px", fontWeight: 400, color: "#596068" }}>
                           {item.notes}
                         </div>
                       ) : null}
@@ -307,7 +307,7 @@ function MobileMonthAgenda() {
                 })}
 
                 {day.events.map((item) => {
-                  const meta = CATEGORY_META[item.category] || { label: "", color: "#8a948d" };
+                  const meta = CATEGORY_META[item.category] || { label: "", color: "#868e98" };
                   const end = item.end_date && item.end_date !== item.start_date ? item.end_date : "";
                   const school =
                     item.category === "SCHOOL"
@@ -329,19 +329,19 @@ function MobileMonthAgenda() {
                         }}
                       />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: "15px", color: "#34423a", lineHeight: 1.45, wordBreak: "break-word" }}>
+                        <div style={{ fontSize: "15px", color: "#2a3a4c", lineHeight: 1.45, wordBreak: "break-word" }}>
                           {item.title || "行事項目"}
                           {end ? (
-                            <span style={{ marginLeft: "6px", fontSize: "12px", color: "#879088" }}>
+                            <span style={{ marginLeft: "6px", fontSize: "12px", color: "#828b95" }}>
                               {shortDate(item.start_date)}～{shortDate(end)}
                             </span>
                           ) : null}
                         </div>
                         {isOpen ? (
-                          <div style={{ marginTop: "2px", fontSize: "12px", color: "#6d7770", lineHeight: 1.6 }}>
+                          <div style={{ marginTop: "2px", fontSize: "12px", color: "#69717b", lineHeight: 1.6 }}>
                             {[meta.label, school].filter(Boolean).join("・")}
                             {item.notes ? (
-                              <div style={{ whiteSpace: "pre-wrap", color: "#5b665f" }}>{item.notes}</div>
+                              <div style={{ whiteSpace: "pre-wrap", color: "#596068" }}>{item.notes}</div>
                             ) : null}
                           </div>
                         ) : null}

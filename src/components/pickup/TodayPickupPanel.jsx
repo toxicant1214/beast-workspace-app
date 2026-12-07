@@ -523,7 +523,7 @@ function TodayPickupPanel({
     return (
       <section style={{ display: "grid", gap: "12px" }}>
         {isTeacherSelf ? (
-          <div style={{ fontSize: "14px", color: "#5b665f" }}>
+          <div style={{ fontSize: "14px", color: "#596068" }}>
             {currentTeacher?.chinese_name} 的接車
           </div>
         ) : (
@@ -533,7 +533,7 @@ function TodayPickupPanel({
             alignItems: "center",
             gap: "10px",
             fontSize: "14px",
-            color: "#5b665f",
+            color: "#596068",
           }}
         >
           接車老師
@@ -547,7 +547,7 @@ function TodayPickupPanel({
               flex: 1,
               height: "42px",
               padding: "0 12px",
-              border: "1px solid #d9ded8",
+              border: "1px solid #d8dbde",
               borderRadius: "12px",
               background: "#fff",
               font: "inherit",
@@ -600,7 +600,7 @@ function TodayPickupPanel({
         ))}
 
         {!sharedDayOff && !allClosure && !selectedConfig ? (
-          <div style={{ padding: "28px 0", textAlign: "center", color: "#879088" }}>
+          <div style={{ padding: "28px 0", textAlign: "center", color: "#828b95" }}>
             週末沒有接車
           </div>
         ) : null}
@@ -611,8 +611,8 @@ function TodayPickupPanel({
               style={{
                 padding: "28px 16px",
                 textAlign: "center",
-                color: "#879088",
-                border: "1px dashed #d6ddd6",
+                color: "#828b95",
+                border: "1px dashed #d6d9dd",
                 borderRadius: "14px",
               }}
             >
@@ -620,7 +620,7 @@ function TodayPickupPanel({
             </div>
           ) : (
             <>
-              <div style={{ fontSize: "13px", color: "#6d7770" }}>
+              <div style={{ fontSize: "13px", color: "#69717b" }}>
                 共 {groups.length} 趟、{groups.reduce((sum, g) => sum + g.students.length, 0)} 位學生
               </div>
 
@@ -633,7 +633,7 @@ function TodayPickupPanel({
                   <article
                     key={group.key}
                     style={{
-                      border: `1px solid ${isNext ? "#4d9a63" : "#e1e5df"}`,
+                      border: `1px solid ${isNext ? "#3a77ad" : "#dfe2e5"}`,
                       borderRadius: "14px",
                       background: "#fff",
                       opacity: isPast ? 0.55 : 1,
@@ -651,11 +651,11 @@ function TodayPickupPanel({
                         gap: "10px",
                         padding: "12px 14px",
                         border: "none",
-                        background: isNext ? "#eef8f1" : "transparent",
+                        background: isNext ? "#edf3f9" : "transparent",
                         font: "inherit",
                         textAlign: "left",
                         cursor: "pointer",
-                        color: "#34423a",
+                        color: "#2a3a4c",
                       }}
                     >
                       <span style={{ fontSize: "20px", fontWeight: 800 }}>
@@ -670,7 +670,7 @@ function TodayPickupPanel({
                                 marginLeft: "6px",
                                 padding: "1px 8px",
                                 borderRadius: "999px",
-                                background: "#4d9a63",
+                                background: "#3a77ad",
                                 color: "#fff",
                                 fontSize: "11px",
                                 verticalAlign: "middle",
@@ -680,7 +680,7 @@ function TodayPickupPanel({
                             </span>
                           ) : null}
                         </span>
-                        <span style={{ display: "block", fontSize: "13px", color: "#6d7770" }}>
+                        <span style={{ display: "block", fontSize: "13px", color: "#69717b" }}>
                           {group.teacherNames.length
                             ? group.teacherNames.join("、")
                             : "未指派老師"}
@@ -688,7 +688,7 @@ function TodayPickupPanel({
                       </span>
                       <span style={{ fontSize: "15px", fontWeight: 700, whiteSpace: "nowrap" }}>
                         {group.students.length} 人
-                        <span style={{ marginLeft: "4px", fontSize: "11px", color: "#9aa29c" }}>
+                        <span style={{ marginLeft: "4px", fontSize: "11px", color: "#969da6" }}>
                           {isOpen ? "▲" : "▼"}
                         </span>
                       </span>
@@ -701,7 +701,7 @@ function TodayPickupPanel({
                           flexWrap: "wrap",
                           gap: "6px",
                           padding: "10px 14px 14px",
-                          borderTop: "1px solid #eef0ec",
+                          borderTop: "1px solid #eaeef2",
                         }}
                       >
                         {group.students.map((student) => {
@@ -711,9 +711,9 @@ function TodayPickupPanel({
                               key={student.id}
                               style={{
                                 padding: "5px 10px",
-                                border: `1px solid ${tag ? "#e7b36a" : "#deded8"}`,
+                                border: `1px solid ${tag ? "#e7b36a" : "#d8dbde"}`,
                                 borderRadius: "999px",
-                                background: tag ? "#fff5e6" : "#fbfbf8",
+                                background: tag ? "#ecf2f9" : "#f7f9fc",
                                 fontSize: "14px",
                               }}
                             >
@@ -753,7 +753,7 @@ function TodayPickupPanel({
             <div
               style={{
                 marginTop: "8px",
-                border: "1px solid #e1e5df",
+                border: "1px solid #dfe2e5",
                 borderRadius: "14px",
                 background: "#fff",
                 padding: "12px 14px",
@@ -761,7 +761,7 @@ function TodayPickupPanel({
                 gap: "8px",
               }}
             >
-              <strong style={{ fontSize: "15px", color: "#34423a" }}>每週接車老師（固定排班）</strong>
+              <strong style={{ fontSize: "15px", color: "#2a3a4c" }}>每週接車老師（固定排班）</strong>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px" }}>
                 {labels.map((label, index) => {
                   const value = index + 1;
@@ -774,9 +774,9 @@ function TodayPickupPanel({
                       style={{
                         padding: "8px 0",
                         borderRadius: "10px",
-                        border: `1px solid ${active ? "#4f7259" : "#e1e5df"}`,
-                        background: active ? "#4f7259" : "#fff",
-                        color: active ? "#fff" : "#4b5563",
+                        border: `1px solid ${active ? "#306491" : "#dfe2e5"}`,
+                        background: active ? "#306491" : "#fff",
+                        color: active ? "#fff" : "#3f556f",
                         font: "inherit",
                         fontSize: "15px",
                         cursor: "pointer",
@@ -788,7 +788,7 @@ function TodayPickupPanel({
                 })}
               </div>
               {rows.length === 0 ? (
-                <span style={{ fontSize: "14px", color: "#879088" }}>這天沒有設定接車老師</span>
+                <span style={{ fontSize: "14px", color: "#828b95" }}>這天沒有設定接車老師</span>
               ) : (
                 rows.map((row) => (
                   <div
@@ -800,18 +800,18 @@ function TodayPickupPanel({
                       alignItems: "baseline",
                       fontSize: "14px",
                       padding: "6px 0",
-                      borderTop: "1px solid #f0f2ef",
+                      borderTop: "1px solid #e9f0f8",
                     }}
                   >
-                    <span style={{ color: "#6d7770" }}>{row.time}</span>
-                    <span style={{ color: "#34423a" }}>{row.school}</span>
+                    <span style={{ color: "#69717b" }}>{row.time}</span>
+                    <span style={{ color: "#2a3a4c" }}>{row.school}</span>
                     <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right", whiteSpace: "nowrap" }}>
                       {row.names.length ? row.names.join("、") : "未安排"}
                     </span>
                   </div>
                 ))
               )}
-              <span style={{ fontSize: "12px", color: "#879088" }}>
+              <span style={{ fontSize: "12px", color: "#828b95" }}>
                 這是每週固定的安排；放假、停接等當天變動請看上面的當日接車。
               </span>
             </div>
@@ -822,7 +822,7 @@ function TodayPickupPanel({
           <div
             style={{
               marginTop: "8px",
-              border: "1px solid #e1e5df",
+              border: "1px solid #dfe2e5",
               borderRadius: "14px",
               background: "#fff",
               padding: "12px 14px",
@@ -830,8 +830,8 @@ function TodayPickupPanel({
               gap: "6px",
             }}
           >
-            <strong style={{ fontSize: "15px", color: "#34423a" }}>今天各校接車老師</strong>
-            <span style={{ fontSize: "12px", color: "#879088" }}>
+            <strong style={{ fontSize: "15px", color: "#2a3a4c" }}>今天各校接車老師</strong>
+            <span style={{ fontSize: "12px", color: "#828b95" }}>
               學生請假要通知時，可以看這裡找對應的老師
             </span>
             {pickupGroups.map((group) => (
@@ -844,11 +844,11 @@ function TodayPickupPanel({
                   alignItems: "baseline",
                   fontSize: "14px",
                   padding: "6px 0",
-                  borderTop: "1px solid #f0f2ef",
+                  borderTop: "1px solid #e9f0f8",
                 }}
               >
-                <span style={{ color: "#6d7770" }}>{group.pickupTime}</span>
-                <span style={{ color: "#34423a" }}>{group.school}</span>
+                <span style={{ color: "#69717b" }}>{group.pickupTime}</span>
+                <span style={{ color: "#2a3a4c" }}>{group.school}</span>
                 <span style={{ color: "#1f3563", fontWeight: 600, textAlign: "right", whiteSpace: "nowrap" }}>
                   {group.teacherNames.length ? group.teacherNames.join("、") : "未安排"}
                 </span>
@@ -898,7 +898,7 @@ function TodayPickupPanel({
           <p
             style={{
               margin: 0,
-              color: "#6f746f",
+              color: "#68717b",
               lineHeight: 1.7,
             }}
           >
@@ -959,12 +959,12 @@ function TodayPickupPanel({
             <div
               style={{
                 padding: "16px 18px",
-                border: "1px solid #deded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "14px",
-                background: "#fafaf7",
+                background: "#f5f8fc",
               }}
             >
-              <small style={{ color: "#777b76" }}>
+              <small style={{ color: "#6f7882" }}>
                 當日接車人數
               </small>
               <strong
@@ -981,12 +981,12 @@ function TodayPickupPanel({
             <div
               style={{
                 padding: "16px 18px",
-                border: "1px solid #deded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "14px",
-                background: "#fafaf7",
+                background: "#f5f8fc",
               }}
             >
-              <small style={{ color: "#777b76" }}>
+              <small style={{ color: "#6f7882" }}>
                 接車趟次
               </small>
               <strong
@@ -1011,7 +1011,7 @@ function TodayPickupPanel({
               <article
                 key={group.key}
                 style={{
-                  border: "1px solid #d9d9d4",
+                  border: "1px solid #d3d6da",
                   borderRadius: "16px",
                   overflow: "hidden",
                   background: "#ffffff",
@@ -1025,12 +1025,12 @@ function TodayPickupPanel({
                     alignItems: "center",
                     gap: "14px",
                     padding: "16px 18px",
-                    background: "#f5f5f1",
-                    borderBottom: "1px solid #deded8",
+                    background: "#edf3f9",
+                    borderBottom: "1px solid #d8dbde",
                   }}
                 >
                   <div>
-                    <small style={{ color: "#747872" }}>
+                    <small style={{ color: "#6c747e" }}>
                       接車時間
                     </small>
                     <strong
@@ -1045,7 +1045,7 @@ function TodayPickupPanel({
                   </div>
 
                   <div>
-                    <small style={{ color: "#747872" }}>
+                    <small style={{ color: "#6c747e" }}>
                       學校
                     </small>
                     <strong
@@ -1060,7 +1060,7 @@ function TodayPickupPanel({
                   </div>
 
                   <div>
-                    <small style={{ color: "#747872" }}>
+                    <small style={{ color: "#6c747e" }}>
                       負責老師
                     </small>
                     <strong
@@ -1107,9 +1107,9 @@ function TodayPickupPanel({
                           alignItems: "center",
                           minHeight: "32px",
                           padding: "5px 10px",
-                          border: "1px solid #deded8",
+                          border: "1px solid #d8dbde",
                           borderRadius: "999px",
-                          background: "#fbfbf8",
+                          background: "#f7f9fc",
                           fontSize: "14px",
                         }}
                       >

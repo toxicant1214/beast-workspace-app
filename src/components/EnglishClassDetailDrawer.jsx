@@ -593,7 +593,7 @@ function EnglishClassDetailDrawer({
                 style={{
                   width: "100%",
                   minHeight: "44px",
-                  border: "1px solid #c9cec8",
+                  border: "1px solid #c7cbcf",
                   borderRadius: "12px",
                   background: "#fff",
                   fontWeight: 700,
@@ -630,7 +630,7 @@ function EnglishClassDetailDrawer({
               <p
                 style={{
                   margin: "0 0 14px",
-                  color: "#7f655f",
+                  color: "#5f6e7f",
                   lineHeight: 1.7,
                 }}
               >

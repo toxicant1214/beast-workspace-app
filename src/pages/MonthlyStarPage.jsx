@@ -44,16 +44,16 @@ function dateLabel(key) {
 const btn = {
   height: "40px",
   padding: "0 14px",
-  border: "1px solid #d4dad4",
+  border: "1px solid #d4d7da",
   borderRadius: "10px",
   background: "#fff",
-  color: "#3f4b44",
+  color: "#324458",
   font: "inherit",
   fontWeight: 700,
   cursor: "pointer",
 };
 
-const primaryBtn = { ...btn, border: "1px solid #4d7a5c", background: "#4d7a5c", color: "#fff" };
+const primaryBtn = { ...btn, border: "1px solid #326795", background: "#326795", color: "#fff" };
 
 // ---------------------------------------------------------
 // 獎狀預覽（可拖拉照片）
@@ -126,7 +126,7 @@ function CertificatePreview({ background, photo, layout, entry, dateText, onMove
       style={{
         width: "100%",
         height: "auto",
-        border: "1px solid #e1e5df",
+        border: "1px solid #dfe2e5",
         borderRadius: "10px",
         touchAction: onMovePhoto ? "none" : "auto",
         background: "#fff",
@@ -236,7 +236,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         position: "fixed",
         inset: 0,
         zIndex: 1000,
-        background: "rgba(20, 28, 24, 0.4)",
+        background: "rgba(12, 25, 36, 0.4)",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
@@ -262,7 +262,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         {entry?.review_status === "needs_revision" ? (
           <div
             style={{
-              background: "#fff4e5",
+              background: "#ebf2f8",
               border: "1px solid #f0c98a",
               borderRadius: "12px",
               padding: "10px 12px",
@@ -281,7 +281,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
           <select
             value={studentId}
             onChange={(event) => setStudentId(event.target.value)}
-            style={{ height: "42px", padding: "0 10px", borderRadius: "10px", border: "1px solid #d9ded8", font: "inherit", fontSize: "16px" }}
+            style={{ height: "42px", padding: "0 10px", borderRadius: "10px", border: "1px solid #d8dbde", font: "inherit", fontSize: "16px" }}
           >
             <option value="">請選擇</option>
             {students.map((s) => (
@@ -307,7 +307,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         />
 
         {photo ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: "#5b665f" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: "#596068" }}>
             照片放大
             <input
               type="range"
@@ -323,7 +323,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
             </button>
           </div>
         ) : null}
-        {photo ? <span style={{ fontSize: "12px", color: "#879088" }}>在照片上用手指拖動，可以調整位置。</span> : null}
+        {photo ? <span style={{ fontSize: "12px", color: "#828b95" }}>在照片上用手指拖動，可以調整位置。</span> : null}
 
         <label style={{ display: "grid", gap: "6px", fontSize: "14px" }}>
           評語（{comment.length}／{COMMENT_LIMIT}）
@@ -332,7 +332,7 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
             maxLength={COMMENT_LIMIT}
             onChange={(event) => setComment(event.target.value)}
             rows={4}
-            style={{ padding: "10px", borderRadius: "10px", border: "1px solid #d9ded8", font: "inherit", fontSize: "16px", lineHeight: 1.6 }}
+            style={{ padding: "10px", borderRadius: "10px", border: "1px solid #d8dbde", font: "inherit", fontSize: "16px", lineHeight: 1.6 }}
           />
         </label>
 
@@ -432,7 +432,7 @@ function TemplateSettings({ template, background, onSaved }) {
       </label>
 
       <CertificatePreview background={bgImage} photo={null} layout={layout} entry={sample} dateText="2026.12" guides />
-      <span style={{ fontSize: "12px", color: "#879088" }}>
+      <span style={{ fontSize: "12px", color: "#828b95" }}>
         紅色虛線是評語框（實際獎狀不會印出來），把它拉到跟米色框一樣大。評語會在框內留邊、上下置中，自動選放得下的最大字；「最大字級」是字很少時的上限，避免字太大。
       </span>
 
@@ -441,7 +441,7 @@ function TemplateSettings({ template, background, onSaved }) {
         <select
           value={layout.photo.shape}
           onChange={(event) => setField("photo", "shape", event.target.value)}
-          style={{ height: "36px", borderRadius: "8px", border: "1px solid #d9ded8", font: "inherit" }}
+          style={{ height: "36px", borderRadius: "8px", border: "1px solid #d8dbde", font: "inherit" }}
         >
           <option value="circle">圓形</option>
           <option value="ellipse">橢圓</option>
@@ -452,7 +452,7 @@ function TemplateSettings({ template, background, onSaved }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "12px" }}>
         {LAYOUT_FIELDS.map(([group, label, keys]) => (
-          <div key={group} style={{ padding: "12px", border: "1px solid #e6e9e4", borderRadius: "12px", display: "grid", gap: "6px" }}>
+          <div key={group} style={{ padding: "12px", border: "1px solid #e0e6ed", borderRadius: "12px", display: "grid", gap: "6px" }}>
             <strong style={{ fontSize: "14px" }}>{label}</strong>
             {keys.map((key) =>
               key === "size" ? (
@@ -476,7 +476,7 @@ function TemplateSettings({ template, background, onSaved }) {
                       const px = Number(event.target.value);
                       if (px > 0) setField(group, "size", px / bgHeight);
                     }}
-                    style={{ width: "64px", height: "30px", border: "1px solid #d9ded8", borderRadius: "6px", font: "inherit" }}
+                    style={{ width: "64px", height: "30px", border: "1px solid #d8dbde", borderRadius: "6px", font: "inherit" }}
                   />
                 </label>
               ) : (
@@ -693,7 +693,7 @@ function MonthlyStarPage({ currentTeacher }) {
     <main style={{ display: "grid", gap: "14px", maxWidth: "1100px" }}>
       <header>
         <h1 style={{ margin: 0 }}>每月一星</h1>
-        <p style={{ margin: "4px 0 0", color: "#6d7770" }}>
+        <p style={{ margin: "4px 0 0", color: "#69717b" }}>
           {isAdmin ? "老師各自上傳，你檢查後一鍵下載列印。" : "選一位這個月表現最棒的孩子，上傳照片、寫評語。"}
         </p>
       </header>
@@ -712,7 +712,7 @@ function MonthlyStarPage({ currentTeacher }) {
       {error ? <div style={{ color: "#b2453f" }}>{error}</div> : null}
 
       {!ctx ? (
-        <p style={{ color: "#879088" }}>讀取中…</p>
+        <p style={{ color: "#828b95" }}>讀取中…</p>
       ) : tab === "template" && isAdmin ? (
         <TemplateSettings
           key={ctx.template?.id || "new"}
@@ -730,7 +730,7 @@ function MonthlyStarPage({ currentTeacher }) {
             <button type="button" style={btn} onClick={() => setMonth(shiftMonth(month, 1))}>
               ›
             </button>
-            <span style={{ color: "#6d7770", fontSize: "14px" }}>
+            <span style={{ color: "#69717b", fontSize: "14px" }}>
               {ctx.deadline ? `繳交期限 ${dateLabel(ctx.deadline)}` : "行事曆沒有設定繳交日"}
               {isAdmin ? `｜已交 ${submittedCount}／${visibleClasses.length} 班` : ""}
             </span>
@@ -765,7 +765,7 @@ function MonthlyStarPage({ currentTeacher }) {
           ) : null}
 
           {visibleClasses.length === 0 ? (
-            <p style={{ color: "#879088" }}>{isAdmin ? "這個月沒有班級。" : "你目前沒有負責的班級，請主管在班級管理設定班級老師。"}</p>
+            <p style={{ color: "#828b95" }}>{isAdmin ? "這個月沒有班級。" : "你目前沒有負責的班級，請主管在班級管理設定班級老師。"}</p>
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "12px" }}>
               {visibleClasses.map((c) => {
@@ -783,24 +783,24 @@ function MonthlyStarPage({ currentTeacher }) {
                     key={c.id}
                     style={{
                       padding: "14px",
-                      border: `1px solid ${needsRevision ? "#f0b45a" : entry ? "#cfe8d6" : "#f0d49a"}`,
+                      border: `1px solid ${needsRevision ? "#f0b45a" : entry ? "#cddcea" : "#f0d49a"}`,
                       borderRadius: "14px",
-                      background: needsRevision ? "#fff4e5" : entry ? "#f4fbf6" : "#fffaf0",
+                      background: needsRevision ? "#ebf2f8" : entry ? "#f4f7fb" : "#f4f7fb",
                       display: "grid",
                       gap: "8px",
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
                       <strong style={{ fontSize: "16px" }}>{c.class_name}</strong>
-                      <span style={{ fontSize: "13px", color: needsRevision ? "#c2410c" : entry ? "#2f7a46" : "#b57a1f", fontWeight: 700 }}>
+                      <span style={{ fontSize: "13px", color: needsRevision ? "#c2410c" : entry ? "#2a577f" : "#b57a1f", fontWeight: 700 }}>
                         {needsRevision ? "待修改" : entry?.review_status === "revised" ? "已修改" : entry ? "已交" : "未交"}
                       </span>
                     </div>
-                    <span style={{ fontSize: "13px", color: "#6d7770" }}>{teachers || "未設定老師"}</span>
+                    <span style={{ fontSize: "13px", color: "#69717b" }}>{teachers || "未設定老師"}</span>
                     {entry ? (
                       <div style={{ fontSize: "14px", lineHeight: 1.6 }}>
                         <b>{entry.student_name}</b>
-                        <div style={{ color: "#5b665f", whiteSpace: "pre-wrap" }}>{entry.comment}</div>
+                        <div style={{ color: "#596068", whiteSpace: "pre-wrap" }}>{entry.comment}</div>
                       </div>
                     ) : null}
                     {needsRevision ? (
@@ -855,7 +855,7 @@ function MonthlyStarPage({ currentTeacher }) {
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(20, 28, 24, 0.4)",
+            background: "rgba(12, 25, 36, 0.4)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -867,13 +867,13 @@ function MonthlyStarPage({ currentTeacher }) {
             style={{ width: "min(440px, 100%)", background: "#fff", borderRadius: "16px", padding: "18px", display: "grid", gap: "10px" }}
           >
             <strong style={{ fontSize: "17px" }}>請 {revising.className} 修改</strong>
-            <span style={{ fontSize: "13px", color: "#6d7770" }}>老師會收到 LINE，打開就能看到你寫的說明。</span>
+            <span style={{ fontSize: "13px", color: "#69717b" }}>老師會收到 LINE，打開就能看到你寫的說明。</span>
             <textarea
               rows={4}
               value={revising.note}
               onChange={(e) => setRevising({ ...revising, note: e.target.value })}
               placeholder="例如：照片太暗，換一張；評語再多寫一點孩子的具體表現"
-              style={{ width: "100%", boxSizing: "border-box", padding: "10px", borderRadius: "10px", border: "1px solid #d9ded8", font: "inherit", fontSize: "15px" }}
+              style={{ width: "100%", boxSizing: "border-box", padding: "10px", borderRadius: "10px", border: "1px solid #d8dbde", font: "inherit", fontSize: "15px" }}
             />
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
               <button type="button" style={btn} onClick={() => setRevising(null)}>取消</button>

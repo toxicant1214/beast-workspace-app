@@ -2171,7 +2171,7 @@ const styles = {
   statCard: {
     padding: "18px",
     background: "#fff",
-    border: "1px solid #e8e8e8",
+    border: "1px solid #e2e8ee",
     borderRadius: "14px",
   },
 
@@ -2190,7 +2190,7 @@ const styles = {
 
   panel: {
     background: "#fff",
-    border: "1px solid #e8e8e8",
+    border: "1px solid #e2e8ee",
     borderRadius: "18px",
     padding: "24px",
     boxShadow:
@@ -2222,7 +2222,7 @@ const styles = {
     width: "100%",
     overflowX: "auto",
     border:
-      "1px solid #e8e8e8",
+      "1px solid #e2e8ee",
     borderRadius: "12px",
   },
 
@@ -2234,11 +2234,11 @@ const styles = {
 
   th: {
     padding: "12px 14px",
-    background: "#f7f7f7",
+    background: "#f3f7fb",
     borderBottom:
-      "1px solid #e5e5e5",
+      "1px solid #e3e5e7",
     borderRight:
-      "1px solid #ececec",
+      "1px solid #e7ecf1",
     fontSize: "13px",
     fontWeight: "800",
     color: "#555",
@@ -2253,9 +2253,9 @@ const styles = {
   td: {
     padding: "10px 14px",
     borderBottom:
-      "1px solid #eeeeee",
+      "1px solid #eaeef2",
     borderRight:
-      "1px solid #eeeeee",
+      "1px solid #eaeef2",
     textAlign: "center",
     verticalAlign: "middle",
   },
@@ -2350,8 +2350,8 @@ const styles = {
     display: "inline-flex",
     padding: "5px 8px",
     borderRadius: "999px",
-    background: "#eef7ef",
-    color: "#48744e",
+    background: "#ecf2f9",
+    color: "#2f618d",
     fontSize: "11px",
     fontWeight: "800",
   },
@@ -2397,7 +2397,7 @@ const styles = {
     padding: "40px 16px",
     textAlign: "center",
     color: "#888",
-    background: "#fafafa",
+    background: "#f7fafc",
     borderRadius: "12px",
   },
 
@@ -2457,7 +2457,7 @@ const styles = {
     height: "34px",
     border: 0,
     borderRadius: "50%",
-    background: "#f3f3f3",
+    background: "#edf3f9",
     color: "#666",
     fontSize: "20px",
     lineHeight: 1,
@@ -2468,7 +2468,7 @@ const styles = {
     marginTop: "16px",
     padding: "12px 14px",
     borderRadius: "10px",
-    background: "#f7f7f7",
+    background: "#f3f7fb",
     color: "#666",
     fontSize: "13px",
     lineHeight: 1.6,

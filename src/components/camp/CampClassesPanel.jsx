@@ -882,8 +882,8 @@ function CampClassesPanel({
 
       <section
         style={{
-          background: "#fffdf9",
-          border: "1px solid #e5ddd1",
+          background: "#fafcfe",
+          border: "1px solid #d5dbe1",
           borderRadius: "18px",
           padding: "20px",
           marginBottom: "20px",
@@ -966,8 +966,8 @@ function CampClassesPanel({
         <>
           <section
             style={{
-              background: "#fffdf9",
-              border: "1px solid #e5ddd1",
+              background: "#fafcfe",
+              border: "1px solid #d5dbe1",
               borderRadius: "18px",
               padding: "18px 20px",
               marginBottom: "20px",
@@ -1024,8 +1024,8 @@ function CampClassesPanel({
 
           <section
             style={{
-              background: "#fffdf9",
-              border: "1px solid #e5ddd1",
+              background: "#fafcfe",
+              border: "1px solid #d5dbe1",
               borderRadius: "18px",
               padding: "18px 20px",
               marginBottom: "20px",
@@ -1112,9 +1112,9 @@ function CampClassesPanel({
               <div
                 style={{
                   border:
-                    "1px solid #e5ddd1",
+                    "1px solid #d5dbe1",
                   borderRadius: "18px",
-                  background: "#fffdf9",
+                  background: "#fafcfe",
                   overflow: "hidden",
                 }}
               >
@@ -1122,7 +1122,7 @@ function CampClassesPanel({
                   style={{
                     padding: "18px",
                     borderBottom:
-                      "1px solid #eee7dd",
+                      "1px solid #e1e5ea",
                   }}
                 >
                   <strong>
@@ -1148,7 +1148,7 @@ function CampClassesPanel({
                     display: "grid",
                     gap: "10px",
                     borderBottom:
-                      "1px solid #eee7dd",
+                      "1px solid #e1e5ea",
                   }}
                 >
                   <input
@@ -1317,7 +1317,7 @@ function CampClassesPanel({
                             padding:
                               "12px 14px",
                             borderBottom:
-                              "1px solid #f0ebe4",
+                              "1px solid #e3eaf1",
                           }}
                         >
                           <input
@@ -1427,9 +1427,9 @@ function CampClassesPanel({
               <div
                 style={{
                   border:
-                    "1px solid #e5ddd1",
+                    "1px solid #d5dbe1",
                   borderRadius: "18px",
-                  background: "#fffdf9",
+                  background: "#fafcfe",
                   padding: "18px",
                 }}
               >
@@ -1509,7 +1509,7 @@ function CampClassesPanel({
                             }
                             style={{
                               border:
-                                "1px solid #e5ddd1",
+                                "1px solid #d5dbe1",
                               borderRadius:
                                 "16px",
                               overflow:
@@ -1529,7 +1529,7 @@ function CampClassesPanel({
                                 gap:
                                   "10px",
                                 borderBottom:
-                                  "1px solid #eee7dd",
+                                  "1px solid #e1e5ea",
                               }}
                             >
                               <div>
@@ -1630,7 +1630,7 @@ function CampClassesPanel({
                                         padding:
                                           "11px 14px",
                                         borderBottom:
-                                          "1px solid #f0ebe4",
+                                          "1px solid #e3eaf1",
                                       }}
                                     >
                                       <div>

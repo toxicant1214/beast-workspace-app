@@ -1085,9 +1085,9 @@ function SchoolEventPanel({
                 style={{
                   marginTop: "4px",
                   padding: "16px",
-                  border: "1px solid #e3e6df",
+                  border: "1px solid #dfe2e6",
                   borderRadius: "12px",
-                  background: "#fafbf8",
+                  background: "#f7f9fc",
                   display: "grid",
                   gap: "14px",
                 }}
@@ -1097,7 +1097,7 @@ function SchoolEventPanel({
                     style={{
                       display: "block",
                       fontSize: "14px",
-                      color: "#39443d",
+                      color: "#2d3d50",
                     }}
                   >
                     晨報與任務
@@ -1108,7 +1108,7 @@ function SchoolEventPanel({
                       display: "block",
                       marginTop: "4px",
                       fontSize: "12px",
-                      color: "#7c857e",
+                      color: "#76808b",
                       lineHeight: 1.6,
                     }}
                   >
@@ -1195,7 +1195,7 @@ function SchoolEventPanel({
                         <span
                           style={{
                             fontSize: "12px",
-                            color: "#707970",
+                            color: "#6b747e",
                           }}
                         >
                           指定老師
@@ -1230,10 +1230,10 @@ function SchoolEventPanel({
                                   minHeight: "38px",
                                   padding: "8px 10px",
                                   border:
-                                    "1px solid #dfe4dc",
+                                    "1px solid #dce0e4",
                                   borderRadius: "9px",
                                   background: checked
-                                    ? "#eef5ef"
+                                    ? "#ebf1f8"
                                     : "#fff",
                                   cursor: "pointer",
                                 }}
@@ -1261,10 +1261,10 @@ function SchoolEventPanel({
                       style={{
                         padding: "10px 12px",
                         borderRadius: "9px",
-                        background: "#f2f6f1",
+                        background: "#eef3f9",
                         fontSize: "12px",
                         lineHeight: 1.7,
-                        color: "#647067",
+                        color: "#626972",
                       }}
                     >
                       {form.reminderType === "NOTICE"

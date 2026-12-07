@@ -1437,20 +1437,20 @@ const styles = {
   eyebrow: {
     fontSize: "13px",
     letterSpacing: "0.14em",
-    color: "#9a8f82",
+    color: "#828d9a",
     marginBottom: "8px",
   },
 
   pageTitle: {
     margin: 0,
     fontSize: "38px",
-    color: "#30372f",
+    color: "#253241",
     lineHeight: 1.25,
   },
 
   subtitle: {
     margin: "10px 0 0",
-    color: "#7a8179",
+    color: "#737c87",
     fontSize: "15px",
     lineHeight: 1.7,
   },
@@ -1470,19 +1470,19 @@ const styles = {
   successBox: {
     marginBottom: "18px",
     padding: "14px 16px",
-    background: "#edf5ed",
-    color: "#47684d",
+    background: "#eaf1f8",
+    color: "#2c5a83",
     borderRadius: "14px",
   },
 
   card: {
     background: "#fff",
     border:
-      "1px solid #ebe8e2",
+      "1px solid #e0e6ed",
     borderRadius: "24px",
     padding: "28px",
     boxShadow:
-      "0 10px 30px rgba(45, 52, 45, 0.04)",
+      "0 10px 30px rgba(35, 48, 62, 0.04)",
   },
 
   cardHeader: {
@@ -1497,18 +1497,18 @@ const styles = {
   cardTitle: {
     margin: 0,
     fontSize: "22px",
-    color: "#384138",
+    color: "#2c3b4d",
   },
 
   cardDescription: {
     margin: "6px 0 0",
-    color: "#8a9089",
+    color: "#838c96",
     fontSize: "13px",
   },
 
   deadlineBadge: {
-    background: "#f4f1ea",
-    color: "#6c6255",
+    background: "#e9eff5",
+    color: "#55606c",
     padding: "8px 12px",
     borderRadius: "999px",
     fontSize: "12px",
@@ -1521,11 +1521,11 @@ const styles = {
       "18px 0 8px",
     fontSize: "14px",
     fontWeight: 600,
-    color: "#545c54",
+    color: "#3f5671",
   },
 
   helper: {
-    color: "#999e98",
+    color: "#939aa3",
     fontSize: "12px",
     marginTop: "4px",
   },
@@ -1534,7 +1534,7 @@ const styles = {
     width: "100%",
     boxSizing: "border-box",
     border:
-      "1px solid #dddcd7",
+      "1px solid #d7dadd",
     borderRadius: "13px",
     padding: "13px 14px",
     fontSize: "15px",
@@ -1547,7 +1547,7 @@ const styles = {
     width: "100%",
     boxSizing: "border-box",
     border:
-      "1px solid #dddcd7",
+      "1px solid #d7dadd",
     borderRadius: "13px",
     padding: "14px",
     fontSize: "15px",
@@ -1581,27 +1581,27 @@ const styles = {
     gap: "9px",
     minHeight: "44px",
     border:
-      "1px solid #dddcd7",
+      "1px solid #d7dadd",
     borderRadius: "12px",
     background: "#fff",
     padding: "10px 12px",
     fontFamily: "inherit",
     fontSize: "14px",
-    color: "#515851",
+    color: "#3d536c",
     cursor: "pointer",
     textAlign: "left",
   },
 
   teacherChipSelected: {
-    background: "#edf3ed",
-    borderColor: "#aebfae",
-    color: "#39513d",
+    background: "#e8f0f8",
+    borderColor: "#aeb6bf",
+    color: "#224768",
   },
 
   teacherChipDisabled: {
     opacity: 0.5,
     cursor: "not-allowed",
-    background: "#f7f6f3",
+    background: "#f0f5fa",
   },
 
   checkBox: {
@@ -1609,7 +1609,7 @@ const styles = {
     height: "19px",
     flex: "0 0 19px",
     border:
-      "1px solid #babdb8",
+      "1px solid #b5bac0",
     borderRadius: "5px",
     display: "flex",
     alignItems: "center",
@@ -1620,7 +1620,7 @@ const styles = {
   unboundText: {
     marginLeft: "auto",
     fontSize: "10px",
-    color: "#a29282",
+    color: "#8291a2",
   },
 
   sendFooter: {
@@ -1632,11 +1632,11 @@ const styles = {
     marginTop: "26px",
     paddingTop: "20px",
     borderTop:
-      "1px solid #efede8",
+      "1px solid #e7ebf0",
   },
 
   sendNote: {
-    color: "#8b918a",
+    color: "#848d97",
     fontSize: "12px",
     lineHeight: 1.6,
   },
@@ -1644,7 +1644,7 @@ const styles = {
   primaryButton: {
     border: 0,
     borderRadius: "12px",
-    background: "#354438",
+    background: "#2c3b4d",
     color: "#fff",
     padding: "13px 22px",
     fontSize: "14px",
@@ -1655,10 +1655,10 @@ const styles = {
 
   secondaryButton: {
     border:
-      "1px solid #d7d8d3",
+      "1px solid #d2d5d9",
     borderRadius: "10px",
     background: "#fff",
-    color: "#596159",
+    color: "#565d64",
     padding: "9px 13px",
     fontSize: "12px",
     fontFamily: "inherit",
@@ -1681,19 +1681,19 @@ const styles = {
   sectionTitle: {
     margin: 0,
     fontSize: "22px",
-    color: "#384138",
+    color: "#2c3b4d",
   },
 
   sectionDescription: {
     margin: "5px 0 0",
-    color: "#929791",
+    color: "#8b939d",
     fontSize: "12px",
   },
 
   refreshButton: {
     border: 0,
     background: "transparent",
-    color: "#667166",
+    color: "#636b74",
     fontFamily: "inherit",
     cursor: "pointer",
     fontSize: "12px",
@@ -1703,9 +1703,9 @@ const styles = {
     padding: "34px",
     background: "#fff",
     border:
-      "1px solid #ebe8e2",
+      "1px solid #e0e6ed",
     borderRadius: "20px",
-    color: "#9a9e99",
+    color: "#949ba3",
     textAlign: "center",
   },
 
@@ -1717,7 +1717,7 @@ const styles = {
   announcementCard: {
     background: "#fff",
     border:
-      "1px solid #ebe8e2",
+      "1px solid #e0e6ed",
     borderRadius: "20px",
     padding: "22px",
   },
@@ -1744,17 +1744,17 @@ const styles = {
   },
 
   statusSent: {
-    background: "#edf5ed",
-    color: "#4d6b52",
+    background: "#eaf1f8",
+    color: "#2e5f8a",
   },
 
   statusDraft: {
-    background: "#f3f0ea",
-    color: "#766a5c",
+    background: "#e9eef4",
+    color: "#5c6876",
   },
 
   timeText: {
-    color: "#9a9f99",
+    color: "#949ba4",
     fontSize: "11px",
   },
 
@@ -1762,13 +1762,13 @@ const styles = {
     margin:
       "10px 0 0",
     fontSize: "18px",
-    color: "#374037",
+    color: "#2b3a4c",
   },
 
   contentPreview: {
     marginTop: "10px",
     maxWidth: "760px",
-    color: "#6f766f",
+    color: "#69727c",
     fontSize: "13px",
     lineHeight: 1.8,
     whiteSpace: "pre-wrap",
@@ -1779,7 +1779,7 @@ const styles = {
     padding: 0,
     border: 0,
     background: "transparent",
-    color: "#7a6d5d",
+    color: "#5d6b7a",
     fontSize: "11px",
     fontFamily: "inherit",
     cursor: "pointer",
@@ -1792,19 +1792,19 @@ const styles = {
   statPrimary: {
     fontSize: "24px",
     fontWeight: 700,
-    color: "#384738",
+    color: "#2e3e51",
   },
 
   statLabel: {
     marginTop: "2px",
-    color: "#969b95",
+    color: "#9097a0",
     fontSize: "11px",
   },
 
   progressTrack: {
     height: "7px",
     borderRadius: "999px",
-    background: "#eceeea",
+    background: "#e7ecf1",
     overflow: "hidden",
     marginTop: "18px",
   },
@@ -1812,7 +1812,7 @@ const styles = {
   progressFill: {
     height: "100%",
     borderRadius: "999px",
-    background: "#829683",
+    background: "#828b96",
     transition:
       "width 0.25s ease",
   },
@@ -1822,7 +1822,7 @@ const styles = {
     flexWrap: "wrap",
     gap: "16px",
     marginTop: "12px",
-    color: "#7a817a",
+    color: "#737d88",
     fontSize: "12px",
   },
 
@@ -1838,7 +1838,7 @@ const styles = {
     border: 0,
     borderRadius: "10px",
     background: "#f4efe6",
-    color: "#6e604d",
+    color: "#465c75",
     padding: "9px 13px",
     fontSize: "12px",
     fontFamily: "inherit",
@@ -1861,7 +1861,7 @@ const styles = {
   recipientList: {
     marginTop: "18px",
     borderTop:
-      "1px solid #efede8",
+      "1px solid #e7ebf0",
   },
 
   recipientRow: {
@@ -1872,7 +1872,7 @@ const styles = {
     gap: "16px",
     padding: "14px 2px",
     borderBottom:
-      "1px solid #f1efe9",
+      "1px solid #e8edf2",
   },
 
   recipientNameWrap: {
@@ -1892,23 +1892,23 @@ const styles = {
   },
 
   recipientIconDone: {
-    background: "#eaf3ea",
-    color: "#4f6e54",
+    background: "#e8eff5",
+    color: "#2f628e",
   },
 
   recipientIconPending: {
-    background: "#f3f1ec",
-    color: "#8d877e",
+    background: "#ebeff4",
+    color: "#7c858f",
   },
 
   recipientName: {
-    color: "#4c544c",
+    color: "#3a4f66",
     fontSize: "13px",
     fontWeight: 600,
   },
 
   recipientMeta: {
-    color: "#999d98",
+    color: "#929aa3",
     fontSize: "11px",
     marginTop: "3px",
   },
@@ -1921,18 +1921,18 @@ const styles = {
   },
 
   smallStatusOnTime: {
-    background: "#edf5ed",
-    color: "#4d6c52",
+    background: "#eaf1f8",
+    color: "#2e608b",
   },
 
   smallStatusLate: {
-    background: "#fff1e8",
+    background: "#eef3f9",
     color: "#a05c31",
   },
 
   smallStatusPending: {
-    background: "#f3f1ec",
-    color: "#8a8378",
+    background: "#ebeff4",
+    color: "#77808b",
   },
 };
 

@@ -11,7 +11,7 @@
 .calendar-page__eyebrow,
 .semester-card-kicker {
   margin: 0 0 6px;
-  color: #8b8175;
+  color: #757f8b;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -19,14 +19,14 @@
 
 .calendar-page__header h1 {
   margin: 0;
-  color: #302d29;
+  color: #202c39;
   font-size: 30px;
   font-weight: 700;
 }
 
 .calendar-page__description {
   margin: 9px 0 0;
-  color: #7c746b;
+  color: #6a737d;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -40,10 +40,10 @@
 
 .semester-list-card,
 .semester-detail-card {
-  border: 1px solid #e8e1d8;
+  border: 1px solid #dae0e6;
   border-radius: 18px;
-  background: #fffdf9;
-  box-shadow: 0 10px 30px rgba(70, 60, 48, 0.05);
+  background: #fafcfe;
+  box-shadow: 0 10px 30px rgba(44, 58, 74, 0.05);
 }
 
 .semester-list-card {
@@ -68,7 +68,7 @@
 .semester-overview__header h2,
 .semester-section-title h3 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
 }
 
 .semester-card-heading h2,
@@ -93,23 +93,23 @@
 }
 
 .calendar-primary-button {
-  border: 1px solid #49423a;
-  background: #49423a;
+  border: 1px solid #2f4054;
+  background: #2f4054;
   color: #fff;
 }
 
 .calendar-primary-button:hover:not(:disabled) {
-  background: #332e29;
+  background: #212d3b;
 }
 
 .calendar-secondary-button {
-  border: 1px solid #dcd4ca;
+  border: 1px solid #cbd2db;
   background: #fff;
-  color: #625a51;
+  color: #515962;
 }
 
 .calendar-secondary-button:hover:not(:disabled) {
-  background: #f7f3ed;
+  background: #ebf2f8;
 }
 
 .calendar-primary-button:disabled,
@@ -129,19 +129,19 @@
   width: 100%;
   border: 1px solid transparent;
   border-radius: 13px;
-  background: #f8f5ef;
+  background: #eef3f9;
   padding: 14px;
   text-align: left;
   cursor: pointer;
 }
 
 .semester-list-item:hover {
-  border-color: #d9d0c5;
+  border-color: #c6ced8;
 }
 
 .semester-list-item.is-active {
-  border-color: #a99a89;
-  background: #eee8df;
+  border-color: #8998a9;
+  background: #dee6f0;
 }
 
 .semester-list-item__top {
@@ -152,14 +152,14 @@
 }
 
 .semester-list-item__top strong {
-  color: #3e3832;
+  color: #283748;
   font-size: 14px;
 }
 
 .semester-list-item__date {
   display: block;
   margin-top: 8px;
-  color: #81786e;
+  color: #6e7781;
   font-size: 12px;
 }
 
@@ -175,13 +175,13 @@
 }
 
 .semester-status--draft {
-  background: #eee9e2;
-  color: #746b60;
+  background: #e1e8ef;
+  color: #606974;
 }
 
 .semester-status--confirmed {
-  background: #e7efe8;
-  color: #54705a;
+  background: #e3ecf3;
+  color: #546170;
 }
 
 .semester-status--needs_reconfirmation {
@@ -190,8 +190,8 @@
 }
 
 .semester-status--archived {
-  background: #ececec;
-  color: #707070;
+  background: #e7ecf1;
+  color: #676f79;
 }
 
 .semester-form {
@@ -216,7 +216,7 @@
 }
 
 .calendar-field span {
-  color: #625b53;
+  color: #535a62;
   font-size: 13px;
   font-weight: 700;
 }
@@ -225,11 +225,11 @@
 .calendar-field textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #ddd5cb;
+  border: 1px solid #ccd3dc;
   border-radius: 11px;
   background: #fff;
   padding: 11px 12px;
-  color: #37322d;
+  color: #243140;
   font: inherit;
   font-size: 14px;
   outline: none;
@@ -237,8 +237,8 @@
 
 .calendar-field input:focus,
 .calendar-field textarea:focus {
-  border-color: #998a79;
-  box-shadow: 0 0 0 3px rgba(153, 138, 121, 0.12);
+  border-color: #798899;
+  box-shadow: 0 0 0 3px rgba(121, 136, 153, 0.12);
 }
 
 .calendar-field textarea {
@@ -248,9 +248,9 @@
 .semester-form-note {
   margin-top: 18px;
   border-radius: 12px;
-  background: #f7f2eb;
+  background: #eaf1f8;
   padding: 13px 15px;
-  color: #796f64;
+  color: #646e79;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -271,7 +271,7 @@
 
 .semester-summary-item {
   border-radius: 13px;
-  background: #f7f3ed;
+  background: #ebf2f8;
   padding: 15px;
 }
 
@@ -280,26 +280,26 @@
 .semester-next-step span {
   display: block;
   margin-bottom: 6px;
-  color: #877d72;
+  color: #727c87;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
 
 .semester-summary-item strong {
-  color: #453f38;
+  color: #2d3d50;
   font-size: 14px;
 }
 
 .semester-notes {
   margin-top: 16px;
-  border-bottom: 1px solid #eee7df;
+  border-bottom: 1px solid #dee6f0;
   padding: 4px 2px 19px;
 }
 
 .semester-notes p {
   margin: 0;
-  color: #5f5850;
+  color: #3f5670;
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -310,7 +310,7 @@
 }
 
 .semester-section-title > span {
-  color: #8b8175;
+  color: #757f8b;
   font-size: 12px;
 }
 
@@ -327,25 +327,25 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid #ded5ca;
+  border: 1px solid #ccd3dc;
   border-radius: 12px;
-  background: #faf7f2;
+  background: #f1f6fa;
   padding: 8px 12px;
-  color: #554e46;
+  color: #384c63;
   font-size: 13px;
   text-align: center;
 }
 
 .semester-next-step {
   margin-top: 28px;
-  border-left: 3px solid #b4a28f;
-  background: #f7f2eb;
+  border-left: 3px solid #91a0b2;
+  background: #eaf1f8;
   padding: 14px 16px;
 }
 
 .semester-next-step p {
   margin: 0;
-  color: #655d54;
+  color: #545c65;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -365,14 +365,14 @@
 }
 
 .calendar-message--success {
-  border: 1px solid #cddfce;
-  background: #f0f7f0;
-  color: #4f7654;
+  border: 1px solid #c2d7eb;
+  background: #eef3f9;
+  color: #316694;
 }
 
 .calendar-empty-state {
   margin-top: 18px;
-  border: 1px dashed #ddd4ca;
+  border: 1px dashed #ccd3db;
   border-radius: 13px;
   padding: 22px 16px;
   text-align: center;
@@ -392,7 +392,7 @@
 
 .calendar-empty-state p {
   margin: 0;
-  color: #514b44;
+  color: #36495f;
   font-size: 14px;
   font-weight: 700;
 }
@@ -401,7 +401,7 @@
 .calendar-muted {
   display: block;
   margin-top: 7px;
-  color: #91877c;
+  color: #7c8691;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -452,7 +452,7 @@
 }
 
 .semester-school-heading-actions > span {
-  color: #8b8175;
+  color: #757f8b;
   font-size: 12px;
 }
 
@@ -460,7 +460,7 @@
   border: 0;
   background: transparent;
   padding: 4px 0;
-  color: #62584e;
+  color: #3f5671;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -468,7 +468,7 @@
 }
 
 .calendar-text-button:hover {
-  color: #302b26;
+  color: #1f2a37;
   text-decoration: underline;
 }
 
@@ -480,7 +480,7 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background: rgba(39, 35, 31, 0.42);
+  background: rgba(25, 34, 45, 0.42);
   padding: 24px;
 }
 
@@ -489,11 +489,11 @@
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   box-sizing: border-box;
-  border: 1px solid #e2d9ce;
+  border: 1px solid #d1d8df;
   border-radius: 20px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 25px;
-  box-shadow: 0 24px 70px rgba(38, 31, 24, 0.2);
+  box-shadow: 0 24px 70px rgba(23, 30, 39, 0.2);
 }
 
 .calendar-modal__header {
@@ -505,17 +505,17 @@
 
 .calendar-modal__header h2 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
   font-size: 21px;
 }
 
 .calendar-modal__close {
   width: 36px;
   height: 36px;
-  border: 1px solid #ded5ca;
+  border: 1px solid #ccd3dc;
   border-radius: 10px;
   background: #fff;
-  color: #645c53;
+  color: #535b64;
   font-size: 23px;
   line-height: 1;
   cursor: pointer;
@@ -534,43 +534,43 @@
   align-items: center;
   gap: 9px;
   box-sizing: border-box;
-  border: 1px solid #ddd5cb;
+  border: 1px solid #ccd3dc;
   border-radius: 12px;
-  background: #faf7f2;
+  background: #f1f6fa;
   padding: 9px 11px;
   cursor: pointer;
 }
 
 .calendar-school-option.is-selected {
-  border-color: #9d8e7d;
-  background: #eee8df;
+  border-color: #7d8c9d;
+  background: #dee6f0;
 }
 
 .calendar-school-option input {
   width: 16px;
   height: 16px;
-  accent-color: #514940;
+  accent-color: #34475d;
 }
 
 .calendar-school-option__name {
   flex: 1;
-  color: #4d463f;
+  color: #32455a;
   font-size: 13px;
   font-weight: 700;
 }
 
 .calendar-school-option__default {
   border-radius: 999px;
-  background: #e2dbd2;
+  background: #d3dae1;
   padding: 3px 7px;
-  color: #746a5f;
+  color: #5f6974;
   font-size: 10px;
   font-weight: 700;
 }
 
 .calendar-add-school {
   margin-top: 23px;
-  border-top: 1px solid #eee7df;
+  border-top: 1px solid #dee6f0;
   padding-top: 20px;
 }
 
@@ -581,12 +581,12 @@
 }
 
 .calendar-add-school__heading strong {
-  color: #48413a;
+  color: #2f4053;
   font-size: 14px;
 }
 
 .calendar-add-school__heading span {
-  color: #8a8075;
+  color: #757f8a;
   font-size: 12px;
 }
 
@@ -599,19 +599,19 @@
 .calendar-add-school__row input {
   min-width: 0;
   flex: 1;
-  border: 1px solid #ddd5cb;
+  border: 1px solid #ccd3dc;
   border-radius: 10px;
   background: #fff;
   padding: 10px 12px;
-  color: #37322d;
+  color: #243140;
   font: inherit;
   font-size: 13px;
   outline: none;
 }
 
 .calendar-add-school__row input:focus {
-  border-color: #998a79;
-  box-shadow: 0 0 0 3px rgba(153, 138, 121, 0.12);
+  border-color: #798899;
+  box-shadow: 0 0 0 3px rgba(121, 136, 153, 0.12);
 }
 
 .calendar-default-checkbox {
@@ -619,7 +619,7 @@
   align-items: flex-start;
   gap: 8px;
   margin-top: 11px;
-  color: #70675e;
+  color: #5e6670;
   font-size: 12px;
   line-height: 1.55;
   cursor: pointer;
@@ -627,7 +627,7 @@
 
 .calendar-default-checkbox input {
   margin-top: 2px;
-  accent-color: #514940;
+  accent-color: #34475d;
 }
 
 .calendar-modal__actions {
@@ -635,7 +635,7 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 24px;
-  border-top: 1px solid #eee7df;
+  border-top: 1px solid #dee6f0;
   padding-top: 18px;
 }
 
@@ -656,7 +656,7 @@
 }
 .day-override-section {
   margin-top: 28px;
-  border-top: 1px solid #eee7df;
+  border-top: 1px solid #dee6f0;
   padding-top: 24px;
 }
 
@@ -672,7 +672,7 @@
 }
 
 .day-override-heading span {
-  color: #8a8075;
+  color: #757f8a;
   font-size: 13px;
 }
 
@@ -688,9 +688,9 @@
   grid-template-columns: 220px 1fr auto;
   gap: 18px;
   align-items: center;
-  border: 1px solid #e5ddd3;
+  border: 1px solid #d6dce2;
   border-radius: 14px;
-  background: #fcfaf7;
+  background: #f7f9fc;
   padding: 16px;
 }
 
@@ -707,7 +707,7 @@
 
 .day-override-item__content p {
   margin: 0;
-  color: #6d645b;
+  color: #5b636d;
   font-size: 13px;
 }
 
@@ -734,7 +734,7 @@
 }
 
 .day-override-type--special_workday {
-  background: #e8f6ea;
+  background: #e8eff6;
 }
 
 .calendar-danger-text-button {
@@ -757,7 +757,7 @@
 }
 
 .day-override-type-description {
-  color: #8a8075;
+  color: #757f8a;
   font-size: 12px;
   margin-top: -8px;
 }
@@ -777,7 +777,7 @@
 }
 .calendar-day-tester {
   margin-top: 28px;
-  border-top: 1px solid #eee7df;
+  border-top: 1px solid #dee6f0;
   padding-top: 24px;
 }
 
@@ -793,7 +793,7 @@
 }
 
 .calendar-day-tester__heading span {
-  color: #8a8075;
+  color: #757f8a;
   font-size: 13px;
 }
 
@@ -806,14 +806,14 @@
 }
 
 .calendar-day-result {
-  border: 1px solid #e5ddd3;
+  border: 1px solid #d6dce2;
   border-radius: 16px;
   padding: 18px;
 }
 
 .calendar-day-result--workday {
-  background: #edf7ef;
-  border-color: #cfe5d3;
+  background: #ebf2f8;
+  border-color: #cbdbe9;
 }
 
 .calendar-day-result--closed {
@@ -822,8 +822,8 @@
 }
 
 .calendar-day-result--neutral {
-  background: #f5f3f0;
-  border-color: #ded9d2;
+  background: #ecf2f9;
+  border-color: #d2d8de;
 }
 
 .calendar-day-result__status {
@@ -851,7 +851,7 @@
 
 .calendar-day-result__content p {
   margin: 5px 0;
-  color: #625a52;
+  color: #525962;
   font-size: 13px;
 }
 
@@ -866,7 +866,7 @@
 }
 .school-event-section {
   margin-top: 28px;
-  border-top: 1px solid #eee7df;
+  border-top: 1px solid #dee6f0;
   padding-top: 24px;
 }
 
@@ -882,7 +882,7 @@
 }
 
 .school-event-heading span {
-  color: #8a8075;
+  color: #757f8a;
   font-size: 13px;
 }
 
@@ -898,9 +898,9 @@
   grid-template-columns: 220px 1fr auto;
   gap: 18px;
   align-items: center;
-  border: 1px solid #e5ddd3;
+  border: 1px solid #d6dce2;
   border-radius: 14px;
-  background: #fcfaf7;
+  background: #f7f9fc;
   padding: 16px;
 }
 
@@ -915,7 +915,7 @@
 }
 
 .school-event-item__date span {
-  color: #847b71;
+  color: #717a84;
   font-size: 12px;
 }
 
@@ -931,7 +931,7 @@
 
 .school-event-item__content p {
   margin: 0;
-  color: #6d645b;
+  color: #5b636d;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -960,8 +960,8 @@
 }
 
 .school-event-type {
-  background: #f3eee6;
-  color: #6d6256;
+  background: #e5ecf4;
+  color: #56616d;
 }
 
 .school-event-pickup {
@@ -991,9 +991,9 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  border: 1px solid #e5ddd3;
+  border: 1px solid #d6dce2;
   border-radius: 12px;
-  background: #faf7f2;
+  background: #f1f6fa;
   padding: 13px 14px;
   cursor: pointer;
 }
@@ -1003,7 +1003,7 @@
 }
 
 .school-event-checkbox span {
-  color: #625a52;
+  color: #525962;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -1031,15 +1031,15 @@
 
 .calendar-workspace {
   overflow: hidden;
-  border: 1px solid #e8e1d8;
+  border: 1px solid #dae0e6;
   border-radius: 20px;
-  background: #fffdf9;
-  box-shadow: 0 12px 34px rgba(70, 60, 48, 0.06);
+  background: #fafcfe;
+  box-shadow: 0 12px 34px rgba(44, 58, 74, 0.06);
 }
 
 .calendar-workspace__topbar {
-  border-bottom: 1px solid #ece5dc;
-  background: #faf7f2;
+  border-bottom: 1px solid #dfe4e9;
+  background: #f1f6fa;
   padding: 22px 24px 0;
 }
 
@@ -1053,7 +1053,7 @@
 .calendar-workspace__label {
   display: block;
   margin-bottom: 6px;
-  color: #8b8175;
+  color: #757f8b;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1061,13 +1061,13 @@
 
 .calendar-workspace__semester strong {
   display: block;
-  color: #37322d;
+  color: #243140;
   font-size: 20px;
 }
 
 .calendar-workspace__semester p {
   margin: 6px 0 0;
-  color: #81786e;
+  color: #6e7781;
   font-size: 13px;
 }
 
@@ -1083,7 +1083,7 @@
   border-bottom: 3px solid transparent;
   background: transparent;
   padding: 0 18px;
-  color: #7b7268;
+  color: #68717b;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -1091,12 +1091,12 @@
 }
 
 .calendar-view-tabs__button:hover {
-  color: #3f3933;
+  color: #293849;
 }
 
 .calendar-view-tabs__button--active {
-  border-bottom-color: #4d463f;
-  color: #302d29;
+  border-bottom-color: #32455a;
+  color: #202c39;
 }
 
 .calendar-workspace__content {
@@ -1119,9 +1119,9 @@
   justify-content: center;
   gap: 18px;
   box-sizing: border-box;
-  border: 1px dashed #dcd4ca;
+  border: 1px dashed #cbd2db;
   border-radius: 16px;
-  background: #fcfaf7;
+  background: #f7f9fc;
   padding: 28px;
   text-align: left;
 }
@@ -1134,20 +1134,20 @@
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: #eee8df;
-  color: #5e554c;
+  background: #dee6f0;
+  color: #3d536d;
   font-size: 27px;
 }
 
 .calendar-placeholder h2 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
   font-size: 20px;
 }
 
 .calendar-placeholder p {
   margin: 8px 0 0;
-  color: #81786e;
+  color: #6e7781;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -1198,7 +1198,7 @@
 
 .semester-table-view__eyebrow {
   margin: 0 0 5px;
-  color: #8b8175;
+  color: #757f8b;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -1206,22 +1206,22 @@
 
 .semester-table-view__header h2 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
   font-size: 21px;
 }
 
 .semester-table-view__header span {
   display: block;
   margin-top: 7px;
-  color: #81786e;
+  color: #6e7781;
   font-size: 13px;
 }
 
 .semester-table-view__summary {
   border-radius: 999px;
-  background: #eee8df;
+  background: #dee6f0;
   padding: 7px 12px;
-  color: #62594f;
+  color: #405771;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -1230,7 +1230,7 @@
 .semester-table-scroll {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid #ded6cc;
+  border: 1px solid #cdd4dd;
   border-radius: 14px;
   background: #fff;
 }
@@ -1240,15 +1240,15 @@
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  color: #4d463f;
+  color: #32455a;
   font-size: 12px;
 }
 
 .semester-table th,
 .semester-table td {
   box-sizing: border-box;
-  border-right: 1px solid #e6dfd6;
-  border-bottom: 1px solid #e6dfd6;
+  border-right: 1px solid #d8dee4;
+  border-bottom: 1px solid #d8dee4;
 }
 
 .semester-table th:last-child,
@@ -1261,16 +1261,16 @@
 }
 
 .semester-table thead th {
-  background: #eee8df;
+  background: #dee6f0;
   padding: 10px 8px;
-  color: #514a43;
+  color: #35495f;
   font-weight: 700;
   text-align: center;
   vertical-align: middle;
 }
 
 .semester-table thead tr:first-child th {
-  border-bottom-color: #d9d0c5;
+  border-bottom-color: #c6ced8;
 }
 
 .semester-table__month-column {
@@ -1297,8 +1297,8 @@
 .semester-table__month {
   width: 58px;
   min-width: 58px;
-  background: #f7f3ed;
-  color: #665d54;
+  background: #ebf2f8;
+  color: #545c66;
   font-weight: 700;
   text-align: center;
 }
@@ -1306,8 +1306,8 @@
 .semester-table__week {
   width: 52px;
   min-width: 52px;
-  background: #fcfaf7;
-  color: #7b7167;
+  background: #f7f9fc;
+  color: #67707b;
   font-weight: 700;
   text-align: center;
 }
@@ -1331,14 +1331,14 @@
 .semester-table__date small {
   display: block;
   margin-top: 5px;
-  color: #8e6f48;
+  color: #506986;
   font-size: 9px;
   font-weight: 700;
 }
 
 .semester-table__date--outside {
-  background: #f3f1ee;
-  color: #bbb3aa;
+  background: #e9f0f8;
+  color: #aab2bb;
 }
 
 .semester-table__date--start,
@@ -1350,17 +1350,17 @@
   width: 180px;
   min-width: 180px;
   height: 58px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 7px;
   vertical-align: top;
 }
 
 .semester-table tbody tr:hover td {
-  background-color: #faf7f2;
+  background-color: #f1f6fa;
 }
 
 .semester-table tbody tr:hover .semester-table__date--outside {
-  background: #f0ede9;
+  background: #e8ecf1;
 }
 
 .semester-table-empty {
@@ -1369,22 +1369,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px dashed #dcd4ca;
+  border: 1px dashed #cbd2db;
   border-radius: 16px;
-  background: #fcfaf7;
+  background: #f7f9fc;
   padding: 28px;
   text-align: center;
 }
 
 .semester-table-empty h2 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
   font-size: 20px;
 }
 
 .semester-table-empty p {
   margin: 8px 0 0;
-  color: #81786e;
+  color: #6e7781;
   font-size: 13px;
 }
 
@@ -1395,7 +1395,7 @@
 }
 .semester-table-event {
   margin-bottom: 6px;
-  border: 1px solid #e4d9ca;
+  border: 1px solid #d0d7de;
   border-radius: 8px;
   background: #f8f1e7;
   padding: 6px 7px;
@@ -1408,14 +1408,14 @@
 
 .semester-table-event strong {
   display: block;
-  color: #4f463d;
+  color: #32455a;
   font-size: 11px;
 }
 
 .semester-table-event span {
   display: block;
   margin-top: 2px;
-  color: #8a7d70;
+  color: #707c8a;
   font-size: 9px;
 }
 /* 學期總表：緊湊顯示，方便整張輸出 */
@@ -1546,7 +1546,7 @@
 
 .semester-table-event__heading small {
   flex: 0 0 auto;
-  color: #9b8d7f;
+  color: #7f8c9b;
   font-size: 8px;
   font-weight: 600;
 }
@@ -1557,7 +1557,7 @@
   border: 1px dashed transparent;
   border-radius: 7px;
   background: transparent;
-  color: #aaa095;
+  color: #959faa;
   font: inherit;
   font-size: 10px;
   cursor: pointer;
@@ -1569,24 +1569,24 @@ background 0.15s ease;
 }
 
 .semester-table__work-cell:hover .semester-quick-add-button {
-  border-color: #d8cec1;
-  background: #faf7f2;
+  border-color: #c3ccd6;
+  background: #f1f6fa;
   opacity: 1;
 }
 
 .semester-quick-add-button:focus-visible {
-  border-color: #b7aa9b;
+  border-color: #9ba8b7;
   opacity: 1;
-  outline: 2px solid rgba(134, 119, 101, 0.18);
+  outline: 2px solid rgba(101, 116, 134, 0.18);
 }
 
 .semester-quick-add {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  border: 1px solid #d9cdbc;
+  border: 1px solid #c1cad4;
   border-radius: 8px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 6px;
 }
 
@@ -1594,18 +1594,18 @@ background 0.15s ease;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #ddd3c7;
+  border: 1px solid #cad1da;
   border-radius: 6px;
   background: #fff;
   padding: 6px 7px;
-  color: #4d463f;
+  color: #32455a;
   font: inherit;
   font-size: 10px;
 }
 
 .semester-quick-add input:focus {
-  border-color: #9e8f7e;
-  outline: 2px solid rgba(134, 119, 101, 0.12);
+  border-color: #7e8d9e;
+  outline: 2px solid rgba(101, 116, 134, 0.12);
 }
 
 .semester-quick-add__actions {
@@ -1616,11 +1616,11 @@ background 0.15s ease;
 
 .semester-quick-add__actions button {
   min-height: 24px;
-  border: 1px solid #d8cec1;
+  border: 1px solid #c3ccd6;
   border-radius: 6px;
   background: #fff;
   padding: 3px 8px;
-  color: #6f655a;
+  color: #5a646f;
   font: inherit;
   font-size: 9px;
   font-weight: 700;
@@ -1628,8 +1628,8 @@ background 0.15s ease;
 }
 
 .semester-quick-add__actions button[type="submit"] {
-  border-color: #50483f;
-  background: #50483f;
+  border-color: #33465c;
+  background: #33465c;
   color: #fff;
 }
 
@@ -1697,7 +1697,7 @@ background 0.15s ease;
 
 .semester-table__month,
 .semester-table__week {
-  color: #665d54;
+  color: #545c66;
   font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
@@ -1832,9 +1832,9 @@ background 0.15s ease;
   min-height: 24px;
   border: 0;
   border-radius: 7px;
-  background: #f1ece5;
+  background: #e4ebf2;
   padding: 3px 7px;
-  color: #756a5f;
+  color: #5f6975;
   font: inherit;
   font-size: 9px;
   font-weight: 700;
@@ -1843,8 +1843,8 @@ background 0.15s ease;
 }
 
 .semester-table-event-toggle:hover {
-  background: #e9e2d9;
-  color: #514940;
+  background: #dce1e6;
+  color: #34475d;
 }
 
 .semester-quick-add {
@@ -2106,7 +2106,7 @@ background 0.15s ease;
 
 .month-calendar__header h2 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
   font-size: 21px;
 }
 
@@ -2117,11 +2117,11 @@ background 0.15s ease;
 
 .month-calendar__nav button {
   min-height: 36px;
-  border: 1px solid #ddd4ca;
+  border: 1px solid #ccd3db;
   border-radius: 10px;
   background: #fff;
   padding: 0 12px;
-  color: #625a51;
+  color: #515962;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -2141,17 +2141,17 @@ background 0.15s ease;
       minmax(0, 1fr)
     );
   overflow: hidden;
-  border: 1px solid #ded6cc;
+  border: 1px solid #cdd4dd;
   border-radius: 14px;
   background: #fff;
 }
 
 .month-calendar__weekday {
-  border-right: 1px solid #e5ddd4;
-  border-bottom: 1px solid #ddd4ca;
-  background: #eee8df;
+  border-right: 1px solid #d6dce3;
+  border-bottom: 1px solid #ccd3db;
+  background: #dee6f0;
   padding: 10px 6px;
-  color: #514a43;
+  color: #35495f;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -2164,9 +2164,9 @@ background 0.15s ease;
 .month-calendar__day {
   position: relative;
   min-height: 120px;
-  border-right: 1px solid #e8e1d8;
-  border-bottom: 1px solid #e8e1d8;
-  background: #fffdf9;
+  border-right: 1px solid #dae0e6;
+  border-bottom: 1px solid #dae0e6;
+  background: #fafcfe;
   padding: 8px;
 }
 
@@ -2175,17 +2175,17 @@ background 0.15s ease;
 }
 
 .month-calendar__day.is-other-month {
-  background: #f7f4ef;
+  background: #edf3f9;
 }
 
 .month-calendar__day.is-outside-semester {
-  background: #f2f0ed;
+  background: #eceff3;
   opacity: 0.58;
 }
 
 .month-calendar__date {
   margin-bottom: 7px;
-  color: #514a43;
+  color: #35495f;
   font-size: 13px;
   font-weight: 700;
 }
@@ -2198,7 +2198,7 @@ background 0.15s ease;
 
 .month-calendar-event {
   min-width: 0;
-  border: 1px solid #e2d7c8;
+  border: 1px solid #cdd4dd;
   border-radius: 7px;
   background: #f8f1e7;
   padding: 5px 6px;
@@ -2207,7 +2207,7 @@ background 0.15s ease;
 .month-calendar-event strong {
   display: block;
   overflow: hidden;
-  color: #51483f;
+  color: #34475c;
   font-size: 10px;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -2218,7 +2218,7 @@ background 0.15s ease;
   display: block;
   margin-top: 2px;
   overflow: hidden;
-  color: #8a7d70;
+  color: #707c8a;
   font-size: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2228,9 +2228,9 @@ background 0.15s ease;
   width: 100%;
   border: 0;
   border-radius: 6px;
-  background: #eee8df;
+  background: #dee6f0;
   padding: 4px 6px;
-  color: #70665c;
+  color: #5c6570;
   font: inherit;
   font-size: 9px;
   font-weight: 700;
@@ -2246,10 +2246,10 @@ background 0.15s ease;
   height: 23px;
   align-items: center;
   justify-content: center;
-  border: 1px dashed #cec3b6;
+  border: 1px dashed #b7c1cd;
   border-radius: 7px;
   background: transparent;
-  color: #9a8f83;
+  color: #838e9a;
   font: inherit;
   cursor: pointer;
   opacity: 0;
@@ -2271,7 +2271,7 @@ background 0.15s ease;
 }
 .month-calendar-event {
   width: 100%;
-  border: 1px solid #e2d7c8;
+  border: 1px solid #cdd4dd;
   border-radius: 7px;
   background: #f8f1e7;
   padding: 5px 6px;
@@ -2284,7 +2284,7 @@ background 0.15s ease;
 }
 
 .month-calendar-event:not(:disabled):hover {
-  border-color: #cdbfac;
+  border-color: #b1bcc8;
   background: #f3e9dc;
 }
 
@@ -2302,19 +2302,19 @@ background 0.15s ease;
 .calendar-field select {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #ddd5cb;
+  border: 1px solid #ccd3dc;
   border-radius: 11px;
   background: #fff;
   padding: 11px 12px;
-  color: #37322d;
+  color: #243140;
   font: inherit;
   font-size: 14px;
   outline: none;
 }
 
 .calendar-field select:focus {
-  border-color: #998a79;
-  box-shadow: 0 0 0 3px rgba(153, 138, 121, 0.12);
+  border-color: #798899;
+  box-shadow: 0 0 0 3px rgba(121, 136, 153, 0.12);
 }
 
 .month-event-form__actions {
@@ -2323,7 +2323,7 @@ background 0.15s ease;
   justify-content: space-between;
   gap: 12px;
   margin-top: 5px;
-  border-top: 1px solid #eee7df;
+  border-top: 1px solid #dee6f0;
   padding-top: 18px;
 }
 
@@ -2369,9 +2369,9 @@ background 0.15s ease;
 
 .semester-table-export-button {
   min-height: 34px;
-  border: 1px solid #514940;
+  border: 1px solid #34475d;
   border-radius: 9px;
-  background: #514940;
+  background: #34475d;
   padding: 0 12px;
   color: #fff;
   font: inherit;
@@ -2381,7 +2381,7 @@ background 0.15s ease;
 }
 
 .semester-table-export-button:hover:not(:disabled) {
-  background: #3c352f;
+  background: #273544;
 }
 
 .semester-table-export-button:disabled {
@@ -2406,21 +2406,21 @@ background 0.15s ease;
   width: 794px;
   min-height: 1123px;
   box-sizing: border-box;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 34px 36px 28px;
-  color: #37322d;
+  color: #243140;
   font-family: "Iansui", "芫荽", sans-serif;
 }
 
 .semester-export-header {
-  border-bottom: 2px solid #5a5148;
+  border-bottom: 2px solid #3a4f68;
   padding-bottom: 14px;
   text-align: center;
 }
 
 .semester-export-header p {
   margin: 0 0 5px;
-  color: #8a7f73;
+  color: #737e8a;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -2444,7 +2444,7 @@ background 0.15s ease;
   justify-content: center;
   gap: 18px;
   margin-top: 7px;
-  color: #786e64;
+  color: #646d78;
   font-size: 9px;
 }
 
@@ -2460,7 +2460,7 @@ background 0.15s ease;
   grid-template-columns: 74px minmax(0, 1fr);
   min-height: 74px;
   box-sizing: border-box;
-  border: 1px solid #d8d0c6;
+  border: 1px solid #c6ced8;
   border-radius: 9px;
   overflow: hidden;
   background: #fff;
@@ -2472,7 +2472,7 @@ background 0.15s ease;
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-  background: #f1ece5;
+  background: #e4ebf2;
   padding: 8px 7px;
   text-align: center;
 }
@@ -2482,7 +2482,7 @@ background 0.15s ease;
 }
 
 .semester-export-week__heading span {
-  color: #756b61;
+  color: #616a75;
   font-size: 8px;
 }
 
@@ -2490,7 +2490,7 @@ background 0.15s ease;
   position: absolute;
   top: 4px;
   right: 5px;
-  color: #9a8876;
+  color: #6a86a6;
   font-size: 7px;
   font-style: normal;
   font-weight: 700;
@@ -2506,7 +2506,7 @@ background 0.15s ease;
 }
 
 .semester-export-week__empty {
-  color: #aaa197;
+  color: #97a0aa;
   font-size: 8px;
   text-align: center;
 }
@@ -2526,31 +2526,31 @@ background 0.15s ease;
   justify-content: center;
   min-height: 15px;
   border-radius: 4px;
-  background: #eee8df;
-  color: #6b6157;
+  background: #dee6f0;
+  color: #57606b;
   font-size: 7px;
   font-weight: 700;
 }
 
 .semester-export-event strong {
   min-width: 0;
-  color: #443d36;
+  color: #2c3c4e;
   font-size: 8px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .semester-export-event small {
-  color: #8a8076;
+  color: #767f8a;
   font-size: 6.5px;
   white-space: nowrap;
 }
 
 .semester-export-footer {
   margin-top: 12px;
-  border-top: 1px solid #ddd5cb;
+  border-top: 1px solid #ccd3dc;
   padding-top: 7px;
-  color: #958a7e;
+  color: #7e8995;
   font-size: 7px;
   text-align: center;
 }
@@ -2578,9 +2578,9 @@ background 0.15s ease;
 .semester-long-export-sheet {
   width: 1400px;
   box-sizing: border-box;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 34px 38px 30px;
-  color: #4d463f;
+  color: #32455a;
   font-family: "Iansui", "芫荽", sans-serif;
 }
 
@@ -2588,14 +2588,14 @@ background 0.15s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-bottom: 2px solid #5a5148;
+  border-bottom: 2px solid #3a4f68;
   padding-bottom: 16px;
   text-align: center;
 }
 
 .semester-long-export-header p {
   margin: 0 0 5px;
-  color: #8b8175;
+  color: #757f8b;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -2603,7 +2603,7 @@ background 0.15s ease;
 
 .semester-long-export-header h1 {
   margin: 0;
-  color: #37322d;
+  color: #243140;
   font-size: 25px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -2611,7 +2611,7 @@ background 0.15s ease;
 
 .semester-long-export-header h2 {
   margin: 5px 0 0;
-  color: #37322d;
+  color: #243140;
   font-size: 20px;
   font-weight: 700;
 }
@@ -2620,14 +2620,14 @@ background 0.15s ease;
   display: flex;
   gap: 22px;
   margin-top: 8px;
-  color: #81786e;
+  color: #6e7781;
   font-size: 12px;
 }
 
 .semester-long-export-table-wrap {
   margin-top: 18px;
   overflow: hidden;
-  border: 1px solid #ded6cc;
+  border: 1px solid #cdd4dd;
   border-radius: 14px;
   background: #fff;
 }
@@ -2637,7 +2637,7 @@ background 0.15s ease;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  color: #4d463f;
+  color: #32455a;
   font-size: 11px;
 }
 
@@ -2660,8 +2660,8 @@ background 0.15s ease;
 .semester-long-export-table th,
 .semester-long-export-table td {
   box-sizing: border-box;
-  border-right: 1px solid #e6dfd6;
-  border-bottom: 1px solid #e6dfd6;
+  border-right: 1px solid #d8dee4;
+  border-bottom: 1px solid #d8dee4;
 }
 
 .semester-long-export-table th:last-child,
@@ -2674,9 +2674,9 @@ background 0.15s ease;
 }
 
 .semester-long-export-table thead th {
-  background: #eee8df;
+  background: #dee6f0;
   padding: 8px 5px;
-  color: #514a43;
+  color: #35495f;
   font-size: 10px;
   font-weight: 700;
   line-height: 1.35;
@@ -2686,12 +2686,12 @@ background 0.15s ease;
 }
 
 .semester-long-export-table thead tr:first-child th {
-  border-bottom-color: #d9d0c5;
+  border-bottom-color: #c6ced8;
 }
 
 .semester-long-export-month {
-  background: #f7f3ed;
-  color: #665d54;
+  background: #ebf2f8;
+  color: #545c66;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -2699,8 +2699,8 @@ background 0.15s ease;
 }
 
 .semester-long-export-week {
-  background: #fcfaf7;
-  color: #7b7167;
+  background: #f7f9fc;
+  color: #67707b;
   font-size: 11px;
   font-weight: 700;
   text-align: center;
@@ -2731,15 +2731,15 @@ background 0.15s ease;
   left: 50%;
   bottom: 4px;
   transform: translateX(-50%);
-  color: #8e6f48;
+  color: #506986;
   font-size: 7px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .semester-long-export-date.is-outside {
-  background: #f3f1ee;
-  color: #bbb3aa;
+  background: #e9f0f8;
+  color: #aab2bb;
 }
 
 .semester-long-export-date.is-start,
@@ -2749,7 +2749,7 @@ background 0.15s ease;
 
 .semester-long-export-work-cell {
   min-height: 46px;
-  background: #fffdf9;
+  background: #fafcfe;
   padding: 5px 6px;
   vertical-align: top;
 }
@@ -2764,7 +2764,7 @@ background 0.15s ease;
 .semester-long-export-event {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #e4d9ca;
+  border: 1px solid #d0d7de;
   border-radius: 7px;
   background: #f8f1e7;
   padding: 5px 6px;
@@ -2781,7 +2781,7 @@ background 0.15s ease;
 
 .semester-long-export-event__heading strong {
   min-width: 0;
-  color: #4f463d;
+  color: #32455a;
   font-size: 9px;
   font-weight: 700;
   overflow-wrap: break-word;
@@ -2789,7 +2789,7 @@ background 0.15s ease;
 
 .semester-long-export-event__heading small {
   flex: 0 0 auto;
-  color: #9b8d7f;
+  color: #7f8c9b;
   font-size: 7px;
   font-weight: 600;
   white-space: nowrap;
@@ -2798,7 +2798,7 @@ background 0.15s ease;
 .semester-long-export-event > span {
   display: block;
   margin-top: 2px;
-  color: #8a7d70;
+  color: #707c8a;
   font-size: 7px;
   line-height: 1.3;
   overflow-wrap: break-word;
@@ -2806,9 +2806,9 @@ background 0.15s ease;
 
 .semester-long-export-footer {
   margin-top: 14px;
-  border-top: 1px solid #ddd5cb;
+  border-top: 1px solid #ccd3dc;
   padding-top: 8px;
-  color: #958a7e;
+  color: #7e8995;
   font-size: 8px;
   text-align: center;
 }
@@ -2827,14 +2827,14 @@ background 0.15s ease;
   gap: 2px;
   min-width: 0;
   padding: 1px 0;
-  color: #4f463d;
+  color: #32455a;
   font-size: 9px;
   line-height: 1.3;
 }
 
 .semester-long-export-event-line__date {
   flex: 0 0 auto;
-  color: #7d7166;
+  color: #66717d;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2842,7 +2842,7 @@ background 0.15s ease;
 .semester-long-export-event-line__divider,
 .semester-long-export-event-line__slash {
   flex: 0 0 auto;
-  color: #a09284;
+  color: #8491a0;
 }
 
 .semester-long-export-event-line__title {
@@ -2853,7 +2853,7 @@ background 0.15s ease;
 
 .semester-long-export-event-line__school {
   min-width: 0;
-  color: #81766b;
+  color: #6b7581;
   overflow-wrap: break-word;
 }
 /* =========================================================
@@ -2871,14 +2871,14 @@ background 0.15s ease;
   gap: 1px;
   min-width: 0;
   padding: 1px 0;
-  color: #4f463d;
+  color: #32455a;
   font-size: 9px;
   line-height: 1.35;
 }
 
 .semester-table-event-line__date {
   flex: 0 0 auto;
-  color: #7d7166;
+  color: #66717d;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2886,7 +2886,7 @@ background 0.15s ease;
 .semester-table-event-line__divider,
 .semester-table-event-line__slash {
   flex: 0 0 auto;
-  color: #a09284;
+  color: #8491a0;
 }
 
 .semester-table-event-line__title {
@@ -2897,7 +2897,7 @@ background 0.15s ease;
 
 .semester-table-event-line__school {
   min-width: 0;
-  color: #81766b;
+  color: #6b7581;
   overflow-wrap: break-word;
 }
 /* ===== 學期總表：事件單筆完整單行，不斷字、不溢出 ===== */

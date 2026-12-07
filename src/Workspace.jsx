@@ -1496,6 +1496,10 @@ function Workspace() {
 
       <main className="main">
         <header className="workspace-topbar">
+          <div className="workspace-logo">
+            <img src="/beast-logo.png" alt="" />
+            <span>倍思學院</span>
+          </div>
           <div className="workspace-user">
             <div className="workspace-user__text">
               <span className="workspace-user__name">

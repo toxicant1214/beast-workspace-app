@@ -1023,7 +1023,7 @@ const styles = {
 
   panel: {
     background: "#fff",
-    border: "1px solid #e8e8e8",
+    border: "1px solid #e2e8ee",
     borderRadius: "18px",
     padding: "24px",
     marginBottom: "18px",
@@ -1092,7 +1092,7 @@ const styles = {
     marginTop: "20px",
     padding: "13px 15px",
     borderRadius: "10px",
-    background: "#f7f7f7",
+    background: "#f3f7fb",
     color: "#333",
     fontSize: "14px",
   },
@@ -1115,7 +1115,7 @@ const styles = {
 
   classCard: {
     padding: "18px",
-    border: "1px solid #e2e2e2",
+    border: "1px solid #e0e2e4",
     borderRadius: "12px",
     background: "#fff",
     cursor: "pointer",
@@ -1126,7 +1126,7 @@ const styles = {
   classCardSelected: {
     border: "2px solid #333",
     padding: "17px",
-    background: "#fafafa",
+    background: "#f7fafc",
   },
 
   className: {
@@ -1145,7 +1145,7 @@ const styles = {
     padding: "32px 16px",
     textAlign: "center",
     color: "#888",
-    background: "#fafafa",
+    background: "#f7fafc",
     borderRadius: "12px",
   },
 

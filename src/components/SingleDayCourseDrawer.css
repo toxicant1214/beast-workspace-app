@@ -11,7 +11,7 @@
   height: 100%;
   padding: 0;
   border: 0;
-  background: rgba(48, 45, 40, 0.42);
+  background: rgba(32, 43, 56, 0.42);
   cursor: default;
 }
 
@@ -22,8 +22,8 @@
   width: min(620px, 100%);
   height: 100%;
   overflow-y: auto;
-  background: #fbfaf7;
-  box-shadow: -10px 0 30px rgba(62, 56, 48, 0.12);
+  background: #f6f9fc;
+  box-shadow: -10px 0 30px rgba(40, 54, 70, 0.12);
 }
 
 .singleDayDrawer__header {
@@ -35,13 +35,13 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 22px;
-  border-bottom: 1px solid #e5dfd6;
-  background: #fbfaf7;
+  border-bottom: 1px solid #d7dde4;
+  background: #f6f9fc;
 }
 
 .singleDayDrawer__header p {
   margin: 0 0 5px;
-  color: #a39c92;
+  color: #929aa3;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -49,7 +49,7 @@
 
 .singleDayDrawer__header h2 {
   margin: 0;
-  color: #37342f;
+  color: #253241;
   font-size: 28px;
 }
 
@@ -61,8 +61,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #f1eee8;
-  color: #8d867d;
+  background: #e7ecf2;
+  color: #7b848f;
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
@@ -76,12 +76,12 @@
   display: grid;
   gap: 14px;
   padding: 24px 0;
-  border-bottom: 1px solid #e8e2d9;
+  border-bottom: 1px solid #dbe0e6;
 }
 
 .singleDayDrawer__section h3 {
   margin: 0;
-  color: #4a4640;
+  color: #324458;
   font-size: 16px;
 }
 
@@ -91,7 +91,7 @@
 }
 
 .singleDayDrawer__section label > span {
-  color: #817a71;
+  color: #6f7883;
   font-size: 12px;
   font-weight: 600;
 }
@@ -102,11 +102,11 @@
   width: 100%;
   box-sizing: border-box;
   padding: 11px 12px;
-  border: 1px solid #dcd5cb;
+  border: 1px solid #ccd3db;
   border-radius: 10px;
   outline: none;
   background: #ffffff;
-  color: #45413c;
+  color: #2e3f53;
   font: inherit;
   font-size: 13px;
 }
@@ -114,7 +114,7 @@
 .singleDayDrawer__section input:focus,
 .singleDayDrawer__section select:focus,
 .singleDayDrawer__section textarea:focus {
-  border-color: #91ad9a;
+  border-color: #919ead;
 }
 
 .singleDayDrawer__section textarea {
@@ -135,7 +135,7 @@
 
 .singleDayDrawer__studentHeading p {
   margin: 5px 0 0;
-  color: #999188;
+  color: #889099;
   font-size: 12px;
 }
 
@@ -156,8 +156,8 @@
   padding: 6px 9px;
   border: 0;
   border-radius: 999px;
-  background: #eaf1eb;
-  color: #617667;
+  background: #e6eef5;
+  color: #616b76;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -170,7 +170,7 @@
 .singleDayDrawer__studentList {
   max-height: 270px;
   overflow-y: auto;
-  border: 1px solid #e2dcd3;
+  border: 1px solid #d4dae1;
   border-radius: 12px;
   background: #ffffff;
 }
@@ -183,9 +183,9 @@
   width: 100%;
   padding: 11px 13px;
   border: 0;
-  border-bottom: 1px solid #eee9e2;
+  border-bottom: 1px solid #e1e8ef;
   background: transparent;
-  color: #4d4842;
+  color: #33465c;
   text-align: left;
   cursor: pointer;
 }
@@ -195,11 +195,11 @@
 }
 
 .singleDayDrawer__student:hover {
-  background: #faf8f4;
+  background: #f3f7fb;
 }
 
 .singleDayDrawer__student--selected {
-  background: #f0f5f1;
+  background: #ecf2f9;
 }
 
 .singleDayDrawer__student > span:first-child {
@@ -212,7 +212,7 @@
 }
 
 .singleDayDrawer__student small {
-  color: #9a938a;
+  color: #89919b;
   font-size: 11px;
 }
 
@@ -222,7 +222,7 @@
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
-  border: 1px solid #d5cec4;
+  border: 1px solid #c4ccd5;
   border-radius: 50%;
   color: #ffffff;
   font-size: 12px;
@@ -230,13 +230,13 @@
 
 .singleDayDrawer__student--selected
   .singleDayDrawer__check {
-  border-color: #82a58e;
-  background: #82a58e;
+  border-color: #5e97c9;
+  background: #5e97c9;
 }
 
 .singleDayDrawer__studentEmpty {
   padding: 24px;
-  color: #9b948b;
+  color: #8a929c;
   font-size: 12px;
   text-align: center;
 }
@@ -258,14 +258,14 @@
 }
 
 .singleDayDrawer__cancel {
-  border: 1px solid #dcd5cb;
+  border: 1px solid #ccd3db;
   background: #ffffff;
-  color: #7c756d;
+  color: #6b747e;
 }
 
 .singleDayDrawer__save {
-  border: 1px solid #82a58e;
-  background: #82a58e;
+  border: 1px solid #5e97c9;
+  background: #5e97c9;
   color: #ffffff;
 }
 

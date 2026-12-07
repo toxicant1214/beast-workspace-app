@@ -68,8 +68,8 @@ function getMonthDays(year, month) {
   return result;
 }
 
-const PDF_GRID_COLOR = "#727272";
-const PDF_STRONG_GRID_COLOR = "#4f4f4f";
+const PDF_GRID_COLOR = "#69717b";
+const PDF_STRONG_GRID_COLOR = "#394e65";
 
 const pdfDayHeaderStyle = {
   height: "32px",
@@ -77,8 +77,8 @@ const pdfDayHeaderStyle = {
   textAlign: "center",
   verticalAlign: "middle",
   border: `1px solid ${PDF_GRID_COLOR}`,
-  background: "#f7f7f5",
-  color: "#333333",
+  background: "#f2f6fb",
+  color: "#253241",
 };
 
 function pdfFixedHeaderStyle(width) {
@@ -105,23 +105,23 @@ function pdfTextCellStyle(width, borderTop) {
     borderBottom: `1px solid ${PDF_GRID_COLOR}`,
     borderLeft: `1px solid ${PDF_GRID_COLOR}`,
     background: "#ffffff",
-    color: "#2f2f2f",
+    color: "#222e3c",
   };
 }
 
 function getPdfCellBackground(className) {
-  if (className.includes("pickup-noon")) return "#e4e4e2";
+  if (className.includes("pickup-noon")) return "#e1e3e5";
   if (className.includes("is-closed")) return "#f6dfdc";
-  if (className.includes("is-missing")) return "#f2f2ef";
-  if (className.includes("is-none")) return "#f8f8f6";
+  if (className.includes("is-missing")) return "#e9f0f8";
+  if (className.includes("is-none")) return "#f3f7fb";
   return "#ffffff";
 }
 
 function getPdfCellColor(className) {
   if (className.includes("is-closed")) return "#a3483f";
   if (className.includes("is-missing")) return "#8a6a24";
-  if (className.includes("is-none")) return "#89918d";
-  return "#2f2f2f";
+  if (className.includes("is-none")) return "#848c96";
+  return "#222e3c";
 }
 
 function MonthlyPickupPanel() {
@@ -1505,7 +1505,7 @@ function MonthlyPickupPanel() {
               padding: "20px 24px 16px",
               overflow: "hidden",
               background: "#ffffff",
-              color: "#2f2f2f",
+              color: "#222e3c",
               fontFamily:
                 '"Iansui", "芫荽", "Noto Sans TC", "Microsoft JhengHei", sans-serif',
             }}
@@ -1525,7 +1525,7 @@ function MonthlyPickupPanel() {
                   style={{
                     fontSize: "10px",
                     letterSpacing: "1.8px",
-                    color: "#777777",
+                    color: "#6d7681",
                     marginBottom: "4px",
                   }}
                 >
@@ -1553,7 +1553,7 @@ function MonthlyPickupPanel() {
                   textAlign: "right",
                   fontSize: "10px",
                   lineHeight: 1.5,
-                  color: "#555555",
+                  color: "#3d536d",
                   whiteSpace: "nowrap",
                 }}
               >
@@ -1575,7 +1575,7 @@ function MonthlyPickupPanel() {
                 borderRadius: 0,
                 background: "#ffffff",
                 fontSize: "9px",
-                color: "#555555",
+                color: "#3d536d",
               }}
             >
               <div>
@@ -1613,7 +1613,7 @@ function MonthlyPickupPanel() {
                       <div style={{ fontWeight: 700, fontSize: "10px" }}>
                         {day.day}
                       </div>
-                      <div style={{ fontSize: "8px", color: "#778078" }}>
+                      <div style={{ fontSize: "8px", color: "#727b85" }}>
                         {day.weekdayLabel}
                       </div>
                     </th>
@@ -1694,7 +1694,7 @@ function MonthlyPickupPanel() {
                 borderTop: `1px solid ${PDF_GRID_COLOR}`,
                 fontSize: "8px",
                 letterSpacing: "0.2px",
-                color: "#666666",
+                color: "#5e656e",
               }}
             >
               <span>倍思學院｜接車點名表</span>

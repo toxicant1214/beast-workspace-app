@@ -640,7 +640,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
     >
       <div
         style={{
-          border: "1px solid #deded8",
+          border: "1px solid #d8dbde",
           borderRadius: "16px",
           background: "#fff",
           overflow: "hidden",
@@ -649,7 +649,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
         <div
           style={{
             padding: "18px",
-            borderBottom: "1px solid #e7e7e1",
+            borderBottom: "1px solid #e1e4e7",
           }}
         >
           <p className="eyebrow">STUDENT PICKUP RULES</p>
@@ -659,7 +659,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
           <p
             style={{
               margin: 0,
-              color: "#6f746f",
+              color: "#68717b",
               lineHeight: 1.6,
             }}
           >
@@ -673,7 +673,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
             display: "grid",
             gridTemplateColumns: "1fr 160px",
             gap: "10px",
-            borderBottom: "1px solid #e7e7e1",
+            borderBottom: "1px solid #e1e4e7",
           }}
         >
           <input
@@ -756,10 +756,10 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                   width: "100%",
                   border: 0,
                   borderBottom:
-                    "1px solid #efefe9",
+                    "1px solid #e7ecf1",
                   background:
                     selectedStudent?.id === student.id
-                      ? "#f3efe8"
+                      ? "#e7edf4"
                       : "#fff",
                   padding: "13px 15px",
                   textAlign: "left",
@@ -783,7 +783,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                       style={{
                         marginTop: "4px",
                         fontSize: "13px",
-                        color: "#7a7e79",
+                        color: "#727b85",
                       }}
                     >
                       {student.current_grade || "—"}
@@ -795,8 +795,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                   <small
                     style={{
                       color: weekly
-                        ? "#6f5f4f"
-                        : "#8b8f8a",
+                        ? "#475d77"
+                        : "#838c96",
                       textAlign: "right",
                     }}
                   >
@@ -830,8 +830,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
               marginBottom: "14px",
               padding: "12px 14px",
               borderRadius: "12px",
-              background: "#edf4ec",
-              color: "#4f684e",
+              background: "#e8f0f8",
+              color: "#4e5a68",
             }}
           >
             {successMessage}
@@ -857,7 +857,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
           >
             <article
               style={{
-                border: "1px solid #deded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "16px",
                 background: "#fff",
                 padding: "20px",
@@ -882,7 +882,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                   <p
                     style={{
                       margin: 0,
-                      color: "#767b76",
+                      color: "#6f7882",
                     }}
                   >
                     {selectedStudent.current_grade || "—"}
@@ -945,9 +945,9 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                           display: "grid",
                           gap: "7px",
                           padding: "10px",
-                          border: "1px solid #e2ded5",
+                          border: "1px solid #d5dbe2",
                           borderRadius: "14px",
-                          background: "#fffdf9",
+                          background: "#fafcfe",
                           minWidth: 0,
                         }}
                       >
@@ -977,10 +977,10 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                               fontSize: "10px",
                               lineHeight: 1.2,
                               color: isPickup
-                                ? "#5f7464"
+                                ? "#5f6974"
                                 : "#8b665e",
                               background: isPickup
-                                ? "#edf3ec"
+                                ? "#e9f0f6"
                                 : "#f4ebe7",
                             }}
                           >
@@ -994,11 +994,11 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                           <div
                             style={{
                               padding: "8px 9px",
-                              border: "1px solid #e5e1d8",
+                              border: "1px solid #d9dee4",
                               borderRadius: "9px",
-                              background: "#faf9f6",
+                              background: "#f4f8fc",
                               fontSize: "12px",
-                              color: "#4f514d",
+                              color: "#394e65",
                             }}
                           >
                             {getStatusLabel(status)}
@@ -1023,12 +1023,12 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                             minWidth: 0,
                             height: "34px",
                             padding: "0 30px 0 9px",
-                            border: "1px solid #dedad1",
+                            border: "1px solid #d1d7de",
                             borderRadius: "9px",
                             background: "#fff",
                             font: "inherit",
                             fontSize: "12px",
-                            color: "#373934",
+                            color: "#273546",
                           }}
                         >
                           {status ===
@@ -1058,11 +1058,11 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                             <div
                               style={{
                                 padding: "8px 9px",
-                                border: "1px solid #e5e1d8",
+                                border: "1px solid #d9dee4",
                                 borderRadius: "9px",
-                                background: "#faf9f6",
+                                background: "#f4f8fc",
                                 fontSize: "12px",
-                                color: "#4f514d",
+                                color: "#394e65",
                               }}
                             >
                               {getPeriodLabel(period)}
@@ -1084,15 +1084,15 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                                 minWidth: 0,
                                 height: "34px",
                                 padding: "0 30px 0 9px",
-                                border: "1px solid #dedad1",
+                                border: "1px solid #d1d7de",
                                 borderRadius: "9px",
                                 background:
                                   period
-                                    ? "#f3f7f2"
+                                    ? "#eff4fa"
                                     : "#fff",
                                 font: "inherit",
                                 fontSize: "12px",
-                                color: "#373934",
+                                color: "#273546",
                               }}
                             >
                               {PICKUP_PERIOD_OPTIONS.map(
@@ -1125,10 +1125,10 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                   <div
                     style={{
                       padding: "10px 12px",
-                      border: "1px solid #e5e1d8",
+                      border: "1px solid #d9dee4",
                       borderRadius: "10px",
-                      background: "#faf9f6",
-                      color: "#656863",
+                      background: "#f4f8fc",
+                      color: "#5d656e",
                     }}
                   >
                     {weeklyForm?.note || "—"}
@@ -1182,7 +1182,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
 
             <article
               style={{
-                border: "1px solid #deded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "16px",
                 background: "#fff",
                 padding: "20px",
@@ -1322,7 +1322,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                 ).length === 0 ? (
                   <div
                     style={{
-                      color: "#8a8e89",
+                      color: "#828b95",
                       padding: "14px 0",
                     }}
                   >
@@ -1351,7 +1351,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                           alignItems: "center",
                           padding: "11px 12px",
                           border:
-                            "1px solid #e3e3dd",
+                            "1px solid #dde0e3",
                           borderRadius: "12px",
                         }}
                       >
@@ -1372,8 +1372,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                           style={{
                             color:
                               item.pickup_period
-                                ? "#5f7464"
-                                : "#8a8e89",
+                                ? "#5f6974"
+                                : "#828b95",
                             fontWeight:
                               item.pickup_period
                                 ? 600
@@ -1396,7 +1396,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
 
                         <span
                           style={{
-                            color: "#787d78",
+                            color: "#717a84",
                           }}
                         >
                           {item.note || "—"}

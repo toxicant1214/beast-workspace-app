@@ -14,13 +14,13 @@
 
 .termsDrawer__meta {
   margin: 0;
-  color: #6b6b63;
+  color: #5f666f;
   font-size: 14px;
 }
 
 .termsDrawer__muted {
   margin: 0;
-  color: #8a8a80;
+  color: #7b848f;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -28,13 +28,13 @@
 .termsDrawer__success {
   padding: 10px 14px;
   border-radius: 12px;
-  background: #eef5ee;
-  color: #3e6b45;
+  background: #ebf1f8;
+  color: #2a577f;
   font-size: 14px;
 }
 
 .termCard {
-  border: 1px solid #dfe3da;
+  border: 1px solid #dadee3;
   border-radius: 16px;
   background: #fff;
   overflow: hidden;
@@ -48,11 +48,11 @@
   gap: 6px 16px;
   padding: 14px 16px;
   border: none;
-  background: #f5f7f2;
+  background: #eff4fa;
   text-align: left;
   cursor: pointer;
   font: inherit;
-  color: #3a3a35;
+  color: #283647;
 }
 
 .termCard__header strong {
@@ -61,7 +61,7 @@
 
 .termCard__header span {
   font-size: 13px;
-  color: #6b6b63;
+  color: #5f666f;
 }
 
 .termCard__toggle {
@@ -86,7 +86,7 @@
 
 .termSession {
   padding: 8px 16px;
-  border-top: 1px solid #f0f1ec;
+  border-top: 1px solid #eaeef3;
 }
 
 .termSession:first-child {
@@ -103,7 +103,7 @@
 .termSession__number {
   min-width: 52px;
   font-size: 13px;
-  color: #8a8a80;
+  color: #7b848f;
 }
 
 .termSession__date {
@@ -113,7 +113,7 @@
 
 .termSession__time {
   font-size: 13px;
-  color: #6b6b63;
+  color: #5f666f;
 }
 
 .termSession__tags {
@@ -127,8 +127,8 @@
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #eeeeea;
-  color: #5a5a52;
+  background: #e7ecf1;
+  color: #3e546e;
 }
 
 .termTag--moved {
@@ -150,7 +150,7 @@
 .termSession__actions button,
 .termSession__editor button,
 .termNext__row button {
-  border: 1px solid #d5d9cf;
+  border: 1px solid #cfd4d9;
   background: #fff;
   border-radius: 999px;
   padding: 4px 12px;
@@ -167,7 +167,7 @@
 .termSession--cancelled .termSession__date,
 .termSession--cancelled .termSession__time {
   text-decoration: line-through;
-  color: #a8a8a0;
+  color: #9da4ab;
 }
 
 .termSession__editor {
@@ -178,21 +178,21 @@
   margin-top: 8px;
   padding: 10px;
   border-radius: 12px;
-  background: #f7f7f3;
+  background: #f0f5fa;
 }
 
 .termSession__editor input {
   flex: 1;
   min-width: 160px;
   padding: 6px 10px;
-  border: 1px solid #d5d9cf;
+  border: 1px solid #cfd4d9;
   border-radius: 10px;
   font: inherit;
 }
 
 .termSession__editor small {
   width: 100%;
-  color: #8a8a80;
+  color: #7b848f;
 }
 
 .termButton--danger {
@@ -201,12 +201,12 @@
 }
 
 .termButton--primary {
-  border-color: #9cb8a0 !important;
-  color: #3e6b45;
+  border-color: #80add4 !important;
+  color: #2a577f;
 }
 
 .termNext {
-  border: 1px dashed #c9cfc2;
+  border: 1px dashed #c2c8cf;
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -231,12 +231,12 @@
   flex-direction: column;
   gap: 4px;
   font-size: 13px;
-  color: #6b6b63;
+  color: #5f666f;
 }
 
 .termNext__row input {
   padding: 6px 10px;
-  border: 1px solid #d5d9cf;
+  border: 1px solid #cfd4d9;
   border-radius: 10px;
   font: inherit;
 }

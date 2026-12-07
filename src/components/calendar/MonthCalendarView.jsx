@@ -1540,10 +1540,10 @@ function MonthCalendarView({
                               minHeight: "30px",
                               margin: "0 7px",
                               padding: "5px 12px",
-                              border: "1px solid #dfd1bd",
+                              border: "1px solid #c5cdd7",
                               borderRadius: "10px",
                               background: "#f7f0e6",
-                              color: "#4f493f",
+                              color: "#33465b",
                               boxSizing: "border-box",
                               display: "flex",
                               alignItems: "center",
@@ -1802,9 +1802,9 @@ function MonthCalendarView({
                 style={{
                   padding: "16px",
                   border:
-                    "1px solid #e3e6df",
+                    "1px solid #dfe2e6",
                   borderRadius: "12px",
-                  background: "#fafbf8",
+                  background: "#f7f9fc",
                   display: "grid",
                   gap: "14px",
                 }}
@@ -1818,7 +1818,7 @@ function MonthCalendarView({
                     style={{
                       marginTop: "4px",
                       fontSize: "12px",
-                      color: "#7c857e",
+                      color: "#76808b",
                       lineHeight: 1.6,
                     }}
                   >
@@ -1931,7 +1931,7 @@ function MonthCalendarView({
                         <span
                           style={{
                             fontSize: "12px",
-                            color: "#707970",
+                            color: "#6b747e",
                           }}
                         >
                           指定老師
@@ -1974,12 +1974,12 @@ function MonthCalendarView({
                                     padding:
                                       "8px 10px",
                                     border:
-                                      "1px solid #dfe4dc",
+                                      "1px solid #dce0e4",
                                     borderRadius:
                                       "9px",
                                     background:
                                       checked
-                                        ? "#eef5ef"
+                                        ? "#ebf1f8"
                                         : "#fff",
                                   }}
                                 >
@@ -2015,10 +2015,10 @@ function MonthCalendarView({
                         padding:
                           "10px 12px",
                         borderRadius: "9px",
-                        background: "#f2f6f1",
+                        background: "#eef3f9",
                         fontSize: "12px",
                         lineHeight: 1.7,
-                        color: "#647067",
+                        color: "#626972",
                       }}
                     >
                       {form.reminderType ===

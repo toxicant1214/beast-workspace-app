@@ -2694,7 +2694,7 @@ function SnackManagementPage({
                   gap: "8px",
                   fontSize: "13px",
                   fontWeight: 700,
-                  color: "#5b665f",
+                  color: "#596068",
                 }}
               >
                 {formatMonthDay(week.monday)}～
@@ -2704,7 +2704,7 @@ function SnackManagementPage({
                     style={{
                       padding: "2px 8px",
                       borderRadius: "999px",
-                      background: tag === "下週" ? "#06c755" : "#34423a",
+                      background: tag === "下週" ? "#06c755" : "#2a3a4c",
                       color: "#fff",
                       fontSize: "11px",
                     }}
@@ -2724,9 +2724,9 @@ function SnackManagementPage({
                   <div
                     key={day.dateString}
                     style={{
-                      border: `1px solid ${isToday ? "#9fd3b0" : "#e1e5df"}`,
+                      border: `1px solid ${isToday ? "#96bbdc" : "#dfe2e5"}`,
                       borderRadius: "12px",
-                      background: closed ? "#f4f5f3" : "#fff",
+                      background: closed ? "#eef4fa" : "#fff",
                       overflow: "hidden",
                     }}
                   >
@@ -2745,7 +2745,7 @@ function SnackManagementPage({
                         border: "none",
                         background: "transparent",
                         font: "inherit",
-                        color: "#34423a",
+                        color: "#2a3a4c",
                         cursor: closed ? "default" : "pointer",
                         textAlign: "left",
                       }}
@@ -2770,7 +2770,7 @@ function SnackManagementPage({
                         style={{
                           fontSize: closed ? "13px" : "20px",
                           fontWeight: 800,
-                          color: closed ? "#9aa29c" : "#34423a",
+                          color: closed ? "#969da6" : "#2a3a4c",
                         }}
                       >
                         {closed
@@ -2781,7 +2781,7 @@ function SnackManagementPage({
                             style={{
                               marginLeft: "6px",
                               fontSize: "12px",
-                              color: "#9aa29c",
+                              color: "#969da6",
                             }}
                           >
                             {isOpen ? "▲" : "▼"}
@@ -2793,12 +2793,12 @@ function SnackManagementPage({
                     {isOpen ? (
                       <div
                         style={{
-                          borderTop: "1px solid #eef0ec",
+                          borderTop: "1px solid #eaeef2",
                           padding: "8px 14px 12px",
                           display: "grid",
                           gap: "4px",
                           fontSize: "13px",
-                          color: "#5b665f",
+                          color: "#596068",
                         }}
                       >
                         {classRows.map((classItem) => {
@@ -2853,10 +2853,10 @@ function SnackManagementPage({
     const buttonStyle = {
       height: "38px",
       padding: "0 14px",
-      border: "1px solid #cfd7d0",
+      border: "1px solid #cfd3d7",
       borderRadius: "10px",
       background: "#fff",
-      color: "#445149",
+      color: "#36495f",
       font: "inherit",
       fontWeight: 700,
       cursor: "pointer",
@@ -2868,7 +2868,7 @@ function SnackManagementPage({
         style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(20, 28, 24, 0.35)",
+          background: "rgba(12, 25, 36, 0.35)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -2890,7 +2890,7 @@ function SnackManagementPage({
             boxShadow: "0 12px 40px rgba(0, 0, 0, 0.18)",
           }}
         >
-          <strong style={{ color: "#34423a", fontSize: "16px" }}>
+          <strong style={{ color: "#2a3a4c", fontSize: "16px" }}>
             傳給總校主管：每日點心總計
           </strong>
 
@@ -2899,7 +2899,7 @@ function SnackManagementPage({
               display: "grid",
               gap: "6px",
               fontSize: "13px",
-              color: "#5b665f",
+              color: "#596068",
             }}
           >
             週次
@@ -2912,7 +2912,7 @@ function SnackManagementPage({
               style={{
                 height: "38px",
                 padding: "0 12px",
-                border: "1px solid #d9ded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "10px",
                 background: "#fff",
                 font: "inherit",
@@ -2931,7 +2931,7 @@ function SnackManagementPage({
               display: "grid",
               gap: "6px",
               fontSize: "13px",
-              color: "#5b665f",
+              color: "#596068",
             }}
           >
             另外補充（選填，會記住；素食人數會自動帶入）
@@ -2949,7 +2949,7 @@ function SnackManagementPage({
               style={{
                 height: "38px",
                 padding: "0 12px",
-                border: "1px solid #d9ded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "10px",
                 font: "inherit",
               }}
@@ -2960,10 +2960,10 @@ function SnackManagementPage({
             style={{
               padding: "10px 12px",
               borderRadius: "10px",
-              background: bossLine?.boss_bound ? "#eef8f1" : "#fff8ec",
-              border: `1px solid ${bossLine?.boss_bound ? "#cfe8d6" : "#f0dfbd"}`,
+              background: bossLine?.boss_bound ? "#edf3f9" : "#f1f5fa",
+              border: `1px solid ${bossLine?.boss_bound ? "#cddcea" : "#f0dfbd"}`,
               fontSize: "13px",
-              color: "#4a5650",
+              color: "#3a4f66",
               display: "grid",
               gap: "6px",
             }}
@@ -3010,15 +3010,15 @@ function SnackManagementPage({
             style={{
               margin: 0,
               padding: "12px",
-              background: "#f6f8f5",
-              border: "1px solid #e1e5df",
+              background: "#f2f6fb",
+              border: "1px solid #dfe2e5",
               borderRadius: "10px",
               fontSize: "13px",
               lineHeight: 1.7,
               whiteSpace: "pre-wrap",
               wordBreak: "break-all",
               fontFamily: "inherit",
-              color: "#34423a",
+              color: "#2a3a4c",
             }}
           >
             {monthlyLoading ? "讀取中…" : message}
@@ -3064,7 +3064,7 @@ function SnackManagementPage({
           </div>
 
           {bossResult ? (
-            <span style={{ fontSize: "13px", color: "#4a5650" }}>
+            <span style={{ fontSize: "13px", color: "#3a4f66" }}>
               {bossResult}
             </span>
           ) : null}
@@ -5611,7 +5611,7 @@ function SnackManagementPage({
             style={{
               padding: "28px 18px",
               textAlign: "center",
-              color: "#929992",
+              color: "#8d959e",
             }}
           >
             尚未建立啟用中的點心品項
@@ -5643,10 +5643,10 @@ function SnackManagementPage({
                       "10px 12px",
                     textAlign: "left",
                     background:
-                      "#f4f6f2",
-                    color: "#34423a",
+                      "#eef4fa",
+                    color: "#2a3a4c",
                     borderBottom:
-                      "1px solid #e1e5df",
+                      "1px solid #dfe2e5",
                   }}
                 >
                   點心
@@ -5658,10 +5658,10 @@ function SnackManagementPage({
                       "10px 12px",
                     textAlign: "left",
                     background:
-                      "#f4f6f2",
-                    color: "#34423a",
+                      "#eef4fa",
+                    color: "#2a3a4c",
                     borderBottom:
-                      "1px solid #e1e5df",
+                      "1px solid #dfe2e5",
                   }}
                 >
                   選項／數量
@@ -5674,10 +5674,10 @@ function SnackManagementPage({
                       "10px 12px",
                     textAlign: "center",
                     background:
-                      "#f4f6f2",
-                    color: "#34423a",
+                      "#eef4fa",
+                    color: "#2a3a4c",
                     borderBottom:
-                      "1px solid #e1e5df",
+                      "1px solid #dfe2e5",
                   }}
                 >
                   合計
@@ -5703,9 +5703,9 @@ function SnackManagementPage({
                         background:
                           "#fff",
                         color:
-                          "#34423a",
+                          "#2a3a4c",
                         borderBottom:
-                          "1px solid #ecefeb",
+                          "1px solid #e9edf2",
                       }}
                     >
                       <div>
@@ -5722,7 +5722,7 @@ function SnackManagementPage({
                           marginTop:
                             "4px",
                           color:
-                            "#929992",
+                            "#8d959e",
                           fontWeight:
                             400,
                         }}
@@ -5741,7 +5741,7 @@ function SnackManagementPage({
                         verticalAlign:
                           "top",
                         borderBottom:
-                          "1px solid #ecefeb",
+                          "1px solid #e9edf2",
                       }}
                     >
                       {summary.type ===
@@ -5767,19 +5767,19 @@ function SnackManagementPage({
                                   padding:
                                     "6px 9px",
                                   border:
-                                    "1px solid #e0e4de",
+                                    "1px solid #dee1e4",
                                   borderRadius:
                                     "999px",
                                   background:
                                     option.count >
                                     0
-                                      ? "#f1f6f2"
-                                      : "#fafafa",
+                                      ? "#eef3f9"
+                                      : "#f7fafc",
                                   color:
                                     option.count >
                                     0
-                                      ? "#4f6758"
-                                      : "#9a9f9b",
+                                      ? "#4f5a67"
+                                      : "#959ca4",
                                   whiteSpace:
                                     "nowrap",
                                 }}
@@ -5807,13 +5807,13 @@ function SnackManagementPage({
                                 padding:
                                   "6px 9px",
                                 border:
-                                  "1px dashed #ddd8cf",
+                                  "1px dashed #cfd6dd",
                                 borderRadius:
                                   "999px",
                                 color:
-                                  "#9a765e",
+                                  "#5d7a9b",
                                 background:
-                                  "#fffaf3",
+                                  "#f6f9fc",
                                 whiteSpace:
                                   "nowrap",
                               }}
@@ -5842,13 +5842,13 @@ function SnackManagementPage({
                               padding:
                                 "6px 9px",
                               border:
-                                "1px solid #e0e4de",
+                                "1px solid #dee1e4",
                               borderRadius:
                                 "999px",
                               background:
-                                "#f1f6f2",
+                                "#eef3f9",
                               color:
-                                "#4f6758",
+                                "#4f5a67",
                             }}
                           >
                             總份數{" "}
@@ -5866,13 +5866,13 @@ function SnackManagementPage({
                                 padding:
                                   "6px 9px",
                                 border:
-                                  "1px dashed #ddd8cf",
+                                  "1px dashed #cfd6dd",
                                 borderRadius:
                                   "999px",
                                 background:
-                                  "#fffaf3",
+                                  "#f6f9fc",
                                 color:
-                                  "#9a765e",
+                                  "#5d7a9b",
                               }}
                             >
                               未設定{" "}
@@ -5896,13 +5896,13 @@ function SnackManagementPage({
                         verticalAlign:
                           "top",
                         borderBottom:
-                          "1px solid #ecefeb",
+                          "1px solid #e9edf2",
                         fontSize:
                           "18px",
                         fontWeight:
                           800,
                         color:
-                          "#34423a",
+                          "#2a3a4c",
                       }}
                     >
                       {summary.total}
@@ -5937,7 +5937,7 @@ function SnackManagementPage({
             <strong
               style={{
                 display: "block",
-                color: "#34423a",
+                color: "#2a3a4c",
                 fontSize: "16px",
               }}
             >
@@ -5948,7 +5948,7 @@ function SnackManagementPage({
               style={{
                 display: "block",
                 marginTop: "4px",
-                color: "#879088",
+                color: "#828b95",
                 fontSize: "12px",
               }}
             >
@@ -5971,10 +5971,10 @@ function SnackManagementPage({
               height: "40px",
               padding: "0 15px",
               border:
-                "1px solid #cfd7d0",
+                "1px solid #cfd3d7",
               borderRadius: "10px",
               background: "#fff",
-              color: "#445149",
+              color: "#36495f",
               font: "inherit",
               fontWeight: 700,
               cursor:
@@ -5995,7 +5995,7 @@ function SnackManagementPage({
             style={{
               padding: "44px 20px",
               textAlign: "center",
-              color: "#879088",
+              color: "#828b95",
             }}
           >
             正在整理訂購統計…
@@ -6005,13 +6005,13 @@ function SnackManagementPage({
             <section
               style={{
                 border:
-                  "1px solid #d9e0da",
+                  "1px solid #d9dce0",
                 borderRadius:
                   "14px",
                 overflow: "hidden",
                 background: "#fff",
                 boxShadow:
-                  "0 4px 14px rgba(45,60,50,.05)",
+                  "0 4px 14px rgba(38, 52, 67,.05)",
               }}
             >
               <div
@@ -6027,9 +6027,9 @@ function SnackManagementPage({
                   flexWrap:
                     "wrap",
                   background:
-                    "#eef4ef",
+                    "#eaf1f8",
                   borderBottom:
-                    "1px solid #d9e0da",
+                    "1px solid #d9dce0",
                 }}
               >
                 <div>
@@ -6040,7 +6040,7 @@ function SnackManagementPage({
                       fontSize:
                         "17px",
                       color:
-                        "#34423a",
+                        "#2a3a4c",
                     }}
                   >
                     全部班級總計
@@ -6053,7 +6053,7 @@ function SnackManagementPage({
                       marginTop:
                         "3px",
                       color:
-                        "#718078",
+                        "#6f7882",
                       fontSize:
                         "12px",
                     }}
@@ -6074,7 +6074,7 @@ function SnackManagementPage({
                     background:
                       "#fff",
                     color:
-                      "#587363",
+                      "#586573",
                     fontSize:
                       "11px",
                     fontWeight:
@@ -6108,7 +6108,7 @@ function SnackManagementPage({
                     }
                     style={{
                       border:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                       borderRadius:
                         "14px",
                       overflow:
@@ -6130,15 +6130,15 @@ function SnackManagementPage({
                         gap:
                           "10px",
                         background:
-                          "#fafbf8",
+                          "#f7f9fc",
                         borderBottom:
-                          "1px solid #e1e5df",
+                          "1px solid #dfe2e5",
                       }}
                     >
                       <strong
                         style={{
                           color:
-                            "#34423a",
+                            "#2a3a4c",
                           fontSize:
                             "15px",
                         }}
@@ -6151,7 +6151,7 @@ function SnackManagementPage({
                       <span
                         style={{
                           color:
-                            "#879088",
+                            "#828b95",
                           fontSize:
                             "12px",
                         }}
@@ -6178,7 +6178,7 @@ function SnackManagementPage({
                 borderRadius:
                   "10px",
                 background:
-                  "#fff8e8",
+                  "#eef3f9",
                 color: "#806b38",
                 fontSize:
                   "12px",
@@ -6488,21 +6488,21 @@ function SnackManagementPage({
             textAlign: "center",
             background:
               isTeacher
-                ? "#fffaf0"
+                ? "#f4f7fb"
                 : rowIndex % 2 === 0
                 ? "#fff"
-                : "#fbfcfa",
+                : "#f9fbfd",
             borderBottom:
-              "1px solid #ecefeb",
+              "1px solid #e9edf2",
             borderRight:
-              "1px solid #ecefeb",
+              "1px solid #e9edf2",
           }}
         >
           {item.requires_option ? (
             activeOptions.length === 0 ? (
               <span
                 style={{
-                  color: "#a0968d",
+                  color: "#8d96a0",
                   fontSize: "12px",
                 }}
               >
@@ -6527,7 +6527,7 @@ function SnackManagementPage({
                   width: "100%",
                   height: "36px",
                   border:
-                    "1px solid #d9ded8",
+                    "1px solid #d8dbde",
                   borderRadius: "8px",
                   background: "#fff",
                   padding: "0 8px",
@@ -6572,7 +6572,7 @@ function SnackManagementPage({
                 width: "82px",
                 height: "36px",
                 border:
-                  "1px solid #d9ded8",
+                  "1px solid #d8dbde",
                 borderRadius: "8px",
                 background: "#fff",
                 padding: "0 8px",
@@ -6587,7 +6587,7 @@ function SnackManagementPage({
               style={{
                 display: "block",
                 marginTop: "3px",
-                color: "#9a9284",
+                color: "#848e9a",
               }}
             >
               儲存中…
@@ -6618,7 +6618,7 @@ function SnackManagementPage({
             <strong
               style={{
                 display: "block",
-                color: "#34423a",
+                color: "#2a3a4c",
                 fontSize: "16px",
               }}
             >
@@ -6630,7 +6630,7 @@ function SnackManagementPage({
                 display: "block",
                 marginTop: "4px",
                 fontSize: "12px",
-                color: "#879088",
+                color: "#828b95",
               }}
             >
               班級、學生與班級老師直接讀取系統；美語／班外生不在此設定。
@@ -6655,7 +6655,7 @@ function SnackManagementPage({
             <span
               style={{
                 fontSize: "11px",
-                color: "#7b857e",
+                color: "#767f8a",
               }}
             >
               班級
@@ -6678,7 +6678,7 @@ function SnackManagementPage({
                 height: "40px",
                 padding: "0 12px",
                 border:
-                  "1px solid #d9ded8",
+                  "1px solid #d8dbde",
                 borderRadius: "10px",
                 background: "#fff",
                 font: "inherit",
@@ -6709,10 +6709,10 @@ function SnackManagementPage({
             style={{
               height: "40px",
               padding: "0 16px",
-              border: "1px solid #cfd6cf",
+              border: "1px solid #cfd2d6",
               borderRadius: "10px",
               background: "#fff",
-              color: "#435148",
+              color: "#35495f",
               font: "inherit",
               fontWeight: 600,
               cursor: exportingPreferencePdf ? "wait" : "pointer",
@@ -6730,7 +6730,7 @@ function SnackManagementPage({
             style={{
               padding: "44px 20px",
               textAlign: "center",
-              color: "#879088",
+              color: "#828b95",
             }}
           >
             正在讀取班級與點心選擇…
@@ -6741,10 +6741,10 @@ function SnackManagementPage({
               padding: "44px 20px",
               textAlign: "center",
               border:
-                "1px dashed #d6ddd6",
+                "1px dashed #d6d9dd",
               borderRadius: "14px",
-              color: "#89918c",
-              background: "#fafbf9",
+              color: "#848c96",
+              background: "#f7fafc",
             }}
           >
             目前沒有可用的安親班級
@@ -6755,10 +6755,10 @@ function SnackManagementPage({
               padding: "44px 20px",
               textAlign: "center",
               border:
-                "1px dashed #d6ddd6",
+                "1px dashed #d6d9dd",
               borderRadius: "14px",
-              color: "#89918c",
-              background: "#fafbf9",
+              color: "#848c96",
+              background: "#f7fafc",
             }}
           >
             這個學期尚未建立啟用中的點心品項，請先到「點心設定」新增。
@@ -6774,8 +6774,8 @@ function SnackManagementPage({
                 gap: "10px",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "#f5f7f3",
-                color: "#657068",
+                background: "#f0f5fa",
+                color: "#626a73",
                 fontSize: "12px",
                 flexWrap: "wrap",
               }}
@@ -6804,7 +6804,7 @@ function SnackManagementPage({
                     borderRadius:
                       "10px",
                     background:
-                      "#fff8e8",
+                      "#eef3f9",
                     color:
                       "#806b38",
                     fontSize:
@@ -6819,7 +6819,7 @@ function SnackManagementPage({
               style={{
                 overflowX: "auto",
                 border:
-                  "1px solid #e1e5df",
+                  "1px solid #dfe2e5",
                 borderRadius: "14px",
               }}
             >
@@ -6847,12 +6847,12 @@ function SnackManagementPage({
                           "11px 12px",
                         textAlign: "left",
                         background:
-                          "#f4f6f2",
+                          "#eef4fa",
                         borderBottom:
-                          "1px solid #e1e5df",
+                          "1px solid #dfe2e5",
                         borderRight:
-                          "1px solid #e1e5df",
-                        color: "#34423a",
+                          "1px solid #dfe2e5",
+                        color: "#2a3a4c",
                       }}
                     >
                       姓名
@@ -6870,13 +6870,13 @@ function SnackManagementPage({
                             textAlign:
                               "center",
                             background:
-                              "#f8f9f6",
+                              "#f4f7fb",
                             borderBottom:
-                              "1px solid #e1e5df",
+                              "1px solid #dfe2e5",
                             borderRight:
-                              "1px solid #ecefeb",
+                              "1px solid #e9edf2",
                             color:
-                              "#4f5c54",
+                              "#3e546d",
                           }}
                         >
                           <div>
@@ -6889,7 +6889,7 @@ function SnackManagementPage({
                               marginTop:
                                 "3px",
                               color:
-                                "#929992",
+                                "#8d959e",
                               fontWeight:
                                 400,
                             }}
@@ -6921,13 +6921,13 @@ function SnackManagementPage({
                             textAlign:
                               "left",
                             background:
-                              "#fffaf0",
+                              "#f4f7fb",
                             borderBottom:
-                              "1px solid #ecefeb",
+                              "1px solid #e9edf2",
                             borderRight:
-                              "1px solid #e1e5df",
+                              "1px solid #dfe2e5",
                             color:
-                              "#6f5b35",
+                              "#3e5166",
                             whiteSpace:
                               "nowrap",
                           }}
@@ -6940,7 +6940,7 @@ function SnackManagementPage({
                               fontSize:
                                 "11px",
                               color:
-                                "#9a8154",
+                                "#597595",
                             }}
                           >
                             老師
@@ -6977,7 +6977,7 @@ function SnackManagementPage({
                           textAlign:
                             "center",
                           color:
-                            "#929992",
+                            "#8d959e",
                         }}
                       >
                         這個班級目前沒有可設定的人員
@@ -7009,13 +7009,13 @@ function SnackManagementPage({
                                   2 ===
                                 0
                                   ? "#fff"
-                                  : "#fbfcfa",
+                                  : "#f9fbfd",
                               borderBottom:
-                                "1px solid #ecefeb",
+                                "1px solid #e9edf2",
                               borderRight:
-                                "1px solid #e1e5df",
+                                "1px solid #dfe2e5",
                               color:
-                                "#34423a",
+                                "#2a3a4c",
                               whiteSpace:
                                 "nowrap",
                             }}
@@ -7041,19 +7041,19 @@ function SnackManagementPage({
                                   border: vegetarianIds.has(
                                     student.student_id
                                   )
-                                    ? "1px solid #4d9a63"
-                                    : "1px dashed #c9d0c9",
+                                    ? "1px solid #3a77ad"
+                                    : "1px dashed #c8ccd1",
                                   borderRadius: "999px",
                                   background: vegetarianIds.has(
                                     student.student_id
                                   )
-                                    ? "#e6f4ea"
+                                    ? "#e6edf4"
                                     : "transparent",
                                   color: vegetarianIds.has(
                                     student.student_id
                                   )
-                                    ? "#2f7a46"
-                                    : "#a7aea8",
+                                    ? "#2a577f"
+                                    : "#a4aab1",
                                   font: "inherit",
                                   fontSize: "11px",
                                   fontWeight: 700,
@@ -7089,7 +7089,7 @@ function SnackManagementPage({
               style={{
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "#fff8e8",
+                background: "#eef3f9",
                 color: "#806b38",
                 fontSize: "12px",
                 lineHeight: 1.7,
@@ -7116,9 +7116,9 @@ function SnackManagementPage({
           style={{
             padding: "18px",
             border:
-              "1px solid #e1e5df",
+              "1px solid #dfe2e5",
             borderRadius: "14px",
-            background: "#fafbf8",
+            background: "#f7f9fc",
             display: "grid",
             gap: "14px",
           }}
@@ -7128,7 +7128,7 @@ function SnackManagementPage({
               style={{
                 display: "block",
                 fontSize: "16px",
-                color: "#34423a",
+                color: "#2a3a4c",
               }}
             >
               新增點心品項
@@ -7138,7 +7138,7 @@ function SnackManagementPage({
               style={{
                 display: "block",
                 marginTop: "4px",
-                color: "#7d867f",
+                color: "#77818c",
                 fontSize: "12px",
               }}
             >
@@ -7177,7 +7177,7 @@ function SnackManagementPage({
                 height: "40px",
                 padding: "0 11px",
                 border:
-                  "1px solid #d9ded8",
+                  "1px solid #d8dbde",
                 borderRadius: "9px",
                 font: "inherit",
                 background: "#fff",
@@ -7198,7 +7198,7 @@ function SnackManagementPage({
                 height: "40px",
                 padding: "0 11px",
                 border:
-                  "1px solid #d9ded8",
+                  "1px solid #d8dbde",
                 borderRadius: "9px",
                 font: "inherit",
                 background: "#fff",
@@ -7210,7 +7210,7 @@ function SnackManagementPage({
                 height: "40px",
                 padding: "0 12px",
                 border:
-                  "1px solid #d9ded8",
+                  "1px solid #d8dbde",
                 borderRadius: "9px",
                 background: "#fff",
                 display: "flex",
@@ -7246,7 +7246,7 @@ function SnackManagementPage({
                 padding: "0 16px",
                 border: "none",
                 borderRadius: "9px",
-                background: "#88a993",
+                background: "#659ccc",
                 color: "#fff",
                 font: "inherit",
                 fontWeight: 700,
@@ -7263,7 +7263,7 @@ function SnackManagementPage({
             style={{
               padding: "44px 20px",
               textAlign: "center",
-              color: "#879088",
+              color: "#828b95",
             }}
           >
             正在讀取點心設定…
@@ -7274,10 +7274,10 @@ function SnackManagementPage({
               padding: "44px 20px",
               textAlign: "center",
               border:
-                "1px dashed #d6ddd6",
+                "1px dashed #d6d9dd",
               borderRadius: "14px",
-              color: "#89918c",
-              background: "#fafbf9",
+              color: "#848c96",
+              background: "#f7fafc",
             }}
           >
             這個學期還沒有設定點心品項
@@ -7295,11 +7295,11 @@ function SnackManagementPage({
                   key={item.id}
                   style={{
                     border:
-                      "1px solid #e1e5df",
+                      "1px solid #dfe2e5",
                     borderRadius: "14px",
                     background: item.is_active
                       ? "#fff"
-                      : "#f7f7f4",
+                      : "#f1f5fa",
                     overflow: "hidden",
                   }}
                 >
@@ -7314,7 +7314,7 @@ function SnackManagementPage({
                       gap: "12px",
                       borderBottom:
                         item.requires_option
-                          ? "1px solid #ecefeb"
+                          ? "1px solid #e9edf2"
                           : "none",
                     }}
                   >
@@ -7369,14 +7369,14 @@ function SnackManagementPage({
                             padding:
                               "0 9px",
                             border:
-                              "1px solid #dddeda",
+                              "1px solid #d9dcdf",
                             borderRadius:
                               "8px",
                             font: "inherit",
                             fontWeight:
                               700,
                             color:
-                              "#34423a",
+                              "#2a3a4c",
                             background:
                               "#fff",
                           }}
@@ -7390,12 +7390,12 @@ function SnackManagementPage({
                               "999px",
                             background:
                               item.requires_option
-                                ? "#edf4ef"
-                                : "#f3f1ec",
+                                ? "#e9f0f8"
+                                : "#ebeff4",
                             color:
                               item.requires_option
-                                ? "#587363"
-                                : "#817b73",
+                                ? "#586573"
+                                : "#707984",
                             fontSize:
                               "11px",
                           }}
@@ -7413,7 +7413,7 @@ function SnackManagementPage({
                               borderRadius:
                                 "999px",
                               background:
-                                "#f4ece8",
+                                "#e7eef5",
                               color:
                                 "#9a6555",
                               fontSize:
@@ -7466,14 +7466,14 @@ function SnackManagementPage({
                           padding:
                             "0 9px",
                           border:
-                            "1px solid #e3e4e0",
+                            "1px solid #e0e2e4",
                           borderRadius:
                             "8px",
                           font: "inherit",
                           fontSize:
                             "12px",
                           color:
-                            "#6f786f",
+                            "#6a737d",
                           background:
                             "#fff",
                         }}
@@ -7508,7 +7508,7 @@ function SnackManagementPage({
                           width: "34px",
                           height: "34px",
                           border:
-                            "1px solid #d9ded8",
+                            "1px solid #d8dbde",
                           borderRadius:
                             "8px",
                           background:
@@ -7539,7 +7539,7 @@ function SnackManagementPage({
                           width: "34px",
                           height: "34px",
                           border:
-                            "1px solid #d9ded8",
+                            "1px solid #d8dbde",
                           borderRadius:
                             "8px",
                           background:
@@ -7561,7 +7561,7 @@ function SnackManagementPage({
                           padding:
                             "0 9px",
                           border:
-                            "1px solid #d9ded8",
+                            "1px solid #d8dbde",
                           borderRadius:
                             "8px",
                           background:
@@ -7616,17 +7616,17 @@ function SnackManagementPage({
                           padding:
                             "0 11px",
                           border:
-                            "1px solid #d9ded8",
+                            "1px solid #d8dbde",
                           borderRadius:
                             "8px",
                           background:
                             item.is_active
                               ? "#fff"
-                              : "#edf4ef",
+                              : "#e9f0f8",
                           color:
                             item.is_active
                               ? "#8d6255"
-                              : "#587363",
+                              : "#586573",
                           font: "inherit",
                           fontSize:
                             "12px",
@@ -7650,7 +7650,7 @@ function SnackManagementPage({
                           "grid",
                         gap: "10px",
                         background:
-                          "#fcfcfa",
+                          "#f9fbfd",
                       }}
                     >
                       <div
@@ -7670,7 +7670,7 @@ function SnackManagementPage({
                             fontSize:
                               "13px",
                             color:
-                              "#566159",
+                              "#545b63",
                           }}
                         >
                           可選口味
@@ -7734,7 +7734,7 @@ function SnackManagementPage({
                               padding:
                                 "0 9px",
                               border:
-                                "1px solid #d9ded8",
+                                "1px solid #d8dbde",
                               borderRadius:
                                 "8px",
                               font:
@@ -7768,7 +7768,7 @@ function SnackManagementPage({
                               borderRadius:
                                 "8px",
                               background:
-                                "#88a993",
+                                "#659ccc",
                               color:
                                 "#fff",
                               font:
@@ -7791,11 +7791,11 @@ function SnackManagementPage({
                             padding:
                               "12px",
                             border:
-                              "1px dashed #dedfdc",
+                              "1px dashed #dbdde0",
                             borderRadius:
                               "9px",
                             color:
-                              "#979d98",
+                              "#9299a2",
                             fontSize:
                               "12px",
                             textAlign:
@@ -7827,13 +7827,13 @@ function SnackManagementPage({
                                   padding:
                                     "6px 8px",
                                   border:
-                                    "1px solid #e2e4e0",
+                                    "1px solid #e0e2e4",
                                   borderRadius:
                                     "9px",
                                   background:
                                     option.is_active
                                       ? "#fff"
-                                      : "#f5f5f2",
+                                      : "#eef3f9",
                                   display:
                                     "flex",
                                   alignItems:
@@ -7883,7 +7883,7 @@ function SnackManagementPage({
                                     padding:
                                       "0 8px",
                                     border:
-                                      "1px solid #e1e2df",
+                                      "1px solid #dee0e3",
                                     borderRadius:
                                       "7px",
                                     font:
@@ -7904,7 +7904,7 @@ function SnackManagementPage({
                                     fontSize:
                                       "11px",
                                     color:
-                                      "#6f786f",
+                                      "#6a737d",
                                     whiteSpace:
                                       "nowrap",
                                   }}
@@ -7954,7 +7954,7 @@ function SnackManagementPage({
                                     height:
                                       "30px",
                                     border:
-                                      "1px solid #d9ded8",
+                                      "1px solid #d8dbde",
                                     borderRadius:
                                       "7px",
                                     background:
@@ -7988,7 +7988,7 @@ function SnackManagementPage({
                                     height:
                                       "30px",
                                     border:
-                                      "1px solid #d9ded8",
+                                      "1px solid #d8dbde",
                                     borderRadius:
                                       "7px",
                                     background:
@@ -8022,17 +8022,17 @@ function SnackManagementPage({
                                     padding:
                                       "0 8px",
                                     border:
-                                      "1px solid #d9ded8",
+                                      "1px solid #d8dbde",
                                     borderRadius:
                                       "7px",
                                     background:
                                       option.is_active
                                         ? "#fff"
-                                        : "#edf4ef",
+                                        : "#e9f0f8",
                                     color:
                                       option.is_active
                                         ? "#8d6255"
-                                        : "#587363",
+                                        : "#586573",
                                     font:
                                       "inherit",
                                     fontSize:
@@ -8085,7 +8085,7 @@ function SnackManagementPage({
             <strong
               style={{
                 display: "block",
-                color: "#34423a",
+                color: "#2a3a4c",
               }}
             >
               {formatMonthLabel(selectedMonth)}
@@ -8096,7 +8096,7 @@ function SnackManagementPage({
                 display: "block",
                 marginTop: "4px",
                 fontSize: "12px",
-                color: "#879088",
+                color: "#828b95",
               }}
             >
               基準人數已同步班級點名邏輯；老師可在左側設定整學期
@@ -8120,7 +8120,7 @@ function SnackManagementPage({
               style={{
                 height: "38px",
                 padding: "0 12px",
-                border: "1px solid #d9ded8",
+                border: "1px solid #d8dbde",
                 borderRadius: "10px",
                 background: "#fff",
                 font: "inherit",
@@ -8167,10 +8167,10 @@ function SnackManagementPage({
               style={{
                 height: "38px",
                 padding: "0 14px",
-                border: "1px solid #cfd7d0",
+                border: "1px solid #cfd3d7",
                 borderRadius: "10px",
                 background: "#fff",
-                color: "#445149",
+                color: "#36495f",
                 font: "inherit",
                 fontWeight: 700,
                 cursor: "pointer",
@@ -8189,10 +8189,10 @@ function SnackManagementPage({
               style={{
                 height: "38px",
                 padding: "0 14px",
-                border: "1px solid #cfd7d0",
+                border: "1px solid #cfd3d7",
                 borderRadius: "10px",
                 background: "#fff",
-                color: "#445149",
+                color: "#36495f",
                 font: "inherit",
                 fontWeight: 700,
                 cursor: "pointer",
@@ -8208,7 +8208,7 @@ function SnackManagementPage({
             style={{
               padding: "44px 20px",
               textAlign: "center",
-              color: "#879088",
+              color: "#828b95",
             }}
           >
             正在讀取班級點心基準人數…
@@ -8218,10 +8218,10 @@ function SnackManagementPage({
             style={{
               padding: "44px 20px",
               textAlign: "center",
-              border: "1px dashed #d6ddd6",
+              border: "1px dashed #d6d9dd",
               borderRadius: "14px",
-              color: "#89918c",
-              background: "#fafbf9",
+              color: "#848c96",
+              background: "#f7fafc",
             }}
           >
             這個月份沒有安親班級資料
@@ -8233,7 +8233,7 @@ function SnackManagementPage({
             style={{
               overflowX: "hidden",
               width: "100%",
-              border: "1px solid #e1e5df",
+              border: "1px solid #dfe2e5",
               borderRadius: "14px",
             }}
           >
@@ -8254,11 +8254,11 @@ function SnackManagementPage({
                       width: "58px",
                       padding: "10px 4px",
                       textAlign: "left",
-                      background: "#f4f6f2",
+                      background: "#eef4fa",
                       borderBottom:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                       borderRight:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                     }}
                   >
                     班級
@@ -8269,11 +8269,11 @@ function SnackManagementPage({
                       width: "70px",
                       padding: "8px 3px",
                       textAlign: "center",
-                      background: "#f4f6f2",
+                      background: "#eef4fa",
                       borderBottom:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                       borderRight:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                     }}
                   >
                     老師點心
@@ -8296,15 +8296,15 @@ function SnackManagementPage({
                           padding: "7px 1px",
                           textAlign: "center",
                           background: closed
-                            ? "#f1f1ee"
-                            : "#f8f9f6",
+                            ? "#eceff3"
+                            : "#f4f7fb",
                           color: closed
-                            ? "#a0a49f"
-                            : "#566159",
+                            ? "#9aa1a9"
+                            : "#545b63",
                           borderBottom:
-                            "1px solid #e1e5df",
+                            "1px solid #dfe2e5",
                           borderRight:
-                            "1px solid #ecefeb",
+                            "1px solid #e9edf2",
                         }}
                       >
                         <div>{day.day}</div>
@@ -8385,11 +8385,11 @@ function SnackManagementPage({
                         padding: "10px 4px",
                         textAlign: "left",
                         background: "#fff",
-                        color: "#34423a",
+                        color: "#2a3a4c",
                         borderBottom:
-                          "1px solid #ecefeb",
+                          "1px solid #e9edf2",
                         borderRight:
-                          "1px solid #e1e5df",
+                          "1px solid #dfe2e5",
                       }}
                     >
                       {classItem.class_name}
@@ -8399,11 +8399,11 @@ function SnackManagementPage({
                       style={{
                         padding: "6px",
                         textAlign: "center",
-                        background: "#fffdf9",
+                        background: "#fafcfe",
                         borderBottom:
-                          "1px solid #ecefeb",
+                          "1px solid #e9edf2",
                         borderRight:
-                          "1px solid #e1e5df",
+                          "1px solid #dfe2e5",
                       }}
                     >
                       {readOnly ? (
@@ -8413,8 +8413,8 @@ function SnackManagementPage({
                             minWidth: "46px",
                             padding: "5px 8px",
                             borderRadius: "8px",
-                            background: "#f4f6f2",
-                            color: "#5f675f",
+                            background: "#eef4fa",
+                            color: "#5b626b",
                             fontSize: "12px",
                             fontWeight: 700,
                           }}
@@ -8446,7 +8446,7 @@ function SnackManagementPage({
                             width: "60px",
                             height: "30px",
                             border:
-                              "1px solid #d9ded8",
+                              "1px solid #d8dbde",
                             borderRadius:
                               "8px",
                             background: "#fff",
@@ -8493,15 +8493,15 @@ function SnackManagementPage({
                             textAlign: "center",
                             fontWeight: 700,
                             background: closed
-                              ? "#f4f4f1"
+                              ? "#ecf2f9"
                               : "#fff",
                             color: closed
-                              ? "#a8aca7"
-                              : "#37443c",
+                              ? "#a3a9b0"
+                              : "#2c3c4f",
                             borderBottom:
-                              "1px solid #ecefeb",
+                              "1px solid #e9edf2",
                             borderRight:
-                              "1px solid #ecefeb",
+                              "1px solid #e9edf2",
                             cursor: closed
                               ? "default"
                               : "pointer",
@@ -8534,7 +8534,7 @@ function SnackManagementPage({
                                     fontWeight:
                                       500,
                                     color:
-                                      "#9a765e",
+                                      "#5d7a9b",
                                   }}
                                 >
                                   已調整
@@ -8555,10 +8555,10 @@ function SnackManagementPage({
                       width: "128px",
                       padding: "10px 8px",
                       textAlign: "left",
-                      background: "#fffaf2",
-                      color: "#6f5a43",
-                      borderBottom: "1px solid #ecefeb",
-                      borderRight: "1px solid #e1e5df",
+                      background: "#f5f8fc",
+                      color: "#43586f",
+                      borderBottom: "1px solid #e9edf2",
+                      borderRight: "1px solid #dfe2e5",
                     }}
                   >
                     美語／班外生
@@ -8589,10 +8589,10 @@ function SnackManagementPage({
                           padding: "4px 1px",
                           textAlign: "center",
                           fontWeight: 800,
-                          background: closed ? "#f4f4f1" : "#fffaf2",
-                          color: closed ? "#a8aca7" : count > 0 ? "#725b42" : "#a59a8d",
-                          borderBottom: "1px solid #ecefeb",
-                          borderRight: "1px solid #ecefeb",
+                          background: closed ? "#ecf2f9" : "#f5f8fc",
+                          color: closed ? "#a3a9b0" : count > 0 ? "#445871" : "#8d98a5",
+                          borderBottom: "1px solid #e9edf2",
+                          borderRight: "1px solid #e9edf2",
                           cursor: closed
                             ? "default"
                             : "pointer",
@@ -8610,10 +8610,10 @@ function SnackManagementPage({
                       width: "58px",
                       padding: "10px 4px",
                       textAlign: "left",
-                      background: "#f4f6f2",
-                      color: "#34423a",
+                      background: "#eef4fa",
+                      color: "#2a3a4c",
                       borderRight:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                     }}
                   >
                     當日總計
@@ -8624,10 +8624,10 @@ function SnackManagementPage({
                       padding: "8px 2px",
                       textAlign: "center",
                       fontWeight: 700,
-                      background: "#f4f6f2",
-                      color: "#6f786f",
+                      background: "#eef4fa",
+                      color: "#6a737d",
                       borderRight:
-                        "1px solid #e1e5df",
+                        "1px solid #dfe2e5",
                     }}
                   >
                     —
@@ -8645,14 +8645,14 @@ function SnackManagementPage({
                         fontWeight: 800,
                         background:
                           total === null
-                            ? "#f1f1ee"
-                            : "#f4f6f2",
+                            ? "#eceff3"
+                            : "#eef4fa",
                         color:
                           total === null
-                            ? "#a8aca7"
-                            : "#34423a",
+                            ? "#a3a9b0"
+                            : "#2a3a4c",
                         borderRight:
-                          "1px solid #e1e5df",
+                          "1px solid #dfe2e5",
                       }}
                     >
                       {total === null ? "—" : total}
@@ -8668,7 +8668,7 @@ function SnackManagementPage({
           style={{
             padding: "11px 13px",
             borderRadius: "10px",
-            background: "#fff8e8",
+            background: "#eef3f9",
             color: "#806b38",
             fontSize: "12px",
             lineHeight: 1.7,
@@ -8705,7 +8705,7 @@ function SnackManagementPage({
               margin: 0,
               fontSize: "11px",
               letterSpacing: "0.16em",
-              color: "#8b928d",
+              color: "#868e98",
             }}
           >
             SNACK MANAGEMENT
@@ -8715,7 +8715,7 @@ function SnackManagementPage({
             style={{
               margin: "5px 0 0",
               fontSize: "28px",
-              color: "#29332d",
+              color: "#212d3b",
             }}
           >
             點心管理
@@ -8732,7 +8732,7 @@ function SnackManagementPage({
           <span
             style={{
               fontSize: "11px",
-              color: "#7b857e",
+              color: "#767f8a",
             }}
           >
             學期
@@ -8749,7 +8749,7 @@ function SnackManagementPage({
             style={{
               height: "40px",
               padding: "0 12px",
-              border: "1px solid #d9ded8",
+              border: "1px solid #d8dbde",
               borderRadius: "10px",
               background: "#fff",
               font: "inherit",
@@ -8784,9 +8784,9 @@ function SnackManagementPage({
         <section
           style={{
             padding: "14px 18px",
-            border: "1px solid #e0e4de",
+            border: "1px solid #dee1e4",
             borderRadius: "14px",
-            background: "#fafbf8",
+            background: "#f7f9fc",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -8799,7 +8799,7 @@ function SnackManagementPage({
           <span
             style={{
               fontSize: "13px",
-              color: "#778078",
+              color: "#727b85",
             }}
           >
             {formatDate(selectedSemester.start_date)}
@@ -8817,7 +8817,7 @@ function SnackManagementPage({
           overflowX: isNarrow ? "auto" : undefined,
           padding: "6px",
           borderRadius: "14px",
-          background: "#eef0eb",
+          background: "#e9edf2",
         }}
       >
         {visibleTabs.map((tab) => {
@@ -8839,14 +8839,14 @@ function SnackManagementPage({
                   ? "#fff"
                   : "transparent",
                 boxShadow: active
-                  ? "0 2px 10px rgba(40,50,44,.08)"
+                  ? "0 2px 10px rgba(32, 44, 58,.08)"
                   : "none",
                 cursor: "pointer",
                 font: "inherit",
                 fontWeight: active ? 700 : 500,
                 color: active
-                  ? "#34423a"
-                  : "#768078",
+                  ? "#2a3a4c"
+                  : "#717a85",
               }}
             >
               {tab.label}
@@ -8859,7 +8859,7 @@ function SnackManagementPage({
         style={{
           minHeight: "420px",
           padding: "24px",
-          border: "1px solid #e1e5df",
+          border: "1px solid #dfe2e5",
           borderRadius: "16px",
           background: "#fff",
         }}
@@ -8868,7 +8868,7 @@ function SnackManagementPage({
           style={{
             margin: 0,
             fontSize: "11px",
-            color: "#8c958f",
+            color: "#889099",
             letterSpacing: "0.12em",
           }}
         >
@@ -8887,7 +8887,7 @@ function SnackManagementPage({
         <p
           style={{
             margin: 0,
-            color: "#778078",
+            color: "#727b85",
           }}
         >
           {activeTabItem?.description}
@@ -8907,10 +8907,10 @@ function SnackManagementPage({
               marginTop: "40px",
               padding: "36px 20px",
               textAlign: "center",
-              border: "1px dashed #d6ddd6",
+              border: "1px dashed #d6d9dd",
               borderRadius: "14px",
-              color: "#89918c",
-              background: "#fafbf9",
+              color: "#848c96",
+              background: "#f7fafc",
             }}
           >
             這個區塊下一步開始製作
@@ -8927,32 +8927,32 @@ function SnackManagementPage({
           }}
           style={{
             position: "fixed", inset: 0, zIndex: 1000,
-            background: "rgba(30,35,32,.28)",
+            background: "rgba(23, 32, 42,.28)",
             display: "flex", justifyContent: "flex-end",
           }}
         >
           <aside
             style={{
               width: "min(480px, 92vw)", height: "100%",
-              background: "#fffdf9",
-              boxShadow: "-12px 0 32px rgba(30,35,32,.12)",
+              background: "#fafcfe",
+              boxShadow: "-12px 0 32px rgba(23, 32, 42,.12)",
               display: "flex", flexDirection: "column",
             }}
           >
             <header
               style={{
-                padding: "22px 24px", borderBottom: "1px solid #e7e2d9",
+                padding: "22px 24px", borderBottom: "1px solid #dae0e6",
                 display: "flex", justifyContent: "space-between", gap: "16px",
                 alignItems: "flex-start",
               }}
             >
               <div>
-                <p style={{ margin: 0, fontSize: "11px", letterSpacing: ".14em", color: "#9a9388" }}>SPECIAL SNACK</p>
+                <p style={{ margin: 0, fontSize: "11px", letterSpacing: ".14em", color: "#88909a" }}>SPECIAL SNACK</p>
                 <h2 style={{ margin: "6px 0 2px", fontSize: "22px" }}>美語／班外生｜{selectedExternalDate}</h2>
-                <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#7d766d" }}>有需要才新增姓名；姓名筆數就是當日點心份數。</p>
+                <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#6c747e" }}>有需要才新增姓名；姓名筆數就是當日點心份數。</p>
               </div>
               <button type="button" onClick={() => setSelectedExternalDate(null)} disabled={savingExternalOrders}
-                style={{ border: "none", background: "#f1eee8", width: "38px", height: "38px", borderRadius: "50%", cursor: "pointer", fontSize: "22px" }}>×</button>
+                style={{ border: "none", background: "#e7ecf2", width: "38px", height: "38px", borderRadius: "50%", cursor: "pointer", fontSize: "22px" }}>×</button>
             </header>
 
             <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px", display: "grid", gap: "18px" }}>
@@ -8960,14 +8960,14 @@ function SnackManagementPage({
                 <h3 style={{ margin: "0 0 10px", fontSize: "16px" }}>當日訂餐名單</h3>
                 <div style={{ display: "grid", gap: "8px" }}>
                   {getExternalOrdersForDate(selectedExternalDate).length === 0 ? (
-                    <div style={{ padding: "16px", border: "1px dashed #ddd7ce", borderRadius: "10px", color: "#9a9388", background: "#faf8f4", textAlign: "center", fontSize: "13px" }}>今天尚未新增訂餐人員</div>
+                    <div style={{ padding: "16px", border: "1px dashed #ced5dd", borderRadius: "10px", color: "#88909a", background: "#f3f7fb", textAlign: "center", fontSize: "13px" }}>今天尚未新增訂餐人員</div>
                   ) : (
                     getExternalOrdersForDate(selectedExternalDate).map((item) => (
-                      <div key={item.id} style={{ minHeight: "42px", padding: "8px 10px 8px 12px", border: "1px solid #e4dfd6", borderRadius: "10px", background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+                      <div key={item.id} style={{ minHeight: "42px", padding: "8px 10px 8px 12px", border: "1px solid #d7dde3", borderRadius: "10px", background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
                         <strong>{item.person_name}</strong>
                         {!readOnly && (
                           <button type="button" onClick={() => deleteExternalOrder(item.id)} disabled={savingExternalOrders}
-                            style={{ border: "none", background: "#f3eee8", width: "30px", height: "30px", borderRadius: "8px", cursor: "pointer", color: "#8d685b", fontSize: "18px" }}>×</button>
+                            style={{ border: "none", background: "#e7edf4", width: "30px", height: "30px", borderRadius: "8px", cursor: "pointer", color: "#8d685b", fontSize: "18px" }}>×</button>
                         )}
                       </div>
                     ))
@@ -8982,21 +8982,21 @@ function SnackManagementPage({
                   <input type="text" value={externalNameInput} onChange={(e) => setExternalNameInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addExternalOrder(); } }}
                     placeholder="輸入姓名" disabled={savingExternalOrders}
-                    style={{ flex: 1, height: "40px", padding: "0 11px", border: "1px solid #ddd8cf", borderRadius: "9px", font: "inherit" }} />
+                    style={{ flex: 1, height: "40px", padding: "0 11px", border: "1px solid #cfd6dd", borderRadius: "9px", font: "inherit" }} />
                   <button type="button" onClick={addExternalOrder} disabled={savingExternalOrders || !externalNameInput.trim()}
-                    style={{ minWidth: "74px", height: "40px", border: "none", borderRadius: "9px", background: "#88a993", color: "#fff", font: "inherit", fontWeight: 700, cursor: "pointer" }}>新增</button>
+                    style={{ minWidth: "74px", height: "40px", border: "none", borderRadius: "9px", background: "#659ccc", color: "#fff", font: "inherit", fontWeight: 700, cursor: "pointer" }}>新增</button>
                 </div>
               </section>
               )}
 
-              <section style={{ padding: "14px 16px", borderRadius: "12px", background: "#f4f6f2", fontSize: "13px" }}>
+              <section style={{ padding: "14px 16px", borderRadius: "12px", background: "#eef4fa", fontSize: "13px" }}>
                 今日共 <strong style={{ margin: "0 5px", fontSize: "20px" }}>{getExternalOrderCount(selectedExternalDate)}</strong> 份
               </section>
             </div>
 
-            <footer style={{ padding: "16px 24px", borderTop: "1px solid #e7e2d9", display: "flex", justifyContent: "flex-end" }}>
+            <footer style={{ padding: "16px 24px", borderTop: "1px solid #dae0e6", display: "flex", justifyContent: "flex-end" }}>
               <button type="button" onClick={() => setSelectedExternalDate(null)} disabled={savingExternalOrders}
-                style={{ minWidth: "92px", height: "40px", border: "1px solid #d9d4cb", borderRadius: "10px", background: "#fff", font: "inherit", cursor: "pointer" }}>完成</button>
+                style={{ minWidth: "92px", height: "40px", border: "1px solid #cbd2d9", borderRadius: "10px", background: "#fff", font: "inherit", cursor: "pointer" }}>完成</button>
             </footer>
           </aside>
         </div>
@@ -9018,7 +9018,7 @@ function SnackManagementPage({
             inset: 0,
             zIndex: 1000,
             background:
-              "rgba(30,35,32,.28)",
+              "rgba(23, 32, 42,.28)",
             display: "flex",
             justifyContent:
               "flex-end",
@@ -9028,9 +9028,9 @@ function SnackManagementPage({
             style={{
               width: "min(520px, 92vw)",
               height: "100%",
-              background: "#fffdf9",
+              background: "#fafcfe",
               boxShadow:
-                "-12px 0 32px rgba(30,35,32,.12)",
+                "-12px 0 32px rgba(23, 32, 42,.12)",
               display: "flex",
               flexDirection: "column",
             }}
@@ -9039,7 +9039,7 @@ function SnackManagementPage({
               style={{
                 padding: "22px 24px",
                 borderBottom:
-                  "1px solid #e7e2d9",
+                  "1px solid #dae0e6",
                 display: "flex",
                 justifyContent:
                   "space-between",
@@ -9054,7 +9054,7 @@ function SnackManagementPage({
                     fontSize: "11px",
                     letterSpacing:
                       ".14em",
-                    color: "#9a9388",
+                    color: "#88909a",
                   }}
                 >
                   DAILY SNACK
@@ -9085,7 +9085,7 @@ function SnackManagementPage({
                     gap: "10px",
                     flexWrap: "wrap",
                     fontSize: "12px",
-                    color: "#777168",
+                    color: "#676f78",
                   }}
                 >
                   <span>
@@ -9122,7 +9122,7 @@ function SnackManagementPage({
                 disabled={savingCell}
                 style={{
                   border: "none",
-                  background: "#f1eee8",
+                  background: "#e7ecf2",
                   width: "38px",
                   height: "38px",
                   borderRadius: "50%",
@@ -9157,7 +9157,7 @@ function SnackManagementPage({
                   style={{
                     margin: "0 0 12px",
                     fontSize: "12px",
-                    color: "#817b72",
+                    color: "#707983",
                   }}
                 >
                   ABSENT 已由班級點名基準排除，這裡只處理另外的臨時狀況。
@@ -9187,12 +9187,12 @@ function SnackManagementPage({
                             padding:
                               "10px 12px",
                             border:
-                              "1px solid #e4dfd6",
+                              "1px solid #d7dde3",
                             borderRadius:
                               "10px",
                             background:
                               checked
-                                ? "#fbf2ec"
+                                ? "#eef3f9"
                                 : "#fff",
                             display: "grid",
                             gap: "8px",
@@ -9217,7 +9217,7 @@ function SnackManagementPage({
                                     fontSize: "11px",
                                     color: checked
                                       ? "#9a6658"
-                                      : "#6f7a72",
+                                      : "#6b747e",
                                   }}
                                 >
                                   {checked
@@ -9231,8 +9231,8 @@ function SnackManagementPage({
                                   style={{
                                     padding: "8px 10px",
                                     borderRadius: "8px",
-                                    background: "#faf6f2",
-                                    color: "#7d6f65",
+                                    background: "#f1f6fa",
+                                    color: "#65707d",
                                     fontSize: "12px",
                                   }}
                                 >
@@ -9355,7 +9355,7 @@ function SnackManagementPage({
                                     padding:
                                       "0 10px",
                                     border:
-                                      "1px solid #ddd8cf",
+                                      "1px solid #cfd6dd",
                                     borderRadius:
                                       "8px",
                                     font:
@@ -9411,7 +9411,7 @@ function SnackManagementPage({
                     <span>備註</span>
                     <span
                       style={{
-                        color: "#777168",
+                        color: "#676f78",
                       }}
                     >
                       {selectedCell.adjustmentNote ||
@@ -9455,7 +9455,7 @@ function SnackManagementPage({
                         height: "38px",
                         padding: "0 10px",
                         border:
-                          "1px solid #ddd8cf",
+                          "1px solid #cfd6dd",
                         borderRadius:
                           "8px",
                         font: "inherit",
@@ -9487,7 +9487,7 @@ function SnackManagementPage({
                         height: "38px",
                         padding: "0 10px",
                         border:
-                          "1px solid #ddd8cf",
+                          "1px solid #cfd6dd",
                         borderRadius:
                           "8px",
                         font: "inherit",
@@ -9501,7 +9501,7 @@ function SnackManagementPage({
                 style={{
                   padding: "14px 16px",
                   borderRadius: "12px",
-                  background: "#f4f6f2",
+                  background: "#eef4fa",
                   display: "grid",
                   gap: "6px",
                   fontSize: "13px",
@@ -9548,7 +9548,7 @@ function SnackManagementPage({
               style={{
                 padding: "16px 24px",
                 borderTop:
-                  "1px solid #e7e2d9",
+                  "1px solid #dae0e6",
                 display: "flex",
                 justifyContent:
                   "flex-end",
@@ -9565,7 +9565,7 @@ function SnackManagementPage({
                   minWidth: "88px",
                   height: "40px",
                   border:
-                    "1px solid #d9d4cb",
+                    "1px solid #cbd2d9",
                   borderRadius:
                     "10px",
                   background: "#fff",
@@ -9591,7 +9591,7 @@ function SnackManagementPage({
                     border: "none",
                     borderRadius:
                       "10px",
-                    background: "#88a993",
+                    background: "#659ccc",
                     color: "#fff",
                     font: "inherit",
                     fontWeight: 700,

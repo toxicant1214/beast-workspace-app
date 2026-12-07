@@ -12,10 +12,21 @@ td {
   box-sizing: border-box;
 }
 
+/* 倍思品牌色（取自 logo） */
+:root {
+  --brand-blue: #256cac;
+  --brand-blue-dark: #1b5285;
+  --brand-blue-soft: #e8f1fa;
+  --brand-pink: #d52d82;
+  --brand-pink-soft: #fce8f2;
+  --page-bg: #f3f7fb;
+  --ink: #1d3350;
+}
+
 body {
   margin: 0;
-  background: #faf8f4;
-  color: #2f2f2f;
+  background: #f3f7fb;
+  color: #222e3c;
   font-family: Iansui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
 }
 
@@ -28,13 +39,14 @@ body {
   width: 260px;
   padding: 32px 24px;
   background: rgba(255, 255, 255, 0.72);
-  border-right: 1px solid #ece8df;
+  border-right: 1px solid #e1e5ea;
 }
 
 .brand {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: #ffffff;
@@ -67,8 +79,8 @@ nav button {
 
 nav button.active,
 nav button:hover {
-  background: #eef2ef;
-  color: #5f7d68;
+  background: #e8f0f8;
+  color: #5f6d7d;
   font-weight: 700;
 }
 
@@ -85,7 +97,7 @@ nav button:hover {
 }
 
 .eyebrow {
-  color: #9b968d;
+  color: #8b939d;
   letter-spacing: 0.18em;
   font-size: 12px;
   font-weight: 700;
@@ -102,7 +114,7 @@ h1 {
   border: 0;
   border-radius: 14px;
   padding: 12px 18px;
-  background: #7b9e89;
+  background: #5390c6;
   color: white;
   font-weight: 700;
   cursor: pointer;
@@ -110,7 +122,7 @@ h1 {
 
 .card {
   background: rgba(255, 255, 255, 0.84);
-  border: 1px solid #ece8df;
+  border: 1px solid #e1e5ea;
   border-radius: 28px;
   overflow: hidden;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.045);
@@ -121,13 +133,13 @@ h1 {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  border-bottom: 1px solid #eeeae2;
+  border-bottom: 1px solid #e1e8ef;
 }
 
 .cardHeader input {
   width: 360px;
-  border: 1px solid #ebe7df;
-  background: #fbfaf7;
+  border: 1px solid #e0e5ea;
+  background: #f6f9fc;
   border-radius: 999px;
   padding: 12px 18px;
   outline: none;
@@ -135,7 +147,7 @@ h1 {
 }
 
 .cardHeader span {
-  color: #9b968d;
+  color: #8b939d;
   font-size: 14px;
 }
 
@@ -146,29 +158,29 @@ table {
 
 th {
   text-align: left;
-  color: #9b968d;
+  color: #8b939d;
   font-size: 12px;
   letter-spacing: 0.12em;
   padding: 18px 26px;
-  background: #fcfbf8;
+  background: #f8fafc;
 }
 
 td {
   padding: 20px 26px;
-  border-top: 1px solid #f1eee8;
+  border-top: 1px solid #e7ecf2;
   font-size: 15px;
 }
 
 tr:hover td {
-  background: #fdfcf8;
+  background: #f8fafd;
 }
 
 .badge {
   display: inline-block;
   padding: 5px 10px;
   border-radius: 999px;
-  background: #eef2ef;
-  color: #5f7d68;
+  background: #e8f0f8;
+  color: #5f6d7d;
   font-size: 12px;
   font-weight: 700;
 }
@@ -177,4 +189,33 @@ tr:hover td {
   height: 72px;
   object-fit: contain;
   display: block;
+}
+.brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* 上方列：logo（手機才顯示，電腦版側欄已有） */
+.workspace-logo {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  color: var(--brand-blue);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.workspace-logo img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .workspace-logo {
+    display: inline-flex;
+  }
 }

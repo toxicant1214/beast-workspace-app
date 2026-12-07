@@ -770,7 +770,7 @@ function CampRollCallPanel({ camp, onBack }) {
         </button>
       </header>
 
-      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "20px", background: "#fffdf9", border: "1px solid #e5ddd1", borderRadius: "18px", padding: "18px" }}>
+      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "20px", background: "#fafcfe", border: "1px solid #d5dbe1", borderRadius: "18px", padding: "18px" }}>
         <label style={{ display: "grid", gap: "8px" }}>
           <strong>活動梯次</strong>
           <select value={selectedPeriodId} onChange={(event) => setSelectedPeriodId(event.target.value)}>
@@ -845,10 +845,10 @@ function CampRollCallPanel({ camp, onBack }) {
                 height: `${A4_HEIGHT}px`,
                 boxSizing: "border-box",
                 padding: `38px ${A4_HORIZONTAL_PADDING}px 30px`,
-                background: "#fffdf8",
-                color: "#4b463f",
+                background: "#f9fbfe",
+                color: "#324458",
                 fontFamily: '"Iansui", "芫荽", cursive',
-                border: "1px solid #d8d1c6",
+                border: "1px solid #c6ced8",
                 display: "flex",
                 flexDirection: "column",
                 overflow: "hidden",
@@ -922,7 +922,7 @@ function CampRollCallPanel({ camp, onBack }) {
                 style={{
                   height: "4px",
                   borderRadius: "999px",
-                  background: "#a5ae9a",
+                  background: "#9aa3ae",
                   opacity: 0.78,
                   marginBottom: "14px",
                   flexShrink: 0,
@@ -1085,8 +1085,8 @@ function CampRollCallPanel({ camp, onBack }) {
                                   : 700,
                               color:
                                 mark === "/"
-                                  ? "#aaa39a"
-                                  : "#4b463f",
+                                  ? "#9aa1aa"
+                                  : "#324458",
                               whiteSpace: "nowrap",
                               fontSize:
                                 mark === "兩天一夜"
@@ -1138,11 +1138,11 @@ function CampRollCallPanel({ camp, onBack }) {
 
 function headerCellStyle() {
   return {
-    border: "1px solid #aaa59d",
+    border: "1px solid #9ca3ab",
     padding: "7px 3px",
     textAlign: "center",
     verticalAlign: "middle",
-    background: "#f1efe9",
+    background: "#e8edf2",
     fontWeight: 700,
     lineHeight: 1.2,
     whiteSpace: "nowrap",
@@ -1151,7 +1151,7 @@ function headerCellStyle() {
 }
 
 const bodyCellStyle = {
-  border: "1px solid #b8b3aa",
+  border: "1px solid #aab1b8",
   padding: "4px 3px",
   textAlign: "center",
   verticalAlign: "middle",

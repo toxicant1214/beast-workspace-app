@@ -1,7 +1,7 @@
 .teacher-page {
   min-height: 100%;
   padding: 32px;
-  color: #3f3a34;
+  color: #29384a;
 }
 
 
@@ -16,7 +16,7 @@
 
 .teacher-page__eyebrow {
   margin: 0 0 6px;
-  color: #988b7c;
+  color: #7c8998;
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -33,7 +33,7 @@
 .teacher-page__description {
   max-width: 660px;
   margin: 10px 0 0;
-  color: #81776c;
+  color: #6c7681;
   font-size: 15px;
   line-height: 1.7;
 }
@@ -57,9 +57,9 @@
   flex-shrink: 0;
   padding: 12px 20px;
   border-radius: 12px;
-  background: #5e7564;
+  background: #5e6975;
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(75, 96, 81, 0.18);
+  box-shadow: 0 8px 20px rgba(62, 84, 109, 0.18);
 }
 
 
@@ -78,16 +78,16 @@
 
 .teacher-summary__card {
   padding: 20px;
-  border: 1px solid #e8e0d7;
+  border: 1px solid #dadfe5;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 8px 26px rgba(82, 69, 54, 0.06);
+  box-shadow: 0 8px 26px rgba(51, 67, 85, 0.06);
 }
 
 
 .teacher-summary__card span {
   display: block;
-  color: #8d8275;
+  color: #75808d;
   font-size: 14px;
 }
 
@@ -95,7 +95,7 @@
 .teacher-summary__card strong {
   display: block;
   margin-top: 8px;
-  color: #4c463f;
+  color: #324459;
   font-size: 30px;
   line-height: 1;
 }
@@ -104,14 +104,14 @@
 .teacher-summary__card small {
   display: block;
   margin-top: 8px;
-  color: #a0968b;
+  color: #8b95a0;
   font-size: 12px;
 }
 
 
 .teacher-list-section {
   padding: 22px;
-  border: 1px solid #e8e0d7;
+  border: 1px solid #dadfe5;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.72);
 }
@@ -131,7 +131,7 @@
   gap: 8px;
   padding: 5px;
   border-radius: 14px;
-  background: #f1ece5;
+  background: #e4ebf2;
 }
 
 
@@ -143,7 +143,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #82786d;
+  color: #6d7782;
   font: inherit;
   cursor: pointer;
 }
@@ -161,16 +161,16 @@
 
 .teacher-status-tabs__button.is-active {
   background: #ffffff;
-  color: #4e6254;
-  box-shadow: 0 4px 14px rgba(68, 61, 53, 0.08);
+  color: #3f5671;
+  box-shadow: 0 4px 14px rgba(44, 59, 77, 0.08);
 }
 
 
 .teacher-page__refresh-button {
   padding: 9px 14px;
   border-radius: 10px;
-  background: #eee8e0;
-  color: #71675c;
+  background: #dfe6ef;
+  color: #5c6671;
 }
 
 
@@ -200,8 +200,8 @@
   margin-bottom: 18px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(54, 132, 92, 0.1);
-  color: #2f6f4f;
+  background: rgba(47, 96, 140, 0.1);
+  color: #285276;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -209,7 +209,7 @@
 
 .teacher-page__empty {
   padding: 64px 20px;
-  color: #92877b;
+  color: #7b8692;
   text-align: center;
 }
 
@@ -217,7 +217,7 @@
 .teacher-page__empty strong {
   display: block;
   margin-bottom: 8px;
-  color: #645b51;
+  color: #515a64;
   font-size: 18px;
 }
 
@@ -240,7 +240,7 @@
   min-width: 0;
   flex-direction: column;
   padding: 20px;
-  border: 1px solid #e8e0d7;
+  border: 1px solid #dadfe5;
   border-radius: 18px;
   background: #ffffff;
 }
@@ -261,8 +261,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 15px;
-  background: #e4ebe5;
-  color: #4e6655;
+  background: #e2e7ed;
+  color: #4e5966;
   font-size: 20px;
   font-weight: 700;
 }
@@ -289,7 +289,7 @@
 
 .teacher-card__identity p {
   margin: 5px 0 0;
-  color: #988d81;
+  color: #818c98;
   font-size: 13px;
 }
 
@@ -303,14 +303,14 @@
 
 
 .teacher-card__status.is-active {
-  background: #e7f1e8;
-  color: #55725b;
+  background: #e4edf4;
+  color: #556372;
 }
 
 
 .teacher-card__status.is-inactive {
-  background: #eeeae5;
-  color: #8d8378;
+  background: #e4e9ef;
+  color: #78828d;
 }
 
 
@@ -330,7 +330,7 @@
 .teacher-card__details span {
   display: block;
   margin-bottom: 4px;
-  color: #a0968b;
+  color: #8b95a0;
   font-size: 12px;
 }
 
@@ -338,7 +338,7 @@
 .teacher-card__details strong {
   display: block;
   overflow: hidden;
-  color: #5c544b;
+  color: #3c526b;
   font-size: 14px;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -350,8 +350,8 @@
   margin-top: 18px;
   padding: 11px 13px;
   border-radius: 11px;
-  background: #f7f3ee;
-  color: #776d62;
+  background: #ecf2f9;
+  color: #626c77;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -379,8 +379,8 @@
 
 
 .teacher-card__edit-button {
-  background: #ece7df;
-  color: #635a50;
+  background: #e1e5ea;
+  color: #505963;
 }
 
 
@@ -391,8 +391,8 @@
 
 
 .teacher-card__restore-button {
-  background: #e7f1e8;
-  color: #52715a;
+  background: #e4edf4;
+  color: #316592;
 }
 
 
@@ -421,7 +421,7 @@
   align-items: center;
   justify-content: center;
   padding: 22px;
-  background: rgba(55, 50, 45, 0.42);
+  background: rgba(36, 49, 64, 0.42);
   backdrop-filter: blur(5px);
 }
 
@@ -431,8 +431,8 @@
   max-height: calc(100vh - 44px);
   overflow-y: auto;
   border-radius: 22px;
-  background: #fffdf9;
-  box-shadow: 0 24px 70px rgba(46, 41, 36, 0.25);
+  background: #fafcfe;
+  box-shadow: 0 24px 70px rgba(30, 40, 52, 0.25);
 }
 
 
@@ -441,13 +441,13 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 24px 26px 18px;
-  border-bottom: 1px solid #ebe3da;
+  border-bottom: 1px solid #dde2e8;
 }
 
 
 .teacher-modal__header p {
   margin: 0 0 5px;
-  color: #9b9084;
+  color: #848f9b;
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -456,7 +456,7 @@
 
 .teacher-modal__header h2 {
   margin: 0;
-  color: #49423b;
+  color: #304154;
   font-size: 23px;
 }
 
@@ -466,8 +466,8 @@
   height: 36px;
   border: 0;
   border-radius: 10px;
-  background: #f0ebe5;
-  color: #766c61;
+  background: #e4eaf1;
+  color: #616b76;
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
@@ -501,7 +501,7 @@
 
 
 .teacher-form__field > span {
-  color: #665d53;
+  color: #535c66;
   font-size: 13px;
   font-weight: 600;
 }
@@ -519,11 +519,11 @@
 .teacher-form__field textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #ddd4ca;
+  border: 1px solid #ccd3db;
   border-radius: 11px;
   outline: none;
   background: #ffffff;
-  color: #4c453e;
+  color: #324458;
   font: inherit;
   font-size: 14px;
   transition:
@@ -546,15 +546,15 @@
 
 .teacher-form__field input:focus,
 .teacher-form__field textarea:focus {
-  border-color: #83998a;
-  box-shadow: 0 0 0 3px rgba(111, 139, 120, 0.12);
+  border-color: #838d99;
+  box-shadow: 0 0 0 3px rgba(111, 124, 139, 0.12);
 }
 
 
 .teacher-form__field small {
   display: block;
   margin-top: 7px;
-  color: #8b8177;
+  color: #77808b;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -581,13 +581,13 @@
 
 
 .teacher-form__cancel {
-  background: #eee9e2;
-  color: #6f665c;
+  background: #e1e8ef;
+  color: #5c656f;
 }
 
 
 .teacher-form__save {
-  background: #5e7564;
+  background: #5e6975;
   color: #ffffff;
 }
 

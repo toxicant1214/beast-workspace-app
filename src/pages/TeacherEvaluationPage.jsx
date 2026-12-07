@@ -854,7 +854,7 @@ const styles = {
     fontSize: "11px",
     letterSpacing: "0.16em",
     fontWeight: 800,
-    color: "#9b8066",
+    color: "#617ea0",
     marginBottom: "7px",
   },
 
@@ -862,20 +862,20 @@ const styles = {
     margin: 0,
     fontSize: "30px",
     lineHeight: 1.2,
-    color: "#352f2b",
+    color: "#232f3d",
   },
 
   subtitle: {
     margin: "9px 0 0",
-    color: "#81776f",
+    color: "#6e7782",
     fontSize: "14px",
     lineHeight: 1.7,
   },
 
   settingsButton: {
-    border: "1px solid #ded4c9",
-    background: "#fffdf9",
-    color: "#574c43",
+    border: "1px solid #ccd3db",
+    background: "#fafcfe",
+    color: "#374c63",
     borderRadius: "14px",
     padding: "11px 15px",
     fontSize: "13px",
@@ -884,7 +884,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: "7px",
-    boxShadow: "0 6px 18px rgba(73, 56, 42, 0.05)",
+    boxShadow: "0 6px 18px rgba(43, 57, 72, 0.05)",
   },
 
   gear: {
@@ -902,9 +902,9 @@ const styles = {
   },
 
   successBanner: {
-    background: "#f4f8f2",
-    border: "1px solid #d7e4d1",
-    color: "#5c7453",
+    background: "#f0f5fa",
+    border: "1px solid #ccdbe9",
+    color: "#326795",
     borderRadius: "14px",
     padding: "12px 15px",
     marginBottom: "18px",
@@ -920,7 +920,7 @@ const styles = {
   tab: {
     border: 0,
     background: "transparent",
-    color: "#9a9088",
+    color: "#88909a",
     padding: "9px 13px",
     borderRadius: "10px",
     fontWeight: 700,
@@ -928,22 +928,22 @@ const styles = {
   },
 
   activeTab: {
-    background: "#f1ebe4",
-    color: "#51463d",
+    background: "#e3eaf2",
+    color: "#33465b",
   },
 
   soon: {
     marginLeft: "6px",
     fontSize: "9px",
-    background: "#eee9e3",
+    background: "#e2e8ef",
     borderRadius: "999px",
     padding: "2px 5px",
   },
 
   heroCard: {
     background:
-      "linear-gradient(135deg, #f7f1e9 0%, #f5f3ed 100%)",
-    border: "1px solid #e7ded3",
+      "linear-gradient(135deg, #e8f0f8 0%, #eaf1f8 100%)",
+    border: "1px solid #d7dde3",
     borderRadius: "22px",
     padding: "24px 26px",
     display: "flex",
@@ -954,7 +954,7 @@ const styles = {
   },
 
   heroLabel: {
-    color: "#a28467",
+    color: "#6682a3",
     fontSize: "11px",
     fontWeight: 800,
     letterSpacing: "0.12em",
@@ -964,13 +964,13 @@ const styles = {
   heroTitle: {
     margin: 0,
     fontSize: "21px",
-    color: "#413832",
+    color: "#29384a",
   },
 
   heroText: {
     margin: "8px 0 0",
     maxWidth: "650px",
-    color: "#82776f",
+    color: "#6f7882",
     fontSize: "13px",
     lineHeight: 1.7,
   },
@@ -985,14 +985,14 @@ const styles = {
 
   metricNumber: {
     display: "block",
-    color: "#5f4f42",
+    color: "#3c4f65",
     fontSize: "28px",
     lineHeight: 1,
     marginBottom: "7px",
   },
 
   metricLabel: {
-    color: "#8a7c70",
+    color: "#707c8a",
     fontSize: "11px",
   },
 
@@ -1006,20 +1006,20 @@ const styles = {
 
   sectionTitle: {
     margin: 0,
-    color: "#403934",
+    color: "#2a394a",
     fontSize: "18px",
   },
 
   sectionHint: {
     margin: "6px 0 0",
-    color: "#92877e",
+    color: "#7e8792",
     fontSize: "12px",
   },
 
   textButton: {
     border: 0,
     background: "transparent",
-    color: "#8d7158",
+    color: "#56718f",
     fontWeight: 700,
     fontSize: "12px",
     cursor: "pointer",
@@ -1033,19 +1033,19 @@ const styles = {
   },
 
   periodCard: {
-    border: "1px solid #e8e1da",
+    border: "1px solid #dce1e6",
     background: "#fff",
     borderRadius: "18px",
     padding: "18px",
     minHeight: "128px",
     boxShadow:
-      "0 7px 22px rgba(60, 48, 38, 0.04)",
+      "0 7px 22px rgba(37, 48, 61, 0.04)",
   },
 
   semesterBadge: {
     display: "inline-flex",
-    background: "#edf3ed",
-    color: "#637763",
+    background: "#e8f0f8",
+    color: "#636c77",
     borderRadius: "999px",
     padding: "4px 8px",
     fontSize: "10px",
@@ -1055,7 +1055,7 @@ const styles = {
   vacationBadge: {
     display: "inline-flex",
     background: "#f7efe2",
-    color: "#98734c",
+    color: "#55708e",
     borderRadius: "999px",
     padding: "4px 8px",
     fontSize: "10px",
@@ -1064,22 +1064,22 @@ const styles = {
 
   periodName: {
     margin: "15px 0 9px",
-    color: "#443c36",
+    color: "#2c3c4e",
     fontSize: "17px",
   },
 
   periodDate: {
-    color: "#91867e",
+    color: "#7e8791",
     fontSize: "12px",
   },
 
   dateDash: {
     margin: "0 7px",
-    color: "#c0b6ad",
+    color: "#adb6c0",
   },
 
   emptyState: {
-    border: "1px dashed #ded6ce",
+    border: "1px dashed #cfd6dd",
     borderRadius: "18px",
     minHeight: "150px",
     padding: "26px",
@@ -1088,14 +1088,14 @@ const styles = {
     justifyContent: "center",
     alignItems: "center",
     gap: "7px",
-    color: "#8c8178",
-    background: "#fdfbf8",
+    color: "#78818c",
+    background: "#f8fafd",
     fontSize: "13px",
   },
 
   emptyIcon: {
     fontSize: "25px",
-    color: "#b8a89a",
+    color: "#9aa8b8",
   },
 
   overlay: {
@@ -1110,7 +1110,7 @@ const styles = {
     position: "absolute",
     inset: 0,
     border: 0,
-    background: "rgba(40, 34, 30, 0.24)",
+    background: "rgba(25, 34, 45, 0.24)",
     cursor: "default",
   },
 
@@ -1120,9 +1120,9 @@ const styles = {
     width: "min(560px, 92vw)",
     height: "100%",
     overflowY: "auto",
-    background: "#fbfaf8",
+    background: "#f7f9fc",
     boxShadow:
-      "-18px 0 50px rgba(44, 36, 30, 0.13)",
+      "-18px 0 50px rgba(28, 36, 46, 0.13)",
     padding: "26px",
   },
 
@@ -1131,18 +1131,18 @@ const styles = {
     justifyContent: "space-between",
     gap: "20px",
     paddingBottom: "22px",
-    borderBottom: "1px solid #e9e2db",
+    borderBottom: "1px solid #dde2e7",
   },
 
   drawerTitle: {
     margin: 0,
-    color: "#3f3732",
+    color: "#293748",
     fontSize: "23px",
   },
 
   drawerSubtitle: {
     margin: "7px 0 0",
-    color: "#8c8178",
+    color: "#78818c",
     fontSize: "12px",
     lineHeight: 1.6,
   },
@@ -1151,9 +1151,9 @@ const styles = {
     width: "34px",
     height: "34px",
     borderRadius: "50%",
-    border: "1px solid #e1d8cf",
+    border: "1px solid #d1d8df",
     background: "#fff",
-    color: "#75685f",
+    color: "#5f6975",
     fontSize: "20px",
     cursor: "pointer",
   },
@@ -1167,19 +1167,19 @@ const styles = {
   },
 
   drawerSectionTitle: {
-    color: "#4a4039",
+    color: "#2f4054",
     fontSize: "15px",
   },
 
   drawerSectionHint: {
     marginTop: "4px",
-    color: "#9b9087",
+    color: "#87909b",
     fontSize: "11px",
   },
 
   primaryButton: {
     border: 0,
-    background: "#675548",
+    background: "#42566d",
     color: "#fff",
     borderRadius: "11px",
     padding: "10px 13px",
@@ -1189,11 +1189,11 @@ const styles = {
   },
 
   drawerEmpty: {
-    border: "1px dashed #ddd4cc",
+    border: "1px dashed #cdd4dc",
     borderRadius: "14px",
     padding: "24px",
     textAlign: "center",
-    color: "#998e85",
+    color: "#858e99",
     fontSize: "12px",
   },
 
@@ -1209,7 +1209,7 @@ const styles = {
     justifyContent: "space-between",
     gap: "16px",
     padding: "14px",
-    border: "1px solid #e7dfd8",
+    border: "1px solid #dadfe5",
     borderRadius: "14px",
     background: "#fff",
   },
@@ -1223,19 +1223,19 @@ const styles = {
     alignItems: "center",
     flexWrap: "wrap",
     gap: "7px",
-    color: "#493f38",
+    color: "#2e3f53",
     fontSize: "13px",
   },
 
   periodRowDate: {
     marginTop: "6px",
-    color: "#958980",
+    color: "#808a95",
     fontSize: "11px",
   },
 
   smallSemesterBadge: {
-    background: "#edf3ed",
-    color: "#687b68",
+    background: "#e8f0f8",
+    color: "#68717b",
     borderRadius: "999px",
     padding: "3px 6px",
     fontSize: "9px",
@@ -1244,7 +1244,7 @@ const styles = {
 
   smallVacationBadge: {
     background: "#f7efe2",
-    color: "#98734c",
+    color: "#55708e",
     borderRadius: "999px",
     padding: "3px 6px",
     fontSize: "9px",
@@ -1252,7 +1252,7 @@ const styles = {
   },
 
   inactiveBadge: {
-    background: "#efefef",
+    background: "#ebeff3",
     color: "#888",
     borderRadius: "999px",
     padding: "3px 6px",
@@ -1267,9 +1267,9 @@ const styles = {
   },
 
   rowButton: {
-    border: "1px solid #ddd3ca",
+    border: "1px solid #ccd3db",
     background: "#fff",
-    color: "#76675c",
+    color: "#5c6876",
     borderRadius: "9px",
     padding: "7px 9px",
     fontSize: "10px",
@@ -1290,7 +1290,7 @@ const styles = {
     position: "absolute",
     inset: 0,
     border: 0,
-    background: "rgba(42, 36, 32, 0.34)",
+    background: "rgba(27, 36, 47, 0.34)",
   },
 
   modal: {
@@ -1301,7 +1301,7 @@ const styles = {
     borderRadius: "20px",
     padding: "23px",
     boxShadow:
-      "0 24px 70px rgba(48, 39, 32, 0.2)",
+      "0 24px 70px rgba(30, 39, 50, 0.2)",
   },
 
   modalHeader: {
@@ -1313,7 +1313,7 @@ const styles = {
 
   modalTitle: {
     margin: 0,
-    color: "#403832",
+    color: "#293849",
     fontSize: "20px",
   },
 
@@ -1325,7 +1325,7 @@ const styles = {
   },
 
   fieldLabel: {
-    color: "#6f6258",
+    color: "#58636f",
     fontSize: "11px",
     fontWeight: 800,
   },
@@ -1333,11 +1333,11 @@ const styles = {
   input: {
     width: "100%",
     boxSizing: "border-box",
-    border: "1px solid #ddd4cc",
+    border: "1px solid #cdd4dc",
     background: "#fff",
     borderRadius: "11px",
     padding: "11px 12px",
-    color: "#493f38",
+    color: "#2e3f53",
     fontSize: "13px",
     outline: "none",
   },
@@ -1349,8 +1349,8 @@ const styles = {
   },
 
   modalNote: {
-    background: "#f8f5f1",
-    color: "#8b7d72",
+    background: "#eff4fa",
+    color: "#727e8b",
     borderRadius: "11px",
     padding: "11px 12px",
     fontSize: "11px",
@@ -1365,9 +1365,9 @@ const styles = {
   },
 
   cancelButton: {
-    border: "1px solid #ddd4cc",
+    border: "1px solid #cdd4dc",
     background: "#fff",
-    color: "#786b61",
+    color: "#616c78",
     borderRadius: "10px",
     padding: "9px 14px",
     fontWeight: 700,
@@ -1377,7 +1377,7 @@ const styles = {
 
   saveButton: {
     border: 0,
-    background: "#665448",
+    background: "#41566d",
     color: "#fff",
     borderRadius: "10px",
     padding: "9px 15px",

@@ -66,8 +66,8 @@ function Sidebar({ pages, groups, activePage, setActivePage }) {
 
   return (
     <aside className="sidebar">
-      <div className="brand">W.</div>
-      <h2>WORKSPACE</h2>
+      <div className="brand"><img src="/beast-logo.png" alt="倍思學院 Beast Academy" /></div>
+      <h2>倍思學院 WORKSPACE</h2>
 
       <nav ref={navRef}>
         {sections.map((section) => {

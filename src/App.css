@@ -185,7 +185,7 @@
 .drawerBackdrop {
   position: fixed;
   inset: 0;
-  background: rgba(35, 35, 35, 0.18);
+  background: rgba(25, 34, 45, 0.18);
   display: flex;
   justify-content: flex-end;
   z-index: 50;
@@ -194,8 +194,8 @@
 .drawer {
   width: 430px;
   height: 100vh;
-  background: #fffdf9;
-  border-left: 1px solid #ece8df;
+  background: #fafcfe;
+  border-left: 1px solid #e1e5ea;
   box-shadow: -18px 0 50px rgba(0, 0, 0, 0.08);
   padding: 34px;
   display: flex;
@@ -217,7 +217,7 @@
 
 .drawerHeader button {
   border: 0;
-  background: #f3f0ea;
+  background: #e9eef4;
   width: 34px;
   height: 34px;
   border-radius: 999px;
@@ -229,13 +229,13 @@
   display: grid;
   gap: 8px;
   font-size: 14px;
-  color: #7d776f;
+  color: #6d757f;
 }
 
 .drawer input,
 .drawer select {
-  border: 1px solid #ebe7df;
-  background: #fbfaf7;
+  border: 1px solid #e0e5ea;
+  background: #f6f9fc;
   border-radius: 14px;
   padding: 12px 14px;
   outline: none;
@@ -254,13 +254,13 @@
   border-radius: 14px;
   padding: 12px 18px;
   cursor: pointer;
-  background: #f0ede7;
-  color: #5f5a52;
+  background: #e6ebf1;
+  color: #405771;
   font-weight: 700;
 }
 .summary {
   margin: 10px 0 0;
-  color: #9b968d;
+  color: #8b939d;
   font-size: 15px;
 }
 
@@ -269,12 +269,12 @@ tbody tr {
 }
 
 tbody tr:hover td {
-  background: #f8f6f1;
+  background: #eff4fa;
 }
 
 .drawer input:disabled {
-  background: #f0ede7;
-  color: #8d867c;
+  background: #e6ebf1;
+  color: #7b848e;
   cursor: not-allowed;
 }
 .drawerActions .danger {
@@ -289,7 +289,7 @@ tbody tr:hover td {
 
 .welcomeCard {
   background: rgba(255, 255, 255, 0.84);
-  border: 1px solid #ece8df;
+  border: 1px solid #e1e5ea;
   border-radius: 28px;
   padding: 34px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.045);
@@ -302,8 +302,8 @@ tbody tr:hover td {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #f7f5ef;
-  border: 1px solid #ebe7df;
+  background: #edf3f9;
+  border: 1px solid #e0e5ea;
   border-radius: 22px;
   padding: 16px 20px;
 }
@@ -315,13 +315,13 @@ tbody tr:hover td {
 .weatherLocation {
   font-size: 15px;
   font-weight: 700;
-  color: #5f5a52;
+  color: #405771;
 }
 
 .weatherText {
   margin-top: 4px;
   font-size: 14px;
-  color: #8d867c;
+  color: #7b848e;
 }
 .weatherIconImage {
   width: 58px;
@@ -360,7 +360,7 @@ tbody tr:hover td {
 
 .dashboardCard {
   background: rgba(255, 255, 255, 0.84);
-  border: 1px solid #ece8df;
+  border: 1px solid #e1e5ea;
   border-radius: 28px;
   padding: 28px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.045);
@@ -374,7 +374,7 @@ tbody tr:hover td {
 .todoList {
   display: grid;
   gap: 14px;
-  color: #5f5a52;
+  color: #405771;
   font-size: 17px;
 }
 
@@ -385,24 +385,24 @@ tbody tr:hover td {
 }
 
 .shortcutGrid button {
-  border: 1px solid #ebe7df;
-  background: #f7f5ef;
+  border: 1px solid #e0e5ea;
+  background: #edf3f9;
   border-radius: 18px;
   padding: 18px;
   text-align: left;
   font-size: 16px;
-  color: #5f5a52;
+  color: #405771;
   cursor: pointer;
 }
 
 .shortcutGrid button:hover {
-  background: #eef2ef;
-  color: #5f7d68;
+  background: #e8f0f8;
+  color: #5f6d7d;
 }
 .pendingList {
   display: grid;
   gap: 14px;
-  color: #5f5a52;
+  color: #405771;
   font-size: 17px;
   line-height: 1.6;
 }
@@ -416,17 +416,17 @@ tbody tr:hover td {
 .taskInput {
   flex: 1;
   height: 42px;
-  border: 1px solid #e5dfd5;
+  border: 1px solid #d7dde3;
   border-radius: 14px;
   padding: 0 14px;
   font-size: 15px;
-  background: #fbfaf7;
-  color: #2f2f2f;
+  background: #f6f9fc;
+  color: #222e3c;
   outline: none;
 }
 
 .taskInput:focus {
-  border-color: #c8bfae;
+  border-color: #afbac7;
   background: #ffffff;
 }
 
@@ -435,7 +435,7 @@ tbody tr:hover td {
   padding: 0 18px;
   border: none;
   border-radius: 14px;
-  background: #2f2f2f;
+  background: #222e3c;
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -448,7 +448,7 @@ tbody tr:hover td {
 
 .emptyText {
   margin-top: 8px;
-  color: #8d867b;
+  color: #7a838e;
   font-size: 15px;
 }
 .taskPage {
@@ -472,11 +472,11 @@ tbody tr:hover td {
 }
 
 .taskPanel {
-  background: #fffdf9;
-  border: 1px solid #e9e1d6;
+  background: #fafcfe;
+  border: 1px solid #dadfe5;
   border-radius: 28px;
   padding: 28px 34px;
-  box-shadow: 0 18px 40px rgba(77, 62, 44, 0.06);
+  box-shadow: 0 18px 40px rgba(45, 59, 76, 0.06);
 }
 
 .taskPanelHeader {
@@ -495,8 +495,8 @@ tbody tr:hover td {
   min-width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: #f0eee8;
-  color: #6f6a61;
+  background: #e7ecf1;
+  color: #606770;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -517,7 +517,7 @@ tbody tr:hover td {
   min-height: 46px;
   padding: 10px 12px;
   border-radius: 16px;
-  background: #faf8f3;
+  background: #f2f6fb;
 }
 
 .completedTask {
@@ -525,12 +525,12 @@ tbody tr:hover td {
 }
 
 .taskDoneIcon {
-  color: #5f7f65;
+  color: #5f6e7f;
   font-weight: 700;
 }
 
 .taskDate {
-  color: #9a9388;
+  color: #88909a;
   font-size: 14px;
 }
 
@@ -564,8 +564,8 @@ tbody tr:hover td {
 .taskDetailToggle {
   width: fit-content;
   border: none;
-  background: #f3f0ea;
-  color: #6f6a61;
+  background: #e9eef4;
+  color: #606770;
   border-radius: 999px;
   padding: 7px 12px;
   font-size: 13px;
@@ -579,16 +579,16 @@ tbody tr:hover td {
   flex-wrap: wrap;
   padding: 12px;
   border-radius: 16px;
-  background: #f8f5ef;
+  background: #eef3f9;
 }
 
 .taskSmallInput {
   height: 38px;
-  border: 1px solid #e5dfd5;
+  border: 1px solid #d7dde3;
   border-radius: 12px;
   padding: 0 12px;
-  background: #fffdf9;
-  color: #3a3732;
+  background: #fafcfe;
+  color: #273545;
   font-size: 14px;
   outline: none;
 }
@@ -600,7 +600,7 @@ tbody tr:hover td {
   gap: 12px;
   padding: 10px 12px;
   border-radius: 16px;
-  background: #faf8f3;
+  background: #f2f6fb;
 }
 
 .taskContent {
@@ -611,7 +611,7 @@ tbody tr:hover td {
 
 .taskMeta {
   font-size: 13px;
-  color: #9a9388;
+  color: #88909a;
 }
 .deadlineBadge {
   display: inline-flex;
@@ -630,8 +630,8 @@ tbody tr:hover td {
 }
 
 .deadlineBadge.later {
-  background: #e8f0e7;
-  color: #5f7f65;
+  background: #e4ecf3;
+  color: #5f6e7f;
 }
 .taskActions {
   display: flex;
@@ -641,24 +641,24 @@ tbody tr:hover td {
 .taskRestore {
   border: none;
   background: transparent;
-  color: #4f7b57;
+  color: #326898;
   cursor: pointer;
   font-size: 13px;
 }
 
 .taskRestore:hover {
-  color: #2f5f39;
+  color: #24496a;
 }
 .drawerSection {
   margin-top: 10px;
   padding: 18px;
   border-radius: 20px;
-  background: #f8f5ef;
+  background: #eef3f9;
 }
 
 .drawerSectionTitle {
   margin: 0 0 12px;
-  color: #6f6a61;
+  color: #606770;
   font-size: 15px;
   font-weight: 700;
 }
@@ -670,7 +670,7 @@ tbody tr:hover td {
   align-items: center;
   gap: 10px;
   margin: 10px 0;
-  color: #5f5a52;
+  color: #405771;
   font-size: 15px;
 }
 
@@ -711,22 +711,22 @@ tbody tr:hover td {
 }
 
 .workspace-user__name {
-  color: #4d4842;
+  color: #33465c;
   font-size: 14px;
   font-weight: 700;
 }
 
 .workspace-user__role {
-  color: #968b80;
+  color: #808a96;
   font-size: 12px;
 }
 
 .workspace-signout {
   padding: 9px 15px;
-  border: 1px solid #d9d0c7;
+  border: 1px solid #c8cfd8;
   border-radius: 10px;
   background: #ffffff;
-  color: #756c63;
+  color: #636b75;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -737,9 +737,9 @@ tbody tr:hover td {
 }
 
 .workspace-signout:hover:not(:disabled) {
-  border-color: #bdb2a7;
-  background: #f4f0eb;
-  color: #4f4943;
+  border-color: #a7b1bd;
+  background: #eaeff5;
+  color: #35485d;
 }
 
 .workspace-signout:disabled {
@@ -801,9 +801,9 @@ tbody tr:hover td {
 }
 
 .studentProfile__back {
-  border: 1px solid rgba(85, 92, 87, 0.12);
+  border: 1px solid rgba(64, 87, 113, 0.12);
   background: rgba(255, 255, 255, 0.7);
-  color: #5f625e;
+  color: #585f68;
   border-radius: 999px;
   padding: 10px 18px;
   font-size: 15px;
@@ -844,7 +844,7 @@ tbody tr:hover td {
 
 .studentProfile__subtitle {
   margin: 16px 0 0;
-  color: #777972;
+  color: #6c757f;
   font-size: 18px;
   letter-spacing: 0.05em;
 }
@@ -860,9 +860,9 @@ tbody tr:hover td {
   min-height: 112px;
   padding: 22px 24px;
   border-radius: 24px;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 16px 36px rgba(74, 72, 64, 0.05);
+  box-shadow: 0 16px 36px rgba(50, 68, 88, 0.05);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -870,13 +870,13 @@ tbody tr:hover td {
 }
 
 .studentProfile__summaryItem span {
-  color: #8b8b82;
+  color: #7d8690;
   font-size: 14px;
   letter-spacing: 0.08em;
 }
 
 .studentProfile__summaryItem strong {
-  color: #2f302e;
+  color: #222e3c;
   font-size: 22px;
   font-weight: 600;
 }
@@ -890,9 +890,9 @@ tbody tr:hover td {
 .studentProfile__card {
   padding: 28px;
   border-radius: 28px;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 18px 42px rgba(74, 72, 64, 0.055);
+  box-shadow: 0 18px 42px rgba(50, 68, 88, 0.055);
 }
 
 .studentProfile__card--wide {
@@ -927,7 +927,7 @@ tbody tr:hover td {
   min-height: 88px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: rgba(246, 244, 238, 0.78);
+  background: rgba(235, 242, 248, 0.78);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -935,13 +935,13 @@ tbody tr:hover td {
 }
 
 .studentProfile__details span {
-  color: #8b8b82;
+  color: #7d8690;
   font-size: 13px;
   letter-spacing: 0.06em;
 }
 
 .studentProfile__details strong {
-  color: #333431;
+  color: #243241;
   font-size: 18px;
   font-weight: 500;
   word-break: break-word;
@@ -950,8 +950,8 @@ tbody tr:hover td {
 .studentProfile__empty {
   min-height: 150px;
   border-radius: 20px;
-  border: 1px dashed rgba(111, 115, 107, 0.2);
-  background: rgba(247, 245, 240, 0.52);
+  border: 1px dashed rgba(102, 110, 120, 0.2);
+  background: rgba(238, 243, 249, 0.52);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -963,13 +963,13 @@ tbody tr:hover td {
 
 .studentProfile__empty p {
   margin: 0;
-  color: #4d4f4b;
+  color: #374c63;
   font-size: 17px;
 }
 
 .studentProfile__empty span {
   max-width: 620px;
-  color: #919188;
+  color: #838c96;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -978,8 +978,8 @@ tbody tr:hover td {
   min-height: 120px;
   padding: 22px;
   border-radius: 20px;
-  background: rgba(246, 244, 238, 0.78);
-  color: #4a4c48;
+  background: rgba(235, 242, 248, 0.78);
+  color: #35495f;
   line-height: 1.8;
   white-space: pre-wrap;
 }
@@ -1057,12 +1057,12 @@ tbody tr:hover td {
   width: 100%;
   min-height: 120px;
   padding: 13px 14px;
-  border: 1px solid #ebe7df;
+  border: 1px solid #e0e5ea;
   border-radius: 14px;
   outline: none;
   resize: vertical;
-  background: #fbfaf7;
-  color: #2f2f2f;
+  background: #f6f9fc;
+  color: #222e3c;
   font: inherit;
   font-size: 15px;
   line-height: 1.7;
@@ -1072,7 +1072,7 @@ tbody tr:hover td {
 .drawer textarea:focus,
 .drawer input:focus,
 .drawer select:focus {
-  border-color: #9ab2a1;
+  border-color: #9aa5b2;
   background: #ffffff;
 }
 
@@ -1083,8 +1083,8 @@ tbody tr:hover td {
   padding: 18px 0 34px;
   background: linear-gradient(
     to bottom,
-    rgba(255, 253, 249, 0),
-    #fffdf9 24px
+    rgba(250, 252, 254, 0),
+    #fafcfe 24px
   );
 }
 .requiredMark {
@@ -1109,9 +1109,9 @@ tbody tr:hover td {
   height: 46px;
   padding: 0 20px;
   border-radius: 14px;
-  border: 1px solid #d8d6d1;
+  border: 1px solid #d1d4d8;
   background: #ffffff;
-  color: #45433f;
+  color: #304154;
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -1126,22 +1126,22 @@ tbody tr:hover td {
 
 .topbarActions button:hover {
   transform: translateY(-1px);
-  border-color: #bcb8b0;
-  background: #faf9f6;
-  box-shadow: 0 6px 16px rgba(63, 58, 50, 0.08);
+  border-color: #b0b6bc;
+  background: #f4f8fc;
+  box-shadow: 0 6px 16px rgba(41, 55, 72, 0.08);
 }
 
 .topbarActions button.primary {
   min-width: 148px;
-  border-color: #83a994;
-  background: #83a994;
+  border-color: #619aca;
+  background: #619aca;
   color: #ffffff;
 }
 
 .topbarActions button.primary:hover {
-  border-color: #739985;
-  background: #739985;
-  box-shadow: 0 8px 18px rgba(75, 112, 91, 0.18);
+  border-color: #4a8ac2;
+  background: #4a8ac2;
+  box-shadow: 0 8px 18px rgba(47, 97, 140, 0.18);
 }
 .importStudentsDialog {
   width: min(560px, calc(100vw - 32px));
@@ -1151,10 +1151,10 @@ tbody tr:hover td {
   width: 100%;
   min-height: 190px;
   padding: 28px;
-  border: 1.5px dashed #b9c9bf;
+  border: 1.5px dashed #b9c0c9;
   border-radius: 18px;
-  background: #f8faf8;
-  color: #4b5e53;
+  background: #f6f9fc;
+  color: #3d536c;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1169,8 +1169,8 @@ tbody tr:hover td {
 }
 
 .excelUploadBox:hover {
-  border-color: #82a690;
-  background: #f1f6f2;
+  border-color: #5e98ca;
+  background: #eef3f9;
   transform: translateY(-1px);
 }
 
@@ -1182,7 +1182,7 @@ tbody tr:hover td {
 .excelUploadIcon {
   font-size: 34px;
   line-height: 1;
-  color: #82a690;
+  color: #5e98ca;
 }
 
 .excelUploadBox strong {
@@ -1191,7 +1191,7 @@ tbody tr:hover td {
 }
 
 .excelUploadBox small {
-  color: #858b87;
+  color: #7e8792;
   font-size: 13px;
 }
 
@@ -1209,7 +1209,7 @@ tbody tr:hover td {
   margin-top: 16px;
   padding: 16px;
   border-radius: 14px;
-  background: #f4f3ef;
+  background: #ebf1f8;
   display: grid;
   gap: 12px;
 }
@@ -1222,12 +1222,12 @@ tbody tr:hover td {
 }
 
 .importFileSummary span {
-  color: #7a7770;
+  color: #6c747e;
   font-size: 13px;
 }
 
 .importFileSummary strong {
-  color: #3f4943;
+  color: #314357;
   font-size: 14px;
   text-align: right;
 }
@@ -1247,7 +1247,7 @@ tbody tr:hover td {
   align-items: flex-start;
   gap: 11px;
   padding: 15px;
-  border: 1px solid #deddd8;
+  border: 1px solid #d8dbde;
   border-radius: 14px;
   background: #ffffff;
   cursor: pointer;
@@ -1258,9 +1258,9 @@ tbody tr:hover td {
 }
 
 .importTypeCard.active {
-  border-color: #83a994;
-  background: #f3f7f4;
-  box-shadow: 0 0 0 2px rgba(131, 169, 148, 0.12);
+  border-color: #619aca;
+  background: #f0f5fa;
+  box-shadow: 0 0 0 2px rgba(97, 154, 202, 0.12);
 }
 
 .importTypeCard input {
@@ -1274,12 +1274,12 @@ tbody tr:hover td {
 }
 
 .importTypeCard strong {
-  color: #404943;
+  color: #314358;
   font-size: 14px;
 }
 
 .importTypeCard small {
-  color: #7d817e;
+  color: #757e89;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -1288,10 +1288,10 @@ tbody tr:hover td {
   width: 100%;
   min-height: 150px;
   padding: 24px;
-  border: 1.5px dashed #b9c9bf;
+  border: 1.5px dashed #b9c0c9;
   border-radius: 18px;
-  background: #f8faf8;
-  color: #4b5e53;
+  background: #f6f9fc;
+  color: #3d536c;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1306,8 +1306,8 @@ tbody tr:hover td {
 }
 
 .excelUploadBox:hover {
-  border-color: #82a690;
-  background: #f1f6f2;
+  border-color: #5e98ca;
+  background: #eef3f9;
   transform: translateY(-1px);
 }
 
@@ -1319,7 +1319,7 @@ tbody tr:hover td {
 .excelUploadIcon {
   font-size: 34px;
   line-height: 1;
-  color: #82a690;
+  color: #5e98ca;
 }
 
 .excelUploadBox strong {
@@ -1328,7 +1328,7 @@ tbody tr:hover td {
 }
 
 .excelUploadBox small {
-  color: #858b87;
+  color: #7e8792;
   font-size: 13px;
 }
 
@@ -1351,26 +1351,26 @@ tbody tr:hover td {
 .importSummaryGrid > div {
   padding: 14px;
   border-radius: 14px;
-  background: #f5f4f0;
+  background: #ecf2f9;
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
 .importSummaryGrid span {
-  color: #7d7972;
+  color: #6e7781;
   font-size: 12px;
 }
 
 .importSummaryGrid strong {
-  color: #3f4943;
+  color: #314357;
   font-size: 20px;
 }
 
 .importPreviewTableWrap {
   max-height: 330px;
   overflow: auto;
-  border: 1px solid #e4e2dc;
+  border: 1px solid #dce0e4;
   border-radius: 14px;
 }
 
@@ -1384,7 +1384,7 @@ tbody tr:hover td {
 .importPreviewTable th,
 .importPreviewTable td {
   padding: 11px 12px;
-  border-bottom: 1px solid #eceae5;
+  border-bottom: 1px solid #e3e8ee;
   text-align: left;
   vertical-align: top;
   font-size: 13px;
@@ -1395,13 +1395,13 @@ tbody tr:hover td {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #f5f4f0;
-  color: #66635d;
+  background: #ecf2f9;
+  color: #5a6169;
   font-weight: 700;
 }
 
 .importPreviewTable td {
-  color: #484943;
+  color: #32455a;
 }
 
 .importPreviewTable tbody tr:last-child td {
@@ -1438,7 +1438,7 @@ tbody tr:hover td {
 
 .pickupPageHeader h1 {
   margin: 6px 0 0;
-  color: #30312f;
+  color: #232f3d;
   font-size: clamp(40px, 5vw, 64px);
   line-height: 1.08;
 }
@@ -1455,10 +1455,10 @@ tbody tr:hover td {
   min-width: 0;
   min-height: 126px;
   padding: 20px;
-  border: 1px solid rgba(105, 105, 95, 0.13);
+  border: 1px solid rgba(92, 99, 108, 0.13);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.68);
-  color: #666760;
+  color: #5c636b;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1467,7 +1467,7 @@ tbody tr:hover td {
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 14px 34px rgba(74, 72, 64, 0.035);
+  box-shadow: 0 14px 34px rgba(50, 68, 88, 0.035);
   transition:
     transform 0.18s ease,
     border-color 0.18s ease,
@@ -1477,16 +1477,16 @@ tbody tr:hover td {
 
 .pickupTab:hover {
   transform: translateY(-2px);
-  border-color: rgba(112, 145, 124, 0.38);
+  border-color: rgba(112, 127, 145, 0.38);
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 18px 38px rgba(74, 72, 64, 0.065);
+  box-shadow: 0 18px 38px rgba(50, 68, 88, 0.065);
 }
 
 .pickupTab.active {
-  border-color: #87aa93;
-  background: #edf4ef;
-  color: #41634c;
-  box-shadow: 0 16px 38px rgba(75, 112, 91, 0.11);
+  border-color: #659ccc;
+  background: #e9f0f8;
+  color: #29557b;
+  box-shadow: 0 16px 38px rgba(47, 97, 140, 0.11);
 }
 
 .pickupTab strong {
@@ -1496,13 +1496,13 @@ tbody tr:hover td {
 }
 
 .pickupTab span {
-  color: #888981;
+  color: #7b848f;
   font-size: 13px;
   line-height: 1.65;
 }
 
 .pickupTab.active span {
-  color: #6f8475;
+  color: #6f7984;
 }
 
 .pickupCurrentSection {
@@ -1514,25 +1514,25 @@ tbody tr:hover td {
 
 .pickupCurrentSection h2 {
   margin: 5px 0 0;
-  color: #3d3e3a;
+  color: #2b3b4d;
   font-size: 28px;
 }
 
 .pickupPanel {
   min-height: 420px;
   padding: 30px;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   border-radius: 28px;
   background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 18px 42px rgba(74, 72, 64, 0.05);
+  box-shadow: 0 18px 42px rgba(50, 68, 88, 0.05);
 }
 
 .pickupEmptyState {
   min-height: 356px;
   padding: 40px;
-  border: 1px dashed rgba(111, 115, 107, 0.2);
+  border: 1px dashed rgba(102, 110, 120, 0.2);
   border-radius: 22px;
-  background: rgba(247, 245, 240, 0.48);
+  background: rgba(238, 243, 249, 0.48);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1548,14 +1548,14 @@ tbody tr:hover td {
 
 .pickupEmptyState h2 {
   margin: 8px 0 0;
-  color: #454742;
+  color: #314358;
   font-size: 26px;
 }
 
 .pickupEmptyState p {
   max-width: 620px;
   margin: 0;
-  color: #898a83;
+  color: #7d8690;
   font-size: 15px;
   line-height: 1.9;
 }
@@ -1616,9 +1616,9 @@ tbody tr:hover td {
   position: sticky;
   top: 24px;
   padding: 24px;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   border-radius: 22px;
-  background: rgba(247, 245, 240, 0.72);
+  background: rgba(238, 243, 249, 0.72);
   display: grid;
   gap: 16px;
 }
@@ -1626,7 +1626,7 @@ tbody tr:hover td {
 .pickupRuleForm__header h2,
 .pickupRuleList__header h2 {
   margin: 5px 0 0;
-  color: #3d3f3b;
+  color: #2c3c4e;
   font-size: 26px;
 }
 
@@ -1636,7 +1636,7 @@ tbody tr:hover td {
 }
 
 .pickupRuleForm label > span {
-  color: #77786f;
+  color: #6a737d;
   font-size: 14px;
   font-weight: 600;
 }
@@ -1646,10 +1646,10 @@ tbody tr:hover td {
 .pickupRuleForm textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #dfddd6;
+  border: 1px solid #d6dadf;
   border-radius: 13px;
   background: #ffffff;
-  color: #41423e;
+  color: #2e3f52;
   padding: 12px 13px;
   font: inherit;
   outline: none;
@@ -1658,7 +1658,7 @@ tbody tr:hover td {
 .pickupRuleForm input:focus,
 .pickupRuleForm select:focus,
 .pickupRuleForm textarea:focus {
-  border-color: #8eaf99;
+  border-color: #6ea2cf;
 }
 
 .pickupRuleForm textarea {
@@ -1675,10 +1675,10 @@ tbody tr:hover td {
 
 .pickupRuleForm__actions button,
 .pickupRuleRow__actions button {
-  border: 1px solid #d8d5ce;
+  border: 1px solid #ced3d8;
   border-radius: 11px;
   background: #ffffff;
-  color: #615f59;
+  color: #565d64;
   padding: 9px 14px;
   font-family: inherit;
   font-weight: 600;
@@ -1686,8 +1686,8 @@ tbody tr:hover td {
 }
 
 .pickupRuleForm__actions button.primary {
-  border-color: #83a994;
-  background: #83a994;
+  border-color: #619aca;
+  background: #619aca;
   color: #ffffff;
 }
 
@@ -1711,8 +1711,8 @@ tbody tr:hover td {
 .pickupRuleCount {
   padding: 7px 12px;
   border-radius: 999px;
-  background: #edf2ee;
-  color: #64806c;
+  background: #e9f0f6;
+  color: #647180;
   font-size: 13px;
   font-weight: 700;
 }
@@ -1724,7 +1724,7 @@ tbody tr:hover td {
 
 .pickupSchoolGroup {
   overflow: hidden;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.75);
 }
@@ -1735,18 +1735,18 @@ tbody tr:hover td {
   justify-content: space-between;
   gap: 16px;
   padding: 17px 20px;
-  border-bottom: 1px solid #ece9e2;
-  background: #f7f6f1;
+  border-bottom: 1px solid #e1e7ed;
+  background: #eef4fa;
 }
 
 .pickupSchoolGroup__header h3 {
   margin: 0;
-  color: #444641;
+  color: #314256;
   font-size: 19px;
 }
 
 .pickupSchoolGroup__header span {
-  color: #929189;
+  color: #848d97;
   font-size: 13px;
 }
 
@@ -1764,7 +1764,7 @@ tbody tr:hover td {
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
-  border-bottom: 1px solid #efede7;
+  border-bottom: 1px solid #e6ebf0;
 }
 
 .pickupRuleRow:last-child {
@@ -1778,18 +1778,18 @@ tbody tr:hover td {
 }
 
 .pickupRuleRow__main strong {
-  color: #454742;
+  color: #314358;
   font-size: 16px;
 }
 
 .pickupRuleRow__main span,
 .pickupRuleRow__note {
-  color: #8b8b83;
+  color: #7d8691;
   font-size: 13px;
 }
 
 .pickupRuleRow__time {
-  color: #55745f;
+  color: #326897;
   font-size: 17px;
   font-weight: 700;
 }
@@ -1814,10 +1814,10 @@ tbody tr:hover td {
 .pickupRulesEmpty {
   min-height: 260px;
   padding: 30px;
-  border: 1px dashed rgba(111, 115, 107, 0.2);
+  border: 1px dashed rgba(102, 110, 120, 0.2);
   border-radius: 20px;
-  background: rgba(247, 245, 240, 0.48);
-  color: #8b8b83;
+  background: rgba(238, 243, 249, 0.48);
+  color: #7d8691;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1827,7 +1827,7 @@ tbody tr:hover td {
 }
 
 .pickupRulesEmpty strong {
-  color: #555750;
+  color: #3c526b;
   font-size: 18px;
 }
 
@@ -1880,20 +1880,20 @@ tbody tr:hover td {
 }
 
 .pickupWeekSettings__title > span {
-  color: #77786f;
+  color: #6a737d;
   font-size: 14px;
   font-weight: 600;
 }
 
 .pickupWeekSettings__title small {
-  color: #aaa89f;
+  color: #9da4ac;
   font-size: 11px;
 }
 
 .pickupWeekdayRow {
   min-height: 48px;
   padding: 8px 10px;
-  border: 1px solid #e4e1da;
+  border: 1px solid #dadfe4;
   border-radius: 13px;
   display: grid;
   grid-template-columns: 1fr 118px;
@@ -1902,12 +1902,12 @@ tbody tr:hover td {
 }
 
 .pickupWeekdayRow.is-enabled {
-  border-color: #b8cec0;
-  background: #f3f7f4;
+  border-color: #a5c5e1;
+  background: #f0f5fa;
 }
 
 .pickupWeekdayRow.is-disabled {
-  background: #f8f7f3;
+  background: #f1f5fa;
 }
 
 .pickupWeekdayRow input[type="time"] {
@@ -1925,16 +1925,16 @@ tbody tr:hover td {
 .pickupWeekdayToggle input {
   width: 17px;
   height: 17px;
-  accent-color: #83a994;
+  accent-color: #619aca;
 }
 
 .pickupWeekdayToggle span {
-  color: #555750 !important;
+  color: #3c526b !important;
   font-size: 14px !important;
 }
 
 .pickupNoService {
-  color: #aaa89f;
+  color: #9da4ac;
   font-size: 13px;
   text-align: center;
 }
@@ -1947,7 +1947,7 @@ tbody tr:hover td {
 
 .pickupGradeRuleCard {
   padding: 17px;
-  border: 1px solid #ebe8e1;
+  border: 1px solid #e0e6ec;
   border-radius: 16px;
   background: #ffffff;
 }
@@ -1967,12 +1967,12 @@ tbody tr:hover td {
 }
 
 .pickupGradeRuleCard__header strong {
-  color: #454742;
+  color: #314358;
   font-size: 18px;
 }
 
 .pickupGradeRuleCard__header span {
-  color: #96958e;
+  color: #89919b;
   font-size: 12px;
 }
 
@@ -2003,20 +2003,20 @@ tbody tr:hover td {
 }
 
 .pickupRuleDay.has-time {
-  background: #edf4ef;
-  color: #55745f;
+  background: #e9f0f8;
+  color: #326897;
 }
 
 .pickupRuleDay.no-time {
-  background: #f5f3ef;
-  color: #aaa79e;
+  background: #ebf2f8;
+  color: #9da4ab;
 }
 
 .pickupGradeRuleCard__note {
   margin: 13px 0 0;
   padding-top: 12px;
-  border-top: 1px solid #efede7;
-  color: #85857d;
+  border-top: 1px solid #e6ebf0;
+  color: #77808b;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -2051,22 +2051,22 @@ tbody tr:hover td {
   position: sticky;
   top: 24px;
   padding: 24px;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   border-radius: 22px;
-  background: rgba(247, 245, 240, 0.72);
+  background: rgba(238, 243, 249, 0.72);
   display: grid;
   gap: 16px;
 }
 
 .pickupClosureForm__header h2 {
   margin: 5px 0 8px;
-  color: #3d3f3b;
+  color: #2c3c4e;
   font-size: 26px;
 }
 
 .pickupClosureForm__header > p:last-child {
   margin: 0;
-  color: #929189;
+  color: #848d97;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -2077,7 +2077,7 @@ tbody tr:hover td {
 }
 
 .pickupClosureForm label > span {
-  color: #77786f;
+  color: #6a737d;
   font-size: 14px;
   font-weight: 600;
 }
@@ -2087,10 +2087,10 @@ tbody tr:hover td {
 .pickupClosureForm textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #dfddd6;
+  border: 1px solid #d6dadf;
   border-radius: 13px;
   background: #ffffff;
-  color: #41423e;
+  color: #2e3f52;
   padding: 12px 13px;
   font: inherit;
   outline: none;
@@ -2099,7 +2099,7 @@ tbody tr:hover td {
 .pickupClosureForm input:focus,
 .pickupClosureForm select:focus,
 .pickupClosureForm textarea:focus {
-  border-color: #8eaf99;
+  border-color: #6ea2cf;
 }
 
 .pickupClosureForm textarea {
@@ -2113,7 +2113,7 @@ tbody tr:hover td {
   padding: 10px 12px;
   border-radius: 11px;
   background: #f7f1e8;
-  color: #967554;
+  color: #587392;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -2125,7 +2125,7 @@ tbody tr:hover td {
 
 .pickupClosureMonthGroup {
   overflow: hidden;
-  border: 1px solid rgba(105, 105, 95, 0.12);
+  border: 1px solid rgba(92, 99, 108, 0.12);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.75);
 }
@@ -2136,18 +2136,18 @@ tbody tr:hover td {
   justify-content: space-between;
   gap: 16px;
   padding: 16px 20px;
-  border-bottom: 1px solid #ece9e2;
-  background: #f7f6f1;
+  border-bottom: 1px solid #e1e7ed;
+  background: #eef4fa;
 }
 
 .pickupClosureMonthGroup__header h3 {
   margin: 0;
-  color: #444641;
+  color: #314256;
   font-size: 18px;
 }
 
 .pickupClosureMonthGroup__header span {
-  color: #929189;
+  color: #848d97;
   font-size: 13px;
 }
 
@@ -2161,7 +2161,7 @@ tbody tr:hover td {
   align-items: center;
   gap: 18px;
   padding: 17px 20px;
-  border-bottom: 1px solid #efede7;
+  border-bottom: 1px solid #e6ebf0;
 }
 
 .pickupClosureRow:last-child {
@@ -2176,18 +2176,18 @@ tbody tr:hover td {
 }
 
 .pickupClosureDate strong {
-  color: #55745f;
+  color: #326897;
   font-size: 15px;
 }
 
 .pickupClosureDate span,
 .pickupClosureInfo span {
-  color: #96958e;
+  color: #89919b;
   font-size: 12px;
 }
 
 .pickupClosureInfo strong {
-  color: #454742;
+  color: #314358;
   font-size: 16px;
 }
 
@@ -2223,10 +2223,10 @@ tbody tr:hover td {
 .pickupClosureScopeOption {
   min-height: 96px;
   padding: 14px;
-  border: 1px solid #dfddd6;
+  border: 1px solid #d6dadf;
   border-radius: 15px;
   background: #ffffff;
-  color: #66665f;
+  color: #5b626a;
   text-align: left;
   cursor: pointer;
   display: flex;
@@ -2235,25 +2235,25 @@ tbody tr:hover td {
 }
 
 .pickupClosureScopeOption strong {
-  color: #4c4e49;
+  color: #364a61;
   font-family: inherit;
   font-size: 15px;
 }
 
 .pickupClosureScopeOption span {
-  color: #98978f;
+  color: #8b939c;
   font-family: inherit;
   font-size: 11px;
   line-height: 1.55;
 }
 
 .pickupClosureScopeOption.active {
-  border-color: #91b09d;
-  background: #eef5f0;
+  border-color: #71a4d0;
+  background: #ebf1f8;
 }
 
 .pickupClosureScopeOption.active strong {
-  color: #55745f;
+  color: #326897;
 }
 
 .pickupClosureScopeBadge {
@@ -2261,19 +2261,19 @@ tbody tr:hover td {
   margin-bottom: 2px;
   padding: 4px 8px;
   border-radius: 999px;
-  background: #edf2ee;
-  color: #64806c;
+  background: #e9f0f6;
+  color: #647180;
   font-size: 11px;
   font-weight: 700;
 }
 
 .pickupClosureRow.is-all {
-  background: #fbf7ef;
+  background: #f0f5fa;
 }
 
 .pickupClosureRow.is-all .pickupClosureScopeBadge {
   background: #f2e7d5;
-  color: #97744d;
+  color: #55708e;
 }
 
 @media (max-width: 720px) {
@@ -2303,14 +2303,14 @@ tbody tr:hover td {
 
 .pickupStaffHeader p:not(.eyebrow) {
   margin: 0;
-  color: #837d74;
+  color: #727b85;
   line-height: 1.65;
 }
 
 .pickupStaffRefreshButton {
-  border: 1px solid #dfe5df;
+  border: 1px solid #dfe2e5;
   background: #ffffff;
-  color: #587064;
+  color: #586370;
   border-radius: 12px;
   padding: 10px 15px;
   font-family: inherit;
@@ -2319,8 +2319,8 @@ tbody tr:hover td {
 }
 
 .pickupStaffRefreshButton:hover {
-  background: #f3f7f4;
-  border-color: #adc3b6;
+  background: #f0f5fa;
+  border-color: #94badc;
 }
 
 .pickupStaffError {
@@ -2345,14 +2345,14 @@ tbody tr:hover td {
   display: grid;
   gap: 9px;
   padding: 18px;
-  border: 1px solid #e8e5de;
+  border: 1px solid #dee3e8;
   border-radius: 18px;
-  background: #f8f7f3;
+  background: #f1f5fa;
 }
 
 .pickupStaffSchoolList__title {
   margin: 0 0 4px;
-  color: #777168;
+  color: #676f78;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -2364,7 +2364,7 @@ tbody tr:hover td {
   border-radius: 13px;
   padding: 12px 13px;
   background: transparent;
-  color: #625d55;
+  color: #545b63;
   text-align: left;
   font-family: inherit;
   cursor: pointer;
@@ -2378,7 +2378,7 @@ tbody tr:hover td {
 }
 
 .pickupStaffSchoolButton small {
-  color: #999289;
+  color: #88909a;
   font-size: 12px;
 }
 
@@ -2387,10 +2387,10 @@ tbody tr:hover td {
 }
 
 .pickupStaffSchoolButton.active {
-  border-color: #afc5b8;
+  border-color: #98bcdc;
   background: #ffffff;
-  color: #426151;
-  box-shadow: 0 8px 20px rgba(70, 92, 80, 0.07);
+  color: #29547a;
+  box-shadow: 0 8px 20px rgba(58, 79, 104, 0.07);
 }
 
 .pickupStaffSchedule {
@@ -2405,22 +2405,22 @@ tbody tr:hover td {
   align-items: center;
   gap: 18px;
   padding: 20px 22px;
-  border: 1px solid #e7e3dc;
+  border: 1px solid #dce1e7;
   border-radius: 18px;
   background: #ffffff;
 }
 
 .pickupStaffScheduleHeader h3 {
   margin: 4px 0 0;
-  color: #3f4d45;
+  color: #32455a;
   font-size: 24px;
 }
 
 .pickupStaffScheduleHeader > span {
   padding: 7px 11px;
   border-radius: 999px;
-  background: #edf4ef;
-  color: #587363;
+  background: #e9f0f8;
+  color: #586573;
   font-size: 12px;
   font-weight: 800;
 }
@@ -2432,7 +2432,7 @@ tbody tr:hover td {
 
 .pickupStaffWeekCard {
   overflow: hidden;
-  border: 1px solid #e7e3dc;
+  border: 1px solid #dce1e7;
   border-radius: 18px;
   background: #ffffff;
 }
@@ -2443,23 +2443,23 @@ tbody tr:hover td {
   align-items: center;
   gap: 16px;
   padding: 15px 18px;
-  border-bottom: 1px solid #edeae4;
-  background: #faf9f6;
+  border-bottom: 1px solid #e3e8ee;
+  background: #f4f8fc;
 }
 
 .pickupStaffWeekCard__header strong {
-  color: #48554e;
+  color: #394d64;
   font-size: 16px;
 }
 
 .pickupStaffWeekCard__header span {
-  color: #999289;
+  color: #88909a;
   font-size: 12px;
 }
 
 .pickupStaffNoSchedule {
   padding: 22px 18px;
-  color: #aaa49b;
+  color: #9ba2aa;
   font-size: 14px;
 }
 
@@ -2473,7 +2473,7 @@ tbody tr:hover td {
   gap: 18px;
   align-items: center;
   padding: 18px;
-  border-bottom: 1px solid #f0ede7;
+  border-bottom: 1px solid #e6ebf1;
 }
 
 .pickupStaffTimeRow:last-child {
@@ -2486,12 +2486,12 @@ tbody tr:hover td {
 }
 
 .pickupStaffTime small {
-  color: #9a948b;
+  color: #8a929b;
   font-size: 11px;
 }
 
 .pickupStaffTime strong {
-  color: #46584e;
+  color: #394e65;
   font-size: 22px;
   letter-spacing: 0.04em;
 }
@@ -2513,10 +2513,10 @@ tbody tr:hover td {
   align-items: center;
   gap: 7px;
   padding: 7px 9px 7px 11px;
-  border: 1px solid #bed0c4;
+  border: 1px solid #abc9e3;
   border-radius: 999px;
-  background: #eef5f0;
-  color: #496657;
+  background: #ebf1f8;
+  color: #2c5a83;
   font-size: 13px;
   font-weight: 800;
 }
@@ -2526,8 +2526,8 @@ tbody tr:hover td {
   height: 19px;
   border: 0;
   border-radius: 999px;
-  background: rgba(73, 102, 87, 0.11);
-  color: #496657;
+  background: rgba(44, 90, 131, 0.11);
+  color: #2c5a83;
   font-family: inherit;
   font-size: 15px;
   line-height: 17px;
@@ -2548,26 +2548,26 @@ tbody tr:hover td {
 .pickupStaffInputRow input {
   width: 100%;
   min-width: 0;
-  border: 1px solid #ddd9d1;
+  border: 1px solid #d1d7dd;
   border-radius: 11px;
   padding: 10px 12px;
-  background: #fbfaf7;
-  color: #4e4a44;
+  background: #f6f9fc;
+  color: #35485d;
   font-family: inherit;
   font-size: 14px;
   outline: none;
 }
 
 .pickupStaffInputRow input:focus {
-  border-color: #91ae9d;
-  box-shadow: 0 0 0 3px rgba(145, 174, 157, 0.13);
+  border-color: #70a3cf;
+  box-shadow: 0 0 0 3px rgba(112, 163, 207, 0.13);
 }
 
 .pickupStaffAddButton {
   border: 0;
   border-radius: 11px;
   padding: 9px 14px;
-  background: #668878;
+  background: #667688;
   color: #ffffff;
   font-family: inherit;
   font-weight: 800;
@@ -2575,7 +2575,7 @@ tbody tr:hover td {
 }
 
 .pickupStaffAddButton:hover:not(:disabled) {
-  background: #557565;
+  background: #326898;
 }
 
 .pickupStaffAddButton:disabled {
@@ -2584,12 +2584,12 @@ tbody tr:hover td {
 }
 
 .pickupStaffTagEditor small {
-  color: #aaa49b;
+  color: #9ba2aa;
   font-size: 11px;
 }
 
 .pickupStaffSaveStatus {
-  color: #989188;
+  color: #878f99;
   font-size: 12px;
   text-align: right;
 }
@@ -2646,13 +2646,13 @@ tbody tr:hover td {
 
 .monthlyPickupToolbar h2 {
   margin: 5px 0 8px;
-  color: #3d3f3b;
+  color: #2c3c4e;
   font-size: 28px;
 }
 
 .monthlyPickupToolbar > div:first-child > p:last-child {
   margin: 0;
-  color: #8b877f;
+  color: #7b848f;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -2670,7 +2670,7 @@ tbody tr:hover td {
 }
 
 .monthlyPickupFilters label > span {
-  color: #8a867f;
+  color: #7b848e;
   font-size: 12px;
   font-weight: 700;
 }
@@ -2678,17 +2678,17 @@ tbody tr:hover td {
 .monthlyPickupFilters select,
 .monthlyPickupFilters button {
   height: 42px;
-  border: 1px solid #ddd9d1;
+  border: 1px solid #d1d7dd;
   border-radius: 12px;
   background: #ffffff;
-  color: #52534f;
+  color: #3a4f68;
   padding: 0 12px;
   font: inherit;
 }
 
 .monthlyPickupFilters button {
-  border-color: #aec2b5;
-  color: #557161;
+  border-color: #aeb7c2;
+  color: #556271;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2703,14 +2703,14 @@ tbody tr:hover td {
   min-width: 135px;
   padding: 12px 15px;
   border-radius: 14px;
-  background: #f5f4ef;
-  color: #858179;
+  background: #ebf2f8;
+  color: #757e89;
   font-size: 13px;
 }
 
 .monthlyPickupSummary strong {
   margin-right: 6px;
-  color: #486052;
+  color: #3c526c;
   font-size: 20px;
 }
 
@@ -2721,7 +2721,7 @@ tbody tr:hover td {
 
 .monthlyPickupSchoolGroup {
   overflow: hidden;
-  border: 1px solid #e4e0d9;
+  border: 1px solid #d9dee4;
   border-radius: 20px;
   background: #ffffff;
 }
@@ -2732,18 +2732,18 @@ tbody tr:hover td {
   align-items: center;
   gap: 16px;
   padding: 17px 20px;
-  border-bottom: 1px solid #ece8e1;
-  background: #f8f7f3;
+  border-bottom: 1px solid #e0e6ed;
+  background: #f1f5fa;
 }
 
 .monthlyPickupSchoolHeader h3 {
   margin: 4px 0 0;
-  color: #414842;
+  color: #314358;
   font-size: 22px;
 }
 
 .monthlyPickupSchoolHeader > span {
-  color: #8e8a82;
+  color: #7e8792;
   font-size: 13px;
 }
 
@@ -2764,8 +2764,8 @@ tbody tr:hover td {
   min-width: 58px;
   height: 48px;
   padding: 7px 8px;
-  border-right: 1px solid #eeeae3;
-  border-bottom: 1px solid #eeeae3;
+  border-right: 1px solid #e2e8ef;
+  border-bottom: 1px solid #e2e8ef;
   text-align: center;
   white-space: nowrap;
 }
@@ -2774,8 +2774,8 @@ tbody tr:hover td {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #f3f5f2;
-  color: #5c655f;
+  background: #eef3f9;
+  color: #596068;
 }
 
 .monthlyPickupTable thead th strong,
@@ -2785,7 +2785,7 @@ tbody tr:hover td {
 
 .monthlyPickupTable thead th span {
   margin-top: 2px;
-  color: #96938c;
+  color: #88909a;
   font-size: 10px;
 }
 
@@ -2800,11 +2800,11 @@ tbody tr:hover td {
 
 .monthlyPickupTable thead .studentColumn {
   z-index: 4;
-  background: #f3f5f2;
+  background: #eef3f9;
 }
 
 .monthlyPickupTable .studentColumn strong {
-  color: #454b46;
+  color: #34475c;
   font-size: 14px;
 }
 
@@ -2814,23 +2814,23 @@ tbody tr:hover td {
   padding: 2px 5px;
   border-radius: 999px;
   background: #f2e7d8;
-  color: #9a7350;
+  color: #587392;
   font-size: 9px;
 }
 
 .monthlyPickupTable .gradeColumn {
   min-width: 72px;
-  color: #77756f;
+  color: #6a727c;
 }
 
 .monthlyPickupTable .phoneColumn {
   min-width: 118px;
-  color: #77756f;
+  color: #6a727c;
   text-align: left;
 }
 
 .monthlyPickupCell.pickup-noon {
-  background: #e7e7e3;
+  background: #e3e5e7;
 }
 
 .monthlyPickupCell.pickup-afternoon {
@@ -2838,12 +2838,12 @@ tbody tr:hover td {
 }
 
 .monthlyPickupCell.has-time {
-  background: #f3f5f2;
+  background: #eef3f9;
 }
 
 .monthlyPickupCell.is-none {
-  background: #faf9f6;
-  color: #c0bbb2;
+  background: #f4f8fc;
+  color: #b2b9c0;
 }
 
 .monthlyPickupCell.is-missing {
@@ -2855,12 +2855,12 @@ tbody tr:hover td {
 .monthlyPickupCell.is-closed {
   background: repeating-linear-gradient(
     45deg,
-    #f0f1ef,
-    #f0f1ef 6px,
-    #e5e7e3 6px,
-    #e5e7e3 12px
+    #e8f0f8,
+    #e8f0f8 6px,
+    #e3e5e7 6px,
+    #e3e5e7 12px
   );
-  color: #747972;
+  color: #6c757f;
   font-weight: 800;
 }
 
@@ -2887,7 +2887,7 @@ tbody tr:hover td {
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
-  color: #77756f;
+  color: #6a727c;
   font-size: 13px;
 }
 
@@ -2900,7 +2900,7 @@ tbody tr:hover td {
 .legendBox {
   width: 22px;
   height: 22px;
-  border: 1px solid #d8d4cd;
+  border: 1px solid #cdd2d8;
   border-radius: 5px;
   display: inline-flex;
   align-items: center;
@@ -2910,7 +2910,7 @@ tbody tr:hover td {
 }
 
 .legendBox--noon {
-  background: #e7e7e3;
+  background: #e3e5e7;
 }
 
 .legendBox--afternoon {
@@ -2925,12 +2925,12 @@ tbody tr:hover td {
 .legendBox--closed {
   background: repeating-linear-gradient(
     45deg,
-    #f0f1ef,
-    #f0f1ef 5px,
-    #e5e7e3 5px,
-    #e5e7e3 10px
+    #e8f0f8,
+    #e8f0f8 5px,
+    #e3e5e7 5px,
+    #e3e5e7 10px
   );
-  color: #747972;
+  color: #6c757f;
 }
 .monthlyPickupSummary {
   display: grid;
@@ -2963,7 +2963,7 @@ tbody tr:hover td {
 
   border-radius: 50%;
 
-  background: #f4f8f6;
+  background: #f2f6fb;
 
   font-size: 26px;
 }
@@ -2978,12 +2978,12 @@ tbody tr:hover td {
 .summaryCard p {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #7a8893;
+  color: #7a8693;
 }
 .monthlyPickupSchoolGroup {
   overflow: hidden;
   background: #fff;
-  border: 1px solid #e7ece9;
+  border: 1px solid #e4e9ef;
   border-radius: 18px;
   box-shadow: 0 8px 24px rgba(32, 52, 61, 0.06);
 }
@@ -2996,8 +2996,8 @@ tbody tr:hover td {
 
   padding: 20px 24px;
 
-  background: #f7faf8;
-  border-bottom: 1px solid #e7ece9;
+  background: #f5f8fc;
+  border-bottom: 1px solid #e4e9ef;
 }
 
 .monthlyPickupSchoolTitle {
@@ -3016,7 +3016,7 @@ tbody tr:hover td {
 
   flex-shrink: 0;
 
-  background: #eaf3ee;
+  background: #e8eff5;
   border-radius: 14px;
 
   font-size: 22px;
@@ -3024,14 +3024,14 @@ tbody tr:hover td {
 
 .monthlyPickupSchoolTitle h3 {
   margin: 0;
-  color: #263b34;
+  color: #183249;
   font-size: 21px;
   font-weight: 700;
 }
 
 .monthlyPickupSchoolTitle p {
   margin: 4px 0 0;
-  color: #7b8983;
+  color: #78818c;
   font-size: 13px;
 }
 
@@ -3040,8 +3040,8 @@ tbody tr:hover td {
 
   padding: 7px 12px;
 
-  color: #48645a;
-  background: #eaf3ee;
+  color: #2b5981;
+  background: #e8eff5;
   border-radius: 999px;
 
   font-size: 13px;
@@ -3071,7 +3071,7 @@ tbody tr:hover td {
 }
 
 .monthlyPickupTable tbody .studentColumn strong {
-  color: #283b34;
+  color: #19334a;
   font-size: 14px;
 }
 
@@ -3080,17 +3080,17 @@ tbody tr:hover td {
   margin-left: 6px;
   padding: 2px 6px;
   color: #93634d;
-  background: #f8eee8;
+  background: #e8f0f8;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
 }
 .monthlyPickupTable tbody tr.gradeDividerRow > td {
-  border-top: 3px solid #aebdb5;
+  border-top: 3px solid #aeb5bd;
 }
 .monthlyPickupTable th.weekStartColumn,
 .monthlyPickupTable td.weekStartColumn {
-  border-left: 2px solid #aebbb5;
+  border-left: 2px solid #aeb4bb;
 }
 .monthlyPickupPrintHeader {
   display: none;
@@ -3274,7 +3274,7 @@ tbody tr:hover td {
   }
 
   .monthlyPickupCell.pickup-noon {
-    background: #cfcfcf !important;
+    background: #cbcfd3 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -3284,7 +3284,7 @@ tbody tr:hover td {
   }
 
   .monthlyPickupCell.is-closed {
-    background: #ededed !important;
+    background: #e9edf2 !important;
     font-weight: 700;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -3323,24 +3323,24 @@ tbody tr:hover td {
 }
 
 .pickupStaffScrollArea::-webkit-scrollbar-track {
-  background: #f1efe9;
+  background: #e8edf2;
   border-radius: 999px;
 }
 
 .pickupStaffScrollArea::-webkit-scrollbar-thumb {
-  background: #aaa59b;
-  border: 3px solid #f1efe9;
+  background: #9ba2aa;
+  border: 3px solid #e8edf2;
   border-radius: 999px;
 }
 
 .pickupStaffScrollArea::-webkit-scrollbar-thumb:hover {
-  background: #858077;
+  background: #747d88;
 }
 
 /* Firefox */
 .pickupStaffScrollArea {
   scrollbar-width: auto;
-  scrollbar-color: #aaa59b #f1efe9;
+  scrollbar-color: #9ba2aa #e8edf2;
 }
 /* =========================
    Workspace 銝餌��Ｖ耨甇�
@@ -3425,10 +3425,10 @@ body {
   height: 52px;
   padding: 0 24px;
 
-  border: 1px solid #8f967f;
+  border: 1px solid #7f8a96;
   border-radius: 14px;
 
-  background: #7f8874;
+  background: #747d88;
   color: #ffffff;
 
   font-family: inherit;
@@ -3439,7 +3439,7 @@ body {
   cursor: pointer;
 
   box-shadow:
-    0 8px 20px rgba(70, 76, 65, 0.12);
+    0 8px 20px rgba(51, 69, 90, 0.12);
 
   transition:
     transform 0.18s ease,
@@ -3448,11 +3448,11 @@ body {
 }
 
 .taskCreateButton:hover {
-  background: #707967;
+  background: #676f79;
   transform: translateY(-1px);
 
   box-shadow:
-    0 10px 24px rgba(70, 76, 65, 0.16);
+    0 10px 24px rgba(51, 69, 90, 0.16);
 }
 
 .taskCreateButton:active {
@@ -3497,11 +3497,11 @@ body {
   gap: 30px;
 
   background: rgba(255, 255, 255, 0.82);
-  border: 1px solid #e9e4db;
+  border: 1px solid #dde2e7;
   border-radius: 26px;
 
   box-shadow:
-    0 16px 40px rgba(70, 64, 55, 0.05);
+    0 16px 40px rgba(45, 61, 80, 0.05);
 }
 
 .dashboardPage .welcomeCard h1 {
@@ -3509,13 +3509,13 @@ body {
 
   font-size: 48px;
   line-height: 1.1;
-  color: #30312f;
+  color: #232f3d;
 }
 
 .dashboardPage .welcomeCard .summary {
   margin-top: 14px;
 
-  color: #969087;
+  color: #868e98;
   font-size: 15px;
   line-height: 1.7;
 }
@@ -3523,7 +3523,7 @@ body {
 .dashboardPage .eyebrow {
   margin: 0;
 
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -3544,8 +3544,8 @@ body {
   align-items: center;
   gap: 14px;
 
-  background: #f8f6f1;
-  border: 1px solid #e9e4db;
+  background: #eff4fa;
+  border: 1px solid #dde2e7;
   border-radius: 20px;
 }
 
@@ -3555,7 +3555,7 @@ body {
 }
 
 .dashboardPage .weatherLocation {
-  color: #4d4a45;
+  color: #35485d;
   font-size: 15px;
   font-weight: 700;
 }
@@ -3564,7 +3564,7 @@ body {
 .dashboardPage .weatherRain {
   margin-top: 4px;
 
-  color: #8b867e;
+  color: #7b848e;
   font-size: 13px;
 }
 
@@ -3578,11 +3578,11 @@ body {
   padding: 26px 28px;
 
   background: rgba(255, 255, 255, 0.8);
-  border: 1px solid #e9e4db;
+  border: 1px solid #dde2e7;
   border-radius: 24px;
 
   box-shadow:
-    0 14px 34px rgba(70, 64, 55, 0.045);
+    0 14px 34px rgba(45, 61, 80, 0.045);
 }
 
 .dashboardPage .dashboardSectionHeader {
@@ -3597,7 +3597,7 @@ body {
 .dashboardPage .dashboardCard h2 {
   margin: 6px 0 0;
 
-  color: #343532;
+  color: #253342;
   font-size: 27px;
   line-height: 1.2;
 }
@@ -3621,8 +3621,8 @@ body {
   align-items: center;
   gap: 14px;
 
-  background: #fbfaf7;
-  border: 1px solid #ece8e0;
+  background: #f6f9fc;
+  border: 1px solid #dfe6ed;
   border-radius: 18px;
 }
 
@@ -3635,7 +3635,7 @@ body {
   align-items: center;
   justify-content: center;
 
-  background: #f3efe7;
+  background: #e6edf4;
   border-radius: 14px;
 
   font-size: 23px;
@@ -3648,12 +3648,12 @@ body {
 }
 
 .dashboardPage .dashboardMetricLabel {
-  color: #77726a;
+  color: #67707a;
   font-size: 13px;
 }
 
 .dashboardPage .dashboardMetricValue {
-  color: #343532;
+  color: #253342;
   font-size: 25px;
   font-weight: 700;
 }
@@ -3677,25 +3677,25 @@ body {
   flex-direction: column;
   justify-content: space-between;
 
-  background: #fbfaf7;
-  border: 1px solid #ece8e0;
+  background: #f6f9fc;
+  border: 1px solid #dfe6ed;
   border-radius: 19px;
 }
 
 .dashboardPage .dashboardStatCard span {
-  color: #77726a;
+  color: #67707a;
   font-size: 14px;
   font-weight: 600;
 }
 
 .dashboardPage .dashboardStatCard strong {
-  color: #30312f;
+  color: #232f3d;
   font-size: 42px;
   line-height: 1;
 }
 
 .dashboardPage .dashboardStatCard small {
-  color: #969087;
+  color: #868e98;
   font-size: 13px;
 }
 
@@ -3721,7 +3721,7 @@ body {
   align-items: center;
   justify-content: space-between;
 
-  border-bottom: 1px solid #eeeae3;
+  border-bottom: 1px solid #e2e8ef;
 }
 
 .dashboardPage .dashboardPlaceholderList > div:last-child {
@@ -3729,12 +3729,12 @@ body {
 }
 
 .dashboardPage .dashboardPlaceholderList span {
-  color: #64615b;
+  color: #585f67;
   font-size: 15px;
 }
 
 .dashboardPage .dashboardPlaceholderList strong {
-  color: #353633;
+  color: #263443;
   font-size: 20px;
 }
 
@@ -3746,12 +3746,12 @@ body {
   align-items: center;
   justify-content: center;
 
-  color: #9a958c;
+  color: #8a929c;
   font-size: 14px;
   text-align: center;
 
-  background: #faf8f4;
-  border: 1px dashed #ded9d0;
+  background: #f3f7fb;
+  border: 1px dashed #d0d7de;
   border-radius: 18px;
 }
 
@@ -3773,12 +3773,12 @@ body {
   display: flex;
   align-items: center;
 
-  color: #56534e;
+  color: #3b5069;
   font-size: 15px;
   font-weight: 600;
 
-  background: #fbfaf7;
-  border: 1px solid #ece8e0;
+  background: #f6f9fc;
+  border: 1px solid #dfe6ed;
   border-radius: 18px;
 }
 
@@ -3848,14 +3848,14 @@ body {
   justify-content: space-between;
   gap: 28px;
   background: rgba(255, 255, 255, 0.82);
-  border: 1px solid #e9e4db;
+  border: 1px solid #dde2e7;
   border-radius: 26px;
-  box-shadow: 0 16px 40px rgba(70, 64, 55, 0.05);
+  box-shadow: 0 16px 40px rgba(45, 61, 80, 0.05);
 }
 
 .financeEyebrow {
   margin: 0;
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -3863,14 +3863,14 @@ body {
 
 .financeHero h1 {
   margin: 6px 0 0;
-  color: #30312f;
+  color: #232f3d;
   font-size: 42px;
   line-height: 1.12;
 }
 
 .financeLead {
   margin: 13px 0 0;
-  color: #8d877f;
+  color: #7c8590;
   font-size: 14px;
   line-height: 1.75;
 }
@@ -3889,18 +3889,18 @@ body {
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-  background: #f8f6f1;
-  border: 1px solid #e9e4db;
+  background: #eff4fa;
+  border: 1px solid #dde2e7;
   border-radius: 17px;
 }
 
 .financeMonthBadge span {
-  color: #99938b;
+  color: #89919b;
   font-size: 11px;
 }
 
 .financeMonthBadge strong {
-  color: #494944;
+  color: #33455a;
   font-size: 15px;
 }
 
@@ -3911,12 +3911,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #68645e;
+  color: #5b626b;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   background: #fff;
-  border: 1px solid #e4dfd6;
+  border: 1px solid #d7dde3;
   border-radius: 17px;
   cursor: pointer;
 }
@@ -3927,14 +3927,14 @@ body {
   gap: 4px;
   overflow-x: auto;
   background: rgba(255, 255, 255, 0.74);
-  border: 1px solid #e9e4db;
+  border: 1px solid #dde2e7;
   border-radius: 18px;
 }
 
 .financeTabs button {
   padding: 10px 16px;
   white-space: nowrap;
-  color: #858078;
+  color: #747e89;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -3945,8 +3945,8 @@ body {
 }
 
 .financeTabs button.active {
-  color: #3e403c;
-  background: #f3efe7;
+  color: #2d3d4f;
+  background: #e6edf4;
 }
 
 .financeMetricGrid {
@@ -3958,8 +3958,8 @@ body {
 .financeMetricCard,
 .financePanel {
   background: rgba(255, 255, 255, 0.82);
-  border: 1px solid #e9e4db;
-  box-shadow: 0 14px 34px rgba(70, 64, 55, 0.04);
+  border: 1px solid #dde2e7;
+  box-shadow: 0 14px 34px rgba(45, 61, 80, 0.04);
 }
 
 .financeMetricCard {
@@ -3972,20 +3972,20 @@ body {
 }
 
 .financeMetricCard span {
-  color: #77726a;
+  color: #67707a;
   font-size: 13px;
   font-weight: 700;
 }
 
 .financeMetricCard strong {
-  color: #30312f;
+  color: #232f3d;
   font-size: 32px;
   line-height: 1;
   letter-spacing: 0.02em;
 }
 
 .financeMetricCard small {
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 12px;
 }
 
@@ -4009,13 +4009,13 @@ body {
 
 .financePanel h2 {
   margin: 6px 0 0;
-  color: #343532;
+  color: #253342;
   font-size: 24px;
 }
 
 .financeStatus {
   padding: 7px 10px;
-  color: #8c7f68;
+  color: #68798c;
   font-size: 11px;
   font-weight: 700;
   background: #f6f1e8;
@@ -4037,15 +4037,15 @@ body {
   margin-bottom: 13px;
   display: grid;
   place-items: center;
-  color: #8f897f;
+  color: #7d8691;
   font-size: 22px;
   font-weight: 700;
-  background: #f5f2eb;
+  background: #e8f0f8;
   border-radius: 15px;
 }
 
 .financeEmptyState strong {
-  color: #4c4c47;
+  color: #35485e;
   font-size: 15px;
 }
 
@@ -4053,7 +4053,7 @@ body {
 .financeComingSoon p:not(.financeEyebrow) {
   max-width: 460px;
   margin: 8px 0 0;
-  color: #9b958d;
+  color: #8b939d;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -4069,12 +4069,12 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid #eeeae3;
+  border-bottom: 1px solid #e2e8ef;
 }
 
 .financeCostList > div:last-child { border-bottom: 0; }
-.financeCostList span { color: #77726a; font-size: 13px; }
-.financeCostList strong { color: #393a36; font-size: 18px; }
+.financeCostList span { color: #67707a; font-size: 13px; }
+.financeCostList strong { color: #283748; font-size: 18px; }
 .financeComingSoon { min-height: 300px; }
 
 @media (max-width: 1050px) {
@@ -4118,18 +4118,18 @@ body {
   flex-direction: column;
   justify-content: space-between;
   background: rgba(255, 255, 255, 0.78);
-  border: 1px solid #e9e4db;
+  border: 1px solid #dde2e7;
   border-radius: 17px;
 }
 
 .financeMiniStats span {
-  color: #938d84;
+  color: #828b95;
   font-size: 11px;
   font-weight: 700;
 }
 
 .financeMiniStats strong {
-  color: #3d3e3a;
+  color: #2b3b4d;
   font-size: 24px;
 }
 
@@ -4144,7 +4144,7 @@ body {
 
 .financePanelHint {
   margin: 8px 0 0;
-  color: #9a948c;
+  color: #8a929c;
   font-size: 12px;
   line-height: 1.65;
 }
@@ -4162,11 +4162,11 @@ body {
 .financeFeeEditor select {
   min-height: 42px;
   padding: 9px 12px;
-  color: #4d4e4a;
+  color: #374b61;
   font: inherit;
   font-size: 13px;
   background: #fff;
-  border: 1px solid #ded9d0;
+  border: 1px solid #d0d7de;
   border-radius: 11px;
   outline: none;
 }
@@ -4175,14 +4175,14 @@ body {
 .financeToolbar select:focus,
 .financeFeeEditor input:focus,
 .financeFeeEditor select:focus {
-  border-color: #bcb4a8;
-  box-shadow: 0 0 0 3px rgba(188, 180, 168, 0.12);
+  border-color: #a8b1bc;
+  box-shadow: 0 0 0 3px rgba(168, 177, 188, 0.12);
 }
 
 .financeTableWrap {
   width: 100%;
   overflow-x: auto;
-  border-top: 1px solid #eeeae3;
+  border-top: 1px solid #e2e8ef;
 }
 
 .financeTuitionTable {
@@ -4193,20 +4193,20 @@ body {
 
 .financeTuitionTable th {
   padding: 13px 12px;
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 11px;
   font-weight: 700;
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid #e9e4db;
+  border-bottom: 1px solid #dde2e7;
 }
 
 .financeTuitionTable td {
   padding: 13px 12px;
-  color: #67635d;
+  color: #5a616a;
   font-size: 13px;
   vertical-align: middle;
-  border-bottom: 1px solid #f0ece5;
+  border-bottom: 1px solid #e4eaf1;
 }
 
 .financeTuitionTable tbody tr:last-child td {
@@ -4214,7 +4214,7 @@ body {
 }
 
 .financeTuitionTable tbody tr:hover {
-  background: rgba(247, 244, 238, 0.58);
+  background: rgba(236, 242, 249, 0.58);
 }
 
 .financeTuitionTable .number {
@@ -4230,32 +4230,32 @@ body {
 }
 
 .financeStudentCell strong {
-  color: #3f403c;
+  color: #2d3d4f;
   font-size: 13px;
 }
 
 .financeStudentCell span {
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 10px;
 }
 
 .financeFeeBadge {
   display: inline-flex;
   padding: 5px 8px;
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 10px;
   font-weight: 700;
-  background: #f5f3ef;
+  background: #ebf2f8;
   border-radius: 999px;
 }
 
 .financeFeeBadge.on {
-  color: #6f765e;
-  background: #eef1e8;
+  color: #5e6976;
+  background: #e7ecf2;
 }
 
 .financeTotalCell {
-  color: #3f403c !important;
+  color: #2d3d4f !important;
   font-weight: 800;
 }
 
@@ -4266,12 +4266,12 @@ body {
 
 .financeRowActionCell button {
   padding: 7px 10px;
-  color: #68645e;
+  color: #5b626b;
   font: inherit;
   font-size: 11px;
   font-weight: 700;
   background: #fff;
-  border: 1px solid #ded9d0;
+  border: 1px solid #d0d7de;
   border-radius: 9px;
   cursor: pointer;
 }
@@ -4279,7 +4279,7 @@ body {
 .financeTableState,
 .financeNoRows {
   padding: 42px 18px !important;
-  color: #99938b !important;
+  color: #89919b !important;
   font-size: 13px !important;
   text-align: center !important;
 }
@@ -4294,9 +4294,9 @@ body {
   position: sticky;
   top: 18px;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e9e4db;
+  border: 1px solid #dde2e7;
   border-radius: 23px;
-  box-shadow: 0 14px 34px rgba(70, 64, 55, 0.04);
+  box-shadow: 0 14px 34px rgba(45, 61, 80, 0.04);
 }
 
 .financeFeeEditorHeader {
@@ -4305,17 +4305,17 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  border-bottom: 1px solid #eeeae3;
+  border-bottom: 1px solid #e2e8ef;
 }
 
 .financeFeeEditorHeader h2 {
   margin: 5px 0 3px;
-  color: #393a36;
+  color: #283748;
   font-size: 24px;
 }
 
 .financeFeeEditorHeader span {
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 11px;
 }
 
@@ -4323,7 +4323,7 @@ body {
   width: 32px;
   height: 32px;
   padding: 0;
-  color: #9d978e;
+  color: #8d959e;
   font: inherit;
   font-size: 22px;
   line-height: 1;
@@ -4337,7 +4337,7 @@ body {
   padding: 20px 0;
   display: grid;
   gap: 13px;
-  border-bottom: 1px solid #eeeae3;
+  border-bottom: 1px solid #e2e8ef;
 }
 
 .financeFeeToggle {
@@ -4361,12 +4361,12 @@ body {
 }
 
 .financeFeeToggle strong {
-  color: #4c4d49;
+  color: #364a60;
   font-size: 13px;
 }
 
 .financeFeeToggle small {
-  color: #aaa39a;
+  color: #9aa1aa;
   font-size: 10px;
 }
 
@@ -4384,15 +4384,15 @@ body {
 
 .financeFormGrid label > span,
 .financeFullField > span {
-  color: #8d877f;
+  color: #7c8590;
   font-size: 10px;
   font-weight: 700;
 }
 
 .financeFeeEditor input:disabled,
 .financeFeeEditor select:disabled {
-  color: #bbb5ad;
-  background: #f5f3ef;
+  color: #adb4bb;
+  background: #ebf2f8;
   cursor: not-allowed;
 }
 
@@ -4402,17 +4402,17 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #f8f6f1;
+  background: #eff4fa;
   border-radius: 12px;
 }
 
 .financeFeeFinal span {
-  color: #858078;
+  color: #747e89;
   font-size: 11px;
 }
 
 .financeFeeFinal strong {
-  color: #3d3e3a;
+  color: #2b3b4d;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
@@ -4431,13 +4431,13 @@ body {
 }
 
 .financeEditorGrandTotal span {
-  color: #77726a;
+  color: #67707a;
   font-size: 12px;
   font-weight: 700;
 }
 
 .financeEditorGrandTotal strong {
-  color: #31322f;
+  color: #23303e;
   font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
@@ -4450,7 +4450,7 @@ body {
   font: inherit;
   font-size: 12px;
   font-weight: 800;
-  background: #55564f;
+  background: #3b516a;
   border: 0;
   border-radius: 12px;
   cursor: pointer;
@@ -4463,7 +4463,7 @@ body {
 
 .financeSaveMessage {
   margin: 0;
-  color: #81796d;
+  color: #6d7681;
   font-size: 11px;
   line-height: 1.55;
 }
@@ -4478,14 +4478,14 @@ body {
 }
 
 .financeEditorPlaceholder strong {
-  color: #4c4c47;
+  color: #35485e;
   font-size: 14px;
 }
 
 .financeEditorPlaceholder p {
   max-width: 245px;
   margin: 7px 0 0;
-  color: #9b958d;
+  color: #8b939d;
   font-size: 11px;
   line-height: 1.65;
 }
@@ -4523,11 +4523,11 @@ body {
 /* ===== Finance: monthly tuition snapshot ===== */
 .financeMonthBuilder {
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(35, 35, 35, 0.08);
+  border: 1px solid rgba(25, 34, 45, 0.08);
   border-radius: 22px;
   padding: 22px 24px;
   margin-bottom: 18px;
-  box-shadow: 0 10px 30px rgba(30, 32, 35, 0.045);
+  box-shadow: 0 10px 30px rgba(23, 32, 42, 0.045);
 }
 
 .financeMonthBuilderInfo h2 {
@@ -4537,7 +4537,7 @@ body {
 
 .financeMonthBuilderInfo > p:last-child {
   margin: 0;
-  color: rgba(40, 43, 46, 0.62);
+  color: rgba(31, 42, 55, 0.62);
   font-size: 0.92rem;
   line-height: 1.65;
 }
@@ -4560,7 +4560,7 @@ body {
 .financeMonthBuilderControls label > span,
 .financeMonthState > span {
   font-size: 0.78rem;
-  color: rgba(40, 43, 46, 0.55);
+  color: rgba(31, 42, 55, 0.55);
   font-weight: 700;
 }
 
@@ -4568,7 +4568,7 @@ body {
   width: 100%;
   min-height: 43px;
   box-sizing: border-box;
-  border: 1px solid rgba(35, 35, 35, 0.12);
+  border: 1px solid rgba(25, 34, 45, 0.12);
   background: #fff;
   border-radius: 12px;
   padding: 0 12px;
@@ -4583,12 +4583,12 @@ body {
   box-sizing: border-box;
   padding: 0 13px;
   border-radius: 12px;
-  background: rgba(30, 32, 35, 0.045);
+  background: rgba(23, 32, 42, 0.045);
   font-size: 0.9rem;
 }
 
 .financeMonthState strong.open {
-  color: #51674e;
+  color: #4e5a67;
 }
 
 .financeMonthState strong.closed {
@@ -4607,19 +4607,19 @@ body {
   align-items: flex-start;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(35, 35, 35, 0.07);
-  color: rgba(40, 43, 46, 0.58);
+  border-top: 1px solid rgba(25, 34, 45, 0.07);
+  color: rgba(31, 42, 55, 0.58);
   font-size: 0.83rem;
   line-height: 1.5;
 }
 
 .financeMonthBuilderFoot strong {
-  color: rgba(30, 32, 35, 0.86);
+  color: rgba(23, 32, 42, 0.86);
 }
 
 .financeMonthMessage {
   text-align: right;
-  color: rgba(48, 66, 49, 0.86);
+  color: rgba(28, 59, 86, 0.86);
 }
 
 @media (max-width: 980px) {
@@ -4662,7 +4662,7 @@ body {
 
 .sidebar-group__title {
   padding: 0 16px 4px;
-  color: #a39d93;
+  color: #939aa3;
   font-size: 12px;
   letter-spacing: 0.12em;
 }
@@ -4682,19 +4682,19 @@ body {
   height: 40px !important;
   padding: 0 16px;
   border-radius: 12px;
-  color: #5d5850;
+  color: #3e556f;
   font-size: 15px;
   font-weight: 700;
   background: transparent;
 }
 
 .sidebar .sidebar-group button.sidebar-group__toggle:hover {
-  background: #f1efea;
-  color: #4d4842;
+  background: #e9edf2;
+  color: #33465c;
 }
 
 .sidebar-group__arrow {
-  color: #a39d93;
+  color: #939aa3;
   font-size: 12px;
 }
 
@@ -4728,8 +4728,8 @@ body {
     align-items: center;
     gap: 10px;
     border-right: 0;
-    border-bottom: 1px solid #ece8df;
-    background: rgba(250, 248, 244, 0.97);
+    border-bottom: 1px solid #e1e5ea;
+    background: rgba(243, 247, 251, 0.97);
     backdrop-filter: blur(6px);
   }
 
@@ -4863,7 +4863,7 @@ body {
   display: grid;
   gap: 16px;
   max-width: 1200px;
-  color: #34423a;
+  color: #2a3a4c;
 }
 
 .homeHeader h1 {
@@ -4874,7 +4874,7 @@ body {
 
 .homeHeader p {
   margin: 6px 0 0;
-  color: #7a8279;
+  color: #737d88;
   font-size: 14px;
 }
 
@@ -4890,7 +4890,7 @@ body {
   align-items: flex-start;
   gap: 4px;
   padding: 14px 16px;
-  border: 1px solid #e1e5df;
+  border: 1px solid #dfe2e5;
   border-radius: 14px;
   background: #fff;
   font: inherit;
@@ -4904,13 +4904,13 @@ body {
 }
 
 .homeStat span {
-  color: #6d7770;
+  color: #69717b;
   font-size: 13px;
 }
 
 .homeStat--warn {
   border-color: #f0d49a;
-  background: #fff8ea;
+  background: #eff4fa;
 }
 
 .homeStat--warn strong {
@@ -4927,7 +4927,7 @@ body {
 }
 
 .homeStat--zero strong {
-  color: #b9bfba;
+  color: #b7bcc1;
 }
 
 .homeGrid {
@@ -4944,7 +4944,7 @@ body {
 
 .homeCard {
   padding: 16px 18px;
-  border: 1px solid #e6e9e4;
+  border: 1px solid #e0e6ed;
   border-radius: 16px;
   background: #fff;
 }
@@ -4965,7 +4965,7 @@ body {
 .homeCard__link {
   border: none;
   background: none;
-  color: #5f7d68;
+  color: #5f6d7d;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -4974,7 +4974,7 @@ body {
 
 .homeEmpty {
   margin: 4px 0;
-  color: #9aa29c;
+  color: #969da6;
   font-size: 14px;
 }
 
@@ -4987,7 +4987,7 @@ body {
   align-items: center;
   gap: 12px;
   padding: 9px 0;
-  border-top: 1px solid #f0f2ee;
+  border-top: 1px solid #e8f0f8;
   font-size: 15px;
 }
 
@@ -5011,13 +5011,13 @@ body {
 
 .homeList__main small {
   display: block;
-  color: #7a8279;
+  color: #737d88;
   font-size: 12px;
 }
 
 .homeList__end {
   flex: 0 0 auto;
-  color: #5b665f;
+  color: #596068;
   font-size: 14px;
   text-align: right;
 }
@@ -5048,7 +5048,7 @@ body {
 .homeUpcoming__date {
   display: flex;
   flex-direction: column;
-  color: #5b665f;
+  color: #596068;
 }
 
 .homeUpcoming__date strong {
@@ -5085,7 +5085,7 @@ body {
 
 .homeUpcoming__item small {
   margin-left: 6px;
-  color: #879088;
+  color: #828b95;
   font-size: 12px;
 }
 
@@ -5097,13 +5097,13 @@ body {
   display: flex;
   gap: 18px;
   flex-wrap: wrap;
-  color: #6d7770;
+  color: #69717b;
   font-size: 14px;
 }
 
 .homeMini b {
   margin-left: 4px;
-  color: #34423a;
+  color: #2a3a4c;
   font-size: 18px;
 }
 
@@ -5135,66 +5135,66 @@ body {
 /* ── 我的清潔（手機版清潔頁、老師首頁） ── */
 .myCleaning { display: flex; flex-direction: column; gap: 12px; }
 .myCleaning__title { margin: 0; font-size: 20px; }
-.myCleaning__empty, .myCleaning__off { margin: 0; color: #6b7280; }
-.myCleaning__label { display: block; font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+.myCleaning__empty, .myCleaning__off { margin: 0; color: #6b7580; }
+.myCleaning__label { display: block; font-size: 13px; color: #6b7580; margin-bottom: 4px; }
 .myCleaning__duty { background: #eef6ff; border-radius: 12px; padding: 12px 14px; }
 .myCleaning__item { display: block; font-size: 20px; color: #1f3563; }
-.myCleaning__remind { background: #fff8e6; border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+.myCleaning__remind { background: #ecf2f9; border-radius: 12px; padding: 10px 14px; font-size: 15px; }
 .myCleaning__remind p { margin: 0 0 4px; }
 .myCleaning__remind ul { margin: 0; padding-left: 20px; }
 .myCleaning__next { margin: 0; font-size: 14px; color: #374151; }
-.myCleaning__all { border-top: 1px solid #e5e7eb; padding-top: 10px; }
+.myCleaning__all { border-top: 1px solid #e2e8ee; padding-top: 10px; }
 .myCleaning__row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; }
 .myCleaning__row.is-me { font-weight: 700; color: #1f3563; }
 .cleaningMobile { padding: 16px; }
 .cleaningMobile__card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 .cleaningDay__nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cleaningDay__nav > button { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #dfe6df; background: #f4f7f4; color: #4f7259; font-size: 26px; line-height: 1; cursor: pointer; padding: 0; -webkit-appearance: none; }
+.cleaningDay__nav > button { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #dfe2e6; background: #f1f5fa; color: #306491; font-size: 26px; line-height: 1; cursor: pointer; padding: 0; -webkit-appearance: none; }
 .cleaningDay__date { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
-.cleaningDay__date strong { font-size: 20px; color: #2f3a33; }
-.cleaningDay__date small { color: #4f7259; font-size: 12px; }
+.cleaningDay__date strong { font-size: 20px; color: #263443; }
+.cleaningDay__date small { color: #306491; font-size: 12px; }
 .cleaningDay__picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; }
 .cleaningDay__week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.cleaningDay__chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 12px; border: 1px solid #e5e7eb; background: #fff; color: #4b5563; cursor: pointer; -webkit-appearance: none; }
+.cleaningDay__chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 12px; border: 1px solid #e2e8ee; background: #fff; color: #3f556f; cursor: pointer; -webkit-appearance: none; }
 .cleaningDay__chip small { font-size: 12px; }
 .cleaningDay__chip strong { font-size: 17px; }
-.cleaningDay__chip.is-today { border-color: #4f7259; }
-.cleaningDay__chip.is-active { background: #4f7259; border-color: #4f7259; color: #fff; }
-.cleaningDay__today { align-self: center; border: none; background: none; color: #4f7259; font-size: 14px; text-decoration: underline; padding: 0; cursor: pointer; }
-.cleaningDay__heading { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #6b7280; }
+.cleaningDay__chip.is-today { border-color: #306491; }
+.cleaningDay__chip.is-active { background: #306491; border-color: #306491; color: #fff; }
+.cleaningDay__today { align-self: center; border: none; background: none; color: #306491; font-size: 14px; text-decoration: underline; padding: 0; cursor: pointer; }
+.cleaningDay__heading { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #6b7580; }
 .cleaningDay__list { display: flex; flex-direction: column; gap: 8px; }
 .cleaningDay__row { display: flex; justify-content: space-between; align-items: center; background: #f6f8fb; border-radius: 12px; padding: 12px 14px; font-size: 16px; }
 .cleaningDay__row strong { color: #1f3563; }
 
 /* ── 老師手機版點心 ── */
 .snackToday { display: flex; flex-direction: column; gap: 12px; }
-.snackToday__muted { margin: 0; color: #6b7280; font-size: 14px; }
-.snackToday__class { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #eef0ee; padding-top: 12px; }
-.snackToday__total { display: flex; align-items: baseline; gap: 6px; background: #eef5ef; border-radius: 14px; padding: 14px 16px; color: #2f3a33; font-size: 16px; }
-.snackToday__total strong { font-size: 40px; line-height: 1; color: #4f7259; }
+.snackToday__muted { margin: 0; color: #6b7580; font-size: 14px; }
+.snackToday__class { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #ebeff3; padding-top: 12px; }
+.snackToday__total { display: flex; align-items: baseline; gap: 6px; background: #ebf1f8; border-radius: 14px; padding: 14px 16px; color: #263443; font-size: 16px; }
+.snackToday__total strong { font-size: 40px; line-height: 1; color: #306491; }
 .snackToday__items { display: flex; flex-direction: column; gap: 8px; }
-.snackToday__item { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff; }
-.snackToday__item > button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: none; border: 0; font-size: 16px; color: #2f3a33; cursor: pointer; -webkit-appearance: none; }
-.snackToday__item > button span:last-child { font-size: 13px; color: #4f7259; }
-.snackToday__item.is-open { border-color: #4f7259; }
+.snackToday__item { border: 1px solid #e2e8ee; border-radius: 12px; overflow: hidden; background: #fff; }
+.snackToday__item > button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: none; border: 0; font-size: 16px; color: #263443; cursor: pointer; -webkit-appearance: none; }
+.snackToday__item > button span:last-child { font-size: 13px; color: #306491; }
+.snackToday__item.is-open { border-color: #306491; }
 .snackToday__flavors { display: flex; flex-direction: column; gap: 6px; padding: 0 14px 12px; }
 .snackToday__flavor { background: #f6f8fb; border-radius: 10px; padding: 8px 12px; }
-.snackToday__flavor.is-warn { background: #fff4e5; }
+.snackToday__flavor.is-warn { background: #ebf2f8; }
 .snackToday__flavorHead { display: flex; justify-content: space-between; font-size: 16px; }
 .snackToday__flavorHead strong { font-size: 18px; color: #1f3563; }
-.snackToday__flavor small { display: block; margin-top: 2px; color: #6b7280; font-size: 12px; line-height: 1.5; }
-.snackTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 16px 0; padding: 4px; background: #eef0ee; border-radius: 14px; }
-.snackTabs button { border: 0; background: none; padding: 10px 0; border-radius: 10px; font-size: 16px; color: #4b5563; cursor: pointer; -webkit-appearance: none; }
-.snackTabs button.is-active { background: #fff; color: #2f3a33; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.snackToday__flavor small { display: block; margin-top: 2px; color: #6b7580; font-size: 12px; line-height: 1.5; }
+.snackTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 16px 0; padding: 4px; background: #ebeff3; border-radius: 14px; }
+.snackTabs button { border: 0; background: none; padding: 10px 0; border-radius: 10px; font-size: 16px; color: #3f556f; cursor: pointer; -webkit-appearance: none; }
+.snackTabs button.is-active { background: #fff; color: #263443; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
 /* ── 主管手機版請假 ── */
-.leaveDay__card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.leaveDay__card { border: 1px solid #e2e8ee; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .leaveDay__head { display: flex; justify-content: space-between; align-items: baseline; }
-.leaveDay__head strong { font-size: 18px; color: #2f3a33; }
-.leaveDay__head span { font-size: 13px; color: #4f7259; background: #eef5ef; border-radius: 999px; padding: 2px 10px; }
+.leaveDay__head strong { font-size: 18px; color: #263443; }
+.leaveDay__head span { font-size: 13px; color: #306491; background: #ebf1f8; border-radius: 999px; padding: 2px 10px; }
 .leaveDay__slot { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f6f8fb; border-radius: 10px; padding: 8px 12px; }
 .leaveDay__slot b { display: block; font-size: 15px; }
-.leaveDay__slot small { display: block; font-size: 12px; color: #6b7280; }
+.leaveDay__slot small { display: block; font-size: 12px; color: #6b7580; }
 .leaveDay__slot > span { font-weight: 700; color: #1f3563; text-align: right; }
-.leaveDay__slot.is-missing { background: #fff4e5; }
+.leaveDay__slot.is-missing { background: #ebf2f8; }
 .leaveDay__slot.is-missing > span { color: #b45309; }
