@@ -243,6 +243,14 @@ function TeacherDinner({ currentTeacher }) {
       const result = await submitDinner({ day, adds, removes, classIds: classes.map((c) => c.id), teacherId: myId, counts });
       setConfirming(false);
       setMsg(result.lateCount ? "已送出加訂，主管會收到 LINE 通知。" : "已送出 ✓");
+      const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
+      toast(
+        result.lateCount
+          ? `已送出加訂 ${result.lateCount} 份，主管會收到 LINE 通知`
+          : `已送出 ${dayLabel(day)} 晚餐・共 ${totalCount} 份`,
+        "success"
+      );
+      if (navigator.vibrate) navigator.vibrate(15);
       reload();
     } catch (e) {
       setMsg(`送出失敗：${e.message.includes("duplicate") ? "有人已經被訂過了，請重新整理" : e.message}`);
@@ -368,6 +376,7 @@ function TeacherDinner({ currentTeacher }) {
           </div>
         </div>
       ) : null}
+      {data && draft && !weekend && plan && !data.locked ? <div className="ui-sticky-spacer" aria-hidden="true" /> : null}
 
       {confirming && plan ? (
         <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(12, 25, 36,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
