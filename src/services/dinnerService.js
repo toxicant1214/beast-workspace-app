@@ -275,7 +275,10 @@ export function orderNamesForClass(c, orders, teacherName) {
       const base = o.teacher_id
         ? `${givenName(teacherName(o.teacher_id))}老師`
         : givenName(c.students.find((s) => s.id === o.student_id)?.name);
-      return { id: o.id, label: o.is_late ? `${base}（加訂）` : base, late: o.is_late, teacher: Boolean(o.teacher_id) };
+      let label = base;
+      if (o.is_other) label += `（另${o.other_vendor ? `：${o.other_vendor}` : ""}）`;
+      if (o.is_late) label += "（加訂）";
+      return { id: o.id, label, late: o.is_late, other: o.is_other, teacher: Boolean(o.teacher_id) };
     });
 }
 
@@ -291,7 +294,16 @@ export async function submitDinner({ day, adds, removes, classIds, teacherId, co
   if (adds.length) {
     const { data, error } = await supabase
       .from("dinner_orders")
-      .insert(adds.map((a) => ({ order_date: day, class_id: a.classId || null, student_id: a.studentId || null, teacher_id: a.teacherId || null })))
+      .insert(
+        adds.map((a) => ({
+          order_date: day,
+          class_id: a.classId || null,
+          student_id: a.studentId || null,
+          teacher_id: a.teacherId || null,
+          is_other: Boolean(a.isOther),
+          other_vendor: a.isOther ? a.otherVendor || null : null,
+        }))
+      )
       .select();
     if (error) throw error;
     (data || []).forEach((o) => o.is_late && lateIds.push(o.id));
@@ -311,4 +323,15 @@ export async function submitDinner({ day, adds, removes, classIds, teacherId, co
   }
   if (lateIds.length) notifyLate(lateIds).catch(() => {});
   return { lateCount: lateIds.length };
+}
+
+export async function setOrderOther(orderId, { otherVendor, price }) {
+  const { error } = await supabase
+    .from("dinner_orders")
+    .update({
+      other_vendor: otherVendor || null,
+      price: price === "" || price === null || price === undefined ? null : Number(price),
+    })
+    .eq("id", orderId);
+  if (error) throw error;
 }

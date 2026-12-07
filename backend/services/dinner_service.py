@@ -32,7 +32,7 @@ def build_day_summary(day_text):
     day = date.fromisoformat(day_text)
     orders = (
         supabase.table("dinner_orders")
-        .select("id, class_id, student_id, teacher_id, is_late, students ( chinese_name ), teachers ( chinese_name )")
+        .select("id, class_id, student_id, teacher_id, is_late, is_other, other_vendor, students ( chinese_name ), teachers ( chinese_name )")
         .eq("order_date", day_text)
         .execute()
     ).data or []
@@ -69,6 +69,8 @@ def build_day_summary(day_text):
             label = f"{given_name((o.get('teachers') or {}).get('chinese_name'))}老師"
         else:
             label = given_name((o.get("students") or {}).get("chinese_name"))
+        if o.get("is_other"):
+            label += f"（另：{o['other_vendor']}）" if o.get("other_vendor") else "（另外點）"
         if o.get("is_late"):
             label += "（加訂）"
         groups.setdefault(cname, []).append(label)

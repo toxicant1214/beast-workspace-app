@@ -18,6 +18,7 @@ import {
   removeOrder,
   saveDinnerDay,
   saveVendor,
+  setOrderOther,
   setOrderPrice,
   shiftDay,
   submitDinner,
@@ -104,37 +105,19 @@ function useDinnerDay(day, teacherId) {
 
 // ---------------------------------------------------------
 // 老師：只能訂餐（手機、電腦都是這個畫面）
-// 點名字只是勾選，按「確認送出」跳出確認視窗才真的送出
+// 點名字：第 1 下＝訂（綠）、第 2 下＝另外點（藍，別家）、第 3 下＝取消
+// 按「確認送出」跳出確認視窗才真的送出
 // ---------------------------------------------------------
 function TeacherDinner({ currentTeacher }) {
   const [day, setDay] = useState(localDay());
   const { data, error, reload } = useDinnerDay(day, currentTeacher?.id);
-  const [draft, setDraft] = useState(null); // Set of keys: "s:<studentId>" / "t:<teacherId>"
+  const [draft, setDraft] = useState(null); // Map key -> { other, note }
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const past = isPastCutoff(day);
   const myId = currentTeacher?.id;
   const myName = currentTeacher?.chinese_name || "我";
-
-  // 已送出的訂單 → 初始勾選
-  const savedKeys = useMemo(() => {
-    const set = new Set();
-    (data?.orders || []).forEach((o) => {
-      if (o.student_id) set.add(`s:${o.student_id}`);
-      if (o.teacher_id === myId) set.add(`t:${myId}`);
-    });
-    return set;
-  }, [data, myId]);
-
-  useEffect(() => {
-    setDraft(new Set(savedKeys));
-  }, [savedKeys]);
-
-  useEffect(() => {
-    setMsg("");
-    setConfirming(false);
-  }, [day]);
 
   const orderByKey = useMemo(() => {
     const map = new Map();
@@ -145,48 +128,79 @@ function TeacherDinner({ currentTeacher }) {
     return map;
   }, [data]);
 
+  // 已送出的訂單 → 初始狀態
+  const saved = useMemo(() => {
+    const map = new Map();
+    orderByKey.forEach((o, key) => {
+      if (key.startsWith("s:") || key === `t:${myId}`) map.set(key, { other: Boolean(o.is_other), note: o.other_vendor || "" });
+    });
+    return map;
+  }, [orderByKey, myId]);
+
+  useEffect(() => {
+    setDraft(new Map(saved));
+  }, [saved]);
+
+  useEffect(() => {
+    setMsg("");
+    setConfirming(false);
+  }, [day]);
+
   function toggle(key) {
     if (!draft) return;
     if (data?.locked) {
       setMsg("這天已結算，不能再修改。");
       return;
     }
-    const saved = savedKeys.has(key);
-    if (saved && draft.has(key) && past) {
-      setMsg("已過 5 點，已送出的不能取消，請找主管處理。");
+    if (past && saved.has(key)) {
+      setMsg("已過 5 點，已送出的不能更改，請找主管處理。");
       return;
     }
-    const next = new Set(draft);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
+    const next = new Map(draft);
+    const cur = next.get(key);
+    if (!cur) next.set(key, { other: false, note: "" }); // 第 1 下：訂
+    else if (!cur.other) next.set(key, { other: true, note: cur.note || "" }); // 第 2 下：另外點
+    else next.delete(key); // 第 3 下：取消
     setDraft(next);
     setMsg("");
+  }
+
+  function setNote(key, note) {
+    const next = new Map(draft);
+    const cur = next.get(key);
+    if (cur) next.set(key, { ...cur, note });
+    setDraft(next);
   }
 
   const classes = data?.classes || [];
   const myClassId = classes[0]?.id || null;
   const confirmedClassIds = new Set((data?.confirmations || []).map((c) => c.class_id));
+  const same = (a, b) => a && b && a.other === b.other && (a.note || "") === (b.note || "");
 
-  // 每班的變更摘要
   const plan = useMemo(() => {
     if (!data || !draft) return null;
+    const keysOf = (c) => c.students.map((s) => ({ key: `s:${s.id}`, s }));
     const perClass = classes.map((c) => {
-      const keys = c.students.map((s) => ({ key: `s:${s.id}`, s }));
-      const selected = keys.filter((k) => draft.has(k.key));
-      const added = keys.filter((k) => draft.has(k.key) && !savedKeys.has(k.key));
-      const removed = keys.filter((k) => !draft.has(k.key) && savedKeys.has(k.key));
-      return { c, selected, added, removed };
+      const keys = keysOf(c);
+      const normal = keys.filter((k) => draft.get(k.key) && !draft.get(k.key).other);
+      const other = keys.filter((k) => draft.get(k.key)?.other);
+      const added = keys.filter((k) => draft.has(k.key) && !saved.has(k.key));
+      const removed = keys.filter((k) => !draft.has(k.key) && saved.has(k.key));
+      const changed = keys.filter((k) => draft.has(k.key) && saved.has(k.key) && !same(draft.get(k.key), saved.get(k.key)));
+      return { c, normal, other, added, removed, changed };
     });
     const selfKey = `t:${myId}`;
     const self = {
-      selected: draft.has(selfKey),
-      added: draft.has(selfKey) && !savedKeys.has(selfKey),
-      removed: !draft.has(selfKey) && savedKeys.has(selfKey),
+      state: draft.get(selfKey) || null,
+      added: draft.has(selfKey) && !saved.has(selfKey),
+      removed: !draft.has(selfKey) && saved.has(selfKey),
+      changed: draft.has(selfKey) && saved.has(selfKey) && !same(draft.get(selfKey), saved.get(selfKey)),
     };
-    const dirty = perClass.some((p) => p.added.length || p.removed.length) || self.added || self.removed;
+    const dirty =
+      perClass.some((p) => p.added.length || p.removed.length || p.changed.length) || self.added || self.removed || self.changed;
     const unconfirmed = classes.some((c) => !confirmedClassIds.has(c.id));
     return { perClass, self, dirty, unconfirmed };
-  }, [data, draft, savedKeys, myId]);
+  }, [data, draft, saved, myId]);
 
   async function submit() {
     if (!plan) return;
@@ -195,27 +209,26 @@ function TeacherDinner({ currentTeacher }) {
     try {
       const adds = [];
       const removes = [];
+      const pushAdd = (key, classId, studentId, teacherId) => {
+        const st = draft.get(key);
+        adds.push({ classId, studentId, teacherId, isOther: st.other, otherVendor: st.other ? st.note.trim() : null });
+      };
       plan.perClass.forEach((p) => {
-        p.added.forEach((k) => adds.push({ classId: p.c.id, studentId: k.s.id }));
-        p.removed.forEach((k) => {
+        p.added.forEach((k) => pushAdd(k.key, p.c.id, k.s.id, null));
+        [...p.removed, ...p.changed].forEach((k) => {
           const o = orderByKey.get(k.key);
           if (o) removes.push(o.id);
         });
+        p.changed.forEach((k) => pushAdd(k.key, p.c.id, k.s.id, null));
       });
-      if (plan.self.added) adds.push({ classId: myClassId, teacherId: myId });
-      if (plan.self.removed) {
-        const o = orderByKey.get(`t:${myId}`);
+      const selfKey = `t:${myId}`;
+      if (plan.self.removed || plan.self.changed) {
+        const o = orderByKey.get(selfKey);
         if (o) removes.push(o.id);
       }
-      const counts = Object.fromEntries(plan.perClass.map((p) => [p.c.id, p.selected.length]));
-      const result = await submitDinner({
-        day,
-        adds,
-        removes,
-        classIds: classes.map((c) => c.id),
-        teacherId: myId,
-        counts,
-      });
+      if (plan.self.added || plan.self.changed) pushAdd(selfKey, myClassId, null, myId);
+      const counts = Object.fromEntries(plan.perClass.map((p) => [p.c.id, p.normal.length + p.other.length]));
+      const result = await submitDinner({ day, adds, removes, classIds: classes.map((c) => c.id), teacherId: myId, counts });
       setConfirming(false);
       setMsg(result.lateCount ? "已送出加訂，主管會收到 LINE 通知。" : "已送出 ✓");
       reload();
@@ -227,18 +240,22 @@ function TeacherDinner({ currentTeacher }) {
     }
   }
 
-  const chip = (selected, late, locked) => ({
-    padding: "10px 6px",
-    borderRadius: 12,
-    border: `1.5px solid ${selected ? (late ? C.late : C.green) : C.line}`,
-    background: selected ? (late ? "#fff1e6" : "#eef5ef") : "#fff",
-    color: selected ? (late ? C.late : C.green) : C.ink,
-    fontWeight: selected ? 700 : 400,
-    fontSize: 15,
-    cursor: locked ? "not-allowed" : "pointer",
-    opacity: locked ? 0.7 : 1,
-    font: "inherit",
-  });
+  const chip = (st, late, locked) => {
+    const color = !st ? C.ink : late ? C.late : st.other ? "#2563eb" : C.green;
+    return {
+      padding: "10px 6px",
+      borderRadius: 12,
+      border: `1.5px solid ${st ? color : C.line}`,
+      background: !st ? "#fff" : late ? "#fff1e6" : st.other ? "#eaf1ff" : "#eef5ef",
+      color,
+      fontWeight: st ? 700 : 400,
+      fontSize: 15,
+      cursor: locked ? "not-allowed" : "pointer",
+      opacity: locked ? 0.7 : 1,
+      font: "inherit",
+    };
+  };
+  const chipText = (st, name) => (st ? (st.other ? `另｜${name}` : `✓ ${name}`) : name);
 
   const card = { background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 1px 4px rgba(0,0,0,.06)" };
   const weekend = isWeekend(day);
@@ -251,10 +268,16 @@ function TeacherDinner({ currentTeacher }) {
           <p style={{ color: C.muted, margin: 0 }}>週末不用訂晚餐。</p>
         ) : (
           <>
-            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#fff4e5" : "#eef5ef", color: past ? "#8a5a12" : C.green }}>
-              {past
-                ? "已過 5 點：還可以加訂（會通知主管），已送出的不能取消。"
-                : "點名字勾選，最後按下方「確認送出」才算訂好。下午 5 點截止。"}
+            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#fff4e5" : "#eef5ef", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
+              {past ? (
+                "已過 5 點：還可以加訂（會通知主管），已送出的不能更改。"
+              ) : (
+                <>
+                  點名字：<b style={{ color: C.green }}>第 1 下＝訂</b>、<b style={{ color: "#2563eb" }}>第 2 下＝另外點（別家）</b>、第 3 下＝取消。
+                  <br />
+                  最後按下方「確認送出」才算訂好，下午 5 點截止。
+                </>
+              )}
             </div>
             {data?.locked ? <div style={{ fontSize: 14, color: C.late, fontWeight: 700 }}>🔒 這天已結算，不能再修改。</div> : null}
             {data?.dayRow?.vendor_name ? <div style={{ fontSize: 14, color: C.muted }}>今天店家：{data.dayRow.vendor_name}</div> : null}
@@ -272,11 +295,11 @@ function TeacherDinner({ currentTeacher }) {
             <strong style={{ display: "block", marginBottom: 8 }}>我自己</strong>
             {(() => {
               const key = `t:${myId}`;
-              const sel = draft.has(key);
+              const st = draft.get(key);
               const o = orderByKey.get(key);
               return (
-                <button type="button" style={{ ...chip(sel, o?.is_late, past && o), width: "100%" }} onClick={() => toggle(key)}>
-                  {sel ? `✓ ${myName}要吃` : `${myName}（點一下訂自己的）`}
+                <button type="button" style={{ ...chip(st, o?.is_late, past && o), width: "100%" }} onClick={() => toggle(key)}>
+                  {st ? (st.other ? `另｜${myName}（別家）` : `✓ ${myName}要吃`) : `${myName}（點一下訂自己的）`}
                 </button>
               );
             })()}
@@ -300,12 +323,11 @@ function TeacherDinner({ currentTeacher }) {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8 }}>
                     {c.students.map((s) => {
                       const key = `s:${s.id}`;
-                      const sel = draft.has(key);
+                      const st = draft.get(key);
                       const o = orderByKey.get(key);
                       return (
-                        <button key={s.id} type="button" style={chip(sel, o?.is_late, past && o)} onClick={() => toggle(key)}>
-                          {sel ? "✓ " : ""}
-                          {givenName(s.name)}
+                        <button key={s.id} type="button" style={chip(st, o?.is_late, past && o)} onClick={() => toggle(key)}>
+                          {chipText(st, givenName(s.name))}
                         </button>
                       );
                     })}
@@ -340,29 +362,49 @@ function TeacherDinner({ currentTeacher }) {
           <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "#fff", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12 }}>
             <strong style={{ fontSize: 18 }}>確認 {dayLabel(day)} 晚餐</strong>
             {past ? <div style={{ fontSize: 14, color: C.late }}>已過 5 點，這次新增的會算「加訂」，並通知主管。</div> : null}
-            {plan.self.selected || plan.self.removed ? (
+
+            {plan.self.state || plan.self.removed ? (
               <div style={{ fontSize: 15 }}>
                 <b>我自己：</b>
-                {plan.self.selected ? "要吃" : "不吃"}
+                {!plan.self.state ? <span style={{ color: C.late }}>取消</span> : plan.self.state.other ? "另外點" : "要吃"}
                 {plan.self.added ? <span style={{ color: C.green }}>（新增）</span> : null}
-                {plan.self.removed ? <span style={{ color: C.late }}>（取消）</span> : null}
+                {plan.self.state?.other ? (
+                  <input style={{ ...input, width: "100%", marginTop: 6 }} placeholder="哪一家／什麼餐（可不填）" value={plan.self.state.note} onChange={(e) => setNote(`t:${myId}`, e.target.value)} />
+                ) : null}
               </div>
             ) : null}
-            {plan.perClass.map((p) => (
-              <div key={p.c.id} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 12px", background: p.selected.length ? "#fff" : "#fff8ee" }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <b>{p.c.class_name}</b>
-                  <b style={{ color: p.selected.length ? C.green : C.late }}>{p.selected.length} 份</b>
+
+            {plan.perClass.map((p) => {
+              const total = p.normal.length + p.other.length;
+              return (
+                <div key={p.c.id} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 12px", background: total ? "#fff" : "#fff8ee", display: "grid", gap: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <b>{p.c.class_name}</b>
+                    <b style={{ color: total ? C.green : C.late }}>{total} 份</b>
+                  </div>
+                  {!total ? <div style={{ fontSize: 14, color: C.late }}>今天 0 份，確定沒有人要訂嗎？</div> : null}
+                  {p.normal.length ? (
+                    <div style={{ fontSize: 14, lineHeight: 1.7 }}>
+                      <span style={{ color: C.green, fontWeight: 700 }}>訂 {p.normal.length}：</span>
+                      {p.normal.map((k) => givenName(k.s.name)).join("、")}
+                    </div>
+                  ) : null}
+                  {p.other.length ? (
+                    <div style={{ display: "grid", gap: 6 }}>
+                      <span style={{ color: "#2563eb", fontWeight: 700, fontSize: 14 }}>另外點 {p.other.length}（寫哪一家，可不填）：</span>
+                      {p.other.map((k) => (
+                        <label key={k.key} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+                          <span style={{ width: 56 }}>{givenName(k.s.name)}</span>
+                          <input style={{ ...input, flex: 1, padding: "6px 8px" }} placeholder="例如：麥當勞" value={draft.get(k.key)?.note || ""} onChange={(e) => setNote(k.key, e.target.value)} />
+                        </label>
+                      ))}
+                    </div>
+                  ) : null}
+                  {p.added.length ? <div style={{ fontSize: 13, color: C.green }}>＋ 新增：{p.added.map((k) => givenName(k.s.name)).join("、")}</div> : null}
+                  {p.removed.length ? <div style={{ fontSize: 13, color: C.late }}>－ 取消：{p.removed.map((k) => givenName(k.s.name)).join("、")}</div> : null}
                 </div>
-                {p.selected.length ? (
-                  <div style={{ fontSize: 14, marginTop: 4, lineHeight: 1.7 }}>{p.selected.map((k) => givenName(k.s.name)).join("、")}</div>
-                ) : (
-                  <div style={{ fontSize: 14, marginTop: 4, color: C.late }}>今天 0 份，確定沒有人要訂嗎？</div>
-                )}
-                {p.added.length ? <div style={{ fontSize: 13, color: C.green, marginTop: 4 }}>＋ 新增：{p.added.map((k) => givenName(k.s.name)).join("、")}</div> : null}
-                {p.removed.length ? <div style={{ fontSize: 13, color: C.late, marginTop: 2 }}>－ 取消：{p.removed.map((k) => givenName(k.s.name)).join("、")}</div> : null}
-              </div>
-            ))}
+              );
+            })}
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" style={{ ...btn, flex: 1, padding: 12 }} disabled={saving} onClick={() => setConfirming(false)}>再檢查一下</button>
               <button type="button" style={{ ...primaryBtn, flex: 2, padding: 12, fontSize: 16 }} disabled={saving} onClick={submit}>
@@ -434,7 +476,7 @@ function AdminDinnerMobile() {
                 {names.length ? (
                   <div style={{ marginTop: 4, fontSize: 14, lineHeight: 1.7 }}>
                     {names.map((n, i) => (
-                      <span key={n.id} style={{ color: n.late ? C.late : C.ink, fontWeight: n.late ? 700 : 400 }}>
+                      <span key={n.id} style={{ color: n.late ? C.late : n.other ? "#2563eb" : C.ink, fontWeight: n.late || n.other ? 700 : 400 }}>
                         {n.label}
                         {i < names.length - 1 ? "、" : ""}
                       </span>
@@ -604,20 +646,32 @@ function AdminDayTab() {
                             ...btn,
                             padding: "5px 10px",
                             fontSize: 13,
-                            borderColor: order ? (order.is_late ? C.late : C.green) : C.line,
-                            background: order ? (order.is_late ? "#fff1e6" : "#eef5ef") : "#fff",
-                            color: order ? (order.is_late ? C.late : C.green) : C.muted,
+                            borderColor: order ? (order.is_late ? C.late : order.is_other ? "#2563eb" : C.green) : C.line,
+                            background: order ? (order.is_late ? "#fff1e6" : order.is_other ? "#eaf1ff" : "#eef5ef") : "#fff",
+                            color: order ? (order.is_late ? C.late : order.is_other ? "#2563eb" : C.green) : C.muted,
                             fontWeight: order ? 700 : 400,
                           }}
                           title={order ? "點一下取消" : "點一下訂餐"}
                         >
+                          {order?.is_other ? "另｜" : ""}
                           {givenName(s.name)}
                         </button>
+                        {order?.is_other ? (
+                          <input
+                            style={{ ...input, width: 96, padding: "4px 6px", fontSize: 13, borderColor: "#9db8f0" }}
+                            placeholder="店家"
+                            defaultValue={order.other_vendor || ""}
+                            onBlur={(e) => {
+                              const v = e.target.value.trim();
+                              if (v !== (order.other_vendor || "")) setOrderOther(order.id, { otherVendor: v, price: order.price }).then(reload).catch((er) => setMsg(er.message));
+                            }}
+                          />
+                        ) : null}
                         {order ? (
                           <input
-                            style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13 }}
+                            style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13, ...(order.is_other && (order.price === null || order.price === undefined) ? { borderColor: C.late } : {}) }}
                             type="number"
-                            placeholder={dayPrice ?? "價"}
+                            placeholder={order.is_other ? "價" : dayPrice ?? "價"}
                             defaultValue={order.price ?? ""}
                             onBlur={(e) => {
                               const v = e.target.value;
@@ -665,7 +719,8 @@ function AdminDayTab() {
         </div>
       ) : null}
       <p style={{ color: C.muted, fontSize: 13 }}>
-        點名字可以幫忙訂或取消（主管不受 5 點限制）。名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。橘色是 5 點後加訂。
+        點名字可以幫忙訂或取消（主管不受 5 點限制）。綠色名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。
+        <b style={{ color: "#2563eb" }}>藍色「另｜」是另外點別家</b>，要補店家和價錢（不會套用當天價錢）。橘色是 5 點後加訂。
       </p>
     </div>
   );
@@ -737,8 +792,8 @@ function AdminMonthTab({ currentTeacher }) {
           cells: {},
         });
       }
-      const price = o.price ?? dayMap.get(o.order_date)?.price ?? null;
-      rows.get(key).cells[o.order_date] = { price, late: o.is_late };
+      const price = o.price ?? (o.is_other ? null : dayMap.get(o.order_date)?.price ?? null);
+      rows.get(key).cells[o.order_date] = { price, late: o.is_late, other: o.is_other, vendor: o.other_vendor };
     }
     const list = [...rows.values()].sort((a, b) =>
       a.isTeacher !== b.isTeacher ? (a.isTeacher ? 1 : -1) : a.className.localeCompare(b.className, "zh-Hant") || a.name.localeCompare(b.name, "zh-Hant")
@@ -748,7 +803,14 @@ function AdminMonthTab({ currentTeacher }) {
       r.total = vals.reduce((s, c) => s + (c.price === null ? 0 : Number(c.price)), 0);
       r.missing = vals.filter((c) => c.price === null).length;
     }
-    const missingDays = dates.filter((d) => data.orders.some((o) => o.order_date === d && o.price === null && (dayMap.get(d)?.price === null || dayMap.get(d)?.price === undefined)));
+    const missingDays = dates.filter((d) =>
+      data.orders.some(
+        (o) =>
+          o.order_date === d &&
+          (o.price === null || o.price === undefined) &&
+          (o.is_other || dayMap.get(d)?.price === null || dayMap.get(d)?.price === undefined)
+      )
+    );
     const colTotals = Object.fromEntries(dates.map((d) => [d, list.reduce((s, r) => s + (r.cells[d]?.price ? Number(r.cells[d].price) : 0), 0)]));
     const colCounts = Object.fromEntries(dates.map((d) => [d, list.filter((r) => r.cells[d]).length]));
     return { dates, list, dayMap, missingDays, colTotals, colCounts, grand: list.reduce((s, r) => s + r.total, 0) };
@@ -822,8 +884,13 @@ function AdminMonthTab({ currentTeacher }) {
                   {table.dates.map((d) => {
                     const c = r.cells[d];
                     return (
-                      <td key={d} style={{ ...td, background: c ? (c.price === null ? "#fff4e5" : "#f4faf5") : "transparent", color: c?.late ? C.late : C.ink }}>
+                      <td
+                        key={d}
+                        title={c?.other ? `另外點${c.vendor ? `：${c.vendor}` : ""}` : ""}
+                        style={{ ...td, background: c ? (c.price === null ? "#fff4e5" : c.other ? "#eaf1ff" : "#f4faf5") : "transparent", color: c?.late ? C.late : c?.other ? "#2563eb" : C.ink }}
+                      >
                         {c ? (c.price === null ? "待補" : c.price) : ""}
+                        {c?.other ? <div style={{ fontSize: 11 }}>{c.vendor || "另外點"}</div> : null}
                       </td>
                     );
                   })}
