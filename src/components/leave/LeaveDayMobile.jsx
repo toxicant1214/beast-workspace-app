@@ -1,3 +1,4 @@
+import { Skeleton } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { loadLeavesForDay } from "../../services/leaveDayService";
 import { addDaysKey, localDateKey } from "../../services/homeService";
@@ -82,7 +83,7 @@ function LeaveDayMobile() {
         {error ? (
           <p className="myCleaning__empty">{error}</p>
         ) : !rows ? (
-          <p className="myCleaning__empty">讀取中…</p>
+          <Skeleton />
         ) : rows.length === 0 ? (
           <p className="myCleaning__off">這天沒有人請假 👍</p>
         ) : (

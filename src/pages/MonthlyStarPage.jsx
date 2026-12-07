@@ -1,4 +1,4 @@
-import { confirmDialog } from "../components/ui/ui";
+import { confirmDialog, Skeleton } from "../components/ui/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
@@ -249,12 +249,11 @@ function StarEditor({ month, classItem, entry, template, background, teacherId, 
         onClick={(event) => event.stopPropagation()}
         style={{
           width: "min(720px, 100%)",
-          background: "#fff",
+          background: "rgba(255,255,255,0.66)",
           borderRadius: "16px",
           padding: "18px",
           display: "grid",
-          gap: "12px",
-        }}
+          gap: "12px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
       >
         <strong style={{ fontSize: "17px" }}>
           {classItem.class_name}｜{monthLabel(month)} 每月一星
@@ -713,7 +712,7 @@ function MonthlyStarPage({ currentTeacher }) {
       {error ? <div style={{ color: "#b2453f" }}>{error}</div> : null}
 
       {!ctx ? (
-        <p style={{ color: "#828b95" }}>讀取中…</p>
+        <Skeleton />
       ) : tab === "template" && isAdmin ? (
         <TemplateSettings
           key={ctx.template?.id || "new"}
@@ -865,7 +864,7 @@ function MonthlyStarPage({ currentTeacher }) {
         >
           <div
             onClick={(event) => event.stopPropagation()}
-            style={{ width: "min(440px, 100%)", background: "#fff", borderRadius: "16px", padding: "18px", display: "grid", gap: "10px" }}
+            style={{ width: "min(440px, 100%)", background: "rgba(255,255,255,0.66)", borderRadius: "16px", padding: "18px", display: "grid", gap: "10px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
           >
             <strong style={{ fontSize: "17px" }}>請 {revising.className} 修改</strong>
             <span style={{ fontSize: "13px", color: "#69717b" }}>老師會收到 LINE，打開就能看到你寫的說明。</span>

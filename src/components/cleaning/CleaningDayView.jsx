@@ -1,3 +1,4 @@
+import { Skeleton } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { loadCleaningDays } from "../../services/cleaningDayService";
 import { addDaysKey, localDateKey } from "../../services/homeService";
@@ -83,7 +84,7 @@ function CleaningDayView() {
       {error ? (
         <p className="myCleaning__empty">{error}</p>
       ) : !tasks ? (
-        <p className="myCleaning__empty">讀取中…</p>
+        <Skeleton />
       ) : tasks.length === 0 ? (
         <p className="myCleaning__off">{weekend ? "放假，沒有清潔工作" : "這天沒有排清潔"}</p>
       ) : (

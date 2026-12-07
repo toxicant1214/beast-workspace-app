@@ -1,3 +1,4 @@
+import { Skeleton } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { loadClassFlavorCounts, loadTeacherSnackDay } from "../../services/teacherSnackDayService";
 import { addDaysKey, localDateKey } from "../../services/homeService";
@@ -102,7 +103,7 @@ function TeacherSnackToday({ currentTeacher }) {
         {error ? (
           <p className="snackToday__muted">{error}</p>
         ) : !data ? (
-          <p className="snackToday__muted">讀取中…</p>
+          <Skeleton />
         ) : data.offReason ? (
           <p className="snackToday__muted">{data.offReason}</p>
         ) : data.classes.length === 0 ? (

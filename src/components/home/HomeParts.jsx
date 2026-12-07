@@ -1,3 +1,4 @@
+import { Skeleton, EmptyState } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { getWeather } from "../../services/weatherService";
 
@@ -88,7 +89,8 @@ export function StatTile({ label, value, tone = "normal", onClick }) {
 }
 
 export function EmptyLine({ children }) {
-  return <p className="homeEmpty">{children}</p>;
+  if (children === "讀取中…") return <Skeleton lines={2} />;
+  return <EmptyState compact>{children}</EmptyState>;
 }
 
 export function UpcomingList({ items, todayKey }) {

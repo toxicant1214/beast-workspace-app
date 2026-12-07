@@ -180,11 +180,10 @@ function MobileMonthAgenda() {
     height: "40px",
     border: "1px solid #d8dbde",
     borderRadius: "12px",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     color: disabled ? "#c7cbd0" : "#36495f",
     fontSize: "20px",
-    cursor: disabled ? "default" : "pointer",
-  });
+    cursor: disabled ? "default" : "pointer", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" });
 
   const prevDisabled = Boolean(minMonth && month <= minMonth);
   const nextDisabled = Boolean(maxMonth && month >= maxMonth);

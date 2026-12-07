@@ -2882,7 +2882,7 @@ function SnackManagementPage({
             width: "min(440px, 100%)",
             maxHeight: "90vh",
             overflowY: "auto",
-            background: "#fff",
+            background: "rgba(255,255,255,0.66)",
             borderRadius: "16px",
             padding: "20px",
             display: "grid",
@@ -6009,7 +6009,7 @@ function SnackManagementPage({
                 borderRadius:
                   "14px",
                 overflow: "hidden",
-                background: "#fff",
+                background: "rgba(255,255,255,0.66)",
                 boxShadow:
                   "0 4px 14px rgba(38, 52, 67,.05)",
               }}
@@ -6113,9 +6113,7 @@ function SnackManagementPage({
                         "14px",
                       overflow:
                         "hidden",
-                      background:
-                        "#fff",
-                    }}
+                      background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
                   >
                     <div
                       style={{
@@ -8861,8 +8859,7 @@ function SnackManagementPage({
           padding: "24px",
           border: "1px solid #dfe2e5",
           borderRadius: "16px",
-          background: "#fff",
-        }}
+          background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
       >
         <p
           style={{

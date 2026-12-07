@@ -25,12 +25,11 @@ const styles = {
   heading: { fontSize: 28, margin: "0 0 8px", color: "#1b242f" },
   muted: { color: "#888", fontSize: 13 },
   panel: {
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     border: "1px solid #e1e7ed",
     borderRadius: 14,
     padding: 22,
-    marginTop: 20,
-  },
+    marginTop: 20, boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
   row: { display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" },
   button: {
     padding: "10px 15px",

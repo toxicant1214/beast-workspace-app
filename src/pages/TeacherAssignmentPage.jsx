@@ -1,4 +1,4 @@
-import { confirmDialog } from "../components/ui/ui";
+import { confirmDialog, Skeleton } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { getActiveTeachers } from "../services/teacherService";
 import {
@@ -883,7 +883,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
         ) : null}
 
         {loading ? (
-          <p style={{ color: "#828b95" }}>讀取中…</p>
+          <Skeleton />
         ) : (
           <>
             {sectionTitle("待完成", todo.length)}

@@ -2171,10 +2171,9 @@ const styles = {
 
   statCard: {
     padding: "18px",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     border: "1px solid #e2e8ee",
-    borderRadius: "14px",
-  },
+    borderRadius: "14px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   statLabel: {
     fontSize: "12px",
@@ -2190,7 +2189,7 @@ const styles = {
   },
 
   panel: {
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     border: "1px solid #e2e8ee",
     borderRadius: "18px",
     padding: "24px",
@@ -2424,7 +2423,7 @@ const styles = {
   modal: {
     width: "100%",
     maxWidth: "500px",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     borderRadius: "18px",
     padding: "24px",
     boxShadow:

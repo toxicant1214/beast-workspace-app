@@ -549,10 +549,9 @@ function TodayPickupPanel({
               padding: "0 12px",
               border: "1px solid #d8dbde",
               borderRadius: "12px",
-              background: "#fff",
+              background: "rgba(255,255,255,0.66)",
               font: "inherit",
-              fontSize: "16px",
-            }}
+              fontSize: "16px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
           >
             <option value="ALL">全部</option>
             {myTeachers.map((teacher) => (
@@ -755,11 +754,10 @@ function TodayPickupPanel({
                 marginTop: "8px",
                 border: "1px solid #dfe2e5",
                 borderRadius: "14px",
-                background: "#fff",
+                background: "rgba(255,255,255,0.66)",
                 padding: "12px 14px",
                 display: "grid",
-                gap: "8px",
-              }}
+                gap: "8px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
             >
               <strong style={{ fontSize: "15px", color: "#2a3a4c" }}>每週接車老師（固定排班）</strong>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px" }}>
@@ -824,11 +822,10 @@ function TodayPickupPanel({
               marginTop: "8px",
               border: "1px solid #dfe2e5",
               borderRadius: "14px",
-              background: "#fff",
+              background: "rgba(255,255,255,0.66)",
               padding: "12px 14px",
               display: "grid",
-              gap: "6px",
-            }}
+              gap: "6px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
           >
             <strong style={{ fontSize: "15px", color: "#2a3a4c" }}>今天各校接車老師</strong>
             <span style={{ fontSize: "12px", color: "#828b95" }}>
@@ -1014,8 +1011,7 @@ function TodayPickupPanel({
                   border: "1px solid #d3d6da",
                   borderRadius: "16px",
                   overflow: "hidden",
-                  background: "#ffffff",
-                }}
+                  background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
               >
                 <div
                   style={{

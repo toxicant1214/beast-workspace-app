@@ -1,4 +1,4 @@
-import { confirmDialog } from "./ui/ui";
+import { confirmDialog, Skeleton } from "./ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import {
   loadClassTerms,
@@ -362,7 +362,7 @@ function TalentClassTermsDrawer({ classItem, onClose, onChanged }) {
           {successMessage && <div className="termsDrawer__success">{successMessage}</div>}
 
           {loading ? (
-            <p className="termsDrawer__muted">讀取中…</p>
+            <Skeleton />
           ) : (
             <>
               {unassigned.length > 0 && (

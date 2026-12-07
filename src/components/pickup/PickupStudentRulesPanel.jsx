@@ -643,9 +643,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
         style={{
           border: "1px solid #d8dbde",
           borderRadius: "16px",
-          background: "#fff",
-          overflow: "hidden",
-        }}
+          background: "rgba(255,255,255,0.66)",
+          overflow: "hidden", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
       >
         <div
           style={{
@@ -860,9 +859,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
               style={{
                 border: "1px solid #d8dbde",
                 borderRadius: "16px",
-                background: "#fff",
-                padding: "20px",
-              }}
+                background: "rgba(255,255,255,0.66)",
+                padding: "20px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
             >
               <div
                 style={{
@@ -1185,9 +1183,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
               style={{
                 border: "1px solid #d8dbde",
                 borderRadius: "16px",
-                background: "#fff",
-                padding: "20px",
-              }}
+                background: "rgba(255,255,255,0.66)",
+                padding: "20px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
             >
               <p className="eyebrow">
                 DATE EXCEPTIONS

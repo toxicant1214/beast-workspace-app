@@ -1,4 +1,4 @@
-import { confirmDialog } from "../components/ui/ui";
+import { confirmDialog, Skeleton, Chip } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -260,7 +260,7 @@ function TeacherDinner({ currentTeacher }) {
   };
   const chipText = (st, name) => (st ? (st.other ? `另｜${name}` : `✓ ${name}`) : name);
 
-  const card = { background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 1px 4px rgba(0,0,0,.06)" };
+  const card = { background: "rgba(255,255,255,0.66)", borderRadius: 16, padding: 16, boxShadow: "0 1px 4px rgba(0,0,0,.06)" };
   const weekend = isWeekend(day);
 
   return (
@@ -290,7 +290,7 @@ function TeacherDinner({ currentTeacher }) {
       </div>
 
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
-      {!data || !draft ? <p style={{ color: C.muted }}>讀取中…</p> : null}
+      {!data || !draft ? <Skeleton /> : null}
 
       {data && draft && !weekend ? (
         <>
@@ -362,7 +362,7 @@ function TeacherDinner({ currentTeacher }) {
 
       {confirming && plan ? (
         <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(12, 25, 36,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "#fff", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "rgba(255,255,255,0.66)", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12, boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}>
             <strong style={{ fontSize: 18 }}>確認 {dayLabel(day)} 晚餐</strong>
             {past ? <div style={{ fontSize: 14, color: C.late }}>主管已鎖單，這次新增的會算「加訂」，主管會另外訂並收到通知。</div> : null}
 
@@ -449,9 +449,9 @@ function DayLockButton({ day, data, currentTeacher, reload, full = false }) {
     const t = new Date(lockedAt);
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ color: "#9b2c2c", fontWeight: 700 }}>
-          🔒 已鎖單 {String(t.getHours()).padStart(2, "0")}:{String(t.getMinutes()).padStart(2, "0")}
-        </span>
+        <Chip tone="red" icon="lock">
+          已鎖單 {String(t.getHours()).padStart(2, "0")}:{String(t.getMinutes()).padStart(2, "0")}
+        </Chip>
         <button type="button" style={{ ...btn, color: "#9b2c2c" }} disabled={busy} onClick={unlock}>解除鎖單</button>
       </div>
     );
@@ -480,7 +480,7 @@ function AdminDinnerMobile({ currentTeacher }) {
 
   return (
     <div style={{ padding: 16, display: "grid", gap: 12 }}>
-      <div style={{ background: "#fff", borderRadius: 16, padding: 16, display: "grid", gap: 10, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
+      <div style={{ background: "rgba(255,255,255,0.66)", borderRadius: 16, padding: 16, display: "grid", gap: 10, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
         <DayNav day={day} setDay={setDay} />
         {data && !isWeekend(day) ? (
           <div style={{ display: "flex", alignItems: "baseline", gap: 6, background: "#ebf1f8", borderRadius: 12, padding: "12px 14px" }}>
@@ -500,7 +500,7 @@ function AdminDinnerMobile({ currentTeacher }) {
         <DayLockButton day={day} data={data} currentTeacher={currentTeacher} reload={reload} full />
       </div>
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
-      {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
+      {!data ? <Skeleton /> : null}
       {data && isWeekend(day) ? <p style={{ color: C.muted }}>週末沒有晚餐。</p> : null}
       {data && !isWeekend(day)
         ? data.classes.map((c) => {
@@ -510,9 +510,11 @@ function AdminDinnerMobile({ currentTeacher }) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                   <strong>{c.class_name}</strong>
                   <span>
-                    <span style={{ fontSize: 12, marginRight: 8, color: data.confirmations.some((x) => x.class_id === c.id) ? C.green : C.late }}>
-                      {data.confirmations.some((x) => x.class_id === c.id) ? "✓ 已確認" : "未確認"}
-                    </span>
+                    {data.confirmations.some((x) => x.class_id === c.id) ? (
+                      <Chip tone="green" icon="check" style={{ marginRight: 8 }}>已確認</Chip>
+                    ) : (
+                      <Chip tone="amber" style={{ marginRight: 8 }}>未確認</Chip>
+                    )}
                     <strong style={{ color: names.length ? C.green : C.muted }}>{names.length}</strong>
                   </span>
                 </div>
@@ -696,7 +698,7 @@ function AdminDayTab({ currentTeacher }) {
       ) : null}
       {msg ? <div style={{ color: msg.includes("鎖定") || msg.includes("失敗") ? C.late : C.green, fontSize: 14 }}>{msg}</div> : null}
       {error ? <div style={{ color: C.late }}>{error}</div> : null}
-      {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
+      {!data ? <Skeleton /> : null}
 
       <datalist id="dinner-vendor-list">
         {(data?.vendors || []).filter((v) => v.is_active).map((v) => (
@@ -714,7 +716,7 @@ function AdminDayTab({ currentTeacher }) {
                   <strong>{c.class_name}</strong>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                     {data.confirmations.some((x) => x.class_id === c.id) ? (
-                      <span style={{ fontSize: 12, color: C.green }}>✓ 已確認</span>
+                      <Chip tone="green" icon="check">已確認</Chip>
                     ) : (
                       <button
                         type="button"
@@ -879,7 +881,7 @@ function AdminMonthTab({ currentTeacher }) {
     const r = payments.get(payee);
     return (
       <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13, whiteSpace: "nowrap" }}>
-        <span style={{ color: r?.paid_on ? C.green : C.late, fontWeight: 700 }}>{r?.paid_on ? "✅ 已匯" : "未匯款"}</span>
+        {r?.paid_on ? <Chip tone="green" icon="check">已匯</Chip> : <Chip tone="amber">未匯款</Chip>}
         <input
           type="date"
           style={{ ...input, padding: "2px 6px", fontSize: 13, width: 140 }}
@@ -1054,7 +1056,7 @@ function AdminMonthTab({ currentTeacher }) {
         <button type="button" style={btn} onClick={doPush} disabled={!table || pushing}>{pushing ? "傳送中…" : "📤 傳給我和總校主管"}</button>
         {lock ? (
           <>
-            <span style={{ color: "#9b2c2c", fontWeight: 700 }}>🔒 已結算（{new Date(lock.locked_at).toLocaleDateString("zh-TW")}）</span>
+            <Chip tone="red" icon="lock">已結算（{new Date(lock.locked_at).toLocaleDateString("zh-TW")}）</Chip>
             <button type="button" style={{ ...btn, color: "#9b2c2c" }} onClick={doUnlock}>解除鎖定</button>
           </>
         ) : (
@@ -1099,7 +1101,7 @@ function AdminMonthTab({ currentTeacher }) {
           <span style={{ fontSize: 12, color: C.muted }}>合作店家在「合作店家」填了帳號就會直接列出；沒填帳號的店家都歸給秋萍老師。</span>
         </div>
       ) : null}
-      {!table ? <p style={{ color: C.muted }}>讀取中…</p> : table.list.length === 0 ? <p style={{ color: C.muted }}>這個月沒有訂餐紀錄。</p> : (
+      {!table ? <Skeleton /> : table.list.length === 0 ? <p style={{ color: C.muted }}>這個月沒有訂餐紀錄。</p> : (
         <div style={{ overflow: "auto", maxHeight: "70vh", border: `1px solid ${C.line}`, borderRadius: 12, background: "#fff" }}>
           <table style={{ borderCollapse: "collapse", width: "max-content", minWidth: "100%" }}>
             <thead>
@@ -1201,7 +1203,7 @@ function VendorTab() {
         <button type="button" style={primaryBtn} onClick={add}>新增</button>
       </div>
       {msg ? <div style={{ color: C.late }}>{msg}</div> : null}
-      {!vendors ? <p style={{ color: C.muted }}>讀取中…</p> : vendors.length === 0 ? <p style={{ color: C.muted }}>還沒有店家。</p> : (
+      {!vendors ? <Skeleton /> : vendors.length === 0 ? <p style={{ color: C.muted }}>還沒有店家。</p> : (
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12 }}>
           {vendors.map((v) => (
             <div key={v.id} style={{ display: "grid", gap: 6, padding: "10px 12px", borderBottom: "1px solid #ebeff3", opacity: v.is_active ? 1 : 0.5 }}>

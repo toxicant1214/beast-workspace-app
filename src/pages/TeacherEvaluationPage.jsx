@@ -1034,7 +1034,7 @@ const styles = {
 
   periodCard: {
     border: "1px solid #dce1e6",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     borderRadius: "18px",
     padding: "18px",
     minHeight: "128px",
@@ -1211,8 +1211,7 @@ const styles = {
     padding: "14px",
     border: "1px solid #dadfe5",
     borderRadius: "14px",
-    background: "#fff",
-  },
+    background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   periodRowMain: {
     minWidth: 0,
@@ -1297,7 +1296,7 @@ const styles = {
     position: "relative",
     zIndex: 1,
     width: "min(500px, 94vw)",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     borderRadius: "20px",
     padding: "23px",
     boxShadow:

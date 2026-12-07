@@ -1,3 +1,4 @@
+import { Skeleton } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { loadCleaningDays } from "../../services/cleaningDayService";
 import { localDateKey } from "../../services/homeService";
@@ -36,7 +37,7 @@ function MyCleaningCard({ teacherId, showTitle = true }) {
   }, [todayKey]);
 
   if (error) return <p className="myCleaning__empty">{error}</p>;
-  if (!days) return <p className="myCleaning__empty">讀取中…</p>;
+  if (!days) return <Skeleton />;
 
   const todayTasks = days.get(todayKey) || [];
   const mine = todayTasks.filter((t) => t.teacherId === teacherId);

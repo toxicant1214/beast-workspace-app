@@ -1477,7 +1477,7 @@ const styles = {
   },
 
   card: {
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     border:
       "1px solid #e0e6ed",
     borderRadius: "24px",
@@ -1541,8 +1541,7 @@ const styles = {
     fontSize: "15px",
     fontFamily: "inherit",
     outline: "none",
-    background: "#fff",
-  },
+    background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   textarea: {
     width: "100%",
@@ -1556,8 +1555,7 @@ const styles = {
     resize: "vertical",
     fontFamily: "inherit",
     outline: "none",
-    background: "#fff",
-  },
+    background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   teacherHeader: {
     display: "flex",
@@ -1584,14 +1582,13 @@ const styles = {
     border:
       "1px solid #d7dadd",
     borderRadius: "12px",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     padding: "10px 12px",
     fontFamily: "inherit",
     fontSize: "14px",
     color: "#3d536c",
     cursor: "pointer",
-    textAlign: "left",
-  },
+    textAlign: "left", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   teacherChipSelected: {
     background: "#e8f0f8",
@@ -1702,13 +1699,12 @@ const styles = {
 
   emptyCard: {
     padding: "34px",
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     border:
       "1px solid #e0e6ed",
     borderRadius: "20px",
     color: "#949ba3",
-    textAlign: "center",
-  },
+    textAlign: "center", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   list: {
     display: "grid",
@@ -1716,12 +1712,11 @@ const styles = {
   },
 
   announcementCard: {
-    background: "#fff",
+    background: "rgba(255,255,255,0.66)",
     border:
       "1px solid #e0e6ed",
     borderRadius: "20px",
-    padding: "22px",
-  },
+    padding: "22px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
 
   announcementTop: {
     display: "flex",
