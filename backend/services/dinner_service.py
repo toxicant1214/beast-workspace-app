@@ -316,7 +316,10 @@ def build_billing_summary(month, with_payees=False):
     vendors = supabase.table("dinner_vendors").select("id, name").execute().data or []
     vendor_by_id = {v["id"]: v for v in vendors}
     vendor_by_name = {v["name"].strip(): v for v in vendors}
-    accounts = {a["vendor_id"] for a in (supabase.table("dinner_vendor_accounts").select("vendor_id, account_no").execute().data or []) if a.get("account_no")}
+    account_rows = supabase.table("dinner_vendor_accounts").select("vendor_id, account_no, account_name").execute().data or []
+    accounts = {a["vendor_id"] for a in account_rows if a.get("account_no")}
+    holder = {a["vendor_id"]: (a.get("account_name") or "").strip() for a in account_rows if a.get("account_no")}
+    vendor_by_display = {}
     classes = {c["id"]: c.get("class_name") or "" for c in (supabase.table("classes").select("id, class_name").execute().data or [])}
 
     total = 0
@@ -345,6 +348,7 @@ def build_billing_summary(month, with_payees=False):
         by_class[cname] = by_class.get(cname, 0) + amount
         if vendor and vendor["id"] in accounts:
             payees[name] = payees.get(name, 0) + amount
+            vendor_by_display[name] = vendor["id"]
         else:
             self_parts[name] = self_parts.get(name, 0) + amount
 
@@ -358,8 +362,12 @@ def build_billing_summary(month, with_payees=False):
         "",
         "【付款】",
     ]
+    def label(name):
+        h = holder.get(vendor_by_display.get(name), "")
+        return f"{h}／{name}" if h else name
+
     for name, amt in sorted(payees.items(), key=lambda x: -x[1]):
-        lines.append(f"{name}　{money(amt)} 元")
+        lines.append(f"{label(name)}　{money(amt)} 元")
     if self_parts:
         lines.append(f"秋萍老師　{money(sum(self_parts.values()))} 元")
         lines.append("（" + "、".join(f"{n} {money(a)}" for n, a in sorted(self_parts.items(), key=lambda x: -x[1])) + "）")
@@ -371,9 +379,9 @@ def build_billing_summary(month, with_payees=False):
         lines.append("")
         lines.append(f"⚠️ 還有 {missing} 筆沒填價錢，金額未含這些")
     if with_payees:
-        payee_list = [{"payee": n, "amount": round(a)} for n, a in sorted(payees.items(), key=lambda x: -x[1])]
+        payee_list = [{"payee": n, "label": label(n), "amount": round(a)} for n, a in sorted(payees.items(), key=lambda x: -x[1])]
         if self_parts:
-            payee_list.append({"payee": "秋萍老師", "amount": round(sum(self_parts.values()))})
+            payee_list.append({"payee": "秋萍老師", "label": "秋萍老師", "amount": round(sum(self_parts.values()))})
         return f"🍱 {m_label} 月晚餐月結", lines, payee_list
     return f"🍱 {m_label} 月晚餐月結", lines
 
@@ -437,16 +445,18 @@ def load_pay_items(month):
     items = []
     for p in payee_list:
         r = saved.get(p["payee"]) or {}
-        items.append({"payee": p["payee"], "amount": p["amount"], "paid_on": r.get("paid_on")})
+        items.append({"payee": p["payee"], "label": p.get("label") or p["payee"], "amount": p["amount"], "paid_on": r.get("paid_on")})
     return items
 
 
-def save_pay_report(link, form):
-    """form: {payee: 'YYYY-MM-DD' 或 ''}；回傳改變的項目並 LINE 通知主管。"""
+def save_pay_report(link, form, only=None):
+    """form: {payee: 'YYYY-MM-DD' 或 ''}；回傳改變的項目並 LINE 通知主管。only：只處理這些付款對象。"""
     month, who = link["month"], link["who"]
     items = {i["payee"]: i for i in load_pay_items(month)}
     changed = []
     for payee, item in items.items():
+        if only is not None and payee not in only:
+            continue
         value = (form.get(payee) or "").strip() or None
         if value:
             try:
@@ -466,7 +476,7 @@ def save_pay_report(link, form):
             },
             on_conflict="month,payee",
         ).execute()
-        changed.append((payee, item["amount"], value))
+        changed.append((item.get("label") or payee, item["amount"], value))
     if changed and ADMIN_LINE_USER_ID:
         m_label = int(month.split("-")[1])
         text_lines = [f"💸 {who}回報 {m_label} 月晚餐匯款："]

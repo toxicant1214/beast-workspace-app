@@ -28,6 +28,11 @@ const VIEWER_PAGE_OPTIONS = [
     label: "點心管理",
     description: "可查看明細、統計與 PDF；不顯示任何設定或編輯入口。",
   },
+  {
+    key: "dinner",
+    label: "晚餐月結",
+    description: "可查看每月金額、廠商戶名與匯款帳號，並填匯款日期（會通知主管）；不能改訂單或價錢。",
+  },
 ];
 
 function ViewerManagementPage() {

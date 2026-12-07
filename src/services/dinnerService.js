@@ -445,6 +445,36 @@ export async function savePayment(month, payee, amount, paidOn, who) {
   if (error) throw error;
 }
 
+/** 檢視帳號（總校主管）回報匯款日期：走後端，順便 LINE 通知主管 */
+export async function reportPayment(month, payee, paidOn) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const response = await fetch(`${base}/api/dinner/payment-report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({ month, payee, paid_on: paidOn || "" }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.message || "存檔失敗");
+  return data;
+}
+
+/** 主管開關：總校主管能不能登入看月結 */
+export async function bossAccess(enabled) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const response = await fetch(`${base}/api/dinner/boss-access`, {
+    method: enabled === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: enabled === undefined ? undefined : JSON.stringify({ enabled }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.message || "讀取失敗");
+  return data;
+}
+
 /** 月結一鍵推送給主管和總校主管 */
 export async function uploadBillingExcel(month, buffer) {
   const path = `${month}/billing-${Date.now()}.xlsx`;

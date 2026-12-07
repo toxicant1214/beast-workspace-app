@@ -1196,6 +1196,68 @@ def line_webhook():
     return "OK"
 
 
+
+@app.route("/api/dinner/boss-access", methods=["GET", "POST"])
+@require_login(admin=True)
+def dinner_boss_access():
+    """主管開關：總校主管（綁定的檢視帳號）能不能登入查看晚餐月結。"""
+    sb = dinner_service.supabase
+    rows = sb.table("line_recipients").select("viewer_id").eq("key", "boss").limit(1).execute().data or []
+    viewer_id = rows[0].get("viewer_id") if rows else None
+    if not viewer_id:
+        return {"success": False, "message": "總校主管還沒連結檢視帳號"}, 400
+    if request.method == "POST":
+        enabled = bool((request.get_json(silent=True) or {}).get("enabled"))
+        existing = sb.table("workspace_viewer_permissions").select("id").eq("viewer_id", viewer_id).eq("module_key", "dinner").limit(1).execute().data or []
+        if existing:
+            sb.table("workspace_viewer_permissions").update({"can_view": enabled}).eq("id", existing[0]["id"]).execute()
+        elif enabled:
+            sb.table("workspace_viewer_permissions").insert({"viewer_id": viewer_id, "module_key": "dinner", "can_view": True}).execute()
+    perm = sb.table("workspace_viewer_permissions").select("can_view").eq("viewer_id", viewer_id).eq("module_key", "dinner").limit(1).execute().data or []
+    viewer = sb.table("workspace_viewers").select("display_name, username").eq("id", viewer_id).limit(1).execute().data or [{}]
+    return {
+        "success": True,
+        "enabled": bool(perm and perm[0].get("can_view")),
+        "name": viewer[0].get("display_name"),
+        "username": viewer[0].get("username"),
+    }
+
+
+@app.route("/api/dinner/payment-report", methods=["POST"])
+def dinner_payment_report():
+    """檢視帳號（有晚餐月結權限）在系統裡填匯款日期。"""
+    header = request.headers.get("Authorization", "")
+    token = header.split(" ", 1)[1].strip() if header.startswith("Bearer ") else ""
+    if not token:
+        return {"success": False, "message": "請先登入"}, 401
+    try:
+        user = getattr(dinner_service.supabase.auth.get_user(token), "user", None)
+    except Exception:  # noqa: BLE001
+        user = None
+    if not user:
+        return {"success": False, "message": "請先登入"}, 401
+    viewers = (
+        dinner_service.supabase.table("workspace_viewers").select("id, display_name, is_active").eq("auth_user_id", user.id).limit(1).execute().data
+        or []
+    )
+    if not viewers or not viewers[0].get("is_active"):
+        return {"success": False, "message": "沒有權限"}, 403
+    perm = (
+        dinner_service.supabase.table("workspace_viewer_permissions")
+        .select("can_view").eq("viewer_id", viewers[0]["id"]).eq("module_key", "dinner").limit(1).execute().data
+        or []
+    )
+    if not perm or not perm[0].get("can_view"):
+        return {"success": False, "message": "沒有晚餐月結權限"}, 403
+    payload = request.get_json(silent=True) or {}
+    month = str(payload.get("month") or "")
+    payee = str(payload.get("payee") or "")
+    if len(month) != 7 or not payee:
+        return {"success": False, "message": "資料不完整"}, 400
+    link = {"month": month, "who": "總校主管"}
+    changed = dinner_service.save_pay_report(link, {payee: payload.get("paid_on") or ""}, only=[payee])
+    return {"success": True, "changed": len(changed)}
+
 # ---------------------------------------------------------
 # 晚餐月結：匯款回報頁（不用登入，LINE 卡片上的專屬連結）
 # ---------------------------------------------------------
@@ -1232,6 +1294,7 @@ body{{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif
 .bar{{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f6f1e6 30%)}}
 .bar button{{display:block;width:100%;max-width:448px;margin:0 auto;height:52px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#1f3563;color:#fff;box-shadow:0 6px 16px rgba(31,53,99,.25)}}
 .ok{{background:#e7f5ec;color:#1f7a45;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px;font-weight:600}}
+.acct{{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:12px;background:rgba(37,108,172,.1);color:#1b5285;font-weight:700;text-decoration:none;font-size:15px}}
 .note{{font-size:12px;color:#8a8170;text-align:center;margin-top:14px;line-height:1.6}}
 </style></head><body><div class="wrap">{body}</div></body></html>"""
     resp = Response(html, mimetype="text/html")
@@ -1268,10 +1331,11 @@ def dinner_pay_page(token):
     rows = []
     for i, it in enumerate(items):
         name = escape(it["payee"])
+        shown = escape(it.get("label") or it["payee"])
         value = escape(str(it["paid_on"])) if it.get("paid_on") else ""
         pill = "<span class='pill yes'>已匯</span>" if value else "<span class='pill no'>未匯</span>"
         rows.append(
-            f"""<div class="row"><div class="top"><span class="name">{name}</span><span class="amt">{int(it['amount']):,} 元</span></div>
+            f"""<div class="row"><div class="top"><span class="name">{shown}</span><span class="amt">{int(it['amount']):,} 元</span></div>
 <input type="hidden" name="n_{i}" value="{name}">
 <div class="bottom">{pill}
 <div class="date"><input type="date" name="d_{i}" id="d_{i}" value="{value}" required><span class="ph">選匯款日期</span></div>
@@ -1283,6 +1347,7 @@ def dinner_pay_page(token):
 <div class="sub">帳期 {start.month}/{start.day}～{last_friday.month}/{last_friday.day}</div>
 <div class="sum"><span>應付合計<b>{total:,} 元</b></span><span style="text-align:right">已匯<b>{paid:,} 元</b></span></div></div>
 {saved_msg}<form method="post" novalidate><div class="list">{''.join(rows) or '<div class="row">這期沒有要付款的項目。</div>'}</div>
+<a class="acct" href="{dinner_service.WEB_APP_URL}/?page=dinner">查看匯款帳號（需登入）</a>
 <div class="note">匯了哪筆就選日期，還沒匯的空著；可以分次填。<br>此連結僅供本期使用，請勿轉傳。</div>
 <div class="bar"><button type="submit">送出</button></div></form>"""
     return _pay_page(f"{m_label} 月晚餐匯款回報", body)

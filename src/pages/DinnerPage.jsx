@@ -1,4 +1,4 @@
-import { confirmDialog, Skeleton, Chip } from "../components/ui/ui";
+import { confirmDialog, Skeleton, Chip, toast } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -7,6 +7,8 @@ import {
   buildPayouts,
   pushBilling,
   uploadBillingExcel,
+  reportPayment,
+  bossAccess,
   loadPayments,
   savePayment,
   loadVendorAccounts,
@@ -841,7 +843,7 @@ function AdminDayTab({ currentTeacher }) {
   );
 }
 
-function AdminMonthTab({ currentTeacher }) {
+function AdminMonthTab({ currentTeacher, viewer = false }) {
   const [month, setMonth] = useState(() => billingMonthOf(localDay()));
   const [data, setData] = useState(null);
   const [lock, setLock] = useState(null);
@@ -868,9 +870,27 @@ function AdminMonthTab({ currentTeacher }) {
     };
   }, [month, tick]);
 
+  const [boss, setBoss] = useState(null);
+  useEffect(() => {
+    if (viewer) return;
+    bossAccess().then(setBoss).catch(() => setBoss(null));
+  }, [viewer]);
+
+  async function toggleBoss() {
+    const next = !boss?.enabled;
+    if (next && !(await confirmDialog(`讓總校主管（${boss?.name || "檢視帳號"}，帳號 ${boss?.username || ""}）登入後可以看晚餐月結，包含廠商戶名與匯款帳號，並填匯款日期？`))) return;
+    try {
+      setBoss(await bossAccess(next));
+      toast(next ? "已開放總校主管查看月結" : "已關閉總校主管查看月結");
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
   async function changePaid(payee, amount, value) {
     try {
-      await savePayment(month, payee, amount, value, "秋萍老師");
+      if (viewer) await reportPayment(month, payee, value);
+      else await savePayment(month, payee, amount, value, "秋萍老師");
       setPayments(await loadPayments(month));
     } catch (e) {
       window.alert(`匯款日期存檔失敗：${e.message}`);
@@ -1021,8 +1041,8 @@ function AdminMonthTab({ currentTeacher }) {
       payouts.direct.forEach((p) =>
         rows.push(
           withAccounts
-            ? [p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", "", payments.get(p.name)?.paid_on || ""]
-            : [p.name, p.count, p.amount, p.missing || "", "", "", "", "", payments.get(p.name)?.paid_on || ""]
+            ? [p.account.account_name ? `${p.account.account_name}／${p.name}` : p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", "", payments.get(p.name)?.paid_on || ""]
+            : [p.account.account_name ? `${p.account.account_name}／${p.name}` : p.name, p.count, p.amount, p.missing || "", "", "", "", "", payments.get(p.name)?.paid_on || ""]
         )
       );
       if (payouts.self.count) {
@@ -1053,8 +1073,10 @@ function AdminMonthTab({ currentTeacher }) {
         <span style={{ color: C.muted }}>帳期 {rangeLabel}</span>
         {table ? <strong>合計 {table.grand.toLocaleString()} 元</strong> : null}
         <button type="button" style={btn} onClick={exportExcel} disabled={!table}>匯出 Excel</button>
-        <button type="button" style={btn} onClick={doPush} disabled={!table || pushing}>{pushing ? "傳送中…" : "📤 傳給我和總校主管"}</button>
-        {lock ? (
+        {viewer ? null : <button type="button" style={btn} onClick={doPush} disabled={!table || pushing}>{pushing ? "傳送中…" : "📤 傳給我和總校主管"}</button>}
+        {viewer ? (
+          lock ? <Chip tone="red" icon="lock">已結算（{new Date(lock.locked_at).toLocaleDateString("zh-TW")}）</Chip> : null
+        ) : lock ? (
           <>
             <Chip tone="red" icon="lock">已結算（{new Date(lock.locked_at).toLocaleDateString("zh-TW")}）</Chip>
             <button type="button" style={{ ...btn, color: "#9b2c2c" }} onClick={doUnlock}>解除鎖定</button>
@@ -1064,6 +1086,13 @@ function AdminMonthTab({ currentTeacher }) {
         )}
       </div>
       <p style={{ color: C.muted, fontSize: 13, margin: 0 }}>帳期規則：每一週看週五落在哪個月，整週就算那個月。</p>
+      {!viewer && boss ? (
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, color: C.ink, cursor: "pointer" }}>
+          <input type="checkbox" checked={Boolean(boss.enabled)} onChange={toggleBoss} />
+          讓總校主管（{boss.name}）登入查看月結與匯款帳號
+          {boss.enabled ? <Chip tone="blue">已開放</Chip> : <Chip tone="gray">未開放</Chip>}
+        </label>
+      ) : null}
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
       {table?.missingDays.length ? (
         <div style={{ background: "#ebf2f8", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
@@ -1074,22 +1103,21 @@ function AdminMonthTab({ currentTeacher }) {
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>💰 付款明細｜{rangeLabel}</strong>
           {payouts.direct.map((p) => (
-            <div key={p.name} style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
-              <b>{p.name}</b>
+            <div key={p.name} style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+              <b style={{ minWidth: 170 }}>{p.account.account_name ? `${p.account.account_name}／${p.name}` : p.name}</b>
               <span style={{ color: C.muted }}>{p.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
                 {p.amount.toLocaleString()} 元{p.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{p.missing} 筆待補）</span> : null}
               </b>
               <span style={{ fontSize: 13, color: C.ink }}>
                 {[p.account.bank_name, p.account.account_no].filter(Boolean).join(" ")}
-                {p.account.account_name ? `｜戶名：${p.account.account_name}` : ""}
               </span>
               <PaidCell payee={p.name} amount={Math.round(p.amount)} />
             </div>
           ))}
           {payouts.self.count ? (
-            <div style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
-              <b>{payouts.self.name}</b>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+              <b style={{ minWidth: 170 }}>{payouts.self.name}</b>
               <span style={{ color: C.muted }}>{payouts.self.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
                 {payouts.self.amount.toLocaleString()} 元{payouts.self.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{payouts.self.missing} 筆待補）</span> : null}
@@ -1256,6 +1284,15 @@ function AdminDinnerDesktop({ currentTeacher }) {
 function DinnerPage({ currentTeacher }) {
   const narrow = useNarrow();
   const isAdmin = currentTeacher?.role === "admin";
+  if (currentTeacher?.role === "viewer") {
+    return (
+      <div style={{ display: "grid", gap: 14, padding: narrow ? 0 : "0 4px" }}>
+        <h1 style={{ margin: 0 }}>晚餐月結</h1>
+        <p style={{ color: C.muted, margin: 0 }}>可以查看每月金額、付款對象的戶名與帳號；匯款後在付款明細選日期，秋萍老師會收到通知。</p>
+        <AdminMonthTab currentTeacher={currentTeacher} viewer />
+      </div>
+    );
+  }
   // 有「晚餐電腦版輸入」權限的老師：電腦版可以幫各班輸入；手機版維持自己的班
   const canInput = isAdmin || Boolean(currentTeacher?.permissions?.dinner_input?.edit);
   if (isAdmin) {
