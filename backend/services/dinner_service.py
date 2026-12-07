@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from services.teacher_service import supabase
 from services.line_service import send_line_message_to_user
+from services.leave_workflow_service import push_link_card, WEB_APP_URL
 from services.task_service import (
     claim_notification_delivery,
     mark_notification_delivery_failed,
@@ -28,7 +29,98 @@ def _date_label(day):
     return f"{day.month}/{day.day}（{WEEKDAYS[day.weekday()]}）"
 
 
-def build_day_summary(day_text):
+def _day_closed(day_text):
+    rows = (
+        supabase.table("calendar_day_overrides")
+        .select("override_type")
+        .eq("override_date", day_text)
+        .execute()
+    ).data or []
+    return any(r.get("override_type") in ("HOLIDAY", "CLASSROOM_CLOSED") for r in rows)
+
+
+def _unconfirmed_classes(day_text):
+    classes = [
+        c
+        for c in (
+            supabase.table("classes")
+            .select("id, class_name, start_date, end_date, is_active, course_type")
+            .eq("course_type", "AFTER_SCHOOL")
+            .execute()
+        ).data
+        or []
+        if c.get("is_active") is not False
+        and (not c.get("start_date") or c["start_date"] <= day_text)
+        and (not c.get("end_date") or c["end_date"] >= day_text)
+    ]
+    confirmed = {
+        r["class_id"]
+        for r in (
+            supabase.table("dinner_confirmations").select("class_id").eq("order_date", day_text).execute()
+        ).data
+        or []
+    }
+    return [c for c in classes if c["id"] not in confirmed]
+
+
+def remind_unconfirmed_teachers(day_text, scheduled_at):
+    """還沒確認送出的班：LINE 提醒那班的老師（主管已鎖單就不提醒）。回傳提醒到的老師名字。"""
+    day_row = (
+        supabase.table("dinner_days").select("locked_at").eq("order_date", day_text).limit(1).execute()
+    ).data or []
+    if day_row and day_row[0].get("locked_at"):
+        return []
+    pending = _unconfirmed_classes(day_text)
+    if not pending:
+        return []
+    links = (
+        supabase.table("class_teachers").select("class_id, teacher_id").in_("class_id", [c["id"] for c in pending]).execute()
+    ).data or []
+    teacher_ids = list({l["teacher_id"] for l in links})
+    teachers = {}
+    if teacher_ids:
+        for t in (
+            supabase.table("teachers").select("id, chinese_name, line_user_id, status").in_("id", teacher_ids).execute()
+        ).data or []:
+            if t.get("line_user_id") and t.get("status") != "inactive":
+                teachers[t["id"]] = t
+    day = date.fromisoformat(day_text)
+    reminded = []
+    for c in pending:
+        for l in [x for x in links if x["class_id"] == c["id"]]:
+            t = teachers.get(l["teacher_id"])
+            if not t:
+                continue
+            delivery = claim_notification_delivery(
+                source_type="dinner_remind",
+                source_id=f"{day_text}:{c['id']}",
+                recipient_type="teacher",
+                recipient_line_user_id=t["line_user_id"],
+                reminder_type="unconfirmed_1700",
+                scheduled_at=scheduled_at,
+            )
+            if not delivery:
+                continue
+            try:
+                push_link_card(
+                    t["line_user_id"],
+                    f"晚餐訂餐提醒：{c.get('class_name')}還沒確認送出",
+                    "⚠️ 晚餐訂餐提醒",
+                    [
+                        f"{_date_label(day)}｜{c.get('class_name')} 今天還沒確認送出。",
+                        "請打開系統點完後按「確認送出」，沒有人訂也要按喔！",
+                    ],
+                    "打開晚餐訂餐",
+                    f"{WEB_APP_URL}/?page=dinner",
+                )
+                mark_notification_delivery_sent(delivery["id"])
+                reminded.append(t.get("chinese_name") or "")
+            except Exception as error:  # noqa: BLE001
+                mark_notification_delivery_failed(delivery["id"], str(error))
+    return sorted(set(n for n in reminded if n))
+
+
+def build_day_summary(day_text, reminded=None):
     day = date.fromisoformat(day_text)
     orders = (
         supabase.table("dinner_orders")
@@ -89,6 +181,8 @@ def build_day_summary(day_text):
     if unconfirmed:
         lines.append("")
         lines.append(f"⚠️ 老師還沒確認：{'、'.join(unconfirmed)}")
+        if reminded:
+            lines.append(f"已 LINE 提醒：{'、'.join(reminded)}")
     return "\n".join(lines), len(orders)
 
 
@@ -111,7 +205,16 @@ def send_daily_summary_if_due(now):
     if not delivery:
         return {"due": True, "sent": False}
     try:
-        text, count = build_day_summary(now.date().isoformat())
+        day_text = now.date().isoformat()
+        if _day_closed(day_text):
+            mark_notification_delivery_sent(delivery["id"])
+            return {"due": True, "sent": False, "closed": True}
+        try:
+            reminded = remind_unconfirmed_teachers(day_text, start)
+        except Exception as error:  # noqa: BLE001
+            print("晚餐提醒老師失敗：", error)
+            reminded = []
+        text, count = build_day_summary(day_text, reminded)
         send_line_message_to_user(ADMIN_LINE_USER_ID, text)
         mark_notification_delivery_sent(delivery["id"])
         try:

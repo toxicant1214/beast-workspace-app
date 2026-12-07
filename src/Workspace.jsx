@@ -938,9 +938,11 @@ function Workspace() {
     } catch {
       pageParam = null;
     }
-    if (pageParam !== "snack" && pageParam !== "star") return;
+    if (pageParam !== "snack" && pageParam !== "star" && pageParam !== "dinner") return;
 
-    if (pageParam === "star") {
+    if (pageParam === "dinner") {
+      if (pages.includes("晚餐訂餐")) setActivePage("晚餐訂餐");
+    } else if (pageParam === "star") {
       if (pages.includes("每月一星")) setActivePage("每月一星");
     } else if (pages.includes("點心管理")) setActivePage("點心管理");
     else if (pages.includes("月點心表")) setActivePage("月點心表");
