@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -1193,13 +1194,13 @@ function RequestDetail({ request, teachers, admins = [], externalStaff, currentT
     );
   }
 
-  function handleDelete(item) {
-    if (!window.confirm(`確定刪除「${timeLabel(item)}」這格？刪掉代表這段時間不需要代理。`)) return;
+  async function handleDelete(item) {
+    if (!(await confirmDialog(`確定刪除「${timeLabel(item)}」這格？刪掉代表這段時間不需要代理。`, { danger: true }))) return;
     run(item.id, () => deleteLeaveItem(item.id));
   }
 
   async function handleSubmit() {
-    if (!window.confirm("確定送出給主管？主管確認前你還可以修改。")) return;
+    if (!(await confirmDialog("確定送出給主管？主管確認前你還可以修改。"))) return;
     let result;
     await run("submit", async () => {
       result = await submitLeaveRequest(request);
@@ -1278,12 +1279,12 @@ function RequestDetail({ request, teachers, admins = [], externalStaff, currentT
   }
 
   async function handleReturn() {
-    if (!window.confirm("退回給老師修改？")) return;
+    if (!(await confirmDialog("退回給老師修改？"))) return;
     await run("return", () => returnLeaveRequest(request), "已退回，老師可以修改後再送出。");
   }
 
   async function handleApprove() {
-    if (!window.confirm("確認這份代理安排？確認後會用 LINE 通知每位代理老師。")) return;
+    if (!(await confirmDialog("確認這份代理安排？確認後會用 LINE 通知每位代理老師。"))) return;
     let result;
     await run("approve", async () => {
       result = await approveLeaveRequest(request);
@@ -1307,17 +1308,17 @@ function RequestDetail({ request, teachers, admins = [], externalStaff, currentT
   }
 
   async function handleComplete() {
-    if (!window.confirm("確認完成請假？完成後會寫入休假紀錄。")) return;
+    if (!(await confirmDialog("確認完成請假？完成後會寫入休假紀錄。"))) return;
     await run("complete", () => completeLeaveRequest(request), "請假完成，已寫入休假紀錄。");
   }
 
   async function handleCancel() {
     if (
-      !window.confirm(
+      !(await confirmDialog(
         approved
           ? "確定取消這筆請假？會用 LINE 通知代理老師不用代班了。"
           : "確定取消這筆請假？不會寫入休假紀錄。"
-      )
+      ))
     )
       return;
     try {
@@ -1340,7 +1341,7 @@ function RequestDetail({ request, teachers, admins = [], externalStaff, currentT
   }
 
   async function handleDelete() {
-    if (!window.confirm("永久刪除這筆請假？所有代班格子、交接內容都會刪掉，無法復原。")) return;
+    if (!(await confirmDialog("永久刪除這筆請假？所有代班格子、交接內容都會刪掉，無法復原。", { danger: true }))) return;
     try {
       setBusyId("delete");
       await deleteLeaveRequest(request);
@@ -2119,8 +2120,8 @@ function RequestDetail({ request, teachers, admins = [], externalStaff, currentT
                   type="button"
                   className="leave-secondary-button"
                   disabled={!!busyId}
-                  onClick={() => {
-                    if (window.confirm(`代理人都已口頭確認過？將代為確認 ${adminAckIds.length} 格。`)) {
+                  onClick={async () => {
+                    if ((await confirmDialog(`代理人都已口頭確認過？將代為確認 ${adminAckIds.length} 格。`))) {
                       run("admin-ack", () => ackItems(adminAckIds, true), "已代為確認。");
                     }
                   }}
@@ -2281,9 +2282,9 @@ function HandoverForm({ item, editable, byAdmin, savedAt, sameDayIds, onAutoSave
             <button
               type="button"
               className="lwf-link-button"
-              onClick={() => {
+              onClick={async () => {
                 flush();
-                if (window.confirm(`把這格的內容複製到這天其他還沒交接的 ${sameDayIds.length} 格？（會覆蓋那些格子已經打的內容）`)) {
+                if ((await confirmDialog(`把這格的內容複製到這天其他還沒交接的 ${sameDayIds.length} 格？（會覆蓋那些格子已經打的內容）`))) {
                   onAction(
                     { ...form, activity_tags: item.activity_tags || [] },
                     sameDayIds,

@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
@@ -223,11 +224,11 @@ function PickupRulesPanel({ readOnly = false }) {
   }
 
   async function deleteRule(rule) {
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要刪除「${rule.school}／${getGradeGroupLabel(
         rule.grade_group
       )}」的接車規則嗎？`
-    );
+    , { danger: true }));
 
     if (!confirmed) return;
 

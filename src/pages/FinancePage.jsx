@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import {
   getFinanceStudentFeeSettings,
@@ -296,9 +297,9 @@ function FinancePage() {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `要建立 ${displayMonth(billingMonth)} 的學收快照嗎？\n\n只會複製目前已設定的安親／美語收費；已存在的學生月帳不會被覆蓋。`
-    );
+    ));
 
     if (!confirmed) return;
 

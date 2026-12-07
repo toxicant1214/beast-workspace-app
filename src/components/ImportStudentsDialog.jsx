@@ -1,3 +1,4 @@
+import { confirmDialog } from "./ui/ui";
 import { useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { supabase } from "../lib/supabase";
@@ -415,9 +416,9 @@ function ImportStudentsDialog({
     }
 
     if (!importAsTest) {
-      const confirmed = window.confirm(
+      const confirmed = (await confirmDialog(
         "你目前選擇匯入為正式資料。正式學生不可直接永久刪除，確定要繼續嗎？"
-      );
+      , { danger: true }));
 
       if (!confirmed) return;
     }

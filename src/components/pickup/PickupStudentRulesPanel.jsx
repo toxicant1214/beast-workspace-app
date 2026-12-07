@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import {
   useEffect,
   useMemo,
@@ -472,11 +473,11 @@ function PickupStudentRulesPanel({ readOnly = false }) {
   async function resetWeeklyRule() {
     if (!selectedStudent) return;
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定將「${getStudentName(
         selectedStudent
       )}」恢復成一般接送規則嗎？`
-    );
+    ));
 
     if (!confirmed) return;
 

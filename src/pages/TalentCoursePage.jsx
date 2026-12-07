@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import "./CoursePage.css";
@@ -266,7 +267,7 @@ function CoursePage() {
         ? `「${course.course_name}」目前仍有 ${activeClassCount} 個啟用中的班級。\n\n停用課程不會刪除班級資料，但之後建立班級時將不再顯示此課程。\n\n確定要停用嗎？`
         : `確定要${actionText}「${course.course_name}」嗎？`;
 
-    if (!window.confirm(message)) return;
+    if (!(await confirmDialog(message))) return;
 
     try {
       const { error } = await supabase
@@ -504,7 +505,7 @@ function CoursePage() {
       return;
     }
 
-    if (!window.confirm(`確定將「${name}」設為退班嗎？`)) return;
+    if (!(await confirmDialog(`確定將「${name}」設為退班嗎？`))) return;
 
     try {
       setIsSavingStudents(true);
@@ -871,9 +872,9 @@ function CoursePage() {
 
     if (
       existingCount > 0 &&
-      !window.confirm(
+      !(await confirmDialog(
         `「${schedulingClass.class_name}」目前已有 ${existingCount} 堂課程日期。重新產生會取代原有排程，確定繼續嗎？`
-      )
+      ))
     ) {
       return;
     }
@@ -1065,7 +1066,7 @@ function CoursePage() {
     const nextStatus = !classItem.is_active;
     const actionText = nextStatus ? "重新啟用" : "停用";
 
-    if (!window.confirm(`確定要${actionText}「${classItem.class_name}」嗎？`)) {
+    if (!(await confirmDialog(`確定要${actionText}「${classItem.class_name}」嗎？`))) {
       return;
     }
 

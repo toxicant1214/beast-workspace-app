@@ -1,3 +1,4 @@
+import { confirmDialog } from "./ui/ui";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import AddStudentsToClassDrawer from "./AddStudentsToClassDrawer";
@@ -263,9 +264,9 @@ function ClassDetailDrawer({
       item.teachers?.english_name ||
       "這位老師";
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要將「${teacherName}」從「${classItem.class_name}」的班級老師中移除嗎？\n\n只會解除班級關聯，不會刪除老師帳號。`
-    );
+    , { danger: true }));
 
     if (!confirmed) return;
 
@@ -309,9 +310,9 @@ function ClassDetailDrawer({
 
   async function removeMistakenStudent(item) {
     const studentName = item.students?.chinese_name || "這位學生";
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要將「${studentName}」從「${classItem.class_name}」移除嗎？\n\n此操作視為誤加，將永久刪除這筆班級紀錄，不會出現在學生學習歷程中。`
-    );
+    , { danger: true }));
     if (!confirmed) return;
 
     try {
@@ -357,9 +358,9 @@ function ClassDetailDrawer({
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要讓「${studentName}」於 ${leftAt} 退出「${classItem.class_name}」嗎？\n\n這筆紀錄會保留，之後會顯示在學生的班級歷程中。`
-    );
+    ));
 
     if (!confirmed) return;
 
@@ -458,9 +459,9 @@ function ClassDetailDrawer({
         return;
       }
 
-      const confirmed = window.confirm(
+      const confirmed = (await confirmDialog(
         `確定要將「${studentName}」於 ${transferDate} 從「${classItem.class_name}」轉至「${targetClass.class_name}」嗎？\n\n原班級會保留退出歷程，新班級會建立新的加入紀錄。`
-      );
+      ));
 
       if (!confirmed) return;
 

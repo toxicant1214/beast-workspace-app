@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import {
   useEffect,
   useMemo,
@@ -1171,9 +1172,9 @@ export default function ScoreClassEntryPage({
 
 
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         "確定要撤回這筆免考申請嗎？\n\n撤回後這一科會恢復為待登記，原本的申請原因仍會保留在歷史紀錄中。"
-      );
+      ));
 
 
     if (!confirmed) {

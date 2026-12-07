@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import {
@@ -1109,9 +1110,9 @@ function MonthCalendarView({
 
 
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要刪除「${editingEvent.title}」嗎？\n\n刪除後無法復原。`
-      );
+      , { danger: true }));
 
 
     if (!confirmed) {

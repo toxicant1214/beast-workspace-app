@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { authHeaders } from "../lib/apiAuth";
 import {
   useEffect,
@@ -606,9 +607,9 @@ function LineReminderPage() {
     announcement
   ) {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要刪除「${announcement.title}」嗎？\n\n這會一併刪除這則公告的簽收與提醒紀錄，且無法復原。`
-      );
+      , { danger: true }));
 
     if (!confirmed) {
       return;

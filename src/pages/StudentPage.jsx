@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import StudentTable from "../components/StudentTable";
@@ -539,9 +540,9 @@ function StudentPage({ currentTeacher }) {
 
 
     const firstConfirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要永久刪除${studentType}「${studentName}」嗎？\n\n刪除後無法復原。`
-      );
+      , { danger: true }));
 
 
     if (!firstConfirmed) {

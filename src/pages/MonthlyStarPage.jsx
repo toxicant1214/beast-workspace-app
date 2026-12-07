@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
@@ -664,11 +665,11 @@ function MonthlyStarPage({ currentTeacher }) {
 
   async function toggleLock() {
     const next = !ctx.locked;
-    const ok = window.confirm(
+    const ok = (await confirmDialog(
       next
         ? `鎖定 ${monthLabel(month)}？鎖定後老師只能看，不能再修改。你自己還是可以改。`
         : `解除 ${monthLabel(month)} 的鎖定？老師就可以再修改。`
-    );
+    ));
     if (!ok) return;
     try {
       await setMonthLocked(month, next);
@@ -679,7 +680,7 @@ function MonthlyStarPage({ currentTeacher }) {
   }
 
   async function removeEntry(entry) {
-    if (!window.confirm(`確定刪除 ${entry.student_name} 的每月一星？照片和評語會一起刪掉，無法復原。`)) return;
+    if (!(await confirmDialog(`確定刪除 ${entry.student_name} 的每月一星？照片和評語會一起刪掉，無法復原。`, { danger: true }))) return;
     try {
       await deleteEntry(entry);
       setEditing(null);

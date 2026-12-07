@@ -1,3 +1,4 @@
+import { confirmDialog } from "./ui/ui";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -82,9 +83,9 @@ function MakeupDetailDrawer({
 
   async function markCompleted() {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定將「${student?.chinese_name || "這位學生"}」的補課標示為已完成嗎？`
-      );
+      ));
 
     if (!confirmed) {
       return;
@@ -128,9 +129,9 @@ function MakeupDetailDrawer({
 
   async function cancelMakeup() {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定取消「${student?.chinese_name || "這位學生"}」這筆補課嗎？\n\n取消後會保留紀錄。`
-      );
+      ));
 
     if (!confirmed) {
       return;
@@ -174,9 +175,9 @@ function MakeupDetailDrawer({
 
   async function deleteMakeup() {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定永久刪除「${student?.chinese_name || "這位學生"}」這筆補課嗎？\n\n此操作不會保留紀錄，而且無法復原。`
-      );
+      , { danger: true }));
 
     if (!confirmed) {
       return;

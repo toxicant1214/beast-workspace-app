@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
@@ -249,11 +250,11 @@ function PickupClosuresPanel({ readOnly = false }) {
         ? "全體停接"
         : closure.school;
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要刪除「${targetName}／${formatDate(
         closure.closure_date
       )}」的停接紀錄嗎？`
-    );
+    , { danger: true }));
 
     if (!confirmed) return;
 

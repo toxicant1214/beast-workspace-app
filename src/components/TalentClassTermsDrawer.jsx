@@ -1,3 +1,4 @@
+import { confirmDialog } from "./ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import {
   loadClassTerms,
@@ -170,18 +171,18 @@ function TalentClassTermsDrawer({ classItem, onClose, onChanged }) {
     );
   }
 
-  function handleRestore(session) {
+  async function handleRestore(session) {
     const check = canRestoreSession(sessions, session);
     if (!check.ok) {
       setErrorMessage(check.reason);
       return;
     }
     if (
-      !window.confirm(
+      !(await confirmDialog(
         `確定取消 ${formatDate(session.session_date)} 的停課？停課時補上的 ${formatDate(
           check.extension.session_date
         )} 會被刪掉。`
-      )
+      ))
     )
       return;
     run(() => restoreSession({ sessions, session }), "已取消停課，補上的那堂已刪除。");
@@ -198,11 +199,11 @@ function TalentClassTermsDrawer({ classItem, onClose, onChanged }) {
     );
   }
 
-  function handleDeleteTerm(term) {
+  async function handleDeleteTerm(term) {
     if (
-      !window.confirm(
+      !(await confirmDialog(
         `確定刪除第 ${term.term_number} 期和它的所有課堂日期嗎？刪除後無法復原。`
-      )
+      , { danger: true }))
     )
       return;
     run(() => deleteLastTerm({ terms, term }), `已刪除第 ${term.term_number} 期。`);

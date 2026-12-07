@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import {
   useEffect,
   useMemo,
@@ -714,9 +715,9 @@ function CampClassesPanel({
     classItem
   ) {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定刪除「${classItem.name}」？\n\n該班學生會回到未分班狀態。`
-      );
+      , { danger: true }));
 
     if (!confirmed) {
       return;

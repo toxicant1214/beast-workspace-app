@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -421,7 +422,7 @@ function DayLockButton({ day, data, currentTeacher, reload, full = false }) {
   if (!data || isWeekend(day)) return null;
   const lockedAt = data.dayRow?.locked_at;
   async function lock() {
-    if (!window.confirm(`確定鎖單？\n${dayLabel(day)} 目前共 ${data.orders.length} 份。\n鎖單後老師不能取消，新增的會算加訂。`)) return;
+    if (!(await confirmDialog(`確定鎖單？\n${dayLabel(day)} 目前共 ${data.orders.length} 份。\n鎖單後老師不能取消，新增的會算加訂。`))) return;
     setBusy(true);
     try {
       await lockDay(day, currentTeacher?.id);
@@ -433,7 +434,7 @@ function DayLockButton({ day, data, currentTeacher, reload, full = false }) {
     }
   }
   async function unlock() {
-    if (!window.confirm("確定解除鎖單？解除後老師可以再修改、取消。")) return;
+    if (!(await confirmDialog("確定解除鎖單？解除後老師可以再修改、取消。"))) return;
     setBusy(true);
     try {
       await unlockDay(day);
@@ -591,7 +592,7 @@ function AdminDayTab({ currentTeacher }) {
   }
 
   async function confirmClass(c, count) {
-    if (!count && !window.confirm(`${c.class_name} 今天 0 份，確定沒有人要訂嗎？`)) return;
+    if (!count && !(await confirmDialog(`${c.class_name} 今天 0 份，確定沒有人要訂嗎？`))) return;
     try {
       await submitDinner({ day, adds: [], removes: [], classIds: [c.id], teacherId: currentTeacher?.id, counts: { [c.id]: count } });
       reload();
@@ -605,7 +606,7 @@ function AdminDayTab({ currentTeacher }) {
     if (!pending.length) return;
     const zero = pending.filter((c) => !data.orders.some((o) => o.class_id === c.id));
     const lines = pending.map((c) => `${c.class_name}：${data.orders.filter((o) => o.class_id === c.id).length} 份`).join("\n");
-    if (!window.confirm(`確認以下 ${pending.length} 班？\n${lines}${zero.length ? `\n\n其中 ${zero.map((c) => c.class_name).join("、")} 是 0 份。` : ""}`)) return;
+    if (!(await confirmDialog(`確認以下 ${pending.length} 班？\n${lines}${zero.length ? `\n\n其中 ${zero.map((c) => c.class_name).join("、")} 是 0 份。` : ""}`))) return;
     try {
       await submitDinner({
         day,
@@ -895,9 +896,9 @@ function AdminMonthTab({ currentTeacher }) {
 
   async function doLock() {
     if (table?.missingDays.length) {
-      if (!window.confirm(`還有 ${table.missingDays.length} 天沒填價錢，確定要先鎖定嗎？`)) return;
+      if (!(await confirmDialog(`還有 ${table.missingDays.length} 天沒填價錢，確定要先鎖定嗎？`))) return;
     }
-    if (!window.confirm(`確定結算 ${Number(month.slice(5))} 月帳期（${rangeLabel}）？\n鎖定後這段期間的訂單和價錢都不能再改。`)) return;
+    if (!(await confirmDialog(`確定結算 ${Number(month.slice(5))} 月帳期（${rangeLabel}）？\n鎖定後這段期間的訂單和價錢都不能再改。`))) return;
     try {
       await lockBilling(month, currentTeacher?.id);
       setTick((t) => t + 1);
@@ -909,7 +910,7 @@ function AdminMonthTab({ currentTeacher }) {
   const [pushing, setPushing] = useState(false);
   async function doPush() {
     const warn = table?.missingDays.length ? `\n\n⚠️ 還有 ${table.missingDays.length} 天沒填價錢，金額會不含那些。` : "";
-    if (!window.confirm(`把 ${Number(month.slice(5))} 月晚餐月結（${rangeLabel}）用 LINE 傳給你和總校主管？${warn}`)) return;
+    if (!(await confirmDialog(`把 ${Number(month.slice(5))} 月晚餐月結（${rangeLabel}）用 LINE 傳給你和總校主管？${warn}`))) return;
     setPushing(true);
     try {
       // 附一份 Excel（不含銀行帳號）給總校主管開單
@@ -929,7 +930,7 @@ function AdminMonthTab({ currentTeacher }) {
   }
 
   async function doUnlock() {
-    if (!window.confirm(`確定解除 ${Number(month.slice(5))} 月的結算鎖定？\n解除後老師和你都可以再修改這段期間的訂單。`)) return;
+    if (!(await confirmDialog(`確定解除 ${Number(month.slice(5))} 月的結算鎖定？\n解除後老師和你都可以再修改這段期間的訂單。`))) return;
     try {
       await unlockBilling(month);
       setTick((t) => t + 1);

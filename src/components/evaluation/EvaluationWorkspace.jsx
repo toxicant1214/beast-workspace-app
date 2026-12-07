@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 
@@ -375,7 +376,7 @@ function AdminDetailModal({ row, perDay, onToggle, onClose }) {
 
 function EventList({ events, teacherMap, showTeacher, onChanged }) {
   async function handleVoid(event) {
-    if (!window.confirm(`確定撤銷這筆「${event.type_name}」？撤銷後不列入計分，也不會通知老師。`)) return;
+    if (!(await confirmDialog(`確定撤銷這筆「${event.type_name}」？撤銷後不列入計分，也不會通知老師。`))) return;
     try {
       await voidEvent(event.id);
       onChanged("已撤銷。");
@@ -626,7 +627,7 @@ export default function EvaluationWorkspace({ tab }) {
   }
 
   async function lockYear() {
-    if (!window.confirm(`確定封存「${info.label}」？封存後分數、設定與年終金額都會鎖定。`)) return;
+    if (!(await confirmDialog(`確定封存「${info.label}」？封存後分數、設定與年終金額都會鎖定。`))) return;
     const rows = results.map((r) => ({
       teacherId: r.teacher.id,
       name: teacherName(r.teacher),
@@ -649,7 +650,7 @@ export default function EvaluationWorkspace({ tab }) {
   }
 
   async function unlockYear() {
-    if (!window.confirm(`確定解除「${info.label}」的封存？分數會恢復即時計算。`)) return;
+    if (!(await confirmDialog(`確定解除「${info.label}」的封存？分數會恢復即時計算。`))) return;
     await persist({ ...settings, locked: false, lockedAt: null, snapshot: null }, "已解除封存。");
   }
 
@@ -1295,7 +1296,7 @@ function DailyLogPanel({ info, sources, settings, teachers, events, teacherMap, 
                   {!locked && (
                     <span style={S.actionRow}>
                       <button type="button" style={S.linkButton} onClick={() => setEditing(JSON.parse(JSON.stringify(insp)))}>編輯</button>
-                      <button type="button" style={S.linkButton} onClick={() => window.confirm("刪除這次抽查？") && onDeleteInspection(insp.id)}>刪除</button>
+                      <button type="button" style={S.linkButton} onClick={async () => (await confirmDialog("刪除這次抽查？", { danger: true })) && onDeleteInspection(insp.id)}>刪除</button>
                     </span>
                   )}
                 </div>
@@ -1351,7 +1352,7 @@ function DailyLogPanel({ info, sources, settings, teachers, events, teacherMap, 
                   {!locked && (
                     <span style={S.actionRow}>
                       <button type="button" style={S.linkButton} onClick={() => setLeaveEditing({ ...l })}>編輯</button>
-                      <button type="button" style={S.linkButton} onClick={() => window.confirm("刪除這筆請假？") && onDeleteLeave(l.id)}>刪除</button>
+                      <button type="button" style={S.linkButton} onClick={async () => (await confirmDialog("刪除這筆請假？", { danger: true })) && onDeleteLeave(l.id)}>刪除</button>
                     </span>
                   )}
                 </div>
@@ -1891,8 +1892,8 @@ function SingleDayTable({ semKey, label, settings, teachers, sources, locked, on
     if (!name || !name.trim()) return;
     update({ ...block, courses: [...(block.courses || []), { id: `c${Date.now()}`, name: name.trim() }] });
   }
-  function removeCourse(c) {
-    if (!window.confirm(`刪除「${c.name}」和它的報名人數？`)) return;
+  async function removeCourse(c) {
+    if (!(await confirmDialog(`刪除「${c.name}」和它的報名人數？`, { danger: true }))) return;
     update({ ...block, courses: block.courses.filter((x) => x.id !== c.id) });
   }
 

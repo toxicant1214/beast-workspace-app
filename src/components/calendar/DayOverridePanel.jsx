@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import HolidayImportModal from "./HolidayImportModal";
@@ -268,9 +269,9 @@ function DayOverridePanel({
   }
 
   async function handleDelete(dayOverride) {
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要刪除「${dayOverride.title}」嗎？`
-    );
+    , { danger: true }));
 
     if (!confirmed) {
       return;

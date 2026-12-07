@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { getActiveTeachers } from "../services/teacherService";
 import {
@@ -712,9 +713,9 @@ function TeacherAssignmentPage({ currentTeacher }) {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要永久刪除任務「${assignment.title}」嗎？\n\n老師的回報與確認紀錄也會一起刪除，此動作無法復原。`
-    );
+    , { danger: true }));
 
     if (!confirmed) {
       return;

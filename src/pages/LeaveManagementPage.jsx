@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import {
   useEffect,
   useMemo,
@@ -899,9 +900,9 @@ function LeaveManagementPage() {
       );
 
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要刪除 ${personName} 的這筆休假紀錄嗎？`
-      );
+      , { danger: true }));
 
     if (!confirmed) {
       return;

@@ -1,3 +1,4 @@
+import { confirmDialog } from "../ui/ui";
 import {
   useEffect,
   useMemo,
@@ -284,9 +285,9 @@ function CampStudentsPanel({ camp, onBack }) {
   }
 
   async function handleDelete(student) {
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要刪除「${student.chinese_name}」嗎？\n\n這只會刪除本期營隊內的學生資料。`
-    );
+    , { danger: true }));
 
     if (!confirmed) return;
 

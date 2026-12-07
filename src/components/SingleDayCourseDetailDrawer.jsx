@@ -1,3 +1,4 @@
+import { confirmDialog } from "./ui/ui";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import "./SingleDayCourseDetailDrawer.css";
@@ -67,9 +68,9 @@ function SingleDayCourseDetailDrawer({
 
   async function completeCourse() {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定將「${course.course_name}」標示為已完成嗎？`
-      );
+      ));
 
     if (!confirmed) {
       return;
@@ -108,9 +109,9 @@ function SingleDayCourseDetailDrawer({
 
   async function cancelCourse() {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定取消「${course.course_name}」嗎？\n\n取消後課程紀錄仍會保留。`
-      );
+      ));
 
     if (!confirmed) {
       return;
@@ -149,9 +150,9 @@ function SingleDayCourseDetailDrawer({
 
   async function deleteCourse() {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定永久刪除「${course.course_name}」嗎？\n\n課程與參加學生名單都會刪除，而且無法復原。`
-      );
+      , { danger: true }));
 
     if (!confirmed) {
       return;

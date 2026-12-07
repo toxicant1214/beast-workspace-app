@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import ClassTable from "../components/ClassTable";
@@ -287,9 +288,9 @@ function ClassPage({ currentTeacher }) {
         return;
       }
 
-      const confirmed = window.confirm(
+      const confirmed = (await confirmDialog(
         `確定停用「${classItem.class_name}」嗎？\n\n結束日期：${endDate}\n目前學生：${studentCount} 位\n\n完成後：\n・班級會移到已停用\n・目前學生會全部退出此班級\n・每位學生的班級歷程都會保留`
-      );
+      ));
 
       if (!confirmed) {
         return;
@@ -383,9 +384,9 @@ function ClassPage({ currentTeacher }) {
   }
 
   async function reactivateClass(classItem) {
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要重新啟用「${classItem.class_name}」嗎？\n\n重新啟用只會恢復班級本身，不會把過去已退出的學生自動重新加入。`
-    );
+    ));
 
     if (!confirmed) {
       return;

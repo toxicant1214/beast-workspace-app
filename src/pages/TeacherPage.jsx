@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import {
   createTeacher,
@@ -397,9 +398,9 @@ function TeacherPage() {
     teacher
   ) {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要停用「${teacher.chinese_name}」嗎？\n\n停用後將不會出現在老師任務的指派名單中，但過去紀錄會保留。`
-      );
+      ));
 
 
     if (!confirmed) {
@@ -430,9 +431,9 @@ function TeacherPage() {
     teacher
   ) {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要恢復「${teacher.chinese_name}」為在職老師嗎？`
-      );
+      ));
 
 
     if (!confirmed) {
@@ -463,14 +464,14 @@ function TeacherPage() {
     teacher
   ) {
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `⚠️ 確定要永久刪除「${teacher.chinese_name}」嗎？\n\n` +
           `${
             teacher.auth_user_id
               ? "這會同時刪除老師資料與登入帳號。"
               : "這位老師尚未建立登入帳號，會直接刪除老師資料。"
           }\n\n此動作無法復原。`
-      );
+      , { danger: true }));
 
 
     if (!confirmed) {
@@ -523,9 +524,9 @@ function TeacherPage() {
 
 
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要寄送密碼設定／重設信給「${teacher.chinese_name}」嗎？\n\n寄送至：${teacher.email}`
-      );
+      ));
 
 
     if (!confirmed) {

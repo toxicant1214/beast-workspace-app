@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/ui";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -332,7 +333,7 @@ export default function ScorePendingPage({ onBack, currentTeacher }) {
     let note = "";
 
     if (action === "APPROVE") {
-      if (!window.confirm(`確定核准 ${request.student.student_name_snapshot} 的免考申請？`)) {
+      if (!(await confirmDialog(`確定核准 ${request.student.student_name_snapshot} 的免考申請？`))) {
         return;
       }
     } else {

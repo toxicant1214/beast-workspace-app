@@ -1,3 +1,4 @@
+import { confirmDialog } from "./ui/ui";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import AddStudentsToEnglishClassDrawer from "./AddStudentsToEnglishClassDrawer";
@@ -147,11 +148,11 @@ function EnglishClassDetailDrawer({
         : "重新啟用";
 
     const confirmed =
-      window.confirm(
+      (await confirmDialog(
         classItem.is_active
           ? `確定要停用美語班「${className}」嗎？\n\n停用只會將班級標記為已停用，班級、學生編班、上課時段與相關歷程都會保留。之後仍可重新啟用。`
           : `確定要重新啟用美語班「${className}」嗎？`
-      );
+      ));
 
     if (!confirmed) {
       return;
@@ -195,18 +196,18 @@ function EnglishClassDetailDrawer({
       "這個美語班";
 
     const firstConfirmed =
-      window.confirm(
+      (await confirmDialog(
         `確定要永久刪除美語班「${className}」嗎？\n\n刪除後：\n・班級資料會永久移除\n・每週上課時段會一併刪除\n・學生的美語班編班紀錄會一併刪除\n・既有補課紀錄會保留，但不再連結此美語班`
-      );
+      , { danger: true }));
 
     if (!firstConfirmed) {
       return;
     }
 
     const secondConfirmed =
-      window.confirm(
+      (await confirmDialog(
         `⚠️ 最後確認\n\n確定要永久刪除「${className}」嗎？\n\n此操作無法復原。`
-      );
+      , { danger: true }));
 
     if (!secondConfirmed) {
       return;
@@ -241,9 +242,9 @@ function EnglishClassDetailDrawer({
       item.students?.chinese_name ||
       "這位學生";
 
-    const confirmed = window.confirm(
+    const confirmed = (await confirmDialog(
       `確定要將「${studentName}」從「${classItem.class_name}」移除嗎？\n\n此操作視為誤加，會永久刪除這筆美語班紀錄，不會保留歷程。`
-    );
+    , { danger: true }));
 
     if (!confirmed) {
       return;
