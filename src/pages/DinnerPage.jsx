@@ -3,6 +3,9 @@ import * as XLSX from "xlsx";
 import {
   addOrder,
   billingRange,
+  buildPayouts,
+  loadVendorAccounts,
+  saveVendorAccount,
   buildSummaryText,
   loadBillingLock,
   lockBilling,
@@ -870,6 +873,8 @@ function AdminMonthTab({ currentTeacher }) {
     return { dates, list, dayMap, missingDays, colTotals, colCounts, grand: list.reduce((s, r) => s + r.total, 0) };
   }, [data]);
 
+  const payouts = useMemo(() => (data ? buildPayouts(data) : null), [data]);
+
   function exportExcel() {
     if (!table) return;
     const header1 = ["班級", "姓名", ...table.dates.map((d) => dayLabel(d)), "總計"];
@@ -885,6 +890,25 @@ function AdminMonthTab({ currentTeacher }) {
     const ws = XLSX.utils.aoa_to_sheet([header1, header2, ...body, foot, foot2]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, month);
+    if (payouts) {
+      const rows = [["付款對象", "份數", "金額", "待補價錢", "銀行", "帳號", "戶名", "說明"]];
+      payouts.direct.forEach((p) =>
+        rows.push([p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", ""])
+      );
+      if (payouts.self.count) {
+        rows.push([
+          payouts.self.name,
+          payouts.self.count,
+          payouts.self.amount,
+          payouts.self.missing || "",
+          "",
+          "",
+          "",
+          payouts.self.parts.map((p) => `${p.name} ${p.count}份 ${p.amount}元`).join("、"),
+        ]);
+      }
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "付款");
+    }
     XLSX.writeFile(wb, `晚餐月結_${month}（${range.start.slice(5).replace("-", "")}-${range.lastFriday.slice(5).replace("-", "")}）${lock ? "_已結算" : ""}.xlsx`);
   }
 
@@ -912,6 +936,35 @@ function AdminMonthTab({ currentTeacher }) {
       {table?.missingDays.length ? (
         <div style={{ background: "#fff4e5", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
           ⚠️ 這幾天還沒填價錢：{table.missingDays.map((d) => `${dayLabel(d)}${table.dayMap.get(d)?.vendor_name ? ` ${table.dayMap.get(d).vendor_name}` : ""}`).join("、")}。請到「每日」補上。
+        </div>
+      ) : null}
+      {payouts && (payouts.direct.length || payouts.self.count) ? (
+        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
+          <strong style={{ fontSize: 16 }}>💰 付款明細｜{rangeLabel}</strong>
+          {payouts.direct.map((p) => (
+            <div key={p.name} style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr", gap: 8, alignItems: "baseline", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
+              <b>{p.name}</b>
+              <span style={{ color: C.muted }}>{p.count} 份</span>
+              <b style={{ fontSize: 17, color: C.green }}>
+                {p.amount.toLocaleString()} 元{p.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{p.missing} 筆待補）</span> : null}
+              </b>
+              <span style={{ fontSize: 13, color: C.ink }}>
+                {[p.account.bank_name, p.account.account_no].filter(Boolean).join(" ")}
+                {p.account.account_name ? `｜戶名：${p.account.account_name}` : ""}
+              </span>
+            </div>
+          ))}
+          {payouts.self.count ? (
+            <div style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr", gap: 8, alignItems: "baseline", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
+              <b>{payouts.self.name}</b>
+              <span style={{ color: C.muted }}>{payouts.self.count} 份</span>
+              <b style={{ fontSize: 17, color: C.green }}>
+                {payouts.self.amount.toLocaleString()} 元{payouts.self.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{payouts.self.missing} 筆待補）</span> : null}
+              </b>
+              <span style={{ fontSize: 13, color: C.muted }}>{payouts.self.parts.map((p) => `${p.name} ${p.count} 份 ${p.amount.toLocaleString()} 元`).join("、")}</span>
+            </div>
+          ) : null}
+          <span style={{ fontSize: 12, color: C.muted }}>合作店家在「合作店家」填了帳號就會直接列出；沒填帳號的店家都歸給秋萍老師。</span>
         </div>
       ) : null}
       {!table ? <p style={{ color: C.muted }}>讀取中…</p> : table.list.length === 0 ? <p style={{ color: C.muted }}>這個月沒有訂餐紀錄。</p> : (
@@ -968,16 +1021,29 @@ function AdminMonthTab({ currentTeacher }) {
 
 function VendorTab() {
   const [vendors, setVendors] = useState(null);
+  const [accounts, setAccounts] = useState({});
   const [form, setForm] = useState({ name: "", default_price: "" });
   const [msg, setMsg] = useState("");
 
   async function load() {
     try {
-      const d = await loadDinnerDay(localDay());
+      const [d, a] = await Promise.all([loadDinnerDay(localDay()), loadVendorAccounts()]);
       setVendors(d.vendors);
+      setAccounts(a);
     } catch (e) {
       setMsg(e.message);
     }
+  }
+
+  function saveAcct(v, field, value) {
+    const cur = accounts[v.id] || {};
+    if ((cur[field] || "") === value.trim()) return;
+    saveVendorAccount(v.id, { ...cur, [field]: value.trim() })
+      .then(() => {
+        setMsg("已儲存匯款資訊。");
+        load();
+      })
+      .catch((e) => setMsg(e.message));
   }
   useEffect(() => {
     load();
@@ -995,8 +1061,8 @@ function VendorTab() {
   }
 
   return (
-    <div style={{ display: "grid", gap: 12, maxWidth: 640 }}>
-      <p style={{ color: C.muted, fontSize: 14, margin: 0 }}>合作店家設定好之後，每天在「每日」直接從選單選，價錢會自動帶入（還是可以改）。</p>
+    <div style={{ display: "grid", gap: 12, maxWidth: 820 }}>
+      <p style={{ color: C.muted, fontSize: 14, margin: 0 }}>合作店家設定好之後，每天在「每日」直接從選單選。填了匯款帳號的店家，月結會直接列出要匯多少；沒填的都歸給秋萍老師。匯款資訊只有主管看得到。</p>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <input style={{ ...input, flex: 1 }} placeholder="店名，例如：梁社漢" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <input style={{ ...input, width: 110 }} type="number" placeholder="預設價錢" value={form.default_price} onChange={(e) => setForm({ ...form, default_price: e.target.value })} />
@@ -1006,10 +1072,18 @@ function VendorTab() {
       {!vendors ? <p style={{ color: C.muted }}>讀取中…</p> : vendors.length === 0 ? <p style={{ color: C.muted }}>還沒有店家。</p> : (
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12 }}>
           {vendors.map((v) => (
-            <div key={v.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "8px 12px", borderBottom: "1px solid #f0f0ee", opacity: v.is_active ? 1 : 0.5 }}>
-              <input style={{ ...input, flex: 1 }} defaultValue={v.name} onBlur={(e) => e.target.value.trim() && e.target.value !== v.name && saveVendor({ ...v, name: e.target.value }).then(load)} />
-              <input style={{ ...input, width: 100 }} type="number" defaultValue={v.default_price ?? ""} onBlur={(e) => String(e.target.value) !== String(v.default_price ?? "") && saveVendor({ ...v, default_price: e.target.value }).then(load)} />
-              <button type="button" style={btn} onClick={() => saveVendor({ ...v, is_active: !v.is_active }).then(load)}>{v.is_active ? "停用" : "啟用"}</button>
+            <div key={v.id} style={{ display: "grid", gap: 6, padding: "10px 12px", borderBottom: "1px solid #f0f0ee", opacity: v.is_active ? 1 : 0.5 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input style={{ ...input, flex: 1, fontWeight: 700 }} defaultValue={v.name} onBlur={(e) => e.target.value.trim() && e.target.value !== v.name && saveVendor({ ...v, name: e.target.value }).then(load)} />
+                <input style={{ ...input, width: 100 }} type="number" placeholder="預設價錢" defaultValue={v.default_price ?? ""} onBlur={(e) => String(e.target.value) !== String(v.default_price ?? "") && saveVendor({ ...v, default_price: e.target.value }).then(load)} />
+                <button type="button" style={btn} onClick={() => saveVendor({ ...v, is_active: !v.is_active }).then(load)}>{v.is_active ? "停用" : "啟用"}</button>
+              </div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, color: C.muted }}>
+                匯款
+                <input style={{ ...input, width: 150, fontSize: 13 }} placeholder="銀行（例：玉山 808）" defaultValue={accounts[v.id]?.bank_name || ""} onBlur={(e) => saveAcct(v, "bank_name", e.target.value)} />
+                <input style={{ ...input, flex: 1, fontSize: 13 }} placeholder="帳號" defaultValue={accounts[v.id]?.account_no || ""} onBlur={(e) => saveAcct(v, "account_no", e.target.value)} />
+                <input style={{ ...input, width: 140, fontSize: 13 }} placeholder="戶名" defaultValue={accounts[v.id]?.account_name || ""} onBlur={(e) => saveAcct(v, "account_name", e.target.value)} />
+              </div>
             </div>
           ))}
         </div>

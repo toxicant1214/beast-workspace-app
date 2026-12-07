@@ -218,7 +218,7 @@ export async function saveVendor(vendor) {
 /** 一個月的訂單與店家設定（月結用） */
 export async function loadDinnerMonth(month) {
   const { start, end } = billingRange(month);
-  const [orderRes, dayRes, classRes, dirRes] = await Promise.all([
+  const [orderRes, dayRes, classRes, dirRes, vendorRes, acctRes] = await Promise.all([
     supabase
       .from("dinner_orders")
       .select("*, students ( chinese_name, english_name )")
@@ -227,8 +227,10 @@ export async function loadDinnerMonth(month) {
     supabase.from("dinner_days").select("*").gte("order_date", start).lte("order_date", end),
     supabase.from("classes").select("id, class_name").eq("course_type", "AFTER_SCHOOL"),
     supabase.from("cleaning_teacher_directory").select("id, chinese_name, english_name"),
+    supabase.from("dinner_vendors").select("*"),
+    supabase.from("dinner_vendor_accounts").select("*"),
   ]);
-  for (const r of [orderRes, dayRes, classRes, dirRes]) if (r.error) throw r.error;
+  for (const r of [orderRes, dayRes, classRes, dirRes, vendorRes, acctRes]) if (r.error) throw r.error;
   return {
     start,
     end,
@@ -236,6 +238,8 @@ export async function loadDinnerMonth(month) {
     days: dayRes.data || [],
     classes: classRes.data || [],
     directory: dirRes.data || [],
+    vendors: vendorRes.data || [],
+    accounts: acctRes.data || [],
   };
 }
 
@@ -355,4 +359,70 @@ export async function lockDay(day, teacherId) {
 export async function unlockDay(day) {
   const { error } = await supabase.from("dinner_days").update({ locked_at: null, locked_by: null }).eq("order_date", day);
   if (error) throw error;
+}
+
+export async function loadVendorAccounts() {
+  const { data, error } = await supabase.from("dinner_vendor_accounts").select("*");
+  if (error) throw error;
+  return Object.fromEntries((data || []).map((a) => [a.vendor_id, a]));
+}
+
+export async function saveVendorAccount(vendorId, { bank_name, account_no, account_name }) {
+  const { error } = await supabase.from("dinner_vendor_accounts").upsert(
+    {
+      vendor_id: vendorId,
+      bank_name: bank_name || null,
+      account_no: account_no || null,
+      account_name: account_name || null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "vendor_id" }
+  );
+  if (error) throw error;
+}
+
+/** 付款明細：依店家加總；有填帳號的合作店家直接付，其他全部歸給秋萍老師 */
+export function buildPayouts(monthData, selfName = "秋萍老師") {
+  const dayMap = new Map(monthData.days.map((d) => [d.order_date, d]));
+  const vendorById = new Map(monthData.vendors.map((v) => [v.id, v]));
+  const vendorByName = new Map(monthData.vendors.map((v) => [v.name.trim(), v]));
+  const acctById = new Map(monthData.accounts.map((a) => [a.vendor_id, a]));
+
+  const byVendor = new Map();
+  for (const o of monthData.orders) {
+    const day = dayMap.get(o.order_date);
+    const price = o.price ?? (o.is_other ? null : day?.price ?? null);
+    let name;
+    let vendor = null;
+    if (o.is_other) {
+      name = (o.other_vendor || "").trim() || "（未填店家）";
+      vendor = vendorByName.get(name) || null;
+    } else {
+      vendor = (day?.vendor_id && vendorById.get(day.vendor_id)) || vendorByName.get((day?.vendor_name || "").trim()) || null;
+      name = vendor?.name || (day?.vendor_name || "").trim() || "（未填店家）";
+    }
+    const key = vendor ? `v:${vendor.id}` : `n:${name}`;
+    if (!byVendor.has(key)) byVendor.set(key, { name, vendor, count: 0, amount: 0, missing: 0 });
+    const g = byVendor.get(key);
+    g.count += 1;
+    if (price === null || price === undefined) g.missing += 1;
+    else g.amount += Number(price);
+  }
+
+  const direct = [];
+  const self = { name: selfName, count: 0, amount: 0, missing: 0, parts: [] };
+  for (const g of byVendor.values()) {
+    const acct = g.vendor ? acctById.get(g.vendor.id) : null;
+    if (acct?.account_no) {
+      direct.push({ ...g, account: acct });
+    } else {
+      self.count += g.count;
+      self.amount += g.amount;
+      self.missing += g.missing;
+      self.parts.push(g);
+    }
+  }
+  direct.sort((a, b) => b.amount - a.amount);
+  self.parts.sort((a, b) => b.amount - a.amount);
+  return { direct, self };
 }
