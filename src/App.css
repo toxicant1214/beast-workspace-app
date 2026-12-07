@@ -4735,10 +4735,17 @@ body {
 
   .workspace > .sidebar .brand {
     flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     margin: 0;
-    border-radius: 10px;
+    border-radius: 20px;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .workspace > .sidebar .brand img {
+    width: 40px;
+    height: 40px;
   }
 
   .workspace > .sidebar h2 {
@@ -5005,8 +5012,9 @@ body {
 }
 
 .homeList__main {
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 0;
+  white-space: nowrap;
 }
 
 .homeList__main small {
@@ -5016,7 +5024,8 @@ body {
 }
 
 .homeList__end {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   color: #596068;
   font-size: 14px;
   text-align: right;
