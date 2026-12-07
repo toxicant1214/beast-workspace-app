@@ -296,7 +296,7 @@ def billing_range(month):
     return start, last + timedelta(days=2), last
 
 
-def build_billing_summary(month):
+def build_billing_summary(month, with_payees=False):
     start, end, last_friday = billing_range(month)
     s, e = start.isoformat(), end.isoformat()
     orders = (
@@ -370,6 +370,11 @@ def build_billing_summary(month):
     if missing:
         lines.append("")
         lines.append(f"⚠️ 還有 {missing} 筆沒填價錢，金額未含這些")
+    if with_payees:
+        payee_list = [{"payee": n, "amount": round(a)} for n, a in sorted(payees.items(), key=lambda x: -x[1])]
+        if self_parts:
+            payee_list.append({"payee": "秋萍老師", "amount": round(sum(self_parts.values()))})
+        return f"🍱 {m_label} 月晚餐月結", lines, payee_list
     return f"🍱 {m_label} 月晚餐月結", lines
 
 
@@ -391,6 +396,93 @@ def _billing_excel_url(file_path, file_name=None):
         return None
 
 
+# ---------------------------------------------------------
+# 匯款回報（總校主管不用登入，用 LINE 卡片上的專屬連結）
+# ---------------------------------------------------------
+API_PUBLIC_URL = os.getenv("API_PUBLIC_URL", "https://beast-workspace-api.onrender.com").rstrip("/")
+
+
+def create_pay_link(month, who):
+    import secrets
+    from datetime import timedelta
+
+    token = secrets.token_urlsafe(24)
+    expires = datetime.now(ZoneInfo("Asia/Taipei")) + timedelta(days=30)
+    supabase.table("dinner_pay_links").insert({"token": token, "month": month, "who": who, "expires_at": expires.isoformat()}).execute()
+    return f"{API_PUBLIC_URL}/dinner/pay/{token}"
+
+
+def get_pay_link(token):
+    if not token or len(token) > 80:
+        return None
+    rows = supabase.table("dinner_pay_links").select("*").eq("token", token).limit(1).execute().data or []
+    if not rows:
+        return None
+    link = rows[0]
+    try:
+        exp = datetime.fromisoformat(str(link["expires_at"]).replace("Z", "+00:00"))
+        if exp < datetime.now(ZoneInfo("Asia/Taipei")):
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    return link
+
+
+def load_pay_items(month):
+    _, _, payee_list = build_billing_summary(month, with_payees=True)
+    saved = {
+        r["payee"]: r
+        for r in (supabase.table("dinner_billing_payments").select("*").eq("month", month).execute().data or [])
+    }
+    items = []
+    for p in payee_list:
+        r = saved.get(p["payee"]) or {}
+        items.append({"payee": p["payee"], "amount": p["amount"], "paid_on": r.get("paid_on")})
+    return items
+
+
+def save_pay_report(link, form):
+    """form: {payee: 'YYYY-MM-DD' 或 ''}；回傳改變的項目並 LINE 通知主管。"""
+    month, who = link["month"], link["who"]
+    items = {i["payee"]: i for i in load_pay_items(month)}
+    changed = []
+    for payee, item in items.items():
+        value = (form.get(payee) or "").strip() or None
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                continue
+        if value == (str(item["paid_on"]) if item["paid_on"] else None):
+            continue
+        supabase.table("dinner_billing_payments").upsert(
+            {
+                "month": month,
+                "payee": payee,
+                "amount": item["amount"],
+                "paid_on": value,
+                "reported_by": who,
+                "updated_at": datetime.now(ZoneInfo("Asia/Taipei")).isoformat(),
+            },
+            on_conflict="month,payee",
+        ).execute()
+        changed.append((payee, item["amount"], value))
+    if changed and ADMIN_LINE_USER_ID:
+        m_label = int(month.split("-")[1])
+        text_lines = [f"💸 {who}回報 {m_label} 月晚餐匯款："]
+        for payee, amount, value in changed:
+            if value:
+                d = date.fromisoformat(value)
+                text_lines.append(f"・{payee} {int(amount):,} 元｜{d.month}/{d.day} 已匯")
+            else:
+                text_lines.append(f"・{payee} {int(amount):,} 元｜改回未匯款")
+        try:
+            send_line_message_to_user(ADMIN_LINE_USER_ID, "\n".join(text_lines))
+        except Exception as error:  # noqa: BLE001
+            print("匯款回報通知失敗：", error)
+    return changed
+
+
 def push_billing_summary(month, file_path=None, file_name=None):
     from services.snack_notify_service import get_boss_recipient
 
@@ -407,15 +499,22 @@ def push_billing_summary(month, file_path=None, file_name=None):
     sent, failed = [], []
     for label, line_id in targets:
         try:
+            try:
+                pay_url = create_pay_link(month, "總校主管" if label == "總校主管" else "秋萍老師")
+            except Exception as error:  # noqa: BLE001
+                print("匯款回報連結失敗：", error)
+                pay_url = None
             if label == "總校主管":
                 if excel_url:
-                    push_link_card(line_id, title, title, lines, "下載 Excel", excel_url)
+                    push_link_card(line_id, title, title, lines, "下載 Excel", excel_url, extra_buttons=[("回報匯款", pay_url)])
+                elif pay_url:
+                    push_link_card(line_id, title, title, lines, "回報匯款", pay_url)
                 else:
                     send_line_message_to_user(line_id, "\n".join([title] + list(lines)))
             else:
                 push_link_card(
                     line_id, title, title, lines, "打開月結", f"{WEB_APP_URL}/?page=dinner",
-                    extra_buttons=[("下載 Excel", excel_url)] if excel_url else None,
+                    extra_buttons=[("下載 Excel", excel_url), ("回報匯款", pay_url)],
                 )
             sent.append(label)
         except Exception as error:  # noqa: BLE001

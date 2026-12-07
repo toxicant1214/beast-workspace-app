@@ -428,6 +428,23 @@ export function buildPayouts(monthData, selfName = "秋萍老師") {
   return { direct, self };
 }
 
+/** 匯款日期（每個付款對象分開記） */
+export async function loadPayments(month) {
+  const { data, error } = await supabase.from("dinner_billing_payments").select("*").eq("month", month);
+  if (error) throw error;
+  return new Map((data || []).map((r) => [r.payee, r]));
+}
+
+export async function savePayment(month, payee, amount, paidOn, who) {
+  const { error } = await supabase
+    .from("dinner_billing_payments")
+    .upsert(
+      { month, payee, amount, paid_on: paidOn || null, reported_by: who || "秋萍老師", updated_at: new Date().toISOString() },
+      { onConflict: "month,payee" }
+    );
+  if (error) throw error;
+}
+
 /** 月結一鍵推送給主管和總校主管 */
 export async function uploadBillingExcel(month, buffer) {
   const path = `${month}/billing-${Date.now()}.xlsx`;

@@ -1196,6 +1196,67 @@ def line_webhook():
     return "OK"
 
 
+# ---------------------------------------------------------
+# 晚餐月結：匯款回報頁（不用登入，LINE 卡片上的專屬連結）
+# ---------------------------------------------------------
+def _pay_page(title, body):
+    from flask import Response
+
+    html = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+body{{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#fbf7ee;color:#24324a}}
+.wrap{{max-width:520px;margin:0 auto;padding:22px 16px 40px}}
+h1{{font-size:21px;margin:0 0 4px}} .sub{{color:#6b7280;font-size:14px;margin-bottom:16px}}
+.row{{background:#fff;border:1px solid #eadfc6;border-radius:14px;padding:14px;margin-bottom:10px}}
+.row b{{font-size:17px}} .amt{{color:#2f7a55;font-weight:700;font-size:17px;float:right}}
+label{{display:block;margin-top:10px;font-size:14px;color:#555}}
+input[type=date]{{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:1px solid #cfc6b0;border-radius:10px;margin-top:4px;background:#fff}}
+.clear{{font-size:13px;color:#9b2c2c;background:none;border:0;padding:6px 0 0;}}
+button.go{{width:100%;font-size:18px;font-weight:700;padding:14px;border:0;border-radius:12px;background:#1f3563;color:#fff;margin-top:8px}}
+.ok{{background:#eaf6ef;border-radius:12px;padding:14px;font-size:16px}}
+</style></head><body><div class="wrap">{body}</div></body></html>"""
+    return Response(html, mimetype="text/html")
+
+
+@app.route("/dinner/pay/<token>", methods=["GET", "POST"])
+def dinner_pay_page(token):
+    from html import escape
+
+    link = dinner_service.get_pay_link(token)
+    if not link:
+        return _pay_page("連結已失效", "<h1>這個連結已經失效</h1><p class='sub'>請跟秋萍老師拿新的月結卡片。</p>"), 404
+    month = link["month"]
+    m_label = int(month.split("-")[1])
+    start, _end, last_friday = dinner_service.billing_range(month)
+    saved_msg = ""
+    if request.method == "POST":
+        form = {}
+        i = 0
+        while f"n_{i}" in request.form:
+            form[request.form.get(f"n_{i}")] = request.form.get(f"d_{i}", "")
+            i += 1
+        changed = dinner_service.save_pay_report(link, form)
+        saved_msg = "<div class='ok'>✅ 已送出，秋萍老師會收到通知。</div><br>" if changed else "<div class='ok'>沒有變更。</div><br>"
+    items = dinner_service.load_pay_items(month)
+    rows = []
+    for i, it in enumerate(items):
+        name = escape(it["payee"])
+        value = escape(str(it["paid_on"])) if it.get("paid_on") else ""
+        rows.append(
+            f"""<div class="row"><b>{name}</b><span class="amt">{int(it['amount']):,} 元</span>
+<input type="hidden" name="n_{i}" value="{name}">
+<label>匯款日期（還沒匯就空著）<input type="date" name="d_{i}" id="d_{i}" value="{value}"></label>
+<button type="button" class="clear" onclick="document.getElementById('d_{i}').value=''">清除日期</button></div>"""
+        )
+    body = f"""<h1>🍱 {m_label} 月晚餐匯款回報</h1>
+<div class="sub">帳期 {start.month}/{start.day}～{last_friday.month}/{last_friday.day}｜填好按送出，可以分次填</div>
+{saved_msg}<form method="post">{''.join(rows) or '<p>這期沒有要付款的項目。</p>'}
+<button class="go" type="submit">送出</button></form>"""
+    return _pay_page(f"{m_label} 月晚餐匯款回報", body)
+
+
 if __name__ == "__main__":
     app.run(
         port=5000,

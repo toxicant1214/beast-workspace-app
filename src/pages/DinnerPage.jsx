@@ -6,6 +6,8 @@ import {
   buildPayouts,
   pushBilling,
   uploadBillingExcel,
+  loadPayments,
+  savePayment,
   loadVendorAccounts,
   saveVendorAccount,
   buildSummaryText,
@@ -840,6 +842,7 @@ function AdminMonthTab({ currentTeacher }) {
   const [month, setMonth] = useState(() => billingMonthOf(localDay()));
   const [data, setData] = useState(null);
   const [lock, setLock] = useState(null);
+  const [payments, setPayments] = useState(new Map());
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
   const range = billingRange(month);
@@ -849,17 +852,46 @@ function AdminMonthTab({ currentTeacher }) {
     let alive = true;
     setData(null);
     setError("");
-    Promise.all([loadDinnerMonth(month), loadBillingLock(month)])
-      .then(([d, l]) => {
+    Promise.all([loadDinnerMonth(month), loadBillingLock(month), loadPayments(month).catch(() => new Map())])
+      .then(([d, l, pm]) => {
         if (!alive) return;
         setData(d);
         setLock(l);
+        setPayments(pm);
       })
       .catch((e) => alive && setError(e.message));
     return () => {
       alive = false;
     };
   }, [month, tick]);
+
+  async function changePaid(payee, amount, value) {
+    try {
+      await savePayment(month, payee, amount, value, "秋萍老師");
+      setPayments(await loadPayments(month));
+    } catch (e) {
+      window.alert(`匯款日期存檔失敗：${e.message}`);
+    }
+  }
+
+  function PaidCell({ payee, amount }) {
+    const r = payments.get(payee);
+    return (
+      <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13, whiteSpace: "nowrap" }}>
+        <span style={{ color: r?.paid_on ? C.green : C.late, fontWeight: 700 }}>{r?.paid_on ? "✅ 已匯" : "未匯款"}</span>
+        <input
+          type="date"
+          style={{ ...input, padding: "2px 6px", fontSize: 13, width: 140 }}
+          value={r?.paid_on || ""}
+          onChange={(e) => changePaid(payee, amount, e.target.value)}
+        />
+        {r?.paid_on ? (
+          <button type="button" style={{ ...btn, padding: "2px 8px", fontSize: 12 }} onClick={() => changePaid(payee, amount, "")}>清除</button>
+        ) : null}
+        {r?.reported_by ? <span style={{ color: C.muted }}>（{r.reported_by}填）</span> : null}
+      </span>
+    );
+  }
 
   async function doLock() {
     if (table?.missingDays.length) {
@@ -981,13 +1013,13 @@ function AdminMonthTab({ currentTeacher }) {
     XLSX.utils.book_append_sheet(wb, ws, month);
     if (payouts) {
       const rows = [
-        withAccounts ? ["付款對象", "份數", "金額", "待補價錢", "銀行", "帳號", "戶名", "說明"] : ["付款對象", "份數", "金額", "待補價錢", "", "", "", "說明"],
+        withAccounts ? ["付款對象", "份數", "金額", "待補價錢", "銀行", "帳號", "戶名", "說明", "匯款日期"] : ["付款對象", "份數", "金額", "待補價錢", "", "", "", "說明", "匯款日期"],
       ];
       payouts.direct.forEach((p) =>
         rows.push(
           withAccounts
-            ? [p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", ""]
-            : [p.name, p.count, p.amount, p.missing || "", "", "", "", ""]
+            ? [p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", "", payments.get(p.name)?.paid_on || ""]
+            : [p.name, p.count, p.amount, p.missing || "", "", "", "", "", payments.get(p.name)?.paid_on || ""]
         )
       );
       if (payouts.self.count) {
@@ -1000,6 +1032,7 @@ function AdminMonthTab({ currentTeacher }) {
           "",
           "",
           payouts.self.parts.map((p) => `${p.name} ${p.count}份 ${p.amount}元`).join("、"),
+          payments.get(payouts.self.name)?.paid_on || "",
         ]);
       }
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "付款");
@@ -1038,7 +1071,7 @@ function AdminMonthTab({ currentTeacher }) {
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>💰 付款明細｜{rangeLabel}</strong>
           {payouts.direct.map((p) => (
-            <div key={p.name} style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr", gap: 8, alignItems: "baseline", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
+            <div key={p.name} style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
               <b>{p.name}</b>
               <span style={{ color: C.muted }}>{p.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
@@ -1048,16 +1081,18 @@ function AdminMonthTab({ currentTeacher }) {
                 {[p.account.bank_name, p.account.account_no].filter(Boolean).join(" ")}
                 {p.account.account_name ? `｜戶名：${p.account.account_name}` : ""}
               </span>
+              <PaidCell payee={p.name} amount={Math.round(p.amount)} />
             </div>
           ))}
           {payouts.self.count ? (
-            <div style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr", gap: 8, alignItems: "baseline", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "140px 70px 110px 1fr auto", gap: 8, alignItems: "center", borderTop: "1px solid #f0f0ee", paddingTop: 8 }}>
               <b>{payouts.self.name}</b>
               <span style={{ color: C.muted }}>{payouts.self.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
                 {payouts.self.amount.toLocaleString()} 元{payouts.self.missing ? <span style={{ color: C.late, fontSize: 12 }}>（{payouts.self.missing} 筆待補）</span> : null}
               </b>
               <span style={{ fontSize: 13, color: C.muted }}>{payouts.self.parts.map((p) => `${p.name} ${p.count} 份 ${p.amount.toLocaleString()} 元`).join("、")}</span>
+              <PaidCell payee={payouts.self.name} amount={Math.round(payouts.self.amount)} />
             </div>
           ) : null}
           <span style={{ fontSize: 12, color: C.muted }}>合作店家在「合作店家」填了帳號就會直接列出；沒填帳號的店家都歸給秋萍老師。</span>
