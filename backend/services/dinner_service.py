@@ -273,3 +273,128 @@ def notify_late_orders(order_ids, user):
         "id", [r["id"] for r in rows]
     ).execute()
     return {"success": True, "sent": len(rows)}
+
+
+# ---------------------------------------------------------
+# 月結：一鍵推送給主管和總校主管
+# ---------------------------------------------------------
+def billing_range(month):
+    """帳期：一週看週五落在哪個月。回傳 (週一, 週日, 最後一個週五)。"""
+    from datetime import timedelta
+
+    y, m = [int(x) for x in month.split("-")]
+    first = date(y, m, 1)
+    while first.weekday() != 4:
+        first += timedelta(days=1)
+    start = first - timedelta(days=4)
+    if m == 12:
+        last = date(y + 1, 1, 1) - timedelta(days=1)
+    else:
+        last = date(y, m + 1, 1) - timedelta(days=1)
+    while last.weekday() != 4:
+        last -= timedelta(days=1)
+    return start, last + timedelta(days=2), last
+
+
+def build_billing_summary(month):
+    start, end, last_friday = billing_range(month)
+    s, e = start.isoformat(), end.isoformat()
+    orders = (
+        supabase.table("dinner_orders")
+        .select("order_date, class_id, student_id, teacher_id, price, is_other, other_vendor")
+        .gte("order_date", s)
+        .lte("order_date", e)
+        .execute()
+    ).data or []
+    days = {
+        d["order_date"]: d
+        for d in (
+            supabase.table("dinner_days").select("order_date, vendor_id, vendor_name, price").gte("order_date", s).lte("order_date", e).execute()
+        ).data
+        or []
+    }
+    vendors = supabase.table("dinner_vendors").select("id, name").execute().data or []
+    vendor_by_id = {v["id"]: v for v in vendors}
+    vendor_by_name = {v["name"].strip(): v for v in vendors}
+    accounts = {a["vendor_id"] for a in (supabase.table("dinner_vendor_accounts").select("vendor_id, account_no").execute().data or []) if a.get("account_no")}
+    classes = {c["id"]: c.get("class_name") or "" for c in (supabase.table("classes").select("id, class_name").execute().data or [])}
+
+    total = 0
+    missing = 0
+    payees = {}
+    self_parts = {}
+    by_class = {}
+    for o in orders:
+        day = days.get(o["order_date"]) or {}
+        price = o.get("price")
+        if price is None and not o.get("is_other"):
+            price = day.get("price")
+        if o.get("is_other"):
+            name = (o.get("other_vendor") or "").strip() or "未填店家"
+            vendor = vendor_by_name.get(name)
+        else:
+            vendor = vendor_by_id.get(day.get("vendor_id")) or vendor_by_name.get((day.get("vendor_name") or "").strip())
+            name = (vendor or {}).get("name") or (day.get("vendor_name") or "").strip() or "未填店家"
+        cname = "老師" if o.get("teacher_id") else classes.get(o.get("class_id"), "其他")
+        if price is None:
+            missing += 1
+            continue
+        amount = float(price)
+        total += amount
+        by_class[cname] = by_class.get(cname, 0) + amount
+        if vendor and vendor["id"] in accounts:
+            payees[name] = payees.get(name, 0) + amount
+        else:
+            self_parts[name] = self_parts.get(name, 0) + amount
+
+    def money(v):
+        return f"{int(round(v)):,}"
+
+    m_label = int(month.split("-")[1])
+    lines = [
+        f"{start.month}/{start.day}～{last_friday.month}/{last_friday.day}",
+        f"共 {len(orders)} 份｜合計 {money(total)} 元",
+        "",
+        "【付款】",
+    ]
+    for name, amt in sorted(payees.items(), key=lambda x: -x[1]):
+        lines.append(f"{name}　{money(amt)} 元")
+    if self_parts:
+        lines.append(f"秋萍老師　{money(sum(self_parts.values()))} 元")
+        lines.append("（" + "、".join(f"{n} {money(a)}" for n, a in sorted(self_parts.items(), key=lambda x: -x[1])) + "）")
+    lines.append("")
+    lines.append("【各班】")
+    for cname in sorted(by_class):
+        lines.append(f"{cname}　{money(by_class[cname])} 元")
+    if missing:
+        lines.append("")
+        lines.append(f"⚠️ 還有 {missing} 筆沒填價錢，金額未含這些")
+    return f"🍱 {m_label} 月晚餐月結", lines
+
+
+def push_billing_summary(month):
+    from services.snack_notify_service import get_boss_recipient
+
+    title, lines = build_billing_summary(month)
+    targets = []
+    if ADMIN_LINE_USER_ID:
+        targets.append(("我", ADMIN_LINE_USER_ID))
+    boss = (get_boss_recipient() or {}).get("line_user_id")
+    if boss and boss != ADMIN_LINE_USER_ID:
+        targets.append(("總校主管", boss))
+    if not targets:
+        return {"success": False, "message": "還沒有可以傳送的 LINE 帳號"}
+    sent, failed = [], []
+    for label, line_id in targets:
+        try:
+            push_link_card(line_id, title, title, lines, "打開月結", f"{WEB_APP_URL}/?page=dinner")
+            sent.append(label)
+        except Exception as error:  # noqa: BLE001
+            print("月結推送失敗：", error)
+            failed.append(label)
+    msg = f"已傳給：{'、'.join(sent)}" if sent else "傳送失敗"
+    if failed:
+        msg += f"（{'、'.join(failed)} 失敗）"
+    if not boss:
+        msg += "（總校主管還沒綁定 LINE）"
+    return {"success": bool(sent), "message": msg}

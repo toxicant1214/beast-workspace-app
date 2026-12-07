@@ -232,6 +232,24 @@ def dinner_late_notify():
 
 
 @app.route(
+    "/api/dinner/billing-push",
+    methods=["POST"],
+)
+@require_login(admin=True)
+def dinner_billing_push():
+    payload = request.get_json(silent=True) or {}
+    month = str(payload.get("month") or "")
+    if len(month) != 7:
+        return {"success": False, "message": "缺少月份"}, 400
+    try:
+        result = dinner_service.push_billing_summary(month)
+    except Exception as error:
+        print("月結推送失敗：", error)
+        return {"success": False, "message": str(error)}, 500
+    return result, (200 if result.get("success") else 400)
+
+
+@app.route(
     "/api/dinner/summary",
     methods=["POST"],
 )

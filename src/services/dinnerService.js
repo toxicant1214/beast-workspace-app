@@ -426,3 +426,18 @@ export function buildPayouts(monthData, selfName = "秋萍老師") {
   self.parts.sort((a, b) => b.amount - a.amount);
   return { direct, self };
 }
+
+/** 月結一鍵推送給主管和總校主管 */
+export async function pushBilling(month) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址，無法傳送 LINE。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const response = await fetch(`${base}/api/dinner/billing-push`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({ month }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.message || "傳送失敗");
+  return data;
+}

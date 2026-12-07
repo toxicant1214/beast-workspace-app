@@ -4,6 +4,7 @@ import {
   addOrder,
   billingRange,
   buildPayouts,
+  pushBilling,
   loadVendorAccounts,
   saveVendorAccount,
   buildSummaryText,
@@ -866,6 +867,21 @@ function AdminMonthTab({ currentTeacher }) {
     }
   }
 
+  const [pushing, setPushing] = useState(false);
+  async function doPush() {
+    const warn = table?.missingDays.length ? `\n\n⚠️ 還有 ${table.missingDays.length} 天沒填價錢，金額會不含那些。` : "";
+    if (!window.confirm(`把 ${Number(month.slice(5))} 月晚餐月結（${rangeLabel}）用 LINE 傳給你和總校主管？${warn}`)) return;
+    setPushing(true);
+    try {
+      const r = await pushBilling(month);
+      window.alert(r.message || "已傳送");
+    } catch (e) {
+      window.alert(`傳送失敗：${e.message}`);
+    } finally {
+      setPushing(false);
+    }
+  }
+
   async function doUnlock() {
     if (!window.confirm(`確定解除 ${Number(month.slice(5))} 月的結算鎖定？\n解除後老師和你都可以再修改這段期間的訂單。`)) return;
     try {
@@ -967,6 +983,7 @@ function AdminMonthTab({ currentTeacher }) {
         <span style={{ color: C.muted }}>帳期 {rangeLabel}</span>
         {table ? <strong>合計 {table.grand.toLocaleString()} 元</strong> : null}
         <button type="button" style={btn} onClick={exportExcel} disabled={!table}>匯出 Excel</button>
+        <button type="button" style={btn} onClick={doPush} disabled={!table || pushing}>{pushing ? "傳送中…" : "📤 傳給我和總校主管"}</button>
         {lock ? (
           <>
             <span style={{ color: "#9b2c2c", fontWeight: 700 }}>🔒 已結算（{new Date(lock.locked_at).toLocaleDateString("zh-TW")}）</span>
