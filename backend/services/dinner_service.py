@@ -69,10 +69,10 @@ def build_day_summary(day_text):
             label = f"{given_name((o.get('teachers') or {}).get('chinese_name'))}老師"
         else:
             label = given_name((o.get("students") or {}).get("chinese_name"))
-        if o.get("is_other"):
-            label += f"（另：{o['other_vendor']}）" if o.get("other_vendor") else "（另外點）"
         if o.get("is_late"):
-            label += "（加訂）"
+            label += f"（加訂：{o['other_vendor']}）" if o.get("other_vendor") else "（加訂）"
+        elif o.get("is_other"):
+            label += f"（另：{o['other_vendor']}）" if o.get("other_vendor") else "（另外點）"
         groups.setdefault(cname, []).append(label)
 
     lines = [f"🍱 {_date_label(day)} 晚餐｜共 {len(orders)} 份"]
@@ -163,7 +163,7 @@ def notify_late_orders(order_ids, user):
     text = (
         f"⚠️ 晚餐加訂｜{_date_label(day)}\n"
         + "\n".join(names)
-        + f"\n\n由 {user.get('chinese_name') or '老師'} 在 {now:%H:%M} 加訂，記得跟店家多訂。"
+        + f"\n\n由 {user.get('chinese_name') or '老師'} 在 {now:%H:%M} 加訂。原本的單已經訂出去了，記得另外訂，並到系統補上店家和價錢。"
     )
     send_line_message_to_user(ADMIN_LINE_USER_ID, text)
     supabase.table("dinner_orders").update({"late_notified_at": now.isoformat()}).in_(

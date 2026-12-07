@@ -276,8 +276,8 @@ export function orderNamesForClass(c, orders, teacherName) {
         ? `${givenName(teacherName(o.teacher_id))}老師`
         : givenName(c.students.find((s) => s.id === o.student_id)?.name);
       let label = base;
-      if (o.is_other) label += `（另${o.other_vendor ? `：${o.other_vendor}` : ""}）`;
-      if (o.is_late) label += "（加訂）";
+      if (o.is_late) label += `（加訂${o.other_vendor ? `：${o.other_vendor}` : ""}）`;
+      else if (o.is_other) label += `（另${o.other_vendor ? `：${o.other_vendor}` : ""}）`;
       return { id: o.id, label, late: o.is_late, other: o.is_other, teacher: Boolean(o.teacher_id) };
     });
 }

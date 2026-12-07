@@ -262,7 +262,7 @@ function TeacherDinner({ currentTeacher }) {
           <>
             <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#fff4e5" : "#eef5ef", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
               {past ? (
-                "已過 5 點：還可以加訂（會通知主管），已送出的不能更改。"
+                "已過 5 點：原本的單已經訂出去了。還可以加訂（主管會另外訂，並收到通知），已送出的不能更改。"
               ) : (
                 <>
                   點名字勾選，再點一下取消。
@@ -353,7 +353,7 @@ function TeacherDinner({ currentTeacher }) {
         <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(20,28,24,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "#fff", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12 }}>
             <strong style={{ fontSize: 18 }}>確認 {dayLabel(day)} 晚餐</strong>
-            {past ? <div style={{ fontSize: 14, color: C.late }}>已過 5 點，這次新增的會算「加訂」，並通知主管。</div> : null}
+            {past ? <div style={{ fontSize: 14, color: C.late }}>已過 5 點，這次新增的會算「加訂」，主管會另外訂並收到通知。</div> : null}
 
             {plan.self.state || plan.self.removed ? (
               <div style={{ fontSize: 15 }}>
@@ -722,7 +722,8 @@ function AdminDayTab() {
       ) : null}
       <p style={{ color: C.muted, fontSize: 13 }}>
         點名字可以幫忙訂或取消（主管不受 5 點限制）。綠色名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。
-        按名字旁的 <b style={{ color: "#2563eb" }}>「另」</b> 可以把那個孩子改成另外點別家（藍色），再補店家和價錢，不會套用當天價錢；再按一次改回一般。橘色是 5 點後加訂。
+        <b style={{ color: C.late }}>橘色是 5 點後加訂</b>，會自動當成另外點：請在旁邊補店家和價錢（不會套用當天價錢）。
+        名字旁的 <b style={{ color: "#2563eb" }}>「另」</b> 也可以手動把孩子改成另外點別家；再按一次改回一般。
       </p>
     </div>
   );
