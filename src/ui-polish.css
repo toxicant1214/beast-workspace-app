@@ -52,8 +52,8 @@ nav button.active {
   color: var(--brand-blue) !important;
 }
 
-.sidebar-group__item {
-  display: flex;
+.sidebar .sidebar-group__item {
+  display: flex !important;
   align-items: center;
   gap: 10px;
 }
