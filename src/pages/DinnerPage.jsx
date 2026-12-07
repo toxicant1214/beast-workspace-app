@@ -1024,8 +1024,23 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
 
   const payouts = useMemo(() => (data ? buildPayouts(data) : null), [data]);
   // 老師自己訂的餐（私下付給主管）
-  const teacherMeals = useMemo(() => (table ? table.list.filter((r) => r.isTeacher) : []), [table]);
-  const teacherPaidSum = teacherMeals.filter((r) => teacherPaid.get(r.key.slice(2))?.paid_on).reduce((sum, r) => sum + r.total, 0);
+  // 合作店家（有帳號、公司直接匯）的老師餐：老師的錢你另外交公司，不從你這筆扣；只扣非合作店家（你先付）的
+  const directNames = useMemo(() => new Set((payouts?.direct || []).map((p) => p.name)), [payouts]);
+  const teacherMeals = useMemo(() => {
+    if (!table) return [];
+    return table.list
+      .filter((r) => r.isTeacher)
+      .map((r) => {
+        let selfAmount = 0;
+        for (const [d, c] of Object.entries(r.cells)) {
+          if (c.price === null || c.price === undefined) continue;
+          const vendorName = ((c.other ? c.vendor : table.dayMap.get(d)?.vendor_name) || "").trim();
+          if (!directNames.has(vendorName)) selfAmount += Number(c.price);
+        }
+        return { ...r, selfAmount };
+      });
+  }, [table, directNames]);
+  const teacherPaidSum = teacherMeals.filter((r) => teacherPaid.get(r.key.slice(2))?.paid_on).reduce((sum, r) => sum + r.selfAmount, 0);
   const selfNet = payouts ? payouts.self.amount - teacherPaidSum : 0;
 
   async function toggleTeacherPaid(row) {
@@ -1166,7 +1181,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
       {teacherMeals.length ? (
         <div style={{ background: "rgba(255,255,255,0.66)", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>🧑‍🏫 老師自己訂的餐</strong>
-          <span style={{ fontSize: 13, color: C.muted }}>老師私下付給你之後勾「已收」，這筆會從秋萍老師的款項扣掉；店家的錢照樣要付給店家。</span>
+          <span style={{ fontSize: 13, color: C.muted }}>老師私下付給你之後勾「已收」。非合作店家（你先付的）會從秋萍老師的款項扣掉；合作店家的老師餐不扣（店家照付，老師的錢你另外交公司）。</span>
           {teacherMeals.map((r) => {
             const paid = teacherPaid.get(r.key.slice(2))?.paid_on;
             return (
@@ -1174,6 +1189,11 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
                 <b style={{ minWidth: 120 }}>{r.name}</b>
                 <span style={{ color: C.muted }}>{Object.keys(r.cells).length} 份</span>
                 <b style={{ color: C.green }}>{r.total.toLocaleString()} 元</b>
+                {r.selfAmount !== r.total ? (
+                  <span style={{ fontSize: 13, color: C.muted }}>
+                    {r.selfAmount ? `其中合作店家 ${(r.total - r.selfAmount).toLocaleString()} 元不扣` : "合作店家，不扣"}
+                  </span>
+                ) : null}
                 {viewer ? (
                   paid ? <Chip tone="green" icon="check">已收</Chip> : <Chip tone="amber">未收</Chip>
                 ) : (
@@ -1186,7 +1206,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
             );
           })}
           <div style={{ fontSize: 14, textAlign: "right" }}>
-            已收 <b>{teacherPaidSum.toLocaleString()}</b> 元／共 {teacherMeals.reduce((s, r) => s + r.total, 0).toLocaleString()} 元
+            從你這筆扣除 <b>{teacherPaidSum.toLocaleString()}</b> 元
           </div>
         </div>
       ) : null}

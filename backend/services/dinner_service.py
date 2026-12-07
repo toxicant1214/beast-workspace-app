@@ -346,14 +346,15 @@ def build_billing_summary(month, with_payees=False):
             continue
         amount = float(price)
         total += amount
-        if o.get("teacher_id"):
-            teacher_amount[o["teacher_id"]] = teacher_amount.get(o["teacher_id"], 0) + amount
         by_class[cname] = by_class.get(cname, 0) + amount
         if vendor and vendor["id"] in accounts:
             payees[name] = payees.get(name, 0) + amount
             vendor_by_display[name] = vendor["id"]
         else:
             self_parts[name] = self_parts.get(name, 0) + amount
+            # 老師自付只扣非合作店家（主管先付）的；合作店家老師的錢另外交公司
+            if o.get("teacher_id"):
+                teacher_amount[o["teacher_id"]] = teacher_amount.get(o["teacher_id"], 0) + amount
 
     def money(v):
         return f"{int(round(v)):,}"
