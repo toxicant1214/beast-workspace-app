@@ -242,7 +242,9 @@ def dinner_billing_push():
     if len(month) != 7:
         return {"success": False, "message": "缺少月份"}, 400
     try:
-        result = dinner_service.push_billing_summary(month)
+        result = dinner_service.push_billing_summary(
+            month, payload.get("file_path") or None, payload.get("file_name") or None
+        )
     except Exception as error:
         print("月結推送失敗：", error)
         return {"success": False, "message": str(error)}, 500

@@ -5,6 +5,7 @@ import {
   billingRange,
   buildPayouts,
   pushBilling,
+  uploadBillingExcel,
   loadVendorAccounts,
   saveVendorAccount,
   buildSummaryText,
@@ -879,7 +880,14 @@ function AdminMonthTab({ currentTeacher }) {
     if (!window.confirm(`把 ${Number(month.slice(5))} 月晚餐月結（${rangeLabel}）用 LINE 傳給你和總校主管？${warn}`)) return;
     setPushing(true);
     try {
-      const r = await pushBilling(month);
+      // 附一份 Excel（不含銀行帳號）給總校主管開單
+      let filePath = null;
+      const wb = buildWorkbook(false);
+      if (wb) {
+        const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+        filePath = await uploadBillingExcel(month, buf);
+      }
+      const r = await pushBilling(month, filePath, excelName());
       window.alert(r.message || "已傳送");
     } catch (e) {
       window.alert(`傳送失敗：${e.message}`);
@@ -947,8 +955,17 @@ function AdminMonthTab({ currentTeacher }) {
 
   const payouts = useMemo(() => (data ? buildPayouts(data) : null), [data]);
 
+  function excelName() {
+    return `晚餐月結_${month}（${range.start.slice(5).replace("-", "")}-${range.lastFriday.slice(5).replace("-", "")}）${lock ? "_已結算" : ""}.xlsx`;
+  }
+
   function exportExcel() {
-    if (!table) return;
+    const wb = buildWorkbook(true);
+    if (wb) XLSX.writeFile(wb, excelName());
+  }
+
+  function buildWorkbook(withAccounts) {
+    if (!table) return null;
     const header1 = ["班級", "姓名", ...table.dates.map((d) => dayLabel(d)), "總計"];
     const header2 = ["", "店家", ...table.dates.map((d) => table.dayMap.get(d)?.vendor_name || ""), ""];
     const body = table.list.map((r) => [
@@ -963,9 +980,15 @@ function AdminMonthTab({ currentTeacher }) {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, month);
     if (payouts) {
-      const rows = [["付款對象", "份數", "金額", "待補價錢", "銀行", "帳號", "戶名", "說明"]];
+      const rows = [
+        withAccounts ? ["付款對象", "份數", "金額", "待補價錢", "銀行", "帳號", "戶名", "說明"] : ["付款對象", "份數", "金額", "待補價錢", "", "", "", "說明"],
+      ];
       payouts.direct.forEach((p) =>
-        rows.push([p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", ""])
+        rows.push(
+          withAccounts
+            ? [p.name, p.count, p.amount, p.missing || "", p.account.bank_name || "", p.account.account_no || "", p.account.account_name || "", ""]
+            : [p.name, p.count, p.amount, p.missing || "", "", "", "", ""]
+        )
       );
       if (payouts.self.count) {
         rows.push([
@@ -981,7 +1004,7 @@ function AdminMonthTab({ currentTeacher }) {
       }
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "付款");
     }
-    XLSX.writeFile(wb, `晚餐月結_${month}（${range.start.slice(5).replace("-", "")}-${range.lastFriday.slice(5).replace("-", "")}）${lock ? "_已結算" : ""}.xlsx`);
+    return wb;
   }
 
   const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#f6f3ec", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };

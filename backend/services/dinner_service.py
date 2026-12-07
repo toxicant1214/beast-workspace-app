@@ -373,10 +373,29 @@ def build_billing_summary(month):
     return f"🍱 {m_label} 月晚餐月結", lines
 
 
-def push_billing_summary(month):
+def _billing_excel_url(file_path, file_name=None):
+    """月結 Excel 的 30 天下載連結；失敗回 None。"""
+    if not file_path or not str(file_path).startswith(tuple("0123456789")) or ".." in str(file_path):
+        return None
+    try:
+        options = {"download": file_name} if file_name else None
+        try:
+            result = supabase.storage.from_("dinner-billing").create_signed_url(file_path, 30 * 24 * 60 * 60, options) if options else supabase.storage.from_("dinner-billing").create_signed_url(file_path, 30 * 24 * 60 * 60)
+        except TypeError:
+            result = supabase.storage.from_("dinner-billing").create_signed_url(file_path, 30 * 24 * 60 * 60)
+        if isinstance(result, dict):
+            return result.get("signedURL") or result.get("signedUrl") or result.get("signed_url")
+        return getattr(result, "signed_url", None)
+    except Exception as error:  # noqa: BLE001
+        print("月結 Excel 連結失敗：", error)
+        return None
+
+
+def push_billing_summary(month, file_path=None, file_name=None):
     from services.snack_notify_service import get_boss_recipient
 
     title, lines = build_billing_summary(month)
+    excel_url = _billing_excel_url(file_path, file_name)
     targets = []
     if ADMIN_LINE_USER_ID:
         targets.append(("我", ADMIN_LINE_USER_ID))
@@ -388,7 +407,16 @@ def push_billing_summary(month):
     sent, failed = [], []
     for label, line_id in targets:
         try:
-            push_link_card(line_id, title, title, lines, "打開月結", f"{WEB_APP_URL}/?page=dinner")
+            if label == "總校主管":
+                if excel_url:
+                    push_link_card(line_id, title, title, lines, "下載 Excel", excel_url)
+                else:
+                    send_line_message_to_user(line_id, "\n".join([title] + list(lines)))
+            else:
+                push_link_card(
+                    line_id, title, title, lines, "打開月結", f"{WEB_APP_URL}/?page=dinner",
+                    extra_buttons=[("下載 Excel", excel_url)] if excel_url else None,
+                )
             sent.append(label)
         except Exception as error:  # noqa: BLE001
             print("月結推送失敗：", error)
@@ -398,4 +426,6 @@ def push_billing_summary(month):
         msg += f"（{'、'.join(failed)} 失敗）"
     if not boss:
         msg += "（總校主管還沒綁定 LINE）"
+    if file_path and not excel_url:
+        msg += "（Excel 連結產生失敗，只傳了文字）"
     return {"success": bool(sent), "message": msg}

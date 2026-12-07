@@ -429,14 +429,24 @@ export function buildPayouts(monthData, selfName = "秋萍老師") {
 }
 
 /** 月結一鍵推送給主管和總校主管 */
-export async function pushBilling(month) {
+export async function uploadBillingExcel(month, buffer) {
+  const path = `${month}/billing-${Date.now()}.xlsx`;
+  const { error } = await supabase.storage.from("dinner-billing").upload(path, new Blob([buffer]), {
+    contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    upsert: true,
+  });
+  if (error) throw new Error(`Excel 上傳失敗：${error.message}`);
+  return path;
+}
+
+export async function pushBilling(month, filePath = null, fileName = null) {
   const base = import.meta.env.VITE_API_BASE_URL;
   if (!base) throw new Error("沒有設定後端網址，無法傳送 LINE。");
   const { data: { session } = {} } = await supabase.auth.getSession();
   const response = await fetch(`${base}/api/dinner/billing-push`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
-    body: JSON.stringify({ month }),
+    body: JSON.stringify({ month, file_path: filePath, file_name: fileName }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.success) throw new Error(data.message || "傳送失敗");
