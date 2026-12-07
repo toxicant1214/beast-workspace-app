@@ -352,7 +352,7 @@ function TeacherDinner({ currentTeacher }) {
       ) : null}
 
       {data && draft && !weekend && plan && !data.locked ? (
-        <div style={{ position: "sticky", bottom: 0, margin: "0 -16px", padding: "12px 16px calc(12px + env(safe-area-inset-bottom))", background: "rgba(255,255,255,.97)", borderTop: `1px solid ${C.line}`, boxShadow: "0 -4px 12px rgba(0,0,0,.05)", zIndex: 50 }}>
+        <div className="ui-sticky-bottom" style={{ position: "sticky", bottom: 0, margin: "0 -16px", padding: "12px 16px calc(12px + env(safe-area-inset-bottom))", background: "rgba(255,255,255,.97)", borderTop: `1px solid ${C.line}`, boxShadow: "0 -4px 12px rgba(0,0,0,.05)", zIndex: 50 }}>
           <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", gap: 10, alignItems: "center" }}>
             <span style={{ fontSize: 13, color: plan.dirty || plan.unconfirmed ? C.late : C.muted, flex: 1 }}>
               {plan.dirty ? "有變更還沒送出" : plan.unconfirmed ? "今天還沒送出" : "已送出，沒有新變更"}

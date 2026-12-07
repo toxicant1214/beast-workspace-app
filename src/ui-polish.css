@@ -84,8 +84,9 @@ button:not(:disabled):active,
   to { opacity: 1; }
 }
 
+/* backwards：動畫結束後不留下圖層，避免頁面裡的彈窗被底部選單蓋住 */
 .main > :not(.workspace-topbar) {
-  animation: uiFadeIn 0.28s ease both;
+  animation: uiFadeIn 0.28s ease backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -317,7 +318,7 @@ button:not(:disabled):active,
   .workspace-topbar {
     position: sticky;
     top: 0;
-    z-index: 1400;
+    z-index: 80;
     margin: -12px -14px 16px !important;
     width: calc(100% + 28px);
     max-width: none !important;
@@ -338,7 +339,7 @@ button:not(:disabled):active,
     left: 10px;
     right: 10px;
     bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 1500;
+    z-index: 90;
     height: 64px;
     padding: 0 6px;
     border-radius: 22px;
@@ -454,5 +455,11 @@ button:not(:disabled):active,
 
   .ui-toasts {
     bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* 頁面底部固定的按鈕列，墊在底部選單上面 */
+  .ui-sticky-bottom {
+    bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+    border-radius: 18px;
   }
 }
