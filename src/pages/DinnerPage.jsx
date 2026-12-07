@@ -911,7 +911,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
         {r?.paid_on ? (
           <button type="button" style={{ ...btn, padding: "2px 8px", fontSize: 12 }} onClick={() => changePaid(payee, amount, "")}>清除</button>
         ) : null}
-        {r?.reported_by ? <span style={{ color: C.muted }}>（{r.reported_by}填）</span> : null}
+        {r?.paid_on && r?.reported_by ? <span style={{ color: C.muted }}>（{r.reported_by}填）</span> : null}
       </span>
     );
   }
