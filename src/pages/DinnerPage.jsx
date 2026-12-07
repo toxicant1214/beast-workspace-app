@@ -6,6 +6,8 @@ import {
   buildSummaryText,
   loadBillingLock,
   lockBilling,
+  lockDay,
+  unlockDay,
   unlockBilling,
   dayLabel,
   givenName,
@@ -116,7 +118,8 @@ function TeacherDinner({ currentTeacher }) {
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
-  const past = isPastCutoff(day);
+  // 主管按了「鎖單」才算截止（不再固定 5 點）
+  const past = Boolean(data?.dayRow?.locked_at);
   const myId = currentTeacher?.id;
   const myName = currentTeacher?.chinese_name || "我";
 
@@ -154,7 +157,7 @@ function TeacherDinner({ currentTeacher }) {
       return;
     }
     if (past && saved.has(key)) {
-      setMsg("已過 5 點，已送出的不能更改，請找主管處理。");
+      setMsg("主管已鎖單，已送出的不能更改，請找主管處理。");
       return;
     }
     const next = new Map(draft);
@@ -262,12 +265,12 @@ function TeacherDinner({ currentTeacher }) {
           <>
             <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#fff4e5" : "#eef5ef", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
               {past ? (
-                "已過 5 點：原本的單已經訂出去了。還可以加訂（主管會另外訂，並收到通知），已送出的不能更改。"
+                "🔒 主管已鎖單（已經跟店家訂好）。還可以加訂（主管會另外訂，並收到通知），已送出的不能更改。"
               ) : (
                 <>
                   點名字勾選，再點一下取消。
                   <br />
-                  最後按下方「確認送出」才算訂好，下午 5 點截止。
+                  最後按下方「確認送出」才算訂好。主管鎖單前都可以改。
                 </>
               )}
             </div>
@@ -353,7 +356,7 @@ function TeacherDinner({ currentTeacher }) {
         <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(20,28,24,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "#fff", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12 }}>
             <strong style={{ fontSize: 18 }}>確認 {dayLabel(day)} 晚餐</strong>
-            {past ? <div style={{ fontSize: 14, color: C.late }}>已過 5 點，這次新增的會算「加訂」，主管會另外訂並收到通知。</div> : null}
+            {past ? <div style={{ fontSize: 14, color: C.late }}>主管已鎖單，這次新增的會算「加訂」，主管會另外訂並收到通知。</div> : null}
 
             {plan.self.state || plan.self.removed ? (
               <div style={{ fontSize: 15 }}>
@@ -406,9 +409,55 @@ function TeacherDinner({ currentTeacher }) {
 // ---------------------------------------------------------
 // 主管手機：看各班點餐狀況
 // ---------------------------------------------------------
-function AdminDinnerMobile() {
+function DayLockButton({ day, data, currentTeacher, reload, full = false }) {
+  const [busy, setBusy] = useState(false);
+  if (!data || isWeekend(day)) return null;
+  const lockedAt = data.dayRow?.locked_at;
+  async function lock() {
+    if (!window.confirm(`確定鎖單？\n${dayLabel(day)} 目前共 ${data.orders.length} 份。\n鎖單後老師不能取消，新增的會算加訂。`)) return;
+    setBusy(true);
+    try {
+      await lockDay(day, currentTeacher?.id);
+      reload();
+    } catch (e) {
+      window.alert(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function unlock() {
+    if (!window.confirm("確定解除鎖單？解除後老師可以再修改、取消。")) return;
+    setBusy(true);
+    try {
+      await unlockDay(day);
+      reload();
+    } catch (e) {
+      window.alert(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (lockedAt) {
+    const t = new Date(lockedAt);
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <span style={{ color: "#9b2c2c", fontWeight: 700 }}>
+          🔒 已鎖單 {String(t.getHours()).padStart(2, "0")}:{String(t.getMinutes()).padStart(2, "0")}
+        </span>
+        <button type="button" style={{ ...btn, color: "#9b2c2c" }} disabled={busy} onClick={unlock}>解除鎖單</button>
+      </div>
+    );
+  }
+  return (
+    <button type="button" style={{ ...btn, background: "#9b2c2c", borderColor: "#9b2c2c", color: "#fff", fontWeight: 700, ...(full ? { width: "100%", padding: 12 } : {}) }} disabled={busy} onClick={lock}>
+      🔒 鎖單（已跟店家訂好）
+    </button>
+  );
+}
+
+function AdminDinnerMobile({ currentTeacher }) {
   const [day, setDay] = useState(localDay());
-  const { data, error } = useDinnerDay(day, null);
+  const { data, error, reload } = useDinnerDay(day, null);
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -440,6 +489,7 @@ function AdminDinnerMobile() {
             {copied ? "已複製 ✓" : "複製訂餐彙整（貼給店家）"}
           </button>
         ) : null}
+        <DayLockButton day={day} data={data} currentTeacher={currentTeacher} reload={reload} full />
       </div>
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
       {!data ? <p style={{ color: C.muted }}>讀取中…</p> : null}
@@ -479,7 +529,7 @@ function AdminDinnerMobile() {
 // ---------------------------------------------------------
 // 主管電腦：每日（店家、價錢、明細）、月結、店家管理
 // ---------------------------------------------------------
-function AdminDayTab() {
+function AdminDayTab({ currentTeacher }) {
   const [day, setDay] = useState(localDay());
   const { data, error, reload } = useDinnerDay(day, null);
   const [form, setForm] = useState({ vendorId: "", vendorName: "", price: "", note: "" });
@@ -553,6 +603,7 @@ function AdminDayTab() {
         <input type="date" style={input} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
         {data ? <strong style={{ fontSize: 18 }}>共 {data.orders.length} 份</strong> : null}
         {data ? <button type="button" style={btn} onClick={copy}>複製訂餐彙整</button> : null}
+        <DayLockButton day={day} data={data} currentTeacher={currentTeacher} reload={reload} />
       </div>
 
       <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: 14, display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
@@ -721,8 +772,8 @@ function AdminDayTab() {
         </div>
       ) : null}
       <p style={{ color: C.muted, fontSize: 13 }}>
-        點名字可以幫忙訂或取消（主管不受 5 點限制）。綠色名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。
-        <b style={{ color: C.late }}>橘色是 5 點後加訂</b>，會自動當成另外點：請在旁邊補店家和價錢（不會套用當天價錢）。
+        點名字可以幫忙訂或取消（主管不受鎖單限制）。綠色名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。
+        <b style={{ color: C.late }}>橘色是鎖單後加訂</b>，會自動當成另外點：請在旁邊補店家和價錢（不會套用當天價錢）。
         名字旁的 <b style={{ color: "#2563eb" }}>「另」</b> 也可以手動把孩子改成另外點別家；再按一次改回一般。
       </p>
     </div>
@@ -978,14 +1029,14 @@ function AdminDinnerDesktop({ currentTeacher }) {
     <main style={{ padding: 24, display: "grid", gap: 16 }}>
       <div>
         <h1 style={{ margin: 0 }}>晚餐訂餐</h1>
-        <p style={{ color: C.muted, margin: "4px 0 0" }}>老師在手機點名字訂餐，下午 5 點截止，5 點會自動 LINE 彙整給你。</p>
+        <p style={{ color: C.muted, margin: "4px 0 0" }}>老師在手機點名字訂餐；你跟店家訂好後按「鎖單」，之後老師新增的都算加訂。5 點會自動 LINE 彙整目前狀況給你。</p>
       </div>
       <div style={{ display: "flex", gap: 6 }}>
         {tabs.map(([k, label]) => (
           <button key={k} type="button" onClick={() => setTab(k)} style={tab === k ? primaryBtn : btn}>{label}</button>
         ))}
       </div>
-      {tab === "day" ? <AdminDayTab /> : tab === "month" ? <AdminMonthTab currentTeacher={currentTeacher} /> : <VendorTab />}
+      {tab === "day" ? <AdminDayTab currentTeacher={currentTeacher} /> : tab === "month" ? <AdminMonthTab currentTeacher={currentTeacher} /> : <VendorTab />}
     </main>
   );
 }
@@ -994,7 +1045,7 @@ function DinnerPage({ currentTeacher }) {
   const narrow = useNarrow();
   const isAdmin = currentTeacher?.role === "admin";
   if (!isAdmin) return <TeacherDinner currentTeacher={currentTeacher} />;
-  return narrow ? <AdminDinnerMobile /> : <AdminDinnerDesktop currentTeacher={currentTeacher} />;
+  return narrow ? <AdminDinnerMobile currentTeacher={currentTeacher} /> : <AdminDinnerDesktop currentTeacher={currentTeacher} />;
 }
 
 export default DinnerPage;

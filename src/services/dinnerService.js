@@ -174,7 +174,7 @@ export async function addOrder({ day, classId, studentId = null, teacherId = nul
 export async function removeOrder(orderId) {
   const { error, count } = await supabase.from("dinner_orders").delete({ count: "exact" }).eq("id", orderId);
   if (error) throw error;
-  if (count === 0) throw new Error("已過 5 點，不能取消，請找主管處理。");
+  if (count === 0) throw new Error("主管已鎖單，不能取消，請找主管處理。");
 }
 
 export async function setOrderPrice(orderId, price) {
@@ -341,5 +341,18 @@ export async function setOrderIsOther(orderId, isOther) {
     .from("dinner_orders")
     .update(isOther ? { is_other: true } : { is_other: false, other_vendor: null })
     .eq("id", orderId);
+  if (error) throw error;
+}
+
+/** 主管鎖單：已經跟店家訂好，之後老師新增的都算加訂 */
+export async function lockDay(day, teacherId) {
+  const { error } = await supabase
+    .from("dinner_days")
+    .upsert({ order_date: day, locked_at: new Date().toISOString(), locked_by: teacherId || null }, { onConflict: "order_date" });
+  if (error) throw error;
+}
+
+export async function unlockDay(day) {
+  const { error } = await supabase.from("dinner_days").update({ locked_at: null, locked_by: null }).eq("order_date", day);
   if (error) throw error;
 }
