@@ -20,7 +20,7 @@ WEEKDAYS = "一二三四五六日"
 
 def given_name(name):
     """名單裡只寫名字：王小明 → 小明；兩個字的名字照寫。"""
-    name = (name or "").strip()
+    name = "".join((name or "").split()).replace("\u3000", "")
     return name[1:] if len(name) >= 3 else name
 
 

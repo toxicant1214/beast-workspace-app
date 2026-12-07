@@ -35,7 +35,8 @@ export function isPastCutoff(day, now = new Date()) {
 
 /** 名單只寫名字：王小明 → 小明 */
 export function givenName(name) {
-  const n = String(name || "").trim();
+  // 去掉所有空白（含全形空白），例如「洪　顥」→「洪顥」
+  const n = String(name || "").replace(/[\s\u3000]+/g, "");
   return n.length >= 3 ? n.slice(1) : n;
 }
 
