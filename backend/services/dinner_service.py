@@ -519,7 +519,7 @@ def push_billing_summary(month, file_path=None, file_name=None):
                     send_line_message_to_user(line_id, "\n".join([title] + list(lines)))
             else:
                 push_link_card(
-                    line_id, title, title, lines, "打開月結", f"{WEB_APP_URL}/?page=dinner",
+                    line_id, title, title, lines, "打開月結", f"{WEB_APP_URL}/?page=dinner&tab=month",
                     extra_buttons=[("下載 Excel", excel_url), ("回報匯款", pay_url)],
                 )
             sent.append(label)

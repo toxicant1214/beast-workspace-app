@@ -1254,9 +1254,26 @@ function VendorTab() {
   );
 }
 
+let monthTabConsumed = null;
+function wantsMonthTab() {
+  // 只看一次：讀完就把 ?tab=month 拿掉，之後打開晚餐頁回到每日
+  if (monthTabConsumed !== null) return false;
+  try {
+    const url = new URL(window.location.href);
+    monthTabConsumed = url.searchParams.get("tab") === "month";
+    if (monthTabConsumed) {
+      url.searchParams.delete("tab");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  } catch {
+    monthTabConsumed = false;
+  }
+  return monthTabConsumed;
+}
+
 function AdminDinnerDesktop({ currentTeacher }) {
-  const [tab, setTab] = useState("day");
   const isAdmin = currentTeacher?.role === "admin";
+  const [tab, setTab] = useState(() => (isAdmin && wantsMonthTab() ? "month" : "day"));
   // 月結、合作店家（含匯款帳號）只有主管看得到
   const tabs = isAdmin
     ? [
@@ -1281,6 +1298,29 @@ function AdminDinnerDesktop({ currentTeacher }) {
   );
 }
 
+// 手機主管：預設每日；從 LINE「打開月結」進來（?tab=month）就直接看月結
+function AdminMobileWrap({ currentTeacher }) {
+  const [month, setMonth] = useState(wantsMonthTab);
+  const tabBtn = (active) => ({
+    flex: 1,
+    height: 40,
+    borderRadius: 12,
+    border: 0,
+    fontSize: 15,
+    background: active ? "#256cac" : "rgba(37,108,172,0.08)",
+    color: active ? "#fff" : "#34495e",
+  });
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" style={tabBtn(!month)} onClick={() => setMonth(false)}>每日訂餐</button>
+        <button type="button" style={tabBtn(month)} onClick={() => setMonth(true)}>月結</button>
+      </div>
+      {month ? <AdminMonthTab currentTeacher={currentTeacher} /> : <AdminDinnerMobile currentTeacher={currentTeacher} />}
+    </div>
+  );
+}
+
 function DinnerPage({ currentTeacher }) {
   const narrow = useNarrow();
   const isAdmin = currentTeacher?.role === "admin";
@@ -1296,7 +1336,8 @@ function DinnerPage({ currentTeacher }) {
   // 有「晚餐電腦版輸入」權限的老師：電腦版可以幫各班輸入；手機版維持自己的班
   const canInput = isAdmin || Boolean(currentTeacher?.permissions?.dinner_input?.edit);
   if (isAdmin) {
-    return narrow ? <AdminDinnerMobile currentTeacher={currentTeacher} /> : <AdminDinnerDesktop currentTeacher={currentTeacher} />;
+    if (narrow) return <AdminMobileWrap currentTeacher={currentTeacher} />;
+    return <AdminDinnerDesktop currentTeacher={currentTeacher} />;
   }
   if (canInput && !narrow) return <AdminDinnerDesktop currentTeacher={currentTeacher} />;
   return <TeacherDinner currentTeacher={currentTeacher} />;

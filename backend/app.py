@@ -1347,7 +1347,7 @@ def dinner_pay_page(token):
 <div class="sub">帳期 {start.month}/{start.day}～{last_friday.month}/{last_friday.day}</div>
 <div class="sum"><span>應付合計<b>{total:,} 元</b></span><span style="text-align:right">已匯<b>{paid:,} 元</b></span></div></div>
 {saved_msg}<form method="post" novalidate><div class="list">{''.join(rows) or '<div class="row">這期沒有要付款的項目。</div>'}</div>
-<a class="acct" href="{dinner_service.WEB_APP_URL}/?page=dinner">查看匯款帳號（需登入）</a>
+<a class="acct" href="{dinner_service.WEB_APP_URL}/?page=dinner&tab=month">查看匯款帳號（需登入）</a>
 <div class="note">匯了哪筆就選日期，還沒匯的空著；可以分次填。<br>此連結僅供本期使用，請勿轉傳。</div>
 <div class="bar"><button type="submit">送出</button></div></form>"""
     return _pay_page(f"{m_label} 月晚餐匯款回報", body)
