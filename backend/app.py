@@ -1203,30 +1203,51 @@ def _pay_page(title, body):
     from flask import Response
 
     html = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>{title}</title>
 <style>
-body{{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#fbf7ee;color:#24324a}}
-.wrap{{max-width:520px;margin:0 auto;padding:22px 16px 40px}}
-h1{{font-size:21px;margin:0 0 4px}} .sub{{color:#6b7280;font-size:14px;margin-bottom:16px}}
-.row{{background:#fff;border:1px solid #eadfc6;border-radius:14px;padding:14px;margin-bottom:10px}}
-.row b{{font-size:17px}} .amt{{color:#2f7a55;font-weight:700;font-size:17px;float:right}}
-label{{display:block;margin-top:10px;font-size:14px;color:#555}}
-input[type=date]{{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:1px solid #cfc6b0;border-radius:10px;margin-top:4px;background:#fff}}
-.clear{{font-size:13px;color:#9b2c2c;background:none;border:0;padding:6px 0 0;}}
-button.go{{width:100%;font-size:18px;font-weight:700;padding:14px;border:0;border-radius:12px;background:#1f3563;color:#fff;margin-top:8px}}
-.ok{{background:#eaf6ef;border-radius:12px;padding:14px;font-size:16px}}
+*{{box-sizing:border-box}}
+body{{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#f6f1e6;color:#24324a;-webkit-text-size-adjust:100%}}
+.wrap{{max-width:480px;margin:0 auto;padding:20px 16px calc(110px + env(safe-area-inset-bottom))}}
+.hero{{background:#1f3563;color:#fff;border-radius:18px;padding:18px 18px 16px;margin-bottom:14px}}
+.hero h1{{font-size:20px;margin:0}} .hero .sub{{opacity:.8;font-size:13px;margin-top:4px}}
+.hero .sum{{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}}
+.hero .sum b{{font-size:22px;display:block;margin-top:2px}}
+.list{{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ece3cf}}
+.row{{padding:14px 16px;border-top:1px solid #f1ebdd}} .row:first-child{{border-top:0}}
+.top{{display:flex;align-items:baseline;justify-content:space-between;gap:8px}}
+.name{{font-size:17px;font-weight:700}} .amt{{font-size:17px;font-weight:700;color:#2f7a55;white-space:nowrap}}
+.bottom{{display:flex;align-items:center;gap:8px;margin-top:10px}}
+.pill{{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}}
+.pill.no{{background:#fdecec;color:#b42318}} .pill.yes{{background:#e7f5ec;color:#1f7a45}}
+.date{{position:relative;flex:1;min-width:0}}
+.date input{{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;border:1px solid #d9cfb8;border-radius:10px;background:#fbf9f4;font-size:16px;color:#24324a;padding:0 10px;text-align:left}}
+.date input::-webkit-date-and-time-value{{text-align:left}}
+.date .ph{{position:absolute;left:11px;top:0;line-height:40px;color:#9a8f78;font-size:15px;pointer-events:none}}
+.date input:valid + .ph{{display:none}}
+.mini{{border:0;background:#eef2f8;color:#1f3563;font-size:13px;font-weight:600;border-radius:10px;height:40px;padding:0 10px;white-space:nowrap}}
+.mini.x{{background:none;color:#b42318;padding:0 4px}}
+.bar{{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f6f1e6 30%)}}
+.bar button{{display:block;width:100%;max-width:448px;margin:0 auto;height:52px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#1f3563;color:#fff;box-shadow:0 6px 16px rgba(31,53,99,.25)}}
+.ok{{background:#e7f5ec;color:#1f7a45;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px;font-weight:600}}
+.note{{font-size:12px;color:#8a8170;text-align:center;margin-top:14px;line-height:1.6}}
 </style></head><body><div class="wrap">{body}</div></body></html>"""
-    return Response(html, mimetype="text/html")
+    resp = Response(html, mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex"
+    return resp
 
 
 @app.route("/dinner/pay/<token>", methods=["GET", "POST"])
 def dinner_pay_page(token):
     from html import escape
+    from datetime import date as _date
 
     link = dinner_service.get_pay_link(token)
     if not link:
-        return _pay_page("連結已失效", "<h1>這個連結已經失效</h1><p class='sub'>請跟秋萍老師拿新的月結卡片。</p>"), 404
+        return _pay_page("連結已失效", "<div class='hero'><h1>這個連結已經失效</h1><div class='sub'>請跟秋萍老師拿新的月結卡片。</div></div>"), 404
     month = link["month"]
     m_label = int(month.split("-")[1])
     start, _end, last_friday = dinner_service.billing_range(month)
@@ -1238,22 +1259,32 @@ def dinner_pay_page(token):
             form[request.form.get(f"n_{i}")] = request.form.get(f"d_{i}", "")
             i += 1
         changed = dinner_service.save_pay_report(link, form)
-        saved_msg = "<div class='ok'>✅ 已送出，秋萍老師會收到通知。</div><br>" if changed else "<div class='ok'>沒有變更。</div><br>"
+        saved_msg = "<div class='ok'>✅ 已送出，秋萍老師會收到通知</div>" if changed else "<div class='ok'>沒有變更</div>"
     items = dinner_service.load_pay_items(month)
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()
+    total = sum(int(it["amount"]) for it in items)
+    paid = sum(int(it["amount"]) for it in items if it.get("paid_on"))
     rows = []
     for i, it in enumerate(items):
         name = escape(it["payee"])
         value = escape(str(it["paid_on"])) if it.get("paid_on") else ""
+        pill = "<span class='pill yes'>已匯</span>" if value else "<span class='pill no'>未匯</span>"
         rows.append(
-            f"""<div class="row"><b>{name}</b><span class="amt">{int(it['amount']):,} 元</span>
+            f"""<div class="row"><div class="top"><span class="name">{name}</span><span class="amt">{int(it['amount']):,} 元</span></div>
 <input type="hidden" name="n_{i}" value="{name}">
-<label>匯款日期（還沒匯就空著）<input type="date" name="d_{i}" id="d_{i}" value="{value}"></label>
-<button type="button" class="clear" onclick="document.getElementById('d_{i}').value=''">清除日期</button></div>"""
+<div class="bottom">{pill}
+<div class="date"><input type="date" name="d_{i}" id="d_{i}" value="{value}" required><span class="ph">選匯款日期</span></div>
+<button type="button" class="mini" onclick="document.getElementById('d_{i}').value='{today}'">今天</button>
+<button type="button" class="mini x" onclick="document.getElementById('d_{i}').value=''">清除</button>
+</div></div>"""
         )
-    body = f"""<h1>🍱 {m_label} 月晚餐匯款回報</h1>
-<div class="sub">帳期 {start.month}/{start.day}～{last_friday.month}/{last_friday.day}｜填好按送出，可以分次填</div>
-{saved_msg}<form method="post">{''.join(rows) or '<p>這期沒有要付款的項目。</p>'}
-<button class="go" type="submit">送出</button></form>"""
+    body = f"""<div class="hero"><h1>🍱 {m_label} 月晚餐匯款回報</h1>
+<div class="sub">帳期 {start.month}/{start.day}～{last_friday.month}/{last_friday.day}</div>
+<div class="sum"><span>應付合計<b>{total:,} 元</b></span><span style="text-align:right">已匯<b>{paid:,} 元</b></span></div></div>
+{saved_msg}<form method="post" novalidate><div class="list">{''.join(rows) or '<div class="row">這期沒有要付款的項目。</div>'}</div>
+<div class="note">匯了哪筆就選日期，還沒匯的空著；可以分次填。<br>此連結僅供本期使用，請勿轉傳。</div>
+<div class="bar"><button type="submit">送出</button></div></form>"""
     return _pay_page(f"{m_label} 月晚餐匯款回報", body)
 
 
