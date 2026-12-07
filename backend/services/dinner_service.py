@@ -533,3 +533,72 @@ def push_billing_summary(month, file_path=None, file_name=None):
     if file_path and not excel_url:
         msg += "（Excel 連結產生失敗，只傳了文字）"
     return {"success": bool(sent), "message": msg}
+
+
+# ---------------------------------------------------------
+# 店家查詢頁（每家店一個專屬連結，不用登入）
+# ---------------------------------------------------------
+def get_vendor_by_token(token):
+    if not token or len(token) > 80:
+        return None
+    rows = supabase.table("dinner_vendor_links").select("vendor_id, active").eq("token", token).limit(1).execute().data or []
+    if not rows:
+        return None
+    link = rows[0]
+    vendors = supabase.table("dinner_vendors").select("id, name").eq("id", link["vendor_id"]).limit(1).execute().data or []
+    if not vendors:
+        return None
+    return {"vendor": vendors[0], "active": bool(link.get("active"))}
+
+
+def vendor_month_summary(vendor, month):
+    """這家店某個帳期：每天幾份、金額、合計、匯款狀態（不含學生名字）。"""
+    start, end, last_friday = billing_range(month)
+    s, e = start.isoformat(), end.isoformat()
+    name = (vendor.get("name") or "").strip()
+    days = {
+        d["order_date"]: d
+        for d in (supabase.table("dinner_days").select("order_date, vendor_id, vendor_name, price").gte("order_date", s).lte("order_date", e).execute().data or [])
+    }
+    orders = (
+        supabase.table("dinner_orders").select("order_date, price, is_other, other_vendor").gte("order_date", s).lte("order_date", e).execute().data
+        or []
+    )
+    per_day = {}
+    missing = 0
+    for o in orders:
+        day = days.get(o["order_date"]) or {}
+        day_is_vendor = day.get("vendor_id") == vendor["id"] or (day.get("vendor_name") or "").strip() == name
+        if o.get("is_other"):
+            if (o.get("other_vendor") or "").strip() != name:
+                continue
+            price = o.get("price")
+            if price is None and day_is_vendor:
+                price = day.get("price")
+        else:
+            if not day_is_vendor:
+                continue
+            price = o.get("price") if o.get("price") is not None else day.get("price")
+        slot = per_day.setdefault(o["order_date"], {"count": 0, "amount": 0})
+        slot["count"] += 1
+        if price is None:
+            missing += 1
+        else:
+            slot["amount"] += float(price)
+    accounts = supabase.table("dinner_vendor_accounts").select("account_no").eq("vendor_id", vendor["id"]).limit(1).execute().data or []
+    direct = bool(accounts and accounts[0].get("account_no"))
+    paid = None
+    if direct:
+        rows = supabase.table("dinner_billing_payments").select("paid_on").eq("month", month).eq("payee", name).limit(1).execute().data or []
+        paid = rows[0].get("paid_on") if rows else None
+    return {
+        "month": month,
+        "start": start,
+        "last_friday": last_friday,
+        "days": sorted(per_day.items()),
+        "count": sum(v["count"] for v in per_day.values()),
+        "amount": round(sum(v["amount"] for v in per_day.values())),
+        "missing": missing,
+        "direct": direct,
+        "paid_on": paid,
+    }

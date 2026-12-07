@@ -475,6 +475,45 @@ export async function bossAccess(enabled) {
   return data;
 }
 
+/** 店家查詢頁連結（主管管理） */
+function newToken() {
+  const a = new Uint8Array(18);
+  crypto.getRandomValues(a);
+  return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function vendorLinkUrl(token) {
+  const base = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+  return `${base}/dinner/vendor/${token}`;
+}
+
+export async function loadVendorLinks() {
+  const { data, error } = await supabase.from("dinner_vendor_links").select("*");
+  if (error) throw error;
+  return Object.fromEntries((data || []).map((r) => [r.vendor_id, r]));
+}
+
+export async function ensureVendorLink(vendorId) {
+  const { data } = await supabase.from("dinner_vendor_links").select("*").eq("vendor_id", vendorId).maybeSingle();
+  if (data) return data;
+  const row = { vendor_id: vendorId, token: newToken(), active: true };
+  const { error } = await supabase.from("dinner_vendor_links").insert(row);
+  if (error) throw error;
+  return row;
+}
+
+export async function setVendorLinkActive(vendorId, active) {
+  const { error } = await supabase.from("dinner_vendor_links").update({ active, updated_at: new Date().toISOString() }).eq("vendor_id", vendorId);
+  if (error) throw error;
+}
+
+export async function regenerateVendorLink(vendorId) {
+  const { error } = await supabase
+    .from("dinner_vendor_links")
+    .upsert({ vendor_id: vendorId, token: newToken(), active: true, updated_at: new Date().toISOString() }, { onConflict: "vendor_id" });
+  if (error) throw error;
+}
+
 /** 月結一鍵推送給主管和總校主管 */
 export async function uploadBillingExcel(month, buffer) {
   const path = `${month}/billing-${Date.now()}.xlsx`;

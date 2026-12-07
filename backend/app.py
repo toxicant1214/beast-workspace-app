@@ -1353,6 +1353,65 @@ def dinner_pay_page(token):
     return _pay_page(f"{m_label} 月晚餐匯款回報", body)
 
 
+@app.route("/dinner/vendor/<token>", methods=["GET"])
+def dinner_vendor_page(token):
+    from html import escape
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+
+    found = dinner_service.get_vendor_by_token(token)
+    if not found:
+        return _pay_page("連結無效", "<div class='hero'><h1>這個連結已經失效</h1><div class='sub'>請跟倍思學院四維分校聯絡。</div></div>"), 404
+    vendor = found["vendor"]
+    if not found["active"]:
+        return _pay_page("連結已停用", "<div class='hero'><h1>這個查詢頁已停用</h1><div class='sub'>請跟倍思學院四維分校聯絡。</div></div>"), 403
+
+    today = datetime.now(ZoneInfo("Asia/Taipei")).date()
+    friday = today + timedelta(days=(4 - today.weekday()))
+    y, m = friday.year, friday.month
+    months = []
+    for _ in range(6):
+        months.append(f"{y:04d}-{m:02d}")
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+
+    weekdays = "一二三四五六日"
+    cards = []
+    for i, month in enumerate(months):
+        info = dinner_service.vendor_month_summary(vendor, month)
+        if i > 0 and not info["count"]:
+            continue
+        m_label = int(month.split("-")[1])
+        if not info["direct"]:
+            pill = "<span class='pill no' style='background:#eef2f8;color:#556577'>款項由倍思學院統一處理</span>"
+        elif info["paid_on"]:
+            d = info["paid_on"] if not isinstance(info["paid_on"], str) else __import__("datetime").date.fromisoformat(info["paid_on"])
+            pill = f"<span class='pill yes'>已匯款 {d.month}/{d.day}</span>"
+        else:
+            pill = "<span class='pill no'>尚未匯款</span>"
+        rows = "".join(
+            f"<div class='dline'><span>{int(k[5:7])}/{int(k[8:10])}（{weekdays[__import__('datetime').date.fromisoformat(k).weekday()]}）</span><span>{v['count']} 份</span><span>{int(round(v['amount'])):,} 元</span></div>"
+            for k, v in info["days"]
+        ) or "<div class='dline'><span>這期還沒有訂單</span></div>"
+        miss = f"<div class='note' style='text-align:left;margin-top:6px'>有 {info['missing']} 份價錢還沒確定，金額未含。</div>" if info["missing"] else ""
+        cards.append(
+            f"""<div class="mcard"><div class="top"><span class="name">{m_label} 月</span>{pill}</div>
+<div class="sub2">帳期 {info['start'].month}/{info['start'].day}～{info['last_friday'].month}/{info['last_friday'].day}</div>
+<div class="sum2"><span>共 <b>{info['count']}</b> 份</span><span><b>{info['amount']:,}</b> 元</span></div>
+<details{' open' if i == 0 else ''}><summary>每天份數</summary>{rows}</details>{miss}</div>"""
+        )
+    body = f"""<div class="hero"><h1>{escape(vendor['name'])}｜訂餐與付款查詢</h1>
+<div class="sub">倍思學院四維分校・每週看週五落在哪個月，整週算那個月</div></div>
+{''.join(cards)}
+<div class="note">金額以系統紀錄為準，有疑問請跟秋萍老師聯絡。<br>此連結為貴店專用，請勿轉傳。</div>"""
+    extra = """<style>.mcard{background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.sub2{color:#6b7a8c;font-size:13px;margin-top:2px}.sum2{display:flex;justify-content:space-between;margin:10px 0 6px;font-size:16px}
+.sum2 b{font-size:22px;color:#1d3350}details summary{cursor:pointer;color:#256cac;font-size:14px;padding:6px 0}
+.dline{display:grid;grid-template-columns:1.4fr 1fr 1fr;padding:6px 0;border-top:1px solid #f1ebdd;font-size:14px}.dline span:last-child{text-align:right}</style>"""
+    return _pay_page(f"{vendor['name']} 訂餐查詢", extra + body)
+
+
 if __name__ == "__main__":
     app.run(
         port=5000,

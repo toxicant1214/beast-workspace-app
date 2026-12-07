@@ -9,6 +9,11 @@ import {
   uploadBillingExcel,
   reportPayment,
   bossAccess,
+  loadVendorLinks,
+  ensureVendorLink,
+  setVendorLinkActive,
+  regenerateVendorLink,
+  vendorLinkUrl,
   loadPayments,
   savePayment,
   loadVendorAccounts,
@@ -1183,14 +1188,16 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
 function VendorTab() {
   const [vendors, setVendors] = useState(null);
   const [accounts, setAccounts] = useState({});
+  const [links, setLinks] = useState({});
   const [form, setForm] = useState({ name: "", default_price: "" });
   const [msg, setMsg] = useState("");
 
   async function load() {
     try {
-      const [d, a] = await Promise.all([loadDinnerDay(localDay()), loadVendorAccounts()]);
+      const [d, a, l] = await Promise.all([loadDinnerDay(localDay()), loadVendorAccounts(), loadVendorLinks().catch(() => ({}))]);
       setVendors(d.vendors);
       setAccounts(a);
+      setLinks(l);
     } catch (e) {
       setMsg(e.message);
     }
@@ -1210,6 +1217,46 @@ function VendorTab() {
     load();
   }, []);
 
+  async function copyLink(v) {
+    try {
+      const row = await ensureVendorLink(v.id);
+      const url = vendorLinkUrl(row.token);
+      try {
+        await navigator.clipboard.writeText(url);
+        toast(`已複製 ${v.name} 的查詢連結，可以貼到 LINE 傳給店家`);
+      } catch {
+        window.prompt("複製這個連結傳給店家：", url);
+      }
+      load();
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  async function toggleLink(v) {
+    const row = links[v.id];
+    if (!row) return;
+    if (row.active && !(await confirmDialog(`停用 ${v.name} 的查詢頁？店家點連結會看到「已停用」，之後可以再啟用。`))) return;
+    try {
+      await setVendorLinkActive(v.id, !row.active);
+      toast(row.active ? "已停用查詢頁" : "已重新啟用查詢頁");
+      load();
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  async function renewLink(v) {
+    if (!(await confirmDialog(`換掉 ${v.name} 的查詢連結？舊連結會馬上失效，要把新連結再傳給店家。`, { danger: true, okText: "換新連結" }))) return;
+    try {
+      await regenerateVendorLink(v.id);
+      toast("已換新連結，按「複製連結」傳給店家");
+      load();
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
   async function add() {
     if (!form.name.trim()) return;
     try {
@@ -1223,7 +1270,7 @@ function VendorTab() {
 
   return (
     <div style={{ display: "grid", gap: 12, maxWidth: 820 }}>
-      <p style={{ color: C.muted, fontSize: 14, margin: 0 }}>合作店家設定好之後，每天在「每日」直接從選單選。填了匯款帳號的店家，月結會直接列出要匯多少；沒填的都歸給秋萍老師。匯款資訊只有主管看得到。</p>
+      <p style={{ color: C.muted, fontSize: 14, margin: 0 }}>合作店家設定好之後，每天在「每日」直接從選單選。填了匯款帳號的店家，月結會直接列出要匯多少；沒填的都歸給秋萍老師。匯款資訊只有主管看得到。「店家查詢頁」是給店家自己看每月份數、金額、有沒有匯款的專屬連結（不用登入、看不到別家和帳號）。</p>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <input style={{ ...input, flex: 1 }} placeholder="店名，例如：梁社漢" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <input style={{ ...input, width: 110 }} type="number" placeholder="預設價錢" value={form.default_price} onChange={(e) => setForm({ ...form, default_price: e.target.value })} />
@@ -1244,6 +1291,17 @@ function VendorTab() {
                 <input style={{ ...input, width: 150, fontSize: 13 }} placeholder="銀行（例：玉山 808）" defaultValue={accounts[v.id]?.bank_name || ""} onBlur={(e) => saveAcct(v, "bank_name", e.target.value)} />
                 <input style={{ ...input, flex: 1, fontSize: 13 }} placeholder="帳號" defaultValue={accounts[v.id]?.account_no || ""} onBlur={(e) => saveAcct(v, "account_no", e.target.value)} />
                 <input style={{ ...input, width: 140, fontSize: 13 }} placeholder="戶名" defaultValue={accounts[v.id]?.account_name || ""} onBlur={(e) => saveAcct(v, "account_name", e.target.value)} />
+              </div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, color: C.muted, flexWrap: "wrap" }}>
+                店家查詢頁
+                {links[v.id] ? (links[v.id].active ? <Chip tone="green">開放中</Chip> : <Chip tone="gray">已停用</Chip>) : <Chip tone="gray">還沒建立</Chip>}
+                <button type="button" style={{ ...btn, padding: "4px 10px", fontSize: 13 }} onClick={() => copyLink(v)}>複製連結</button>
+                {links[v.id] ? (
+                  <button type="button" style={{ ...btn, padding: "4px 10px", fontSize: 13 }} onClick={() => toggleLink(v)}>{links[v.id].active ? "停用連結" : "啟用連結"}</button>
+                ) : null}
+                {links[v.id] ? (
+                  <button type="button" style={{ ...btn, padding: "4px 10px", fontSize: 13, color: "#9b2c2c" }} onClick={() => renewLink(v)}>換新連結</button>
+                ) : null}
               </div>
             </div>
           ))}
