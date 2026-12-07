@@ -1040,7 +1040,11 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
         return { ...r, selfAmount };
       });
   }, [table, directNames]);
-  const teacherPaidSum = teacherMeals.filter((r) => teacherPaid.get(r.key.slice(2))?.paid_on).reduce((sum, r) => sum + r.selfAmount, 0);
+  const paidTeacherMeals = teacherMeals.filter((r) => teacherPaid.get(r.key.slice(2))?.paid_on);
+  const teacherPaidSum = paidTeacherMeals.reduce((sum, r) => sum + r.selfAmount, 0);
+  // 合作店家的老師餐：老師的錢先給你，月底交給公司
+  const toCompanySum = paidTeacherMeals.reduce((sum, r) => sum + (r.total - r.selfAmount), 0);
+  const unpaidTeacherSum = teacherMeals.filter((r) => !teacherPaid.get(r.key.slice(2))?.paid_on).reduce((sum, r) => sum + r.total, 0);
   const selfNet = payouts ? payouts.self.amount - teacherPaidSum : 0;
 
   async function toggleTeacherPaid(row) {
@@ -1181,7 +1185,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
       {teacherMeals.length ? (
         <div style={{ background: "rgba(255,255,255,0.66)", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>🧑‍🏫 老師自己訂的餐</strong>
-          <span style={{ fontSize: 13, color: C.muted }}>老師私下付給你之後勾「已收」。非合作店家（你先付的）會從秋萍老師的款項扣掉；合作店家的老師餐不扣（店家照付，老師的錢你另外交公司）。</span>
+          <span style={{ fontSize: 13, color: C.muted }}>老師把錢給你之後勾「已收」。非合作店家（你先付的）從秋萍老師的款項扣掉；合作店家的店家照付，老師給你的錢月底交給公司。</span>
           {teacherMeals.map((r) => {
             const paid = teacherPaid.get(r.key.slice(2))?.paid_on;
             return (
@@ -1189,11 +1193,14 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
                 <b style={{ minWidth: 120 }}>{r.name}</b>
                 <span style={{ color: C.muted }}>{Object.keys(r.cells).length} 份</span>
                 <b style={{ color: C.green }}>{r.total.toLocaleString()} 元</b>
-                {r.selfAmount !== r.total ? (
-                  <span style={{ fontSize: 13, color: C.muted }}>
-                    {r.selfAmount ? `其中合作店家 ${(r.total - r.selfAmount).toLocaleString()} 元不扣` : "合作店家，不扣"}
-                  </span>
-                ) : null}
+                <span style={{ fontSize: 13, color: C.muted }}>
+                  {[
+                    r.selfAmount ? `非合作 ${r.selfAmount.toLocaleString()}（扣你）` : "",
+                    r.total - r.selfAmount ? `合作店家 ${(r.total - r.selfAmount).toLocaleString()}（交公司）` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("｜")}
+                </span>
                 {viewer ? (
                   paid ? <Chip tone="green" icon="check">已收</Chip> : <Chip tone="amber">未收</Chip>
                 ) : (
@@ -1205,8 +1212,10 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
               </div>
             );
           })}
-          <div style={{ fontSize: 14, textAlign: "right" }}>
-            從你這筆扣除 <b>{teacherPaidSum.toLocaleString()}</b> 元
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", justifyContent: "flex-end", fontSize: 14, borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+            <span>從你這筆扣除 <b>{teacherPaidSum.toLocaleString()}</b> 元</span>
+            <span style={{ color: "#a8205f" }}>月底要交給公司 <b>{toCompanySum.toLocaleString()}</b> 元</span>
+            {unpaidTeacherSum ? <span style={{ color: C.late }}>老師還沒給 {unpaidTeacherSum.toLocaleString()} 元</span> : null}
           </div>
         </div>
       ) : null}
