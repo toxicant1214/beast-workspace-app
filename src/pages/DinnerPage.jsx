@@ -18,6 +18,7 @@ import {
   removeOrder,
   saveDinnerDay,
   saveVendor,
+  setOrderIsOther,
   setOrderOther,
   setOrderPrice,
   shiftDay,
@@ -105,7 +106,7 @@ function useDinnerDay(day, teacherId) {
 
 // ---------------------------------------------------------
 // 老師：只能訂餐（手機、電腦都是這個畫面）
-// 點名字：第 1 下＝訂（綠）、第 2 下＝另外點（藍，別家）、第 3 下＝取消
+// 點名字勾選／取消（另外點由主管在電腦版決定）
 // 按「確認送出」跳出確認視窗才真的送出
 // ---------------------------------------------------------
 function TeacherDinner({ currentTeacher }) {
@@ -157,19 +158,10 @@ function TeacherDinner({ currentTeacher }) {
       return;
     }
     const next = new Map(draft);
-    const cur = next.get(key);
-    if (!cur) next.set(key, { other: false, note: "" }); // 第 1 下：訂
-    else if (!cur.other) next.set(key, { other: true, note: cur.note || "" }); // 第 2 下：另外點
-    else next.delete(key); // 第 3 下：取消
+    if (next.has(key)) next.delete(key); // 再點一下：取消
+    else next.set(key, saved.get(key) || { other: false, note: "" }); // 點一下：訂（另外點由主管決定，取消又點回來保留原設定）
     setDraft(next);
     setMsg("");
-  }
-
-  function setNote(key, note) {
-    const next = new Map(draft);
-    const cur = next.get(key);
-    if (cur) next.set(key, { ...cur, note });
-    setDraft(next);
   }
 
   const classes = data?.classes || [];
@@ -273,7 +265,7 @@ function TeacherDinner({ currentTeacher }) {
                 "已過 5 點：還可以加訂（會通知主管），已送出的不能更改。"
               ) : (
                 <>
-                  點名字：<b style={{ color: C.green }}>第 1 下＝訂</b>、<b style={{ color: "#2563eb" }}>第 2 下＝另外點（別家）</b>、第 3 下＝取消。
+                  點名字勾選，再點一下取消。
                   <br />
                   最後按下方「確認送出」才算訂好，下午 5 點截止。
                 </>
@@ -368,9 +360,7 @@ function TeacherDinner({ currentTeacher }) {
                 <b>我自己：</b>
                 {!plan.self.state ? <span style={{ color: C.late }}>取消</span> : plan.self.state.other ? "另外點" : "要吃"}
                 {plan.self.added ? <span style={{ color: C.green }}>（新增）</span> : null}
-                {plan.self.state?.other ? (
-                  <input style={{ ...input, width: "100%", marginTop: 6 }} placeholder="哪一家／什麼餐（可不填）" value={plan.self.state.note} onChange={(e) => setNote(`t:${myId}`, e.target.value)} />
-                ) : null}
+
               </div>
             ) : null}
 
@@ -390,14 +380,9 @@ function TeacherDinner({ currentTeacher }) {
                     </div>
                   ) : null}
                   {p.other.length ? (
-                    <div style={{ display: "grid", gap: 6 }}>
-                      <span style={{ color: "#2563eb", fontWeight: 700, fontSize: 14 }}>另外點 {p.other.length}（寫哪一家，可不填）：</span>
-                      {p.other.map((k) => (
-                        <label key={k.key} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
-                          <span style={{ width: 56 }}>{givenName(k.s.name)}</span>
-                          <input style={{ ...input, flex: 1, padding: "6px 8px" }} placeholder="例如：麥當勞" value={draft.get(k.key)?.note || ""} onChange={(e) => setNote(k.key, e.target.value)} />
-                        </label>
-                      ))}
+                    <div style={{ fontSize: 14, lineHeight: 1.7 }}>
+                      <span style={{ color: "#2563eb", fontWeight: 700 }}>另外點 {p.other.length}：</span>
+                      {p.other.map((k) => `${givenName(k.s.name)}${draft.get(k.key)?.note ? `（${draft.get(k.key).note}）` : ""}`).join("、")}
                     </div>
                   ) : null}
                   {p.added.length ? <div style={{ fontSize: 13, color: C.green }}>＋ 新增：{p.added.map((k) => givenName(k.s.name)).join("、")}</div> : null}
@@ -656,6 +641,23 @@ function AdminDayTab() {
                           {order?.is_other ? "另｜" : ""}
                           {givenName(s.name)}
                         </button>
+                        {order ? (
+                          <button
+                            type="button"
+                            title={order.is_other ? "改回一般" : "改成另外點（別家）"}
+                            onClick={() => setOrderIsOther(order.id, !order.is_other).then(reload).catch((er) => setMsg(er.message))}
+                            style={{
+                              ...btn,
+                              padding: "3px 7px",
+                              fontSize: 12,
+                              borderColor: "#9db8f0",
+                              background: order.is_other ? "#2563eb" : "#fff",
+                              color: order.is_other ? "#fff" : "#2563eb",
+                            }}
+                          >
+                            另
+                          </button>
+                        ) : null}
                         {order?.is_other ? (
                           <input
                             style={{ ...input, width: 96, padding: "4px 6px", fontSize: 13, borderColor: "#9db8f0" }}
@@ -720,7 +722,7 @@ function AdminDayTab() {
       ) : null}
       <p style={{ color: C.muted, fontSize: 13 }}>
         點名字可以幫忙訂或取消（主管不受 5 點限制）。綠色名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。
-        <b style={{ color: "#2563eb" }}>藍色「另｜」是另外點別家</b>，要補店家和價錢（不會套用當天價錢）。橘色是 5 點後加訂。
+        按名字旁的 <b style={{ color: "#2563eb" }}>「另」</b> 可以把那個孩子改成另外點別家（藍色），再補店家和價錢，不會套用當天價錢；再按一次改回一般。橘色是 5 點後加訂。
       </p>
     </div>
   );

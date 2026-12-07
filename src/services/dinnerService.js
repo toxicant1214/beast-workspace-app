@@ -335,3 +335,11 @@ export async function setOrderOther(orderId, { otherVendor, price }) {
     .eq("id", orderId);
   if (error) throw error;
 }
+
+export async function setOrderIsOther(orderId, isOther) {
+  const { error } = await supabase
+    .from("dinner_orders")
+    .update(isOther ? { is_other: true } : { is_other: false, other_vendor: null })
+    .eq("id", orderId);
+  if (error) throw error;
+}
