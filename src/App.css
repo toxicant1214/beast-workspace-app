@@ -5031,6 +5031,34 @@ body {
   text-align: right;
 }
 
+.homeList__subs {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.homeList__row:has(.homeList__subs) .homeList__main {
+  flex: 0 0 auto;
+}
+
+.homeList__subsLine {
+  display: flex;
+  align-items: flex-start;
+}
+
+.homeList__subsLabel {
+  flex: 0 0 auto;
+}
+
+.homeList__subsNames {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.homeList__subsNames > span {
+  white-space: nowrap;
+}
+
 .homeList__end em {
   display: block;
   color: #b2453f;

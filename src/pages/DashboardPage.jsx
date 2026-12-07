@@ -84,8 +84,22 @@ function DashboardPage({ currentTeacher, onNavigate }) {
                       {leave.teacherName}
                       <small>{leave.leaveType}</small>
                     </span>
-                    <span className="homeList__end">
-                      {leave.substitutes.length ? `代：${leave.substitutes.join("、")}` : "—"}
+                    <span className="homeList__end homeList__subs">
+                      {leave.substitutes.length ? (
+                        <span className="homeList__subsLine">
+                          <span className="homeList__subsLabel">代：</span>
+                          <span className="homeList__subsNames">
+                            {leave.substitutes.map((name, i) => (
+                              <span key={`${name}-${i}`}>
+                                {name}
+                                {i < leave.substitutes.length - 1 ? "、" : ""}
+                              </span>
+                            ))}
+                          </span>
+                        </span>
+                      ) : (
+                        "—"
+                      )}
                       {leave.uncovered ? <em>{leave.uncovered} 格沒排代理</em> : null}
                     </span>
                   </div>
