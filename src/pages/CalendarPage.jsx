@@ -5,6 +5,7 @@ import { usePagePermission } from "../hooks/usePagePermission";
 import MonthCalendarView from "../components/calendar/MonthCalendarView";
 import MobileMonthAgenda from "../components/calendar/MobileMonthAgenda";
 import "../components/calendar/calendar.css";
+import { supabase } from "../lib/supabase";
 
 
 const VIEW_OPTIONS = [
@@ -24,17 +25,48 @@ const VIEW_OPTIONS = [
 ];
 
 
-const CURRENT_SEMESTER = {
+// 讀到學期設定之前先用這個（115 上）；讀到後改用「今天所在的學期」
+const FALLBACK_SEMESTER = {
   id: "cd88fd29-fb4c-41b0-8e69-6007f9c76db7",
-  name: "115 學年度上學期",
-  startDate: "2026-08-25",
+  name: "115(上)行事曆",
+  startDate: "2026-08-31",
   endDate: "2027-01-20",
-  status: "DRAFT",
 };
+
+function todayText() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** 今天所在的學期；寒暑假中間就用剛結束的那個，都沒有才用下一個 */
+function pickCurrentSemester(list) {
+  const today = todayText();
+  const inside = list.find((s) => s.start_date <= today && today <= s.end_date);
+  if (inside) return inside;
+  const past = list.filter((s) => s.end_date < today).sort((a, b) => b.end_date.localeCompare(a.end_date))[0];
+  if (past) return past;
+  return list.filter((s) => s.start_date > today).sort((a, b) => a.start_date.localeCompare(b.start_date))[0] || null;
+}
 
 
 function CalendarPage({ currentTeacher }) {
   const [activeView, setActiveView] = useState("semester");
+  const [CURRENT_SEMESTER, setCurrentSemester] = useState(FALLBACK_SEMESTER);
+
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("calendar_semesters")
+      .select("id, name, start_date, end_date")
+      .then(({ data, error }) => {
+        if (!alive || error || !data?.length) return;
+        const s = pickCurrentSemester(data);
+        if (s) setCurrentSemester({ id: s.id, name: s.name, startDate: s.start_date, endDate: s.end_date });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [activeView]);
   const [isNarrow, setIsNarrow] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 760
   );
@@ -129,9 +161,6 @@ function CalendarPage({ currentTeacher }) {
               </p>
             </div>
 
-            <span className="semester-status semester-status--draft">
-              草稿
-            </span>
           </div>
 
 

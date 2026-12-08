@@ -12,12 +12,6 @@ const EMPTY_FORM = {
   notes: "",
 };
 
-const STATUS_LABELS = {
-  DRAFT: "草稿",
-  CONFIRMED: "已確認",
-  NEEDS_RECONFIRMATION: "待重新確認",
-  ARCHIVED: "已封存",
-};
 
 function formatDate(dateValue) {
   if (!dateValue) return "未設定";
@@ -561,12 +555,6 @@ function SemesterSetupPanel() {
                 >
                   <div className="semester-list-item__top">
                     <strong>{semester.name}</strong>
-
-                    <span
-                      className={`semester-status semester-status--${semester.status.toLowerCase()}`}
-                    >
-                      {STATUS_LABELS[semester.status] || semester.status}
-                    </span>
                   </div>
 
                   <span className="semester-list-item__date">
@@ -651,7 +639,7 @@ function SemesterSetupPanel() {
               </div>
 
               <div className="semester-form-note">
-                建立後會先標記為「草稿」，並自動載入所有預設學校。
+                建立後會自動載入所有預設學校。
               </div>
 
               <div className="semester-form-actions">
@@ -682,12 +670,6 @@ function SemesterSetupPanel() {
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span
-                    className={`semester-status semester-status--${selectedSemester.status.toLowerCase()}`}
-                  >
-                    {STATUS_LABELS[selectedSemester.status] ||
-                      selectedSemester.status}
-                  </span>
                   <button
                     type="button"
                     onClick={() => deleteSemester(selectedSemester)}
@@ -713,13 +695,7 @@ function SemesterSetupPanel() {
                   </strong>
                 </div>
 
-                <div className="semester-summary-item">
-                  <span>目前狀態</span>
-                  <strong>
-                    {STATUS_LABELS[selectedSemester.status] ||
-                      selectedSemester.status}
-                  </strong>
-                </div>
+
               </div>
 
               {selectedSemester.notes && (
