@@ -37,6 +37,8 @@ function CampPage() {
           end_date,
           status,
           notes,
+          staff_default_start,
+          staff_default_end,
           created_at,
           updated_at
           `

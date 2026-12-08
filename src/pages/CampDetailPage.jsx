@@ -6,7 +6,7 @@ import CampDailyRegistrationPanel from "../components/camp/CampDailyRegistration
 import CampClassesPanel from "../components/camp/CampClassesPanel";
 import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
-import CampTeacherWorkspace from "../components/camp/CampTeacherWorkspace";
+import CampStaffBoard from "../components/camp/CampStaffBoard";
 import { supabase } from "../lib/supabase";
 import { confirmDialog, toast } from "../components/ui/ui";
 
@@ -25,12 +25,9 @@ const STUDENT_ITEMS = [
 ];
 
 const TEACHER_ITEMS = [
-  ["staff", "工作人員", true],
-  ["schedule", "人員排班", true],
-  ["leave", "請假登記", true],
-  ["special", "特殊任務", true],
-  ["cleaning", "清潔安排", true],
-  ["teacherExport", "教師班表", true],
+  ["board", "排班大表", true],
+  ["check", "每日檢查", true],
+  ["setup", "人員與設定", true],
 ];
 
 function formatDate(dateString) {
@@ -76,7 +73,7 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
 
   function switchWorkspace(next) {
     setWorkspace(next);
-    setActiveSection(next === "student" ? "students" : "staff");
+    setActiveSection(next === "student" ? "students" : "board");
   }
 
   function renderContent() {
@@ -103,7 +100,7 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
     }
 
     if (workspace === "teacher") {
-      return <CampTeacherWorkspace camp={camp} section={activeSection} />;
+      return <CampStaffBoard camp={camp} section={activeSection} />;
     }
 
     const current = items.find(([key]) => key === activeSection);
