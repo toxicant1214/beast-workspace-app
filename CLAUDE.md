@@ -19,4 +19,4 @@
 8. **公開連結**（不需登入的頁面）：隨機 token（≥ 24 bytes）、要有效期限或可停用、頁面加 noindex／no-store、輸出要 escape、不顯示帳號等敏感資料。
 9. 做完跑一次 Supabase security advisors，確認沒有新的警告。
 
-現有的 helper functions：`is_workspace_admin()`、`is_active_staff()`、`can_edit_module(key)`、`current_teacher_id()`、`is_class_teacher(class_id)`、`is_dinner_manager()`、`is_dinner_billing_viewer()`。
+現有的 helper functions：`is_workspace_admin()`、`is_active_staff()`、`can_edit_module(key)`、`can_view_module(key)`、`current_teacher_id()`、`is_my_student(student_id)`、`owns_leave_request(request_id)`、`is_class_teacher(class_id)`、`is_dinner_manager()`、`is_dinner_billing_viewer()`。
