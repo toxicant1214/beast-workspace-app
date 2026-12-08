@@ -97,3 +97,4 @@
 .cb-ccard p span { color: #7d8a99; font-size: 14px; }
 .cb-add { margin-top: 8px; width: 100%; border: 1px dashed #cfd7e0; background: none; border-radius: 10px; padding: 6px; cursor: pointer; color: var(--brand-blue, #256cac); font: inherit; min-height: 40px; }
 .cb-notice footer { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #dfe6ee; color: #d0574a; font-weight: 700; }
+.cb-amber { color: #b8740d !important; }

@@ -6,7 +6,7 @@ import { EmptyState, Skeleton, confirmDialog, toast } from "../ui/ui";
 import "./camp-board.css";
 
 const TASKS = ["跟團", "留守", "行政", "支援"];
-const DEFAULT_DUTIES = ["開門", "關門", "一樓廁所", "二樓廁所", "中午收餐", "倒垃圾"];
+const DEFAULT_DUTIES = ["一樓廁所", "二樓廁所", "中午收餐", "倒垃圾"];
 const DAY_TYPE = { FIELD_TRIP: "戶外教學", OVERNIGHT: "兩天一夜" };
 const W = "日一二三四五六";
 
@@ -87,8 +87,6 @@ function useBoard(camp) {
       tabs,
       dayType,
       teachers,
-      defStart: hm(camp.staff_default_start) || "08:00",
-      defEnd: hm(camp.staff_default_end) || "17:00",
     });
   }
 
@@ -221,8 +219,17 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
   const [what, setWhat] = useState(cur?.class_id ? `c:${cur.class_id}` : cur?.task ? `t:${cur.task}` : "");
   const [offAll, setOffAll] = useState(cur?.off === "全天");
   const [half, setHalf] = useState(cur?.off && cur.off !== "全天" ? cur.off : "");
-  const [start, setStart] = useState(hm(cur?.start_time) || b.defStart);
-  const [end, setEnd] = useState(hm(cur?.end_time) || b.defEnd);
+  const [start, setStart] = useState(hm(cur?.start_time));
+  const [end, setEnd] = useState(hm(cur?.end_time));
+  const presets = useMemo(() => {
+    const count = {};
+    for (const d of Object.values(b.days || {})) {
+      if (!d.start_time || !d.end_time) continue;
+      const k = `${hm(d.start_time)}–${hm(d.end_time)}`;
+      count[k] = (count[k] || 0) + 1;
+    }
+    return Object.entries(count).sort((a, z) => z[1] - a[1]).slice(0, 8).map(([k]) => k);
+  }, [b.days]);
   const [rest, setRest] = useState(false);
 
   function save() {
@@ -233,8 +240,8 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
       value = {
         class_id: what.startsWith("c:") ? what.slice(2) : null,
         task: what.startsWith("t:") ? what.slice(2) : null,
-        start_time: start,
-        end_time: end,
+        start_time: start || null,
+        end_time: end || null,
         off: half || null,
       };
     }
@@ -256,7 +263,17 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
       </div>
       {!offAll && (
         <>
-          <div className="cb-lab">時間</div>
+          <div className="cb-lab">時間（可以先不填）</div>
+          {presets.length > 0 && (
+            <div className="cb-opts">
+              {presets.map((p) => {
+                const [ps, pe] = p.split("–");
+                return (
+                  <button key={p} type="button" className={`cb-opt is-small${start === ps && end === pe ? " is-on" : ""}`} onClick={() => { setStart(ps); setEnd(pe); }}>{p}</button>
+                );
+              })}
+            </div>
+          )}
           <div className="cb-times">
             <input type="time" value={start} onChange={(e) => setStart(e.target.value)} /> 到
             <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
@@ -357,16 +374,10 @@ function SetupSection({ camp, b }) {
     setDutyName("");
   }
   async function removeDuty(d) {
-    if (!(await confirmDialog(`刪除職務「${d.name}」？`, { danger: true, okText: "刪除" }))) return;
+    if (!(await confirmDialog(`刪除清潔項目「${d.name}」？`, { danger: true, okText: "刪除" }))) return;
     const { error } = await supabase.from("camp_duties").delete().eq("id", d.id);
     if (error) return toast(error.message, "error");
     b.reload();
-  }
-  async function saveTime(field, value) {
-    const { error } = await supabase.from("camps").update({ [field]: value }).eq("id", camp.id);
-    if (error) return toast(error.message, "error");
-    b.set(() => (field === "staff_default_start" ? { defStart: value } : { defEnd: value }));
-    toast("已儲存");
   }
 
   return (
@@ -408,7 +419,7 @@ function SetupSection({ camp, b }) {
       </section>
 
       <section className="cb-card">
-        <h3>每日職務（{b.duties.length} 項）</h3>
+        <h3>清潔項目（{b.duties.length} 項）</h3>
         <div className="cb-tags">
           {b.duties.map((d) => (
             <span key={d.id} className="cb-tag is-duty">{d.name}<button type="button" onClick={() => removeDuty(d)} aria-label="刪除">×</button></span>
@@ -416,21 +427,13 @@ function SetupSection({ camp, b }) {
         </div>
         <div className="cb-row">
           <input value={dutyName} onChange={(e) => setDutyName(e.target.value)} placeholder="例：中午收餐" onKeyDown={(e) => isEnter(e) && addDuties([dutyName.trim()])} />
-          <button type="button" className="cb-pri" onClick={() => addDuties([dutyName.trim()])}>新增職務</button>
+          <button type="button" className="cb-pri" onClick={() => addDuties([dutyName.trim()])}>新增項目</button>
         </div>
         {b.duties.length === 0 && (
-          <button type="button" className="cb-sec cb-mt" onClick={() => addDuties(DEFAULT_DUTIES)}>一次加入常用職務：{DEFAULT_DUTIES.join("、")}</button>
+          <button type="button" className="cb-sec cb-mt" onClick={() => addDuties(DEFAULT_DUTIES)}>一次加入常用項目：{DEFAULT_DUTIES.join("、")}</button>
         )}
       </section>
 
-      <section className="cb-card">
-        <h3>預設上班時間</h3>
-        <p className="cb-mute">新排的格子會先帶入這個時間，例外再個別改。</p>
-        <div className="cb-times">
-          <input type="time" defaultValue={b.defStart} onBlur={(e) => e.target.value !== b.defStart && saveTime("staff_default_start", e.target.value)} /> 到
-          <input type="time" defaultValue={b.defEnd} onBlur={(e) => e.target.value !== b.defEnd && saveTime("staff_default_end", e.target.value)} />
-        </div>
-      </section>
     </div>
   );
 }
@@ -460,7 +463,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
     let value;
     if (!kind) value = base;
     else if (kind === "全天") value = { off: "全天" };
-    else value = { ...(base || {}), start_time: kind === "上午" ? "13:00" : base?.start_time || b.defStart, end_time: kind === "下午" ? "12:00" : base?.end_time || b.defEnd, off: kind };
+    else value = { ...(base || {}), start_time: kind === "上午" ? "13:00" : base?.start_time || null, end_time: kind === "下午" ? "12:00" : base?.end_time || null, off: kind };
     if (kind && kind !== "全天" && !base) return toast("這格還沒排工作，先點開安排再設半天假", "error");
     await saveDays(camp, b, [{ staffId: staff.id, date, value }]);
     setSheet(null);
@@ -500,7 +503,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
           </div>
         )}
         <button type="button" className={`cb-toggle${leaveMode ? " is-on" : ""}`} onClick={() => setLeaveMode(!leaveMode)}><i />請假模式</button>
-        <span className="cb-mute">{leaveMode ? "點格子＝整天休假，再點一次取消；按右鍵或長按可選上午／下午" : "點老師的格子安排工作；點下面職務的格子選人"}</span>
+        <span className="cb-mute">{leaveMode ? "點格子＝整天休假，再點一次取消；按右鍵或長按可選上午／下午" : "點老師的格子安排工作；點下面清潔的格子選人"}</span>
       </div>
 
       <div className="cb-sheetWrap">
@@ -546,7 +549,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                         <button type="button" className={`cb-cell${v.task ? " is-task" : ""}${v.off ? " is-half" : ""}`} {...handlers}>
                           {v.off && <small className="cb-red">{v.off}休</small>}
                           <b>{text}</b>
-                          <small>{hm(v.start_time)}–{hm(v.end_time)}</small>
+                          {v.start_time && v.end_time ? <small>{hm(v.start_time)}–{hm(v.end_time)}</small> : <small className="cb-amber">未填時間</small>}
                           {myDuty.length > 0 && <span className="cb-dutyTag">{myDuty.join("・")}</span>}
                         </button>
                       </td>
@@ -556,7 +559,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
               );
             })}
             {b.duties.length > 0 && (
-              <tr className="cb-sep"><th className="cb-name" colSpan={dates.length + 1}>每日職務</th></tr>
+              <tr className="cb-sep"><th className="cb-name" colSpan={dates.length + 1}>清潔項目</th></tr>
             )}
             {b.duties.map((du) => (
               <tr key={du.id} className="cb-dutyRow">
@@ -671,7 +674,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
                 {who.length === 0 && <p className="cb-red">還沒人帶</p>}
                 {who.map((x) => {
                   const v = h.day(x.id, date);
-                  return <p key={x.id}><b>{x.name}</b><span>{v.off ? `${v.off}休・` : ""}{hm(v.start_time)}–{hm(v.end_time)}</span></p>;
+                  return <p key={x.id}><b>{x.name}</b><span>{v.off ? `${v.off}休・` : ""}{v.start_time && v.end_time ? `${hm(v.start_time)}–${hm(v.end_time)}` : ""}</span></p>;
                 })}
                 <button type="button" className="cb-add" data-noexport="1" onClick={() => setPick(c)}>＋ 安排老師</button>
               </div>
@@ -686,7 +689,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
           )}
           {b.duties.length > 0 && (
             <div className={`cb-ccard${b.duties.some((du) => { const p = b.dutyDays[key(du.id, date)]?.staff_id; return !p || h.offAll(p, date); }) ? " is-miss" : ""}`}>
-              <h4>每日職務</h4>
+              <h4>清潔</h4>
               {b.duties.map((du) => {
                 const p = b.dutyDays[key(du.id, date)]?.staff_id;
                 const bad = !p || h.offAll(p, date);
@@ -708,7 +711,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
           onPick={async (id) => {
             if (id) {
               const cur = h.day(id, date);
-              await saveDays(camp, b, [{ staffId: id, date, value: { class_id: pick.id, task: null, start_time: hm(cur?.start_time) || b.defStart, end_time: hm(cur?.end_time) || b.defEnd, off: cur?.off || null } }]);
+              await saveDays(camp, b, [{ staffId: id, date, value: { class_id: pick.id, task: null, start_time: hm(cur?.start_time) || null, end_time: hm(cur?.end_time) || null, off: cur?.off || null } }]);
             }
             setPick(null);
           }}
