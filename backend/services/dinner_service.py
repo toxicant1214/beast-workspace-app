@@ -395,15 +395,15 @@ def build_billing_summary(month, with_payees=False):
 
 
 def _billing_excel_url(file_path, file_name=None):
-    """月結 Excel 的 30 天下載連結；失敗回 None。"""
+    """月結 Excel 的 7 天下載連結；失敗回 None。"""
     if not file_path or not str(file_path).startswith(tuple("0123456789")) or ".." in str(file_path):
         return None
     try:
         options = {"download": file_name} if file_name else None
         try:
-            result = supabase.storage.from_("dinner-billing").create_signed_url(file_path, 30 * 24 * 60 * 60, options) if options else supabase.storage.from_("dinner-billing").create_signed_url(file_path, 30 * 24 * 60 * 60)
+            result = supabase.storage.from_("dinner-billing").create_signed_url(file_path, 7 * 24 * 60 * 60, options) if options else supabase.storage.from_("dinner-billing").create_signed_url(file_path, 7 * 24 * 60 * 60)
         except TypeError:
-            result = supabase.storage.from_("dinner-billing").create_signed_url(file_path, 30 * 24 * 60 * 60)
+            result = supabase.storage.from_("dinner-billing").create_signed_url(file_path, 7 * 24 * 60 * 60)
         if isinstance(result, dict):
             return result.get("signedURL") or result.get("signedUrl") or result.get("signed_url")
         return getattr(result, "signed_url", None)
