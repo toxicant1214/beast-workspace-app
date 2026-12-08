@@ -6,6 +6,7 @@ import CampDailyRegistrationPanel from "../components/camp/CampDailyRegistration
 import CampClassesPanel from "../components/camp/CampClassesPanel";
 import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
+import CampTeacherWorkspace from "../components/camp/CampTeacherWorkspace";
 
 const STATUS_LABELS = {
   PLANNING: "規劃中",
@@ -22,12 +23,12 @@ const STUDENT_ITEMS = [
 ];
 
 const TEACHER_ITEMS = [
-  ["staff", "工作人員", false],
-  ["schedule", "人員排班", false],
-  ["leave", "請假登記", false],
-  ["special", "特殊任務", false],
-  ["cleaning", "清潔安排", false],
-  ["teacherExport", "教師班表", false],
+  ["staff", "工作人員", true],
+  ["schedule", "人員排班", true],
+  ["leave", "請假登記", true],
+  ["special", "特殊任務", true],
+  ["cleaning", "清潔安排", true],
+  ["teacherExport", "教師班表", true],
 ];
 
 function formatDate(dateString) {
@@ -69,6 +70,10 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
       if (activeSection === "rollcall") {
         return <CampRollCallPanel camp={camp} onBack={() => {}} />;
       }
+    }
+
+    if (workspace === "teacher") {
+      return <CampTeacherWorkspace camp={camp} section={activeSection} />;
     }
 
     const current = items.find(([key]) => key === activeSection);
