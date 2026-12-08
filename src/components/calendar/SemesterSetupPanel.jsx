@@ -3,6 +3,7 @@ import { supabase } from "../../lib/supabase";
 import DayOverridePanel from "./DayOverridePanel";
 import CalendarDayTester from "./CalendarDayTester";
 import SchoolEventPanel from "./SchoolEventPanel";
+import { confirmDialog, toast } from "../ui/ui";
 
 const EMPTY_FORM = {
   name: "",
@@ -95,6 +96,42 @@ function SemesterSetupPanel() {
           ? `讀取學校主檔失敗：${error.message}`
           : "讀取學校主檔失敗。"
       );
+    }
+  }
+
+  // 刪除學期：只能刪還沒有內容的（測試用、建錯的）；有行事曆或點心資料的擋下來
+  async function deleteSemester(semester) {
+    if (!semester) return;
+    const countOf = async (table) => {
+      const { count, error } = await supabase.from(table).select("id", { count: "exact", head: true }).eq("semester_id", semester.id);
+      if (error) throw error;
+      return count || 0;
+    };
+    try {
+      const [events, overrides, menus, choices] = await Promise.all([
+        countOf("calendar_school_events"),
+        countOf("calendar_day_overrides"),
+        countOf("snack_daily_menu"),
+        countOf("snack_student_choices"),
+      ]);
+      const used = [
+        events ? `學校行事 ${events} 筆` : "",
+        overrides ? `停課／調整日 ${overrides} 筆` : "",
+        menus ? `點心菜單 ${menus} 天` : "",
+        choices ? `學生點心選擇 ${choices} 筆` : "",
+      ].filter(Boolean);
+      if (used.length) {
+        toast(`「${semester.name}」已經有資料（${used.join("、")}），為了安全不能刪除。`, "error");
+        return;
+      }
+      if (!(await confirmDialog(`刪除「${semester.name}」？\n這個學期還沒有任何行事曆或點心資料，刪除後學校設定也會一起移除，不能復原。`, { danger: true, okText: "刪除", title: "刪除學期" }))) return;
+      const { error } = await supabase.from("calendar_semesters").delete().eq("id", semester.id);
+      if (error) throw error;
+      toast(`已刪除「${semester.name}」`);
+      setSelectedSemesterId("");
+      await loadSemesters();
+    } catch (error) {
+      toast(`刪除失敗：${error?.message || error}`, "error");
     }
   }
 
@@ -644,12 +681,21 @@ function SemesterSetupPanel() {
                   <h2>{selectedSemester.name}</h2>
                 </div>
 
-                <span
-                  className={`semester-status semester-status--${selectedSemester.status.toLowerCase()}`}
-                >
-                  {STATUS_LABELS[selectedSemester.status] ||
-                    selectedSemester.status}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span
+                    className={`semester-status semester-status--${selectedSemester.status.toLowerCase()}`}
+                  >
+                    {STATUS_LABELS[selectedSemester.status] ||
+                      selectedSemester.status}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteSemester(selectedSemester)}
+                    style={{ border: "1px solid rgba(180,35,24,0.35)", background: "rgba(180,35,24,0.06)", color: "#b42318", borderRadius: 999, padding: "6px 14px", fontSize: 13, cursor: "pointer" }}
+                  >
+                    刪除學期
+                  </button>
+                </div>
               </div>
 
               <div className="semester-summary-grid">
