@@ -161,6 +161,10 @@ function CampPage() {
         camp={selectedCamp}
         onBack={() => setSelectedCamp(null)}
         onUpdateCamp={handleUpdateCamp}
+        onDeleted={(campId) => {
+          setCamps((current) => current.filter((item) => item.id !== campId));
+          setSelectedCamp(null);
+        }}
       />
     );
   }

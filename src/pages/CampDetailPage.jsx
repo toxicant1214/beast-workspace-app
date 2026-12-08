@@ -7,6 +7,8 @@ import CampClassesPanel from "../components/camp/CampClassesPanel";
 import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
 import CampTeacherWorkspace from "../components/camp/CampTeacherWorkspace";
+import { supabase } from "../lib/supabase";
+import { confirmDialog, toast } from "../components/ui/ui";
 
 const STATUS_LABELS = {
   PLANNING: "規劃中",
@@ -37,7 +39,35 @@ function formatDate(dateString) {
   return `${year}/${month}/${day}`;
 }
 
-function CampDetailPage({ camp, onBack, onUpdateCamp }) {
+function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDeleteCamp() {
+    const [students, staff] = await Promise.all([
+      supabase.from("camp_students").select("id", { count: "exact", head: true }).eq("camp_id", camp.id),
+      supabase.from("camp_staff").select("id", { count: "exact", head: true }).eq("camp_id", camp.id),
+    ]);
+    const parts = [];
+    if (students.count) parts.push(`${students.count} 位學生`);
+    if (staff.count) parts.push(`${staff.count} 位工作人員`);
+    const detail = parts.length ? `裡面的 ${parts.join("、")}，以及梯次、編班、排班、請假紀錄都會一起刪除。` : "裡面的梯次、編班、排班資料都會一起刪除。";
+    const ok = await confirmDialog(`刪除營隊「${camp.name}」？${detail}刪除後無法復原。`, { danger: true, okText: "永久刪除", title: "刪除營隊" });
+    if (!ok) return;
+    if (parts.length) {
+      const again = await confirmDialog(`再確認一次：「${camp.name}」有資料，真的要刪除嗎？`, { danger: true, okText: "確定刪除" });
+      if (!again) return;
+    }
+    setDeleting(true);
+    const { error } = await supabase.from("camps").delete().eq("id", camp.id);
+    setDeleting(false);
+    if (error) {
+      toast(`刪除失敗：${error.message}`, "error");
+      return;
+    }
+    toast(`已刪除「${camp.name}」`, "success");
+    onDeleted?.(camp.id);
+  }
+
   const [workspace, setWorkspace] = useState("student");
   const [activeSection, setActiveSection] = useState("students");
   const [isEditCampOpen, setIsEditCampOpen] = useState(false);
@@ -245,6 +275,15 @@ function CampDetailPage({ camp, onBack, onUpdateCamp }) {
               onClick={() => setIsEditCampOpen(true)}
             >
               編輯營隊資料
+            </button>
+
+            <button
+              type="button"
+              className="campDangerButton"
+              disabled={deleting}
+              onClick={handleDeleteCamp}
+            >
+              {deleting ? "刪除中…" : "刪除營隊"}
             </button>
           </div>
         </header>
