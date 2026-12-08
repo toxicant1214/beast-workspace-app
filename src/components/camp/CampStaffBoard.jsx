@@ -20,6 +20,8 @@ const wd = (d) => {
 };
 const hm = (t) => (t ? String(t).slice(0, 5) : "");
 const key = (a, b) => `${a}|${b}`;
+/** 按 Enter 才送出；中文選字中（注音／倉頡）按的 Enter 不算 */
+const isEnter = (e) => e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229;
 
 function weekdaysBetween(start, end) {
   const out = [];
@@ -378,7 +380,7 @@ function SetupSection({ camp, b }) {
           {b.staff.length === 0 && <span className="cb-mute">還沒有人，從下面加入</span>}
         </div>
         <div className="cb-row">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="輸入姓名，例：工讀生小安" onKeyDown={(e) => e.key === "Enter" && name.trim() && (addStaff({ name: name.trim() }), setName(""))} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="輸入姓名，例：工讀生小安" onKeyDown={(e) => isEnter(e) && name.trim() && (addStaff({ name: name.trim() }), setName(""))} />
           <button type="button" className="cb-pri" onClick={() => name.trim() && (addStaff({ name: name.trim() }), setName(""))}>加入</button>
         </div>
         {b.teachers.some((t) => !used.has(t.id)) && (
@@ -400,7 +402,7 @@ function SetupSection({ camp, b }) {
           ))}
         </div>
         <div className="cb-row">
-          <input value={className} onChange={(e) => setClassName(e.target.value)} placeholder="例：低年級A班" onKeyDown={(e) => e.key === "Enter" && addClass()} />
+          <input value={className} onChange={(e) => setClassName(e.target.value)} placeholder="例：低年級A班" onKeyDown={(e) => isEnter(e) && addClass()} />
           <button type="button" className="cb-pri" onClick={addClass}>新增班級</button>
         </div>
       </section>
@@ -413,7 +415,7 @@ function SetupSection({ camp, b }) {
           ))}
         </div>
         <div className="cb-row">
-          <input value={dutyName} onChange={(e) => setDutyName(e.target.value)} placeholder="例：中午收餐" onKeyDown={(e) => e.key === "Enter" && addDuties([dutyName.trim()])} />
+          <input value={dutyName} onChange={(e) => setDutyName(e.target.value)} placeholder="例：中午收餐" onKeyDown={(e) => isEnter(e) && addDuties([dutyName.trim()])} />
           <button type="button" className="cb-pri" onClick={() => addDuties([dutyName.trim()])}>新增職務</button>
         </div>
         {b.duties.length === 0 && (
