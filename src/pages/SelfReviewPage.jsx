@@ -721,9 +721,24 @@ function AdminOverview({ period }) {
 // =========================================================
 
 /** 主管：用某位老師的名字預覽填寫畫面（不會儲存） */
+function sampleAnswers() {
+  const out = {};
+  ALL_QS.forEach((q, i) => {
+    const opts = (q.options || []).filter((o) => !o.exclusive);
+    const pick = opts.length ? opts[(i * 7 + q.id.length) % opts.length].v : null;
+    if (q.type === "single" && pick) out[q.id] = { v: pick };
+    else if (q.type === "multi" && pick) out[q.id] = { vs: [pick] };
+    else if (q.type === "number") out[q.id] = { n: (i % 4) + 1 };
+    else if (q.type === "text") out[q.id] = { t: "（範例文字）" };
+  });
+  return out;
+}
+
 function PreviewAs({ period }) {
   const [teachers, setTeachers] = useState(null);
   const [id, setId] = useState("");
+  const [demo, setDemo] = useState(false);
+  const demoAnswers = useMemo(() => sampleAnswers(), []);
   const facts = useFacts(period.key, true);
   useEffect(() => {
     loadAllReviews(period.key)
@@ -744,9 +759,16 @@ function PreviewAs({ period }) {
             {teachers.map((x) => <option key={x.id} value={x.id}>{x.chinese_name}</option>)}
           </select>
         </label>
+        <button type="button" className="sr-btn" onClick={() => setDemo((d) => !d)}>{demo ? "回到試填" : "直接看對照（範例回答）"}</button>
         <span className="sr-muted">預覽模式：可以實際點選、送出，但不會存進資料庫，也不會影響老師本人的自評。預覽頁和完成頁下方會出現「對照考核紀錄」，那一區老師看不到。</span>
       </div>
-      {t && <SelfReviewForm key={t.id} teacher={t} period={period} preview facts={facts} />}
+      {t && demo && (
+        <>
+          <p className="sr-muted">右邊的回答是系統隨機挑的範例，只為了看版面；左邊是 {t.chinese_name} 真實的考核紀錄。</p>
+          <ComparePanel answers={demoAnswers} facts={facts} teacherId={t.id} />
+        </>
+      )}
+      {t && !demo && <SelfReviewForm key={t.id} teacher={t} period={period} preview facts={facts} />}
     </>
   );
 }
