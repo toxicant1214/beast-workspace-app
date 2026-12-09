@@ -1,0 +1,58 @@
+/* 學生特殊接送：版面 */
+.pickupRules {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.pickupRules > * { min-width: 0; }
+@media (max-width: 1100px) {
+  .pickupRules { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pickupRules__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.pickupRules__week {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.pickupRules__week > label { min-width: 0; }
+.pickupRules__week select {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  font-size: 14px !important;
+}
+
+.pickupRules__exc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.pickupRules__exc > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pickupRules__exc > label > span {
+  font-size: 14px;
+  color: #68717b;
+}
+.pickupRules__exc input,
+.pickupRules__exc select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  font-size: 15px;
+}
+.pickupRules__exc > button { height: 42px; }

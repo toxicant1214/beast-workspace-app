@@ -1,4 +1,5 @@
 import { confirmDialog } from "../ui/ui";
+import "./pickup-rules.css";
 import {
   useEffect,
   useMemo,
@@ -629,16 +630,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
   }
 
   return (
-    <section
-      className="pickupPanel"
-      style={{
-        display: "grid",
-        gridTemplateColumns:
-          "minmax(360px, 0.9fr) minmax(520px, 1.4fr)",
-        gap: "22px",
-        alignItems: "start",
-      }}
-    >
+    <section className="pickupPanel pickupRules">
       <div
         style={{
           border: "1px solid #d8dbde",
@@ -862,15 +854,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                 background: "rgba(255,255,255,0.66)",
                 padding: "20px", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent:
-                    "space-between",
-                  gap: "16px",
-                  marginBottom: "18px",
-                }}
-              >
+              <div className="pickupRules__head">
                 <div>
                   <p className="eyebrow">
                     WEEKLY PICKUP
@@ -902,15 +886,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
                 )}
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "repeat(5, minmax(70px, 1fr))",
-                  gap: "10px",
-                  marginBottom: "16px",
-                }}
-              >
+              <div className="pickupRules__week">
                 {WEEKDAYS.map(
                   ([pickupKey, label]) => {
                     const statusKey =
@@ -1194,15 +1170,7 @@ function PickupStudentRulesPanel({ readOnly = false }) {
               </h2>
 
               {!readOnly && (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "160px 150px 150px 1fr auto",
-                  gap: "10px",
-                  alignItems: "end",
-                }}
-              >
+              <div className="pickupRules__exc">
                 <label>
                   <span>日期</span>
                   <input
