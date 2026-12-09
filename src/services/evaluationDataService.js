@@ -310,6 +310,7 @@ export function defaultYearSettings(year) {
     attendancePenalty: 10,
     // 年終：只教一學期的人，年資基數 × 考評基數最高 0.5；工作量係數＝班級平均人數 ÷ 15，最低 0.7
     singleSemesterCap: 0.5,
+    missingSemesterScore: 80,
     fullClassSize: 15,
     workloadFloor: 0.7,
     baseline: { 1: 90, 2: 90, 3: 90, 4: 88, 5: 85, 6: 85 },
@@ -913,9 +914,13 @@ export function computeTeacherYear({ teacher, info, sources, events, assignments
   const fall = computeSystemSemester({ ...common, range: info.fall });
 
   const sw = Number(settings.springWeight ?? 50);
+  // 只教一學期：缺的那學期補 missingSemesterScore（預設 80 分），照學期比重合併
+  const fill = Number(settings.missingSemesterScore ?? 80);
+  const springScore = spring.score ?? (fall.score !== null ? fill : null);
+  const fallScore = fall.score ?? (spring.score !== null ? fill : null);
+  const filledSemester = spring.score === null && fall.score !== null ? "spring" : fall.score === null && spring.score !== null ? "fall" : null;
   let base = null;
-  if (spring.score !== null && fall.score !== null) base = (spring.score * sw + fall.score * (100 - sw)) / 100;
-  else base = spring.score ?? fall.score;
+  if (springScore !== null && fallScore !== null) base = (springScore * sw + fallScore * (100 - sw)) / 100;
 
   // 額外加分：整個考核年度內的加分事件（含 114 下補登）
   const bonusList = events.filter(
@@ -949,7 +954,7 @@ export function computeTeacherYear({ teacher, info, sources, events, assignments
   const months = bonusMonths(years, factor, settings, { singleSemester, workload: workload.value });
   const pay = months === null ? 0 : salary * months + (isLeader ? Number(settings.leader_bonus || 0) : 0);
 
-  return { teacher, spring, fall, bonus, bonusRaw, bonusList, deduct, deductList, base, total, factor, salary, isLeader, pay, years, seniorityBase: seniorityBase(years, settings), months, singleSemester, workload };
+  return { teacher, spring, fall, bonus, bonusRaw, bonusList, deduct, deductList, base, total, factor, salary, isLeader, pay, years, seniorityBase: seniorityBase(years, settings), months, singleSemester, workload, filledSemester, filledScore: filledSemester ? fill : null };
 }
 
 /** 可以在年度設定關掉的系統指標 */

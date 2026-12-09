@@ -790,7 +790,11 @@ export default function EvaluationWorkspace({ tab }) {
                           {name}
                           {(locked ? row.isLeader : row.isLeader) && <span style={S.leaderTag}>組長</span>}
                         </td>
-                        <td style={S.tdNum}>{r1(springScore)}</td>
+                        <td style={S.tdNum}>
+                          {springScore === null && !locked && row.filledSemester === "spring" ? (
+                            <span title="只教一學期，缺的學期以 80 分計">{row.filledScore}<span style={{ ...S.chip, ...S.chipWarn, marginLeft: 4 }}>補</span></span>
+                          ) : r1(springScore)}
+                        </td>
                         <td style={S.tdNum} title={!locked && row.fall?.adjusted ? "本學期調整成績基準線" : undefined}>
                           {r1(cats.A)}{!locked && row.fall?.adjusted && <span style={{ ...S.chip, ...S.chipWarn, marginLeft: 4 }}>調</span>}
                         </td>
@@ -1159,7 +1163,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
       <h2 style={S.sectionTitle}>年終試算</h2>
       <p style={S.hint}>
         年終 = 月薪 × 年資基數 × 考評基數 × 工作量係數（最多 {settings.maxMonths || "不限"} 個月）。未滿 1 年：年資基數依比例＝年資（例如 9 個月＝0.75），滿 1 年＝1。
-        只教一學期的老師：年資基數 × 考評基數最高 {settings.singleSemesterCap ?? 0.5}。工作量係數＝班級平均人數（開學＋學期末 ÷ 2）÷ {settings.fullClassSize ?? 15}，最低 {settings.workloadFloor ?? 0.7}，兩學期照學期比重合併。
+        只教一學期的老師：缺的學期以 {settings.missingSemesterScore ?? 80} 分計算年度總分；年資基數 × 考評基數最高 {settings.singleSemesterCap ?? 0.5}。工作量係數＝班級平均人數（開學＋學期末 ÷ 2）÷ {settings.fullClassSize ?? 15}，最低 {settings.workloadFloor ?? 0.7}，兩學期照學期比重合併。
         年資算到 {info.range.to}；沒有到職日的老師請直接填年資。{locked ? "已封存，金額鎖定。" : "年資基數表、考評級距在「年度設定」改。"}
       </p>
       {missingYears > 0 && !locked && <p style={{ ...S.hint, color: "#b26a00" }}>⚠ 還有 {missingYears} 位老師沒有年資，年終算不出來。</p>}
