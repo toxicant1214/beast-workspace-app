@@ -1,5 +1,5 @@
 """
-晚餐訂餐：每天 17:00 把各班訂餐彙整推給主管；5 點後加訂即時通知主管。
+晚餐訂餐：全部班級確認後自動鎖單並推完整版給主管；17:00 未到齊提醒老師並告訴主管漏哪幾班；鎖單後加訂即時通知主管。
 """
 import os
 from datetime import date, datetime, time
@@ -186,48 +186,103 @@ def build_day_summary(day_text, reminded=None):
     return "\n".join(lines), len(orders)
 
 
-def send_daily_summary_if_due(now):
-    """平日 17:00～17:09 推一次給主管。"""
-    if not ADMIN_LINE_USER_ID or now.weekday() >= 5:
-        return {"due": False}
-    start = datetime.combine(now.date(), time(17, 0), tzinfo=TAIPEI_TZ)
-    end = datetime.combine(now.date(), time(17, 10), tzinfo=TAIPEI_TZ)
-    if not (start <= now < end):
-        return {"due": False}
-    delivery = claim_notification_delivery(
+def _claim_admin(day_text, reminder_type, scheduled_at):
+    return claim_notification_delivery(
         source_type="dinner_summary",
-        source_id=now.date().isoformat(),
+        source_id=day_text,
         recipient_type="admin",
         recipient_line_user_id=ADMIN_LINE_USER_ID,
-        reminder_type="daily_1700",
-        scheduled_at=start,
+        reminder_type=reminder_type,
+        scheduled_at=scheduled_at,
     )
-    if not delivery:
-        return {"due": True, "sent": False}
-    try:
-        day_text = now.date().isoformat()
-        if _day_closed(day_text):
-            mark_notification_delivery_sent(delivery["id"])
-            return {"due": True, "sent": False, "closed": True}
+
+
+def _has_active_classes(day_text):
+    rows = (
+        supabase.table("classes")
+        .select("id, start_date, end_date, is_active, course_type")
+        .eq("course_type", "AFTER_SCHOOL")
+        .execute()
+    ).data or []
+    return any(
+        c.get("is_active") is not False
+        and (not c.get("start_date") or c["start_date"] <= day_text)
+        and (not c.get("end_date") or c["end_date"] >= day_text)
+        for c in rows
+    )
+
+
+def send_daily_summary_if_due(now):
+    """
+    平日每次排程（每 5 分鐘）檢查當天晚餐：
+    - 全部班級都確認送出（或主管已手動鎖單）→ 自動鎖單，推「完整版」給主管（只推一次，17:00 前也會推）
+    - 到 17:00 還有班沒確認 → LINE 提醒那班老師，並推「還沒確認的班」給主管（只推一次）
+      之後最後一班補確認 → 自動鎖單並推完整版
+    """
+    if not ADMIN_LINE_USER_ID or now.weekday() >= 5:
+        return {"due": False}
+    day_text = now.date().isoformat()
+    anchor = datetime.combine(now.date(), time(17, 0), tzinfo=TAIPEI_TZ)
+    if _day_closed(day_text) or not _has_active_classes(day_text):
+        return {"due": False, "closed": True}
+
+    day_row = (
+        supabase.table("dinner_days").select("locked_at").eq("order_date", day_text).limit(1).execute()
+    ).data or []
+    locked = bool(day_row and day_row[0].get("locked_at"))
+    pending = _unconfirmed_classes(day_text)
+    result = {"due": True, "pending": [c.get("class_name") for c in pending], "locked": locked}
+
+    # 1) 全部確認（或主管已鎖單）→ 自動鎖單＋完整版
+    if not pending or locked:
+        delivery = _claim_admin(day_text, "complete", anchor)
+        if not delivery:
+            return {**result, "sent": False}
         try:
-            reminded = remind_unconfirmed_teachers(day_text, start)
+            if not locked:
+                supabase.table("dinner_days").upsert(
+                    {"order_date": day_text, "locked_at": now.isoformat()},
+                    on_conflict="order_date",
+                ).execute()
+            text, count = build_day_summary(day_text)
+            head = "✅ 全部班級都確認了，系統已自動鎖單。\n\n" if not locked else ""
+            send_line_message_to_user(ADMIN_LINE_USER_ID, head + text)
+            mark_notification_delivery_sent(delivery["id"])
+            try:
+                supabase.table("dinner_days").upsert(
+                    {"order_date": day_text, "summary_sent_at": now.isoformat()},
+                    on_conflict="order_date",
+                ).execute()
+            except Exception:  # noqa: BLE001  已結算鎖定時寫不進去，不影響通知
+                pass
+            return {**result, "sent": "complete", "count": count}
+        except Exception as error:  # noqa: BLE001
+            mark_notification_delivery_failed(delivery["id"], str(error))
+            return {**result, "sent": False, "error": str(error)}
+
+    # 2) 17:00 還沒到齊 → 提醒老師＋告訴主管漏了哪幾班
+    if now < anchor:
+        return {**result, "sent": False}
+    delivery = _claim_admin(day_text, "missing_1700", anchor)
+    if not delivery:
+        return {**result, "sent": False}
+    try:
+        try:
+            reminded = remind_unconfirmed_teachers(day_text, anchor)
         except Exception as error:  # noqa: BLE001
             print("晚餐提醒老師失敗：", error)
             reminded = []
-        text, count = build_day_summary(day_text, reminded)
-        send_line_message_to_user(ADMIN_LINE_USER_ID, text)
+        names = "、".join(sorted(c.get("class_name") or "" for c in pending))
+        lines = [f"⚠️ {_date_label(now.date())} 晚餐：還沒確認 {names}"]
+        if reminded:
+            lines.append(f"已 LINE 提醒：{'、'.join(reminded)}")
+        lines.append("全部確認後系統會自動鎖單，再推完整名單給你。")
+        send_line_message_to_user(ADMIN_LINE_USER_ID, "\n".join(lines))
         mark_notification_delivery_sent(delivery["id"])
-        try:
-            supabase.table("dinner_days").upsert(
-                {"order_date": now.date().isoformat(), "summary_sent_at": now.isoformat()},
-                on_conflict="order_date",
-            ).execute()
-        except Exception:  # noqa: BLE001  已結算鎖定時寫不進去，不影響通知
-            pass
-        return {"due": True, "sent": True, "count": count}
+        return {**result, "sent": "missing", "reminded": reminded}
     except Exception as error:  # noqa: BLE001
         mark_notification_delivery_failed(delivery["id"], str(error))
-        return {"due": True, "sent": False, "error": str(error)}
+        return {**result, "sent": False, "error": str(error)}
 
 
 def notify_late_orders(order_ids, user):

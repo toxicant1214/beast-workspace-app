@@ -301,7 +301,7 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
                 <>
                   點名字勾選，再點一下取消。
                   <br />
-                  最後按下方「確認送出」才算訂好。主管鎖單前都可以改。
+                  最後按下方「確認送出」才算訂好。全部班級都確認後，系統會自動鎖單，鎖單後就不能再改或加訂。
                 </>
               )}
             </div>
@@ -1444,7 +1444,7 @@ function AdminDinnerDesktop({ currentTeacher }) {
     <main style={{ padding: 24, display: "grid", gap: 16 }}>
       <div>
         <h1 style={{ margin: 0 }}>晚餐訂餐</h1>
-        <p style={{ color: C.muted, margin: "4px 0 0" }}>老師在手機點名字訂餐；你跟店家訂好後按「鎖單」，之後老師新增的都算加訂。5 點會自動 LINE 彙整目前狀況給你。</p>
+        <p style={{ color: C.muted, margin: "4px 0 0" }}>老師在手機點名字訂餐。全部班級確認後系統自動鎖單，並 LINE 完整名單給你；5 點還沒到齊會提醒老師，也告訴你漏哪幾班。鎖單後只有你和晚餐負責老師能加訂。</p>
       </div>
       <div style={{ display: "flex", gap: 6 }}>
         {tabs.map(([k, label]) => (
