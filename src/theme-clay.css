@@ -300,3 +300,70 @@ button[class$="-card"] {
   .clayIcon,
   .homeStat { transition: none; }
 }
+
+/* ---------- 側欄最上面：logo＋名稱（置中） ---------- */
+.sidebarBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 18px 10px 14px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 22px var(--clay-shadow), inset 0 1px 0 #fff;
+}
+
+.sidebarBrand .brand {
+  width: 68px;
+  height: 68px;
+  margin: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    inset -4px -4px 9px rgba(150, 110, 60, 0.14),
+    inset 4px 4px 9px #fff,
+    0 9px 18px rgba(150, 110, 60, 0.22);
+  transition: transform 0.4s var(--clay-bounce);
+}
+
+.sidebarBrand .brand:hover {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.sidebarBrand .brand img {
+  width: 54px;
+  height: 54px;
+}
+
+.sidebar .sidebarBrand__title {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  margin: 0;
+  letter-spacing: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.sidebarBrand__title small {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: #8a7c6a;
+}
+
+.sidebarBrand__title strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: linear-gradient(90deg, #e8789a, #f0a259 35%, #5aae8a 65%, #5b7fd6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 4px 6px rgba(120, 90, 50, 0.2));
+}
