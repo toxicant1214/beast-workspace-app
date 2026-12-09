@@ -1444,7 +1444,6 @@ function AdminDinnerDesktop({ currentTeacher }) {
     <main style={{ padding: 24, display: "grid", gap: 16 }}>
       <div>
         <h1 style={{ margin: 0 }}>晚餐訂餐</h1>
-        <p style={{ color: C.muted, margin: "4px 0 0" }}>老師在手機點名字訂餐。全部班級確認後系統自動鎖單，並 LINE 完整名單給你；5 點還沒到齊會提醒老師，也告訴你漏哪幾班。鎖單後只有你和晚餐負責老師能加訂。</p>
       </div>
       <div style={{ display: "flex", gap: 6 }}>
         {tabs.map(([k, label]) => (
