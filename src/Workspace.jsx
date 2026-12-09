@@ -30,6 +30,7 @@ import CleaningPage from "./pages/CleaningPage";
 import LineReminderPage from "./pages/LineReminderPage";
 import FinancePage from "./pages/FinancePage";
 import TeacherEvaluationPage from "./pages/TeacherEvaluationPage";
+import SelfReviewPage from "./pages/SelfReviewPage";
 import LoginPage from "./pages/LoginPage";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import AnnouncementPublicPage from "./pages/AnnouncementPublicPage";
@@ -178,6 +179,13 @@ const PAGE_OPTIONS = [
     label: "教師考核",
     key: "teacher_evaluation",
     adminOnly: true,
+    group: "老師",
+  },
+  {
+    // 教師工作自評：預設不開放，主管在「老師管理 → 權限」逐一開「教師自評」的編輯
+    label: "教師自評",
+    key: "self_review",
+    editOnly: true,
     group: "老師",
   },
 
@@ -1347,6 +1355,10 @@ function Workspace() {
       );
     }
 
+
+    if (activePage === "教師自評") {
+      return <SelfReviewPage currentTeacher={currentTeacher} />;
+    }
 
     if (
       activePage ===

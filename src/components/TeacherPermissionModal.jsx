@@ -108,6 +108,12 @@ const PERMISSION_MODULES = [
     description: "學生成績與分析資料",
   },
   {
+    key: "self_review",
+    label: "教師自評",
+    description: "填寫自己的學期工作自評（只看得到自己的）。預設關閉",
+    editOnly: true,
+  },
+  {
     key: "leave_management",
     label: "休假管理",
     description: "老師只看得到請假流程：自己請假、找代理、填交接單，並確認被排到的代班",
