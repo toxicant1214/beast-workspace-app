@@ -128,7 +128,7 @@ function useDinnerDay(day, teacherId) {
 // 點名字勾選／取消（另外點由主管在電腦版決定）
 // 按「確認送出」跳出確認視窗才真的送出
 // ---------------------------------------------------------
-function TeacherDinner({ currentTeacher }) {
+function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
   const [day, setDay] = useState(localDay());
   const { data, error, reload } = useDinnerDay(day, currentTeacher?.id);
   const [draft, setDraft] = useState(null); // Map key -> { other, note }
@@ -175,6 +175,10 @@ function TeacherDinner({ currentTeacher }) {
     }
     if (past && saved.has(key)) {
       setMsg("主管已鎖單，已送出的不能更改，請找主管處理。");
+      return;
+    }
+    if (past && !canAddAfterLock && !draft.has(key)) {
+      setMsg("主管已鎖單，不能再加訂。要加訂請找主管或晚餐負責老師。");
       return;
     }
     const next = new Map(draft);
@@ -290,7 +294,9 @@ function TeacherDinner({ currentTeacher }) {
           <>
             <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#ebf2f8" : "#ebf1f8", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
               {past ? (
-                "🔒 主管已鎖單（已經跟店家訂好）。還可以加訂（主管會另外訂，並收到通知），已送出的不能更改。"
+                canAddAfterLock
+                  ? "🔒 主管已鎖單（已經跟店家訂好）。你還可以加訂（主管會收到通知），已送出的不能更改。"
+                  : "🔒 主管已鎖單（已經跟店家訂好），不能再加訂或更改。要加訂請找主管或晚餐負責老師。"
               ) : (
                 <>
                   點名字勾選，再點一下取消。
@@ -1492,7 +1498,7 @@ function DinnerPage({ currentTeacher }) {
     return <AdminDinnerDesktop currentTeacher={currentTeacher} />;
   }
   if (canInput && !narrow) return <AdminDinnerDesktop currentTeacher={currentTeacher} />;
-  return <TeacherDinner currentTeacher={currentTeacher} />;
+  return <TeacherDinner currentTeacher={currentTeacher} canAddAfterLock={canInput} />;
 }
 
 export default DinnerPage;
