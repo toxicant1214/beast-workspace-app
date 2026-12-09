@@ -146,3 +146,6 @@
 .sr-adminRow b { display: block; color: var(--navy); }
 .sr-adminRow__ops { display: flex; gap: 6px; }
 @media (max-width: 640px) { .sr-adminRow { grid-template-columns: minmax(0, 1fr) auto; } .sr-adminRow__status { grid-column: 1; } }
+.sr-previewBar { max-width: 980px; margin: 0 auto 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; border: 1px dashed var(--gold); border-radius: 14px; background: #fffaf0; }
+.sr-previewBar label { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--navy); }
+.sr-previewBar select { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 15px; background: #fff; }

@@ -226,7 +226,7 @@ function AnswerList({ answers, onEditSub, showEval }) {
 // 老師填寫
 // =========================================================
 
-function SelfReviewForm({ teacher, period }) {
+function SelfReviewForm({ teacher, period, preview = false }) {
   const [loading, setLoading] = useState(true);
   const [row, setRow] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -241,6 +241,22 @@ function SelfReviewForm({ teacher, period }) {
 
   useEffect(() => {
     let alive = true;
+    setLoading(true);
+    setView("home");
+    if (preview) {
+      // 主管用老師身分預覽：只讀班級，不讀也不存任何自評資料
+      loadTeacherClasses(teacher.id).then((cls) => {
+        if (!alive) return;
+        setRow(null);
+        setAnswers({});
+        setSavedAt(null);
+        setClasses(cls);
+        setLoading(false);
+      });
+      return () => {
+        alive = false;
+      };
+    }
     Promise.all([loadMyReview(teacher.id, period.key), loadTeacherClasses(teacher.id)])
       .then(([r, cls]) => {
         if (!alive) return;
@@ -258,7 +274,7 @@ function SelfReviewForm({ teacher, period }) {
     return () => {
       alive = false;
     };
-  }, [teacher.id, period.key]);
+  }, [teacher.id, period.key, preview]);
 
   latest.current = { answers, row };
   const roleLabel = classes.length ? classes.join("、") : teacher.role === "admin" ? "主管" : "";
@@ -266,6 +282,10 @@ function SelfReviewForm({ teacher, period }) {
 
   async function persist() {
     clearTimeout(timer.current);
+    if (preview) {
+      setSavedAt(new Date().toISOString());
+      return;
+    }
     const { answers: a, row: r } = latest.current;
     setSaving(true);
     try {
@@ -304,6 +324,12 @@ function SelfReviewForm({ teacher, period }) {
     const ok = await confirmDialog("確定送出本學期的自評？送出後就不能再修改，需要修改時請找主管。", { okText: "送出", title: "正式送出" });
     if (!ok) return;
     clearTimeout(timer.current);
+    if (preview) {
+      setRow({ status: "submitted", submitted_at: new Date().toISOString() });
+      setView("done");
+      toast("（預覽）模擬送出，沒有存進資料庫");
+      return;
+    }
     try {
       let r = row;
       if (!r) r = await saveDraft({ id: null, teacherId: teacher.id, period, roleLabel, answers });
@@ -318,7 +344,7 @@ function SelfReviewForm({ teacher, period }) {
 
   if (loading) return <Skeleton lines={6} />;
 
-  const statusText = submitted ? `已送出・${fmtTime(row.submitted_at)}` : row ? "填寫中" : "尚未開始";
+  const statusText = preview && !submitted ? "預覽中（不會儲存）" : submitted ? `已送出・${fmtTime(row.submitted_at)}` : row ? "填寫中" : "尚未開始";
   const sub = SUBS.find((s) => s.id === subId) || SUBS[0];
   const subIndex = SUBS.findIndex((s) => s.id === sub.id);
 
@@ -613,6 +639,36 @@ function AdminOverview({ period }) {
 
 // =========================================================
 
+/** 主管：用某位老師的名字預覽填寫畫面（不會儲存） */
+function PreviewAs({ period }) {
+  const [teachers, setTeachers] = useState(null);
+  const [id, setId] = useState("");
+  useEffect(() => {
+    loadAllReviews(period.key)
+      .then((d) => {
+        setTeachers(d.teachers);
+        setId(d.teachers[0]?.id || "");
+      })
+      .catch(() => setTeachers([]));
+  }, [period.key]);
+  if (!teachers) return <Skeleton lines={4} />;
+  const t = teachers.find((x) => x.id === id);
+  return (
+    <>
+      <div className="sr-previewBar">
+        <label>
+          用誰的名字預覽
+          <select value={id} onChange={(e) => setId(e.target.value)}>
+            {teachers.map((x) => <option key={x.id} value={x.id}>{x.chinese_name}</option>)}
+          </select>
+        </label>
+        <span className="sr-muted">預覽模式：可以實際點選、送出，但不會存進資料庫，也不會影響老師本人的自評。</span>
+      </div>
+      {t && <SelfReviewForm key={t.id} teacher={t} period={period} preview />}
+    </>
+  );
+}
+
 function useSelfReviewFonts() {
   useEffect(() => {
     const id = "sr-fonts";
@@ -638,10 +694,16 @@ export default function SelfReviewPage({ currentTeacher }) {
       {isAdmin && (
         <div className="sr-tabs">
           <button type="button" className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>老師的自評</button>
-          <button type="button" className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>試填（老師看到的畫面）</button>
+          <button type="button" className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>預覽（老師看到的畫面）</button>
         </div>
       )}
-      {tab === "all" && isAdmin ? <AdminOverview period={period} /> : <SelfReviewForm teacher={currentTeacher} period={period} />}
+      {tab === "all" && isAdmin ? (
+        <AdminOverview period={period} />
+      ) : isAdmin ? (
+        <PreviewAs period={period} />
+      ) : (
+        <SelfReviewForm teacher={currentTeacher} period={period} />
+      )}
     </div>
   );
 }
