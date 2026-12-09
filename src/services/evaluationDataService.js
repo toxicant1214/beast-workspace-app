@@ -259,13 +259,42 @@ export function seniorityBase(years, settings) {
   return base;
 }
 
-/** 年終月數 = 年資基數 × 考評基數（未滿 1 年的年資基數已依比例算好） */
-export function bonusMonths(years, factor, settings) {
+/**
+ * 年終月數 = 年資基數 × 考評基數 × 工作量係數
+ * - 未滿 1 年的年資基數已依比例算好
+ * - 沒有做滿兩學期（只教一學期）：年資基數 × 考評基數 最高 0.5
+ * - 工作量係數：班級平均人數 ÷ 滿班人數（預設 15），最低 0.7
+ */
+export function bonusMonths(years, factor, settings, { singleSemester = false, workload = 1 } = {}) {
   const base = seniorityBase(years, settings);
   if (base === null || factor === null || factor === undefined) return null;
-  const f = factor;
+  let m = base * factor;
+  if (singleSemester) m = Math.min(m, Number(settings.singleSemesterCap ?? 0.5));
   const cap = Number(settings.maxMonths);
-  return cap > 0 ? Math.min(base * f, cap) : base * f;
+  if (cap > 0) m = Math.min(m, cap);
+  const w = workload === null || workload === undefined ? 1 : Number(workload);
+  return Math.round(m * w * 1000) / 1000;
+}
+
+/** 一個學期的工作量係數：(開學人數＋學期末人數) ÷ 2 ÷ 滿班人數，最低 workloadFloor，最高 1 */
+export function semesterWorkload(sem, settings) {
+  const b = sem?.basics;
+  if (!sem?.taught || !b || b.start === null || b.start === undefined || b.size === null || b.size === undefined) return null;
+  const full = Number(settings.fullClassSize ?? 15) || 15;
+  const floor = Number(settings.workloadFloor ?? 0.7);
+  const avg = (Number(b.start) + Number(b.size)) / 2;
+  return { avg: Math.round(avg * 10) / 10, value: Math.round(Math.min(1, Math.max(floor, avg / full)) * 1000) / 1000 };
+}
+
+/** 年度工作量係數：兩學期都有就照學期比重合併，只有一學期就用那一學期，都沒有資料＝1 */
+export function yearWorkload(spring, fall, settings) {
+  const s = semesterWorkload(spring, settings);
+  const f = semesterWorkload(fall, settings);
+  const sw = Number(settings.springWeight ?? 50);
+  let value = 1;
+  if (s && f) value = (s.value * sw + f.value * (100 - sw)) / 100;
+  else if (s || f) value = (s || f).value;
+  return { value: Math.round(value * 1000) / 1000, spring: s, fall: f };
 }
 
 export function defaultYearSettings(year) {
@@ -279,6 +308,10 @@ export function defaultYearSettings(year) {
     springMode: year <= FIRST_EVALUATION_YEAR ? "manual" : "system",
     perDay: 1,
     attendancePenalty: 10,
+    // 年終：只教一學期的人，年資基數 × 考評基數最高 0.5；工作量係數＝班級平均人數 ÷ 15，最低 0.7
+    singleSemesterCap: 0.5,
+    fullClassSize: 15,
+    workloadFloor: 0.7,
     baseline: { 1: 90, 2: 90, 3: 90, 4: 88, 5: 85, 6: 85 },
     subjectPenalty: 3,
     campTarget: 70,
@@ -910,10 +943,13 @@ export function computeTeacherYear({ teacher, info, sources, events, assignments
   const salary = Number(settings.salaries?.[teacher.id]) || 0;
   const isLeader = (settings.leaders || []).includes(teacher.id);
   const years = seniorityYears(teacher, settings, info.range.to);
-  const months = bonusMonths(years, factor, settings);
+  // 只教一學期（另一學期沒帶班或沒分數）
+  const singleSemester = [spring, fall].filter((x) => x.taught && x.score !== null).length === 1;
+  const workload = yearWorkload(spring, fall, settings);
+  const months = bonusMonths(years, factor, settings, { singleSemester, workload: workload.value });
   const pay = months === null ? 0 : salary * months + (isLeader ? Number(settings.leader_bonus || 0) : 0);
 
-  return { teacher, spring, fall, bonus, bonusRaw, bonusList, deduct, deductList, base, total, factor, salary, isLeader, pay, years, seniorityBase: seniorityBase(years, settings), months };
+  return { teacher, spring, fall, bonus, bonusRaw, bonusList, deduct, deductList, base, total, factor, salary, isLeader, pay, years, seniorityBase: seniorityBase(years, settings), months, singleSemester, workload };
 }
 
 /** 可以在年度設定關掉的系統指標 */

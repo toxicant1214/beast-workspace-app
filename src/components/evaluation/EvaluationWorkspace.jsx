@@ -643,6 +643,8 @@ export default function EvaluationWorkspace({ tab }) {
       years: r.years,
       seniorityBase: r.seniorityBase,
       months: r.months,
+      singleSemester: r.singleSemester,
+      workload: r.workload?.value ?? 1,
       deduct: r.deduct,
     }));
     const now = new Date();
@@ -1140,14 +1142,14 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
 
   const live = rows.map((r) => {
     const id = locked ? r.teacherId : r.teacher.id;
-    if (locked) return { id, name: r.name, total: r.total, factor: r.factor, salary: r.salary, isLeader: r.isLeader, pay: r.pay, years: r.years, base: r.seniorityBase, months: r.months };
+    if (locked) return { id, name: r.name, total: r.total, factor: r.factor, salary: r.salary, isLeader: r.isLeader, pay: r.pay, years: r.years, base: r.seniorityBase, months: r.months, single: r.singleSemester, workload: r.workload ?? 1 };
     const tmp = { ...settings, seniorityYears: years };
     const y = seniorityYears(r.teacher, tmp, info.range.to);
-    const months = bonusMonths(y, r.factor, tmp);
+    const months = bonusMonths(y, r.factor, tmp, { singleSemester: r.singleSemester, workload: r.workload?.value ?? 1 });
     const salary = Number(salaries[id]) || 0;
     const isLeader = leaders.has(id);
     const pay = months === null ? 0 : salary * months + (isLeader ? Number(settings.leader_bonus || 0) : 0);
-    return { id, name: teacherName(r.teacher), hire: r.teacher.hire_date, total: r.total, factor: r.factor, salary, isLeader, pay, years: y, base: seniorityBase(y, tmp), months };
+    return { id, name: teacherName(r.teacher), hire: r.teacher.hire_date, total: r.total, factor: r.factor, salary, isLeader, pay, years: y, base: seniorityBase(y, tmp), months, single: r.singleSemester, workload: r.workload?.value ?? 1, workloadDetail: r.workload };
   });
   const sum = live.reduce((a, r) => a + r.pay, 0);
   const missingYears = live.filter((r) => r.years === null).length;
@@ -1156,7 +1158,8 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
     <section style={S.section}>
       <h2 style={S.sectionTitle}>年終試算</h2>
       <p style={S.hint}>
-        年終 = 月薪 × 年資基數 × 考評基數（最多 {settings.maxMonths || "不限"} 個月）。未滿 1 年：年資基數依比例＝年資（例如 9 個月＝0.75），滿 1 年＝1。
+        年終 = 月薪 × 年資基數 × 考評基數 × 工作量係數（最多 {settings.maxMonths || "不限"} 個月）。未滿 1 年：年資基數依比例＝年資（例如 9 個月＝0.75），滿 1 年＝1。
+        只教一學期的老師：年資基數 × 考評基數最高 {settings.singleSemesterCap ?? 0.5}。工作量係數＝班級平均人數（開學＋學期末 ÷ 2）÷ {settings.fullClassSize ?? 15}，最低 {settings.workloadFloor ?? 0.7}，兩學期照學期比重合併。
         年資算到 {info.range.to}；沒有到職日的老師請直接填年資。{locked ? "已封存，金額鎖定。" : "年資基數表、考評級距在「年度設定」改。"}
       </p>
       {missingYears > 0 && !locked && <p style={{ ...S.hint, color: "#b26a00" }}>⚠ 還有 {missingYears} 位老師沒有年資，年終算不出來。</p>}
@@ -1169,6 +1172,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
               <th style={S.thNum}>考評基數</th>
               <th style={S.thNum}>年資（年）</th>
               <th style={S.thNum}>年資基數</th>
+              <th style={S.thNum}>工作量係數</th>
               <th style={S.thNum}>年終月數</th>
               <th style={S.thNum}>月薪</th>
               <th style={S.thNum}>年終</th>
@@ -1192,7 +1196,18 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
                   )}
                 </td>
                 <td style={S.tdNum}>{r.base ?? "—"}</td>
-                <td style={S.tdNum}>{r.months === null || r.months === undefined ? "—" : Math.round(r.months * 1000) / 1000}</td>
+                <td style={S.tdNum} title={r.workloadDetail ? [r.workloadDetail.spring && `114 下平均 ${r.workloadDetail.spring.avg} 人`, r.workloadDetail.fall && `115 上平均 ${r.workloadDetail.fall.avg} 人`].filter(Boolean).join("、") : ""}>
+                  {Math.round((r.workload ?? 1) * 100) / 100}
+                  {r.workloadDetail && (r.workloadDetail.spring || r.workloadDetail.fall) ? (
+                    <div style={{ fontSize: 11, color: "#8a95a3" }}>
+                      {[r.workloadDetail.spring && `下 ${r.workloadDetail.spring.avg}人`, r.workloadDetail.fall && `上 ${r.workloadDetail.fall.avg}人`].filter(Boolean).join("・")}
+                    </div>
+                  ) : null}
+                </td>
+                <td style={S.tdNum}>
+                  {r.months === null || r.months === undefined ? "—" : Math.round(r.months * 1000) / 1000}
+                  {r.single ? <div style={{ fontSize: 11, color: "#b26a00" }}>只教一學期・上限 {settings.singleSemesterCap ?? 0.5}</div> : null}
+                </td>
                 <td style={S.tdNum}>
                   {locked ? money(r.salary) : (
                     <input style={S.salaryInput} type="number" min="0" value={salaries[r.id] ?? ""} onChange={(e) => setSalaries({ ...salaries, [r.id]: e.target.value })} />
@@ -1202,7 +1217,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
               </tr>
             ))}
             <tr>
-              <td style={{ ...S.td, fontWeight: 800 }} colSpan={7}>合計</td>
+              <td style={{ ...S.td, fontWeight: 800 }} colSpan={8}>合計</td>
               <td style={{ ...S.tdNum, fontWeight: 800 }}>{money(sum)}</td>
             </tr>
           </tbody>
