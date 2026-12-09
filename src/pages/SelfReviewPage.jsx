@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { EVAL_KEY_LABELS } from "../data/selfReviewQuestions";
+import { EVAL_KEY_LABELS, allSelfReviewQuestions } from "../data/selfReviewQuestions";
 import {
   SELF_REVIEW_CATEGORIES,
   categoryQuestions,
@@ -17,6 +17,7 @@ import {
   unlockReview,
 } from "../services/selfReviewService";
 import { Skeleton, confirmDialog, toast } from "../components/ui/ui";
+import { loadEvaluationFacts } from "../services/selfReviewCompare";
 import "./SelfReviewPage.css";
 
 const SUBS = SELF_REVIEW_CATEGORIES.flatMap((cat) => cat.subs.map((sub) => ({ ...sub, cat })));
@@ -223,10 +224,86 @@ function AnswerList({ answers, onEditSub, showEval }) {
 }
 
 // =========================================================
+// 對照：老師的回答 × 考核紀錄（只有主管看得到）
+// =========================================================
+
+const ALL_QS = allSelfReviewQuestions();
+
+function useFacts(periodKey, enabled) {
+  const [facts, setFacts] = useState(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    loadEvaluationFacts(periodKey)
+      .then((f) => alive && setFacts(f))
+      .catch((e) => {
+        console.error("自評對照：", e);
+        if (alive) setFacts({ byTeacher: {}, error: e.message });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [periodKey, enabled]);
+  return facts;
+}
+
+function ComparePanel({ answers, facts, teacherId }) {
+  if (!facts) return <section className="sr-compare"><Skeleton lines={4} /></section>;
+  const mine = facts.byTeacher?.[teacherId] || {};
+  const keys = Object.keys(EVAL_KEY_LABELS).filter((k) => ALL_QS.some((q) => q.evalKey === k));
+  return (
+    <section className="sr-compare">
+      <header>
+        <h2>對照考核紀錄</h2>
+        <span className="sr-tag is-eval">只有你看得到</span>
+      </header>
+      <p className="sr-muted">左邊是 {facts.semLabel || "本學期"} 的系統紀錄與你的評分，右邊是老師自己的回答。只並列事實，不計分。</p>
+      {facts.error && <p className="sr-muted">考核資料讀取失敗：{facts.error}</p>}
+      <div className="sr-compare__rows">
+        {keys.map((k) => {
+          const f = mine[k];
+          const qs = ALL_QS.filter((q) => q.evalKey === k);
+          return (
+            <div key={k} className="sr-compare__row">
+              <div className="sr-compare__fact">
+                <b>{EVAL_KEY_LABELS[k]}</b>
+                {f ? (
+                  <>
+                    <p>{f.detail || "—"}</p>
+                    {f.score !== null && f.score !== undefined && <small className="sr-muted">考核分數 {Math.round(f.score * 10) / 10}</small>}
+                    {f.note && <small className="sr-muted">你的備註：{f.note}</small>}
+                  </>
+                ) : (
+                  <p className="sr-muted">還沒有紀錄</p>
+                )}
+              </div>
+              <div className="sr-compare__self">
+                {qs.map((q) => {
+                  const items = answerText(q, answers?.[q.id]);
+                  return (
+                    <div key={q.id} className="sr-compare__ans">
+                      <small>
+                        {q.id} {q.title}
+                        {q.perspective && <span className="sr-tag">換個角度</span>}
+                      </small>
+                      <p>{items ? items.map((it) => it.text).join("、") : <span className="sr-muted">未填</span>}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// =========================================================
 // 老師填寫
 // =========================================================
 
-function SelfReviewForm({ teacher, period, preview = false }) {
+function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
   const [loading, setLoading] = useState(true);
   const [row, setRow] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -499,6 +576,7 @@ function SelfReviewForm({ teacher, period, preview = false }) {
             </div>
             <Bar pct={overall.pct} />
           </div>
+          {facts && <ComparePanel answers={answers} facts={facts} teacherId={teacher.id} />}
           <AnswerList answers={answers} onEditSub={goSub} />
           <footer className="sr-pager">
             <button type="button" className="sr-btn" onClick={() => setView("home")}>返回總覽</button>
@@ -517,6 +595,7 @@ function SelfReviewForm({ teacher, period, preview = false }) {
             <button type="button" className="sr-link" onClick={() => setView("home")}>回到首頁</button>
           </section>
           <Highlights answers={answers} />
+          {facts && <ComparePanel answers={answers} facts={facts} teacherId={teacher.id} />}
           <AnswerList answers={answers} />
         </>
       )}
@@ -557,6 +636,7 @@ function Highlights({ answers }) {
 function AdminOverview({ period }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
+  const facts = useFacts(period.key, Boolean(open));
 
   async function load() {
     try {
@@ -604,6 +684,7 @@ function AdminOverview({ period }) {
           </div>
         </header>
         <Highlights answers={current.answers} />
+        <ComparePanel answers={current.answers} facts={facts} teacherId={currentTeacher.id} />
         <AnswerList answers={current.answers} showEval />
       </div>
     );
@@ -643,6 +724,7 @@ function AdminOverview({ period }) {
 function PreviewAs({ period }) {
   const [teachers, setTeachers] = useState(null);
   const [id, setId] = useState("");
+  const facts = useFacts(period.key, true);
   useEffect(() => {
     loadAllReviews(period.key)
       .then((d) => {
@@ -662,9 +744,9 @@ function PreviewAs({ period }) {
             {teachers.map((x) => <option key={x.id} value={x.id}>{x.chinese_name}</option>)}
           </select>
         </label>
-        <span className="sr-muted">預覽模式：可以實際點選、送出，但不會存進資料庫，也不會影響老師本人的自評。</span>
+        <span className="sr-muted">預覽模式：可以實際點選、送出，但不會存進資料庫，也不會影響老師本人的自評。預覽頁和完成頁下方會出現「對照考核紀錄」，那一區老師看不到。</span>
       </div>
-      {t && <SelfReviewForm key={t.id} teacher={t} period={period} preview />}
+      {t && <SelfReviewForm key={t.id} teacher={t} period={period} preview facts={facts} />}
     </>
   );
 }
