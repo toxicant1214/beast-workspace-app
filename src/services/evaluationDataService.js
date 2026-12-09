@@ -169,7 +169,7 @@ export const DEFAULT_INSPECTION_ITEMS = {
 };
 
 // ---------------------------------------------------------
-// 年資基數（照往年）：年終 = 月薪 × 年資基數 × 考評基數；未滿 1 年考評基數再乘年資
+// 年資基數（照往年）：年終 = 月薪 × 年資基數 × 考評基數；未滿 1 年的年資基數依比例＝年資（滿 1 年＝1）
 // ---------------------------------------------------------
 // ---------------------------------------------------------
 // 每個指標在類別內的比重（沒資料的項目自動略過，比重分給同類別其他項目）
@@ -251,17 +251,19 @@ export function seniorityYears(teacher, settings, yearEnd) {
 
 export function seniorityBase(years, settings) {
   if (years === null || years === undefined) return null;
+  // 未滿 1 年：依比例，年資基數＝年資（例如 0.9 年＝0.9、0.5 年＝0.5），滿 1 年才照年資表
+  if (years < 1) return Math.max(0, Math.round(years * 100) / 100);
   const table = [...(settings.seniorityTable?.length ? settings.seniorityTable : DEFAULT_SENIORITY_TABLE)].sort((a, b) => Number(a.min) - Number(b.min));
   let base = Number(table[0]?.base ?? 0);
   for (const row of table) if (years >= Number(row.min)) base = Number(row.base);
   return base;
 }
 
-/** 年終月數 = 年資基數 × 考評基數（未滿 1 年，考評基數 × 年資） */
+/** 年終月數 = 年資基數 × 考評基數（未滿 1 年的年資基數已依比例算好） */
 export function bonusMonths(years, factor, settings) {
   const base = seniorityBase(years, settings);
   if (base === null || factor === null || factor === undefined) return null;
-  const f = years < 1 ? factor * years : factor;
+  const f = factor;
   const cap = Number(settings.maxMonths);
   return cap > 0 ? Math.min(base * f, cap) : base * f;
 }

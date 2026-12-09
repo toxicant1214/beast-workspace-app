@@ -754,7 +754,7 @@ export default function EvaluationWorkspace({ tab }) {
 
           <section style={S.section}>
             <h2 style={S.sectionTitle}>年度分數排行{locked && <span style={{ ...S.chip, ...S.chipBlue }}>封存結果</span>}</h2>
-            <p style={S.hint}>點老師看明細；點 C 行政可看任務逾期明細。</p>
+            <p style={S.hint}>點老師看明細；點 C 行政教學務可看任務逾期明細。</p>
             <div style={S.tableWrap}>
               <table style={S.table}>
                 <thead>
@@ -764,7 +764,7 @@ export default function EvaluationWorkspace({ tab }) {
                     <th style={S.thNum}>{springLabel}</th>
                     <th style={S.thNum}>A 教學<br /><span style={S.muted}>{settings.w.A}%</span></th>
                     <th style={S.thNum}>B 班經<br /><span style={S.muted}>{settings.w.B}%</span></th>
-                    <th style={S.thNum}>C 行政<br /><span style={S.muted}>{settings.w.C}%</span></th>
+                    <th style={S.thNum}>C 行政教學務<br /><span style={S.muted}>{settings.w.C}%</span></th>
                     <th style={S.thNum}>D 招生<br /><span style={S.muted}>{settings.w.D}%</span></th>
                     <th style={S.thNum}>E 主管<br /><span style={S.muted}>{settings.w.E ?? 0}%</span></th>
                     <th style={S.thNum}>{fallLabel}</th>
@@ -1010,7 +1010,7 @@ function CategoryCard({ code, name, weight, score, indicators }) {
   );
 }
 
-const CAT_NAMES = { A: "教學成效", B: "班級經營與親師", C: "行政與配合", D: "招生貢獻", E: "主管評分" };
+const CAT_NAMES = { A: "教學成效", B: "班級經營與親師", C: "行政教學務及出缺勤", D: "招生貢獻", E: "主管評分" };
 
 function MovesList({ moves, locked, onWithdrawal, onRemove }) {
   if (!moves.length) return <div style={S.empty}>這學期沒有進退班。</div>;
@@ -1156,7 +1156,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
     <section style={S.section}>
       <h2 style={S.sectionTitle}>年終試算</h2>
       <p style={S.hint}>
-        年終 = 月薪 × 年資基數 × 考評基數（最多 {settings.maxMonths || "不限"} 個月）。未滿 1 年：考評基數再乘年資（例如 9 個月 × 0.75）。
+        年終 = 月薪 × 年資基數 × 考評基數（最多 {settings.maxMonths || "不限"} 個月）。未滿 1 年：年資基數依比例＝年資（例如 9 個月＝0.75），滿 1 年＝1。
         年資算到 {info.range.to}；沒有到職日的老師請直接填年資。{locked ? "已封存，金額鎖定。" : "年資基數表、考評級距在「年度設定」改。"}
       </p>
       {missingYears > 0 && !locked && <p style={{ ...S.hint, color: "#b26a00" }}>⚠ 還有 {missingYears} 位老師沒有年資，年終算不出來。</p>}
@@ -2517,7 +2517,7 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
       <div style={S.settingsGrid}>
         {field("A 教學成效 %", ["w", "A"], draft.w.A, 0.5)}
         {field("B 班級經營與親師 %", ["w", "B"], draft.w.B, 0.5)}
-        {field("C 行政與配合 %", ["w", "C"], draft.w.C, 0.5)}
+        {field("C 行政教學務及出缺勤 %", ["w", "C"], draft.w.C, 0.5)}
         {field("D 招生貢獻 %", ["w", "D"], draft.w.D, 0.5)}
         {field("E 主管評分 %", ["w", "E"], draft.w.E, 0.5)}
       </div>
@@ -2740,7 +2740,7 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
       ))}
 
       <h3 style={S.subTitle}>年資基數</h3>
-      <p style={S.hint}>年終 = 月薪 × 年資基數 × 考評基數。年資滿幾年用哪個基數；未滿 1 年用第一列，考評基數再乘年資。</p>
+      <p style={S.hint}>年終 = 月薪 × 年資基數 × 考評基數。年資滿幾年用哪個基數；未滿 1 年不用這張表，依比例＝年資（例如 0.5 年＝0.5）。</p>
       <div style={S.inlineGroup}>
         <span style={{ minWidth: "110px" }}>年終月數上限</span>
         <input style={S.smallInput} type="number" step="0.1" min="0" disabled={locked} value={draft.maxMonths ?? ""} onChange={(e) => set(["maxMonths"], num(e.target.value))} />
