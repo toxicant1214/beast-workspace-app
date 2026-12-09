@@ -245,7 +245,8 @@ export async function loadSemesterMovement(todayKey) {
     .map((s) => ({ name: s.name, grade: s.grade, date: s.firstJoin }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   const left = list
-    .filter((s) => !s.active && inRange(s.lastLeft))
+    // 開學當天的離班視為開學前就退（只是開學才登記），不算這學期
+    .filter((s) => !s.active && inRange(s.lastLeft) && s.lastLeft > semester.start_date)
     .map((s) => ({ name: s.name, grade: s.grade, date: s.lastLeft }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 
