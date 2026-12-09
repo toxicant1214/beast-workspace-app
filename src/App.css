@@ -5235,3 +5235,18 @@ body {
 .leaveDay__slot > span { font-weight: 700; color: #1f3563; text-align: right; }
 .leaveDay__slot.is-missing { background: #ebf2f8; }
 .leaveDay__slot.is-missing > span { color: #b45309; }
+
+/* 首頁：本學期進退班 */
+.homeMove { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.homeMove__col { border-radius: 14px; padding: 12px 14px; background: #f4f8fc; min-width: 0; }
+.homeMove__col.is-in { background: #eef7f2; }
+.homeMove__col.is-out { background: #fdf1ef; }
+.homeMove__head { font-size: 14px; color: #5d6b7a; margin-bottom: 6px; }
+.homeMove__head b { font-size: 24px; margin: 0 2px; color: #22364d; }
+.homeMove__col.is-in .homeMove__head b { color: #2f7a5a; }
+.homeMove__col.is-out .homeMove__head b { color: #c4554a; }
+.homeMove__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow-y: auto; }
+.homeMove__col li { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.homeMove__col li small { margin-left: 6px; color: #8a95a3; font-size: 13px; }
+.homeMove__col li time { color: #8a95a3; font-size: 13px; white-space: nowrap; }
+.homeMove__none { color: #9aa6b3; }

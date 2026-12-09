@@ -193,3 +193,61 @@ export async function loadMySubstitutes(teacherId, todayKey) {
     }))
     .sort((a, b) => a.time.localeCompare(b.time));
 }
+
+/**
+ * 這學期的進班／退班名單（安親班）。
+ * 學期：開始日 ≤ 今天的最新一個學期（寒暑假期間顯示剛結束的學期，新學期開始就自動換）。
+ * 進班：第一次編入班級的日期落在學期內（學期前就在的學生不算）。
+ * 退班：已經沒有任何在班紀錄，且最後離班日落在學期內（只是換班的不算）。
+ */
+export async function loadSemesterMovement(todayKey) {
+  const { data: semesters, error: semError } = await supabase
+    .from("calendar_semesters")
+    .select("id, name, start_date, end_date")
+    .lte("start_date", todayKey)
+    .order("start_date", { ascending: false })
+    .limit(1);
+  if (semError) throw semError;
+  const semester = semesters?.[0];
+  if (!semester) return { semester: null, joined: [], left: [] };
+
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("class_students")
+      .select("student_id, joined_at, left_at, status, students ( chinese_name, current_grade, is_test )")
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+
+  const byStudent = new Map();
+  for (const r of rows) {
+    if (!r.students || r.students.is_test) continue;
+    const cur = byStudent.get(r.student_id) || {
+      name: r.students.chinese_name || "—",
+      grade: r.students.current_grade || "",
+      firstJoin: null,
+      lastLeft: null,
+      active: false,
+    };
+    if (r.joined_at && (!cur.firstJoin || r.joined_at < cur.firstJoin)) cur.firstJoin = r.joined_at;
+    if (r.left_at && (!cur.lastLeft || r.left_at > cur.lastLeft)) cur.lastLeft = r.left_at;
+    if (r.status === "ACTIVE") cur.active = true;
+    byStudent.set(r.student_id, cur);
+  }
+
+  const inRange = (d) => d && d >= semester.start_date && d <= semester.end_date;
+  const list = [...byStudent.values()];
+  const joined = list
+    .filter((s) => inRange(s.firstJoin))
+    .map((s) => ({ name: s.name, grade: s.grade, date: s.firstJoin }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const left = list
+    .filter((s) => !s.active && inRange(s.lastLeft))
+    .map((s) => ({ name: s.name, grade: s.grade, date: s.lastLeft }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+  return { semester, joined, left };
+}

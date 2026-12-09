@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getDashboardEnrollmentStats } from "../services/dashboardService";
 import {
   loadAdminPending,
+  loadSemesterMovement,
   loadTodayLeaves,
   loadUpcoming,
   localDateKey,
@@ -26,6 +27,7 @@ function DashboardPage({ currentTeacher, onNavigate }) {
   const [upcoming, setUpcoming] = useState(null);
   const [stats, setStats] = useState(null);
   const [snack, setSnack] = useState(null);
+  const [movement, setMovement] = useState(null);
 
   const name =
     currentTeacher?.display_name ||
@@ -48,6 +50,10 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       setUpcoming([]);
     });
     getDashboardEnrollmentStats().then(setStats).catch(() => {});
+    loadSemesterMovement(todayKey).then(setMovement).catch((e) => {
+      console.error("首頁進退班：", e);
+      setMovement({ semester: null, joined: [], left: [] });
+    });
     loadSnackDayTotal(todayKey).then(setSnack).catch((e) => {
       console.error("首頁點心：", e);
       setSnack({ total: null, offReason: "讀取失敗" });
@@ -152,6 +158,43 @@ function DashboardPage({ currentTeacher, onNavigate }) {
                 才藝 <b>{stats?.talentCount ?? "—"}</b>
               </span>
             </div>
+          </HomeCard>
+
+          <HomeCard
+            title={movement?.semester ? `本學期進退班　${movement.semester.name.replace(/行事曆$/, "")}` : "本學期進退班"}
+            action="學生資料"
+            onAction={go("學生資料")}
+          >
+            {!movement ? (
+              <EmptyLine>讀取中…</EmptyLine>
+            ) : !movement.semester ? (
+              <EmptyLine>還沒有設定學期（行事曆）</EmptyLine>
+            ) : (
+              <div className="homeMove">
+                {[
+                  ["進班", movement.joined, "is-in"],
+                  ["退班", movement.left, "is-out"],
+                ].map(([label, list, tone]) => (
+                  <div key={label} className={`homeMove__col ${tone}`}>
+                    <div className="homeMove__head">
+                      {label} <b>{list.length}</b> 人
+                    </div>
+                    {list.length === 0 ? (
+                      <small className="homeMove__none">目前沒有</small>
+                    ) : (
+                      <ul>
+                        {list.map((s, i) => (
+                          <li key={`${s.name}-${i}`}>
+                            <span>{s.name}<small>{s.grade}</small></span>
+                            <time>{Number(s.date.slice(5, 7))}/{Number(s.date.slice(8, 10))}</time>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </HomeCard>
         </div>
       </div>
