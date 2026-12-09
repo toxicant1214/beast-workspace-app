@@ -268,7 +268,7 @@ export function bonusMonths(years, factor, settings) {
 
 export function defaultYearSettings(year) {
   return {
-    w: { A: 22.5, B: 27, C: 27, D: 13.5, E: 10 },
+    w: { A: 22.5, B: 27, C: 27, D: 8.5, E: 15 },
     itemWeights: { ...DEFAULT_ITEM_WEIGHTS },
     courseMinScore: 40,
     // 2026 年度 114 下只有每月考核＋營隊，資料少 → 佔 30%
