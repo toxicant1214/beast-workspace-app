@@ -1,0 +1,302 @@
+/* =========================================================
+   黏土＋玻璃外觀（2026-12）
+   - 背景：奶油底＋慢慢漂動的彩色光暈（玻璃才透得出顏色）
+   - 玻璃：側欄、上方列、手機底部選單、彈出視窗
+   - 黏土：圖示、首頁數字卡片、主要按鈕；一般卡片用「輕黏土」（圓角＋柔和立體陰影）
+   - 動作：按鈕按下去會壓一下，卡片滑過浮起來
+   這個檔案最後載入，只改外觀，不動版面。
+   ========================================================= */
+
+:root {
+  --clay-cream: #fbf5ec;
+  --clay-shadow: rgba(150, 110, 60, 0.14);
+  --clay-in-dark: rgba(150, 105, 50, 0.1);
+  --clay-in-light: rgba(255, 255, 255, 0.9);
+  --clay-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* ---------- 背景 ---------- */
+body {
+  background: var(--clay-cream);
+}
+
+body::before {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 184, 201, 0.55), transparent 34%),
+    radial-gradient(circle at 92% 22%, rgba(169, 210, 255, 0.55), transparent 36%),
+    radial-gradient(circle at 22% 88%, rgba(255, 224, 138, 0.5), transparent 38%),
+    radial-gradient(circle at 85% 82%, rgba(191, 227, 210, 0.55), transparent 36%),
+    var(--clay-cream);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 60% 40%, rgba(226, 212, 255, 0.45), transparent 26%),
+    radial-gradient(circle at 35% 55%, rgba(255, 217, 168, 0.35), transparent 24%);
+  animation: clayDrift 22s ease-in-out infinite alternate;
+}
+
+@keyframes clayDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-6%, 4%) scale(1.08); }
+  100% { transform: translate(5%, -3%) scale(1); }
+}
+
+/* ---------- 玻璃 ---------- */
+.sidebar {
+  background: rgba(255, 251, 244, 0.5) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-right: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 6px 0 30px rgba(150, 110, 60, 0.08);
+}
+
+.glass,
+.ui-modal__box {
+  background: rgba(255, 252, 247, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 36px var(--clay-shadow);
+}
+
+/* ---------- 黏土圖示 ---------- */
+.clayIcon {
+  --t-bg: #cddcff;
+  --t-ink: #2c3f8f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  background: var(--t-bg);
+  color: var(--t-ink);
+  box-shadow:
+    inset -3px -3px 6px rgba(0, 0, 0, 0.12),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.7),
+    0 3px 7px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s var(--clay-bounce), box-shadow 0.2s ease;
+}
+
+.clayIcon .ui-icon {
+  opacity: 1 !important;
+}
+
+.clayIcon[data-tone="orange"] { --t-bg: #ffd9a8; --t-ink: #8a5a1e; }
+.clayIcon[data-tone="green"] { --t-bg: #bfe3d2; --t-ink: #1f5a43; }
+.clayIcon[data-tone="blue"] { --t-bg: #cddcff; --t-ink: #2c3f8f; }
+.clayIcon[data-tone="pink"] { --t-bg: #ffc9d6; --t-ink: #8f2d4a; }
+.clayIcon[data-tone="purple"] { --t-bg: #e2d4ff; --t-ink: #57308f; }
+.clayIcon[data-tone="mint"] { --t-bg: #c4ecea; --t-ink: #1d5c59; }
+.clayIcon[data-tone="gray"] { --t-bg: #ebe4d8; --t-ink: #5a5248; }
+
+/* 側欄項目 */
+.sidebar .sidebar-group__item {
+  border-radius: 14px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar .sidebar-group__item:hover .clayIcon {
+  transform: translateY(-2px) rotate(-6deg);
+}
+
+.sidebar-group__item.active,
+nav button.active {
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #3b2f22 !important;
+  box-shadow: 0 6px 16px var(--clay-shadow), inset 0 1px 0 #fff;
+}
+
+.sidebar-group__item.active .clayIcon {
+  transform: scale(1.08);
+  box-shadow:
+    inset -3px -3px 6px rgba(0, 0, 0, 0.14),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.75),
+    0 5px 10px rgba(0, 0, 0, 0.14);
+}
+
+/* ---------- 黏土按鈕 ---------- */
+.ui-btn--primary,
+.ui-btn--danger,
+[class*="primary-button"],
+[class*="PrimaryButton"],
+[class*="primaryButton"],
+[class*="__saveButton"] {
+  border-radius: 14px !important;
+  box-shadow:
+    inset -3px -3px 6px rgba(0, 0, 0, 0.16),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.35),
+    0 4px 0 rgba(0, 0, 0, 0.16),
+    0 8px 14px rgba(0, 0, 0, 0.12) !important;
+}
+
+.ui-btn--primary:not(:disabled):active,
+.ui-btn--danger:not(:disabled):active,
+[class*="primary-button"]:not(:disabled):active,
+[class*="PrimaryButton"]:not(:disabled):active,
+[class*="primaryButton"]:not(:disabled):active,
+[class*="__saveButton"]:not(:disabled):active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    inset -3px -3px 6px rgba(0, 0, 0, 0.16),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.35),
+    0 1px 0 rgba(0, 0, 0, 0.16),
+    0 3px 6px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 所有按鈕：按下去壓一下 */
+button:not(:disabled):active,
+.ui-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* ---------- 首頁數字卡片：全黏土 ---------- */
+.homeStat {
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: #cddcff !important;
+  box-shadow:
+    inset -6px -6px 12px rgba(0, 0, 0, 0.1),
+    inset 6px 6px 12px rgba(255, 255, 255, 0.65),
+    0 10px 18px var(--clay-shadow);
+  transition: transform 0.3s var(--clay-bounce), box-shadow 0.2s ease;
+}
+
+.homeStat:hover {
+  transform: translateY(-4px);
+}
+
+.homeStat strong { color: #2c3f8f !important; }
+.homeStat span { color: #4b5a8f !important; }
+
+.homeStat--warn { background: #ffd9a8 !important; }
+.homeStat--warn strong { color: #6b4210 !important; }
+.homeStat--warn span { color: #8a5a1e !important; }
+
+.homeStat--alert { background: #ffc9d6 !important; }
+.homeStat--alert strong { color: #7a1f3c !important; }
+.homeStat--alert span { color: #8f2d4a !important; }
+
+.homeStat--zero { background: #e9efe6 !important; }
+.homeStat--zero strong { color: #8aa08a !important; }
+.homeStat--zero span { color: #6f826f !important; }
+
+/* ---------- 一般卡片：輕黏土 ---------- */
+.homeCard,
+.card,
+[class$="Card"],
+[class$="-card"],
+[class$="__card"],
+[class$="__panel"],
+.leave-section,
+.studentProfile__panel {
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  border-radius: 20px;
+  box-shadow:
+    0 10px 24px rgba(150, 110, 60, 0.1),
+    inset 0 2px 1px var(--clay-in-light),
+    inset 0 -4px 8px var(--clay-in-dark);
+}
+
+.homeCard {
+  background: rgba(255, 253, 249, 0.72) !important;
+}
+
+/* 用行內樣式畫的卡片（晚餐、點心等頁） */
+.main div[style*="border-radius: 14px"],
+.main div[style*="border-radius: 16px"],
+.main div[style*="border-radius: 18px"] {
+  box-shadow:
+    0 10px 24px rgba(150, 110, 60, 0.1),
+    inset 0 2px 1px var(--clay-in-light),
+    inset 0 -4px 8px var(--clay-in-dark) !important;
+}
+
+/* 可以點的卡片：滑過浮起 */
+button.homeStat,
+button[class$="Card"],
+button[class$="-card"] {
+  transition: transform 0.3s var(--clay-bounce), box-shadow 0.2s ease;
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 760px) {
+  .workspace-topbar {
+    background: rgba(251, 245, 236, 0.6) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .ui-tabbar {
+    background: rgba(255, 251, 244, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 14px 34px rgba(150, 110, 60, 0.2) !important;
+    border-radius: 26px !important;
+  }
+
+  .ui-tabbar__item {
+    color: #8a7c6a !important;
+  }
+
+  .ui-tabbar__item.is-active {
+    color: #3b2f22 !important;
+  }
+
+  .ui-tabbar__item .ui-tabbar__pill.clayIcon {
+    width: 42px;
+    height: 32px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: none;
+    color: #8a7c6a;
+  }
+
+  .ui-tabbar__item.is-active .ui-tabbar__pill.clayIcon {
+    background: var(--t-bg);
+    color: var(--t-ink);
+    transform: translateY(-3px) scale(1.06);
+    box-shadow:
+      inset -3px -3px 6px rgba(0, 0, 0, 0.12),
+      inset 3px 3px 6px rgba(255, 255, 255, 0.7),
+      0 5px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .ui-more__sheet {
+    background: rgba(255, 251, 244, 0.82) !important;
+  }
+
+  .ui-more__item {
+    background: rgba(255, 255, 255, 0.55) !important;
+    border-radius: 18px !important;
+  }
+
+  .ui-more__item.is-active {
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #3b2f22 !important;
+    box-shadow: 0 6px 14px var(--clay-shadow);
+  }
+
+  .ui-more__item .clayIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+  }
+
+  .ui-sticky-bottom {
+    background: rgba(255, 251, 244, 0.78) !important;
+  }
+
+  .homeStat {
+    border-radius: 20px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+  .clayIcon,
+  .homeStat { transition: none; }
+}

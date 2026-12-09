@@ -4,6 +4,16 @@ import { Icon } from "./ui/ui";
 
 const OPEN_GROUPS_KEY = "sidebarOpenGroups";
 
+// 黏土圖示的顏色：依分組上色（沒有分組就照順序輪）
+const GROUP_TONES = { 日常: "orange", 學生與班級: "green", 課程與活動: "blue", 老師: "pink", 設定: "purple" };
+const TONE_ORDER = ["orange", "green", "blue", "pink", "purple", "mint"];
+
+function toneOf(sections, page) {
+  const index = sections.findIndex((section) => section.pages.includes(page));
+  if (index < 0) return "blue";
+  return GROUP_TONES[sections[index].title] || TONE_ORDER[index % TONE_ORDER.length];
+}
+
 function readOpenGroups() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(OPEN_GROUPS_KEY));
@@ -108,7 +118,9 @@ function Sidebar({ pages, groups, activePage, setActivePage }) {
                   }`}
                   onClick={() => setActivePage(page)}
                 >
-                  <Icon name={page} size={18} />
+                  <span className="clayIcon" data-tone={toneOf(sections, page)}>
+                    <Icon name={page} size={17} />
+                  </span>
                   <span>{page}</span>
                 </button>
               ))}
@@ -155,8 +167,8 @@ function MobileTabBar({ sections, activePage, setActivePage }) {
             className={`ui-tabbar__item${activePage === page && !moreOpen ? " is-active" : ""}`}
             onClick={() => go(page)}
           >
-            <span className="ui-tabbar__pill">
-              <Icon name={page} size={22} />
+            <span className="ui-tabbar__pill clayIcon" data-tone={toneOf(sections, page)}>
+              <Icon name={page} size={21} />
             </span>
             {short(page)}
           </button>
@@ -168,8 +180,8 @@ function MobileTabBar({ sections, activePage, setActivePage }) {
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
           >
-            <span className="ui-tabbar__pill">
-              <Icon name="more" size={24} stroke={3} />
+            <span className="ui-tabbar__pill clayIcon" data-tone="gray">
+              <Icon name="more" size={22} stroke={3} />
             </span>
             {inMore && !moreOpen ? short(activePage) : "更多"}
           </button>
@@ -194,7 +206,9 @@ function MobileTabBar({ sections, activePage, setActivePage }) {
                         className={`ui-more__item${activePage === page ? " is-active" : ""}`}
                         onClick={() => go(page)}
                       >
-                        <Icon name={page} size={24} />
+                        <span className="clayIcon" data-tone={toneOf(sections, page)}>
+                          <Icon name={page} size={22} />
+                        </span>
                         {page}
                       </button>
                     ))}

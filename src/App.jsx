@@ -1,6 +1,7 @@
 import Workspace from "./Workspace";
 import "./App.css";
 import "./ui-polish.css";
+import "./theme-clay.css";
 import { UIHost, installAlert } from "./components/ui/ui";
 
 installAlert();
