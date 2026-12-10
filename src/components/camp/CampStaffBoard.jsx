@@ -83,7 +83,10 @@ function useBoard(camp) {
       classes,
       duties,
       days: Object.fromEntries(days.map((d) => [key(d.staff_id, d.camp_date), d])),
-      dutyDays: Object.fromEntries(dutyDays.map((d) => [key(d.duty_id, d.camp_date), d])),
+      dutyDays: dutyDays.reduce((acc, d) => {
+        (acc[key(d.duty_id, d.camp_date)] ||= []).push(d.staff_id);
+        return acc;
+      }, {}),
       tabs,
       dayType,
       teachers,
@@ -140,34 +143,36 @@ async function saveDays(camp, b, entries) {
   }
 }
 
+/** 清潔項目某天的人（可以多人）：entries = [{ dutyId, date, staffIds: [...] }]，空陣列＝清空 */
 async function saveDuty(camp, b, entries) {
-  const ups = entries.filter((e) => e.staffId).map((e) => ({ camp_id: camp.id, duty_id: e.dutyId, camp_date: e.date, staff_id: e.staffId }));
-  const dels = entries.filter((e) => !e.staffId);
-  if (ups.length) {
-    const { data, error } = await supabase.from("camp_duty_days").upsert(ups, { onConflict: "duty_id,camp_date" }).select();
-    if (error) return toast(error.message, "error");
-    b.set((p) => {
-      const dutyDays = { ...p.dutyDays };
-      for (const d of data) dutyDays[key(d.duty_id, d.camp_date)] = d;
-      return { dutyDays };
-    });
+  for (const e of entries) {
+    const del = await supabase.from("camp_duty_days").delete().eq("duty_id", e.dutyId).eq("camp_date", e.date);
+    if (del.error) return toast(del.error.message, "error");
+    const ids = [...new Set(e.staffIds || [])];
+    if (ids.length) {
+      const ins = await supabase.from("camp_duty_days").insert(ids.map((staffId) => ({ camp_id: camp.id, duty_id: e.dutyId, camp_date: e.date, staff_id: staffId })));
+      if (ins.error) return toast(ins.error.message, "error");
+    }
   }
-  for (const e of dels) {
-    const { error } = await supabase.from("camp_duty_days").delete().eq("duty_id", e.dutyId).eq("camp_date", e.date);
-    if (error) return toast(error.message, "error");
-  }
-  if (dels.length) {
-    b.set((p) => {
-      const dutyDays = { ...p.dutyDays };
-      for (const e of dels) delete dutyDays[key(e.dutyId, e.date)];
-      return { dutyDays };
-    });
-  }
+  b.set((p) => {
+    const dutyDays = { ...p.dutyDays };
+    for (const e of entries) {
+      const ids = [...new Set(e.staffIds || [])];
+      if (ids.length) dutyDays[key(e.dutyId, e.date)] = ids;
+      else delete dutyDays[key(e.dutyId, e.date)];
+    }
+    return { dutyDays };
+  });
 }
 
 function helpers(b) {
   const className = Object.fromEntries((b.classes || []).map((c) => [c.id, c.name]));
   const staffName = Object.fromEntries((b.staff || []).map((x) => [x.id, x.name]));
+  const shortName = (name) => {
+    const n = String(name || "").trim();
+    return n.length >= 3 && /^[\u4e00-\u9fff]+$/.test(n) ? n.slice(1) : n;
+  };
+  const dutyPeople = (dutyId, date) => b.dutyDays?.[key(dutyId, date)] || [];
   const day = (staffId, date) => b.days?.[key(staffId, date)] || null;
   const offAll = (staffId, date) => day(staffId, date)?.off === "全天";
   const label = (d) => (d?.class_id ? className[d.class_id] || "（已刪除的班）" : d?.task || "");
@@ -189,13 +194,13 @@ function helpers(b) {
       for (const t of ["跟團", "留守"]) if (!(b.staff || []).some((x) => day(x.id, date)?.task === t)) out.push(`沒排${t}`);
     }
     for (const du of b.duties || []) {
-      const p = b.dutyDays?.[key(du.id, date)]?.staff_id;
-      if (!p) out.push(`${du.name}沒人`);
-      else if (offAll(p, date)) out.push(`${du.name}的人請假`);
+      const ps = dutyPeople(du.id, date);
+      if (!ps.length) out.push(`${du.name}沒人`);
+      else if (ps.some((p) => offAll(p, date))) out.push(`${du.name}有人請假`);
     }
     return out;
   }
-  return { className, staffName, day, offAll, label, working, usual, problems };
+  return { className, staffName, shortName, dutyPeople, day, offAll, label, working, usual, problems };
 }
 
 /* ------------------------------------------------------------------ */
@@ -308,6 +313,43 @@ function PickSheet({ title, list, onPick, onClose }) {
       <div className="cb-acts">
         <button type="button" className="cb-dan" onClick={() => onPick(null)}>清空</button>
         <button type="button" className="cb-sec" onClick={onClose}>取消</button>
+      </div>
+    </Sheet>
+  );
+}
+
+function MultiPickSheet({ title, list, initial, dates, date, onSave, onClose }) {
+  const [sel, setSel] = useState(new Set(initial));
+  const [rest, setRest] = useState(false);
+  const later = dates.filter((d) => d > date);
+  return (
+    <Sheet title={title} sub="可以選多個人，再點一次取消" onClose={onClose}>
+      <div className="cb-opts">
+        {list.length === 0 && <span className="cb-lab">當天沒有人上班</span>}
+        {list.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            className={`cb-opt${sel.has(x.id) ? " is-on" : ""}`}
+            onClick={() =>
+              setSel((s) => {
+                const n = new Set(s);
+                n.has(x.id) ? n.delete(x.id) : n.add(x.id);
+                return n;
+              })
+            }
+          >
+            {x.name}
+          </button>
+        ))}
+      </div>
+      {later.length > 0 && (
+        <label className="cb-chk"><input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} /> 這個梯次之後每一天都照這樣排</label>
+      )}
+      <div className="cb-acts">
+        <button type="button" className="cb-dan" onClick={() => onSave([], rest ? later : [])}>清空</button>
+        <button type="button" className="cb-sec" onClick={onClose}>取消</button>
+        <button type="button" className="cb-pri" onClick={() => onSave([...sel], rest ? later : [])}>儲存</button>
       </div>
     </Sheet>
   );
@@ -477,18 +519,6 @@ function BoardSection({ camp, b, h, tab, setTab }) {
       await saveDays(camp, b, dates.map((d) => ({ staffId: staff.id, date: d, value: { off: "全天" } })));
     }
   }
-  async function copyRow(staff) {
-    const first = h.day(staff.id, dates[0]);
-    if (!first) return toast(`先排好 ${md(dates[0])} 這格`, "error");
-    if (!(await confirmDialog(`把 ${staff.name} 在 ${md(dates[0])} 的安排套用到這個梯次每一天？已經排的會被覆蓋。`, { okText: "套用" }))) return;
-    const value = { class_id: first.class_id, task: first.task, start_time: hm(first.start_time), end_time: hm(first.end_time), off: first.off };
-    await saveDays(camp, b, dates.slice(1).map((d) => ({ staffId: staff.id, date: d, value })));
-  }
-  async function copyDuty(duty) {
-    const first = b.dutyDays[key(duty.id, dates[0])]?.staff_id;
-    if (!first) return toast(`先排好 ${md(dates[0])} 這格`, "error");
-    await saveDuty(camp, b, dates.slice(1).map((d) => ({ dutyId: duty.id, date: d, staffId: first })));
-  }
 
   if (b.staff.length === 0) return <EmptyState>先到「人員與設定」加入這次的工作人員</EmptyState>;
 
@@ -521,20 +551,16 @@ function BoardSection({ camp, b, h, tab, setTab }) {
               const offs = dates.filter((d) => h.offAll(x.id, d)).length;
               return (
                 <tr key={x.id}>
-                  <th className="cb-name">
-                    {x.name}
-                    <small>上班 {dates.length - offs} 天{offs ? `・休 ${offs}` : ""}</small>
-                    <div className="cb-rowtools">
-                      {leaveMode ? (
-                        <button type="button" onClick={() => allOff(x)}>{dates.every((d) => h.offAll(x.id, d)) ? "取消整梯請假" : "整梯請假"}</button>
-                      ) : (
-                        <button type="button" onClick={() => copyRow(x)}>第一天套用全部</button>
-                      )}
-                    </div>
+                  <th className="cb-name" title={x.name}>
+                    <span className="cb-nm">{h.shortName(x.name)}</span>
+                    <small className="cb-cnt" title={`上班 ${dates.length - offs} 天`}>{dates.length - offs}{offs ? <span className="cb-red">・休{offs}</span> : null}</small>
+                    {leaveMode && (
+                      <button type="button" className="cb-mini" onClick={() => allOff(x)}>{dates.every((d) => h.offAll(x.id, d)) ? "取消整梯" : "整梯請假"}</button>
+                    )}
                   </th>
                   {dates.map((d) => {
                     const v = h.day(x.id, d);
-                    const myDuty = b.duties.filter((du) => b.dutyDays[key(du.id, d)]?.staff_id === x.id).map((du) => du.name);
+                    const myDuty = b.duties.filter((du) => h.dutyPeople(du.id, d).includes(x.id)).map((du) => du.name);
                     const handlers = {
                       onClick: () => (leaveMode ? toggleLeave(x, d) : setSheet({ type: "work", staff: x, date: d })),
                       onContextMenu: (e) => { if (leaveMode) { e.preventDefault(); setSheet({ type: "half", staff: x, date: d }); } },
@@ -549,7 +575,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                         <button type="button" className={`cb-cell${v.task ? " is-task" : ""}${v.off ? " is-half" : ""}`} {...handlers}>
                           {v.off && <small className="cb-red">{v.off}休</small>}
                           <b>{text}</b>
-                          {v.start_time && v.end_time ? <small>{hm(v.start_time)}–{hm(v.end_time)}</small> : <small className="cb-amber">未填時間</small>}
+                          {v.start_time && v.end_time ? <small>{hm(v.start_time)}–{hm(v.end_time)}</small> : <small className="cb-amber">未填</small>}
                           {myDuty.length > 0 && <span className="cb-dutyTag">{myDuty.join("・")}</span>}
                         </button>
                       </td>
@@ -563,17 +589,16 @@ function BoardSection({ camp, b, h, tab, setTab }) {
             )}
             {b.duties.map((du) => (
               <tr key={du.id} className="cb-dutyRow">
-                <th className="cb-name">
-                  {du.name}
-                  <div className="cb-rowtools"><button type="button" onClick={() => copyDuty(du)}>第一天套用全部</button></div>
-                </th>
+                <th className="cb-name"><span className="cb-nm">{du.name}</span></th>
                 {dates.map((d) => {
-                  const p = b.dutyDays[key(du.id, d)]?.staff_id;
-                  const bad = p && h.offAll(p, d);
+                  const ps = h.dutyPeople(du.id, d);
+                  const bad = ps.some((p) => h.offAll(p, d));
+                  const names = ps.map((p) => `${h.shortName(h.staffName[p] || "?")}${h.offAll(p, d) ? "(假)" : ""}`);
+                  const text = names.length > 2 ? `${names[0]}＋${names.length - 1}` : names.join("、");
                   return (
                     <td key={d}>
-                      <button type="button" className={`cb-cell${!p ? " is-miss" : bad ? " is-bad" : ""}`} onClick={() => setSheet({ type: "duty", duty: du, date: d })}>
-                        {p ? `${h.staffName[p] || "?"}${bad ? "（請假）" : ""}` : "沒人"}
+                      <button type="button" title={names.join("、")} className={`cb-cell${!ps.length ? " is-miss" : bad ? " is-bad" : ""}`} onClick={() => setSheet({ type: "duty", duty: du, date: d })}>
+                        {ps.length ? text : "沒人"}
                       </button>
                     </td>
                   );
@@ -596,8 +621,18 @@ function BoardSection({ camp, b, h, tab, setTab }) {
           onSave={async (entries) => { await saveDays(camp, b, entries); setSheet(null); }} />
       )}
       {sheet?.type === "duty" && (
-        <PickSheet title={`${sheet.duty.name}・${md(sheet.date)}（${wd(sheet.date)}）`} list={h.working(sheet.date)} onClose={() => setSheet(null)}
-          onPick={async (id) => { await saveDuty(camp, b, [{ dutyId: sheet.duty.id, date: sheet.date, staffId: id }]); setSheet(null); }} />
+        <MultiPickSheet
+          title={`${sheet.duty.name}・${md(sheet.date)}（${wd(sheet.date)}）`}
+          list={h.working(sheet.date)}
+          initial={h.dutyPeople(sheet.duty.id, sheet.date)}
+          dates={dates}
+          date={sheet.date}
+          onClose={() => setSheet(null)}
+          onSave={async (ids, laterDates) => {
+            await saveDuty(camp, b, [sheet.date, ...laterDates].map((d) => ({ dutyId: sheet.duty.id, date: d, staffIds: ids })));
+            setSheet(null);
+          }}
+        />
       )}
       {sheet?.type === "half" && (
         <HalfSheet staff={sheet.staff} date={sheet.date} onClose={() => setSheet(null)} onPick={(k) => setHalf(sheet.staff, sheet.date, k)} />
@@ -688,12 +723,12 @@ function CheckSection({ camp, b, h, tab, setTab }) {
             </div>
           )}
           {b.duties.length > 0 && (
-            <div className={`cb-ccard${b.duties.some((du) => { const p = b.dutyDays[key(du.id, date)]?.staff_id; return !p || h.offAll(p, date); }) ? " is-miss" : ""}`}>
+            <div className={`cb-ccard${b.duties.some((du) => { const ps = h.dutyPeople(du.id, date); return !ps.length || ps.some((p) => h.offAll(p, date)); }) ? " is-miss" : ""}`}>
               <h4>清潔</h4>
               {b.duties.map((du) => {
-                const p = b.dutyDays[key(du.id, date)]?.staff_id;
-                const bad = !p || h.offAll(p, date);
-                return <p key={du.id} className={bad ? "cb-red" : ""}><b>{du.name}</b><span>{p ? `${h.staffName[p]}${h.offAll(p, date) ? "（請假）" : ""}` : "沒人"}</span></p>;
+                const ps = h.dutyPeople(du.id, date);
+                const bad = !ps.length || ps.some((p) => h.offAll(p, date));
+                return <p key={du.id} className={bad ? "cb-red" : ""}><b>{du.name}</b><span>{ps.length ? ps.map((p) => `${h.staffName[p]}${h.offAll(p, date) ? "（請假）" : ""}`).join("、") : "沒人"}</span></p>;
               })}
             </div>
           )}

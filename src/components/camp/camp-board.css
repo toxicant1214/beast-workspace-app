@@ -98,3 +98,34 @@
 .cb-add { margin-top: 8px; width: 100%; border: 1px dashed #cfd7e0; background: none; border-radius: 10px; padding: 6px; cursor: pointer; color: var(--brand-blue, #256cac); font: inherit; min-height: 40px; }
 .cb-notice footer { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #dfe6ee; color: #d0574a; font-weight: 700; }
 .cb-amber { color: #b8740d !important; }
+
+/* ---------- 緊湊版大表（2026-12）：一頁看完 ---------- */
+.cb-sheetWrap { max-height: calc(100vh - 190px); }
+.cb-grid { width: 100%; table-layout: fixed; }
+.cb-grid th, .cb-grid td { font-size: 13px; }
+.cb-grid thead th { min-width: 0; padding: 5px 2px; font-size: 13px; line-height: 1.2; }
+.cb-grid thead th small { font-size: 11px; display: inline; margin-left: 2px; }
+.cb-grid thead th em { font-size: 11px; }
+.cb-name { min-width: 0; width: 84px; padding: 4px 8px !important; }
+.cb-grid thead th.cb-name { width: 84px; }
+.cb-nm { font-weight: 700; font-size: 13.5px; }
+.cb-cnt { display: inline !important; margin-left: 4px; font-size: 11.5px !important; color: #a0aab5 !important; }
+.cb-mini { display: block; margin-top: 2px; border: 1px solid #f1c7c1; background: #fff; color: #d0574a; border-radius: 8px; font: inherit; font-size: 11.5px; padding: 1px 6px; cursor: pointer; }
+.cb-cell { min-height: 40px; padding: 3px 2px; gap: 0; line-height: 1.15; }
+.cb-cell b { font-size: 13px; }
+.cb-cell small { font-size: 10.5px; }
+.cb-cell.is-empty { font-size: 15px; }
+.cb-cell.is-off { font-size: 13px; }
+.cb-dutyTag { font-size: 10px; line-height: 1.1; }
+.cb-dutyRow .cb-cell { min-height: 32px; font-size: 12.5px; }
+.cb-dutyRow .cb-cell.is-bad { background: #fff4e5; color: #b8740d; }
+.cb-sep th { padding: 3px 8px !important; }
+.cb-sum td { font-size: 11px; padding: 3px 2px; line-height: 1.25; }
+.cb-opt.is-on { background: #e3eefa; border-color: var(--brand-blue, #256cac); color: var(--brand-blue, #256cac); font-weight: 700; }
+.cb-chk { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: #2f4258; }
+
+@media (max-width: 760px) {
+  .cb-grid { width: max-content; table-layout: auto; }
+  .cb-grid thead th { min-width: 58px; }
+  .cb-name, .cb-grid thead th.cb-name { width: auto; min-width: 64px; }
+}
