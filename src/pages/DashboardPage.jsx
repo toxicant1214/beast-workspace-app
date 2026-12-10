@@ -18,6 +18,7 @@ import {
   UpcomingList,
 } from "../components/home/HomeParts";
 import FortuneCard from "../components/home/FortuneCard";
+import { fortuneEnabledFor } from "../data/fortunes";
 
 // 主管首頁：今天要做什麼
 function DashboardPage({ currentTeacher, onNavigate }) {
@@ -70,7 +71,7 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       <HomeHeader name={name} />
 
       {/* 今日運勢：先只給主管看，確認後再開給老師 */}
-      {currentTeacher?.role === "admin" && currentTeacher?.id ? (
+      {fortuneEnabledFor(currentTeacher) ? (
         <FortuneCard personId={currentTeacher.id} dateKey={todayKey} />
       ) : null}
 

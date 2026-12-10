@@ -100,3 +100,21 @@ export function fortuneFor(personId, dateKey) {
     color: pick(FORTUNE_COLORS, "color"),
   };
 }
+
+// 開給所有老師之前，先只給主管玩（改成 true 就全部開放）
+export const FORTUNE_FOR_ALL = false;
+
+export function fortuneEnabledFor(teacher) {
+  if (!teacher?.id) return false;
+  return teacher.role === "admin" || FORTUNE_FOR_ALL;
+}
+
+export const fortuneStorageKey = (personId, dateKey) => `fortune:${personId}:${dateKey}`;
+
+export function hasDrawnToday(personId, dateKey) {
+  try {
+    return Boolean(window.localStorage.getItem(fortuneStorageKey(personId, dateKey)));
+  } catch {
+    return false;
+  }
+}

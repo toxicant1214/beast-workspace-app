@@ -162,3 +162,75 @@
   .fortune__tube.is-shaking,
   .fortune__result { animation: none; }
 }
+
+/* 大吉紙花 */
+.fortune { position: relative; overflow: visible; }
+.fortune__confetti { position: absolute; inset: -20px 0 auto; height: 0; pointer-events: none; }
+.fortune__confetti i {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: fortuneConfetti 1.6s ease-out both;
+}
+@keyframes fortuneConfetti {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 160px; rotate: 540deg; }
+}
+
+/* 大張版（每天第一次的視窗） */
+.fortune.is-big {
+  flex-direction: column;
+  text-align: center;
+  padding: 22px 18px;
+}
+.fortune.is-big .fortune__tube { width: 96px; height: 116px; }
+.fortune.is-big .fortune__body { height: 84px; font-size: 24px; }
+.fortune.is-big .fortune__stick { bottom: 58px; height: 52px; }
+.fortune.is-big .fortune__head,
+.fortune.is-big .fortune__tags { justify-content: center; }
+
+/* 每天第一次進來的抽籤視窗 */
+.fortuneGate {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(80, 60, 30, 0.25);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: fortuneFade 0.25s ease both;
+}
+@keyframes fortuneFade { from { opacity: 0; } to { opacity: 1; } }
+.fortuneGate__box {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 22px 18px 18px;
+  border-radius: 28px;
+  background: rgba(255, 251, 244, 0.92);
+  border: 1px solid #fff;
+  box-shadow: 0 24px 60px rgba(120, 85, 40, 0.3);
+  text-align: center;
+  animation: fortunePop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.fortuneGate__box h2 { margin: 0; font-size: 20px; color: #3b2f22; }
+.fortuneGate__box > p { margin: 0; color: #8a7c6a; font-size: 14px; }
+.fortuneGate__go {
+  justify-self: center;
+  border: 0;
+  padding: 11px 26px;
+  border-radius: 999px;
+  background: #7fc4a6;
+  color: #174b37;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: inset -3px -3px 6px rgba(0, 60, 40, 0.2), inset 3px 3px 6px rgba(255, 255, 255, 0.6), 0 5px 0 #4f9a7b;
+  animation: fortunePop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.fortuneGate__go:active { transform: translateY(4px); box-shadow: inset -3px -3px 6px rgba(0, 60, 40, 0.2), inset 3px 3px 6px rgba(255, 255, 255, 0.6), 0 1px 0 #4f9a7b; }

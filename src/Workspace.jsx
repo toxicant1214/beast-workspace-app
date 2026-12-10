@@ -1,3 +1,4 @@
+import FortuneGate from "./components/home/FortuneGate";
 import {
   useEffect,
   useMemo,
@@ -1494,6 +1495,7 @@ function Workspace() {
 
   return (
     <div className="workspace">
+      {currentTeacher ? <FortuneGate key={currentTeacher.id} teacher={currentTeacher} /> : null}
       <Sidebar
         pages={pages}
         groups={pageGroups}

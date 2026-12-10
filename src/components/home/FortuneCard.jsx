@@ -1,18 +1,25 @@
-import { useMemo, useState } from "react";
-import { fortuneFor } from "../../data/fortunes";
+import { useEffect, useMemo, useState } from "react";
+import { fortuneFor, fortuneStorageKey, hasDrawnToday } from "../../data/fortunes";
 import "./fortune.css";
 
 // 首頁「今日運勢」：每人每天抽一次（結果由 id＋日期決定，抽過就直接顯示）
-export default function FortuneCard({ personId, dateKey }) {
-  const key = `fortune:${personId}:${dateKey}`;
+const DRAWN_EVENT = "fortune-drawn";
+const CONFETTI = ["#ffc9d6", "#ffd9a8", "#bfe3d2", "#cddcff", "#e2d4ff", "#ffe08a"];
+
+export default function FortuneCard({ personId, dateKey, big = false, onDrawn }) {
+  const key = fortuneStorageKey(personId, dateKey);
   const fortune = useMemo(() => fortuneFor(personId, dateKey), [personId, dateKey]);
-  const [state, setState] = useState(() => {
-    try {
-      return window.localStorage.getItem(key) ? "shown" : "idle";
-    } catch {
-      return "idle";
-    }
-  });
+  const [state, setState] = useState(() => (hasDrawnToday(personId, dateKey) ? "shown" : "idle"));
+  const [party, setParty] = useState(false);
+
+  // 別的地方（例如每天第一次的抽籤視窗）抽完，這裡也跟著顯示
+  useEffect(() => {
+    const onDrawnElsewhere = (e) => {
+      if (e.detail === key) setState("shown");
+    };
+    window.addEventListener(DRAWN_EVENT, onDrawnElsewhere);
+    return () => window.removeEventListener(DRAWN_EVENT, onDrawnElsewhere);
+  }, [key]);
 
   function draw() {
     if (state !== "idle") return;
@@ -24,11 +31,29 @@ export default function FortuneCard({ personId, dateKey }) {
       } catch {
         // 記不住就算了，明天一樣是同一支籤
       }
+      if (fortune.level === "大吉") setParty(true);
+      window.dispatchEvent(new CustomEvent(DRAWN_EVENT, { detail: key }));
+      onDrawn?.(fortune);
     }, 950);
   }
 
   return (
-    <section className={`fortune${state === "shown" ? " is-shown" : ""}`}>
+    <section className={`fortune${state === "shown" ? " is-shown" : ""}${big ? " is-big" : ""}`}>
+      {party ? (
+        <div className="fortune__confetti" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${(i * 37) % 100}%`,
+                background: CONFETTI[i % CONFETTI.length],
+                animationDelay: `${(i % 7) * 0.08}s`,
+                transform: `rotate(${i * 29}deg)`,
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
       <button
         type="button"
         className={`fortune__tube${state === "shaking" ? " is-shaking" : ""}`}
