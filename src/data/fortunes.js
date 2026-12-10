@@ -102,7 +102,7 @@ export function fortuneFor(personId, dateKey) {
 }
 
 // 開給所有老師之前，先只給主管玩（改成 true 就全部開放）
-export const FORTUNE_FOR_ALL = false;
+export const FORTUNE_FOR_ALL = true;
 
 export function fortuneEnabledFor(teacher) {
   if (!teacher?.id) return false;
