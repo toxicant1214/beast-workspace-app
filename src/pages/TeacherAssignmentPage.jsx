@@ -1,5 +1,5 @@
 import { confirmDialog, Skeleton } from "../components/ui/ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getActiveTeachers } from "../services/teacherService";
 import {
   confirmTeacherAssignment,
@@ -276,6 +276,8 @@ function TeacherAssignmentPage({ currentTeacher }) {
   );
   const [openMobileTaskId, setOpenMobileTaskId] = useState("");
   const [showDoneMobile, setShowDoneMobile] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const pickedDefaultTab = useRef(false);
 
   useEffect(() => {
     function handleResize() {
@@ -415,6 +417,15 @@ function TeacherAssignmentPage({ currentTeacher }) {
   useEffect(() => {
     loadPageData();
   }, []);
+
+  // 手機版主管：一打開先停在「待確認」，沒有就停「已逾期」
+  const mobileAdmin = adminMode && isNarrow;
+  useEffect(() => {
+    if (!mobileAdmin || loading || pickedDefaultTab.current) return;
+    pickedDefaultTab.current = true;
+    if (waitingConfirmationCount) setStatusFilter("waiting_confirm");
+    else if (overdueAssignmentCount) setStatusFilter("overdue");
+  }, [mobileAdmin, loading, waitingConfirmationCount, overdueAssignmentCount]);
 
   async function loadPageData() {
     try {
@@ -930,7 +941,15 @@ function TeacherAssignmentPage({ currentTeacher }) {
   }
 
   return (
-    <main className="teacher-assignment-page">
+    <main className={`teacher-assignment-page${mobileAdmin ? " is-mobile-admin" : ""}`}>
+      {mobileAdmin ? (
+        <section className="tam-head">
+          <h1>老師任務</h1>
+          <button type="button" className="tam-searchBtn" aria-label="搜尋" onClick={() => setShowSearch((v) => !v)}>
+            🔍
+          </button>
+        </section>
+      ) : null}
       <section className="teacher-assignment-page__header">
         <div>
           <p className="teacher-assignment-page__eyebrow">
@@ -958,6 +977,31 @@ function TeacherAssignmentPage({ currentTeacher }) {
             </section>
 
       {!adminMode && !currentTeacher?.line_user_id && <LineBindingCard />}
+
+      {mobileAdmin ? (
+        <nav className="tam-tabs">
+          {[
+            ["waiting_confirm", "待確認", waitingConfirmationCount, true],
+            ["overdue", "已逾期", overdueAssignmentCount, true],
+            ["in_progress", "進行中", inProgressAssignmentCount, false],
+            ["completed", "已完成", completedAssignmentCount, false],
+          ].map(([key, label, n, hot]) => (
+            <button
+              key={key}
+              type="button"
+              className={`tam-tab${statusFilter === key ? " is-on" : ""}${hot && n ? " is-hot" : ""}`}
+              onClick={() => setStatusFilter(key)}
+            >
+              {label} <b>{n}</b>
+            </button>
+          ))}
+        </nav>
+      ) : null}
+      {mobileAdmin && showSearch ? (
+        <div className="tam-search">
+          <input type="search" autoFocus value={teacherKeyword} onChange={(event) => setTeacherKeyword(event.target.value)} placeholder="搜尋任務或老師" />
+        </div>
+      ) : null}
 
       <section className="teacher-assignment-workbar">
         <div className="teacher-assignment-workbar__main">
@@ -1095,6 +1139,9 @@ function TeacherAssignmentPage({ currentTeacher }) {
                       <small>
                         {assignment.calendar_event_id ? "行事曆同步" : "老師任務"}
                       </small>
+                      <em className="tam-who">
+                        {members.map((member) => member.teachers?.chinese_name).filter(Boolean).join("、") || "未指定老師"}
+                      </em>
                     </span>
 
                     <span
@@ -1106,6 +1153,11 @@ function TeacherAssignmentPage({ currentTeacher }) {
                     >
                       <small>截止</small>
                       <strong>{formatDeadline(assignment.deadline)}</strong>
+                      <em className="tam-date">
+                        {assignment.deadline
+                          ? `${overdue ? "逾期・" : ""}${new Date(assignment.deadline).getMonth() + 1}/${new Date(assignment.deadline).getDate()}`
+                          : "—"}
+                      </em>
                     </span>
 
                     <span className="teacher-assignment-compact-card__progress-text">
