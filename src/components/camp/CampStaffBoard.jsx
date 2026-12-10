@@ -609,7 +609,11 @@ function BoardSection({ camp, b, h, tab, setTab }) {
               <th className="cb-name">待處理</th>
               {dates.map((d) => {
                 const p = h.problems(d);
-                return <td key={d} className={p.length ? "" : "is-ok"}>{p.length ? p.map((t) => <div key={t}>{t}</div>) : "✓ 完整"}</td>;
+                return (
+                  <td key={d} className={p.length ? "" : "is-ok"} title={p.join("\n")}>
+                    {p.length ? <span className="cb-probs">⚠️ {p.length}</span> : "✓"}
+                  </td>
+                );
               })}
             </tr>
           </tbody>

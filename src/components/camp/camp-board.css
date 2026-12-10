@@ -131,3 +131,4 @@
 }
 .cb-grid thead th small { display: block; margin-left: 0; white-space: nowrap; }
 .cb-grid thead th em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-probs { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #fdecea; color: #d0574a; font-size: 12px; font-weight: 700; cursor: help; }
