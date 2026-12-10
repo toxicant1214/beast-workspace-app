@@ -128,7 +128,7 @@ export default function MyMakeupConfirm({ teacherId }) {
                 {dayLabel(r.makeup_date)} {String(r.start_time || "").slice(0, 5)}–{String(r.end_time || "").slice(0, 5)}
               </span>
               <span className="myMakeup__who">
-                {r.students?.chinese_name} <small>{r.students?.english_name}・{r.english_classes?.class_name}</small>
+                {r.students?.chinese_name || r.students?.english_name}
               </span>
               <span className="myMakeup__state">
                 {r.confirm_status === "OK" ? "✅" : r.confirm_status === "DISCUSS" ? "🗣️ 商討中" : canPick ? (on ? "☑️" : "⬜") : "⏳"}

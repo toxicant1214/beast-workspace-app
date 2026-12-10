@@ -28,10 +28,7 @@ def _label(row):
     end = str(row.get("end_time") or "")[:5]
     student = row.get("students") or {}
     who = student.get("chinese_name") or student.get("english_name") or "學生"
-    en = student.get("english_name") or ""
-    cls = (row.get("english_classes") or {}).get("class_name") or ""
-    extra = "・".join(x for x in [en, cls] if x)
-    return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）{start}–{end} {who}" + (f"（{extra}）" if extra else "")
+    return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）{start}–{end} {who}"
 
 
 def _teachers(ids):
