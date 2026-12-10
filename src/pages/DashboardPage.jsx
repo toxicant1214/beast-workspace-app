@@ -18,6 +18,7 @@ import {
   UpcomingList,
 } from "../components/home/HomeParts";
 import FortuneCard from "../components/home/FortuneCard";
+import MakeupImportStatus from "../components/MakeupImportStatus";
 import { fortuneEnabledFor } from "../data/fortunes";
 
 // 主管首頁：今天要做什麼
@@ -75,6 +76,8 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       {fortuneEnabledFor(currentTeacher) ? (
         <FortuneCard personId={currentTeacher.id} dateKey={todayKey} />
       ) : null}
+
+      <MakeupImportStatus limit={1} upcomingOnly onOpen={go("課程管理")} />
 
       <div className="homeStats">
         <StatTile label="老師回報待確認" value={pending?.waitingConfirm} tone="warn" onClick={go("老師任務")} />

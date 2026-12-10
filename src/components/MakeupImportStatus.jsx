@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { loadRecentBatches } from "../services/makeupImportService";
+import "./MakeupImportDrawer.css";
+
+const AUTO_NOTE = "逾時未回覆，自動視同可以補課";
 
 const WD = "日一二三四五六";
 const dayLabel = (key) => {
@@ -8,7 +11,7 @@ const dayLabel = (key) => {
 };
 
 // 補課頁：最近匯入的課表，各安親老師回覆了沒
-export default function MakeupImportStatus({ reloadKey }) {
+export default function MakeupImportStatus({ reloadKey, limit = 2, onOpen, upcomingOnly = false }) {
   const [batches, setBatches] = useState(null);
 
   useEffect(() => {
@@ -20,11 +23,14 @@ export default function MakeupImportStatus({ reloadKey }) {
       });
   }, [reloadKey]);
 
-  if (!batches?.length) return null;
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const shown = (batches || []).filter((b) => !upcomingOnly || b.rows.some((r) => r.makeup_date >= today));
+  if (!shown.length) return null;
 
   return (
     <section className="mkStatus">
-      {batches.slice(0, 2).map((b) => {
+      {shown.slice(0, limit).map((b) => {
         const byTeacher = new Map();
         b.rows.forEach((r) => {
           const name = r.teachers?.chinese_name || "（沒有老師）";
@@ -35,11 +41,17 @@ export default function MakeupImportStatus({ reloadKey }) {
         return (
           <div key={b.id} className="mkStatus__batch">
             <h3>
-              {created.getMonth() + 1}/{created.getDate()} 匯入的補課・安親老師回覆
+              📚 {created.getMonth() + 1}/{created.getDate()} 匯入的美語補課・老師回覆
+              {onOpen ? (
+                <button type="button" className="mkStatus__open" onClick={onOpen}>
+                  補課系統 ›
+                </button>
+              ) : null}
             </h3>
             {[...byTeacher.entries()].map(([name, rows]) => {
               const discuss = rows.filter((r) => r.confirm_status === "DISCUSS");
               const ok = rows.every((r) => r.confirm_status === "OK");
+              const auto = rows.filter((r) => r.confirm_note === AUTO_NOTE).length;
               const waiting = rows.some((r) => !r.confirm_status);
               return (
                 <div key={name} className="mkStatus__teacher">
@@ -48,7 +60,7 @@ export default function MakeupImportStatus({ reloadKey }) {
                   {discuss.length ? (
                     <span className="mkStatus__tag is-discuss">🗣️ 需商討 {discuss.length}</span>
                   ) : ok ? (
-                    <span className="mkStatus__tag is-ok">✅ 已確認</span>
+                    <span className="mkStatus__tag is-ok">{auto ? `✅ 已確認（${auto} 位自動視同）` : "✅ 已確認"}</span>
                   ) : waiting ? (
                     <span className="mkStatus__tag is-wait">⏳ 未回覆</span>
                   ) : null}

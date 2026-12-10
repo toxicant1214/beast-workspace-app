@@ -160,3 +160,5 @@
   .mkImport__row .mkImport__who { grid-column: 2; }
   .mkImport__foot { flex-direction: column; align-items: stretch; }
 }
+.mkStatus__batch h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mkStatus__open { border: 0; background: none !important; color: #5f6d7d; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
