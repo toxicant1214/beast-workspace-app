@@ -252,3 +252,12 @@
   .scene__sun,
   .scene__fx i { animation: none !important; }
 }
+
+.scene__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}

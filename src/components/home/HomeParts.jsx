@@ -1,7 +1,7 @@
 import { Skeleton, EmptyState } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { getWeather } from "../../services/weatherService";
-import HomeScene, { SCENES, SCENE_LABELS } from "./HomeScene";
+import HomeScene from "./HomeScene";
 
 const WEEKDAY_TEXT = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -31,9 +31,8 @@ function weatherEmoji(condition) {
   return "🌤️";
 }
 
-export function HomeHeader({ name, scene = false, scenePreview = false }) {
+export function HomeHeader({ name, scene = false }) {
   const [weather, setWeather] = useState(null);
-  const [force, setForce] = useState("");
 
   useEffect(() => {
     getWeather()
@@ -58,17 +57,8 @@ export function HomeHeader({ name, scene = false, scenePreview = false }) {
             </span>
           ) : null}
         </p>
-        {scene && scenePreview ? (
-          <div className="scenePreview" aria-label="預覽小怪獸場景">
-            {SCENES.map((key) => (
-              <button key={key} type="button" className={force === key ? "is-on" : ""} onClick={() => setForce(force === key ? "" : key)}>
-                {SCENE_LABELS[key]}
-              </button>
-            ))}
-          </div>
-        ) : null}
       </div>
-      {scene ? <HomeScene key={force || "auto"} weather={weather} forceScene={force || null} /> : null}
+      {scene ? <HomeScene weather={weather} /> : null}
     </header>
   );
 }

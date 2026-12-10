@@ -68,8 +68,8 @@ function DashboardPage({ currentTeacher, onNavigate }) {
 
   return (
     <div className="homePage">
-      {/* 小怪獸：先只給主管看，下面那排是預覽各種場景用的 */}
-      <HomeHeader name={name} scene scenePreview />
+      {/* 小怪獸：先只給主管看，確認後再開給老師 */}
+      <HomeHeader name={name} scene />
 
       {/* 今日運勢：先只給主管看，確認後再開給老師 */}
       {fortuneEnabledFor(currentTeacher) ? (
