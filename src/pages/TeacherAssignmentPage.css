@@ -1321,3 +1321,45 @@
 .is-mobile-admin .teacher-assignment-member__status span { font-size: 11.5px !important; padding: 2px 8px !important; white-space: nowrap; }
 .is-mobile-admin .teacher-assignment-member__actions { grid-column: 1 / -1; display: flex !important; flex-direction: row !important; gap: 6px !important; margin: 2px 0 0 !important; }
 .is-mobile-admin .teacher-assignment-member__actions button { flex: 1; min-height: 0 !important; padding: 6px 8px !important; font-size: 12.5px !important; }
+
+/* ---------- 老師手機版「我的任務」（黏土風） ---------- */
+.mt-page { display: grid; gap: 10px; }
+.mt-title { margin: 4px 2px 0; font-size: 22px; }
+.mt-preview { margin: 0; padding: 8px 12px; border-radius: 12px; background: #fff6e3; color: #8a5a1e; font-size: 13px; }
+.mt-sec { display: flex; align-items: center; gap: 8px; margin: 8px 2px 0; font-size: 15px; color: #6b5d4c; font-weight: 600; }
+.mt-sec b { min-width: 22px; padding: 1px 8px; border-radius: 999px; background: #f1eadf; font-size: 12.5px; text-align: center; }
+.mt-sec b.is-hot { background: #ffd9a8; color: #6b4210; }
+.mt-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 253, 249, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 22px rgba(150, 110, 60, 0.1), inset 0 2px 1px #fff, inset 0 -4px 8px rgba(150, 105, 50, 0.08);
+}
+.mt-card.is-late { background: rgba(255, 241, 243, 0.9); }
+.mt-card.is-done { opacity: 0.8; }
+.mt-card__head { display: grid; gap: 3px; padding: 0; border: 0; background: none !important; font: inherit; color: #3b2f22; text-align: left; cursor: pointer; }
+.mt-card__head strong { font-size: 16px; line-height: 1.4; }
+.mt-card__when { font-size: 13px; color: #8a7c6a; }
+.mt-card.is-late .mt-card__when { color: #b42318; font-weight: 600; }
+.mt-card__more { font-style: normal; font-size: 12px; color: #a89b88; }
+.mt-card__desc { margin: 0; padding: 10px 12px; border-radius: 12px; background: #f7f1e6; font-size: 14px; line-height: 1.6; color: #4a3d2c; white-space: pre-wrap; }
+.mt-done {
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: #bfe3d2;
+  color: #1f5a43;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.1), inset 3px 3px 6px rgba(255, 255, 255, 0.7), 0 4px 0 #8cc4aa;
+}
+.mt-done:active { transform: translateY(3px); box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.1), inset 3px 3px 6px rgba(255, 255, 255, 0.7), 0 1px 0 #8cc4aa; }
+.mt-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #8a7c6a; }
+.mt-undo { padding: 6px 12px; border: 1px solid #e6dccb; border-radius: 10px; background: #fff !important; color: #6b5d4c; font: inherit; font-size: 13px; cursor: pointer; }
+.mt-empty { margin: 0 2px; color: #a89b88; }
+.mt-toggle { margin-top: 6px; padding: 11px; border: 1px dashed #e6dccb; border-radius: 14px; background: rgba(255, 255, 255, 0.5) !important; color: #6b5d4c; font: inherit; cursor: pointer; }

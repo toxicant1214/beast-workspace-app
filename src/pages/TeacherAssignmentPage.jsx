@@ -747,7 +747,9 @@ function TeacherAssignmentPage({ currentTeacher }) {
   }
 
   // 老師用手機：只看自己的任務，一鍵回報完成
-  if (!adminMode && isNarrow) {
+  // 主管預覽：手機網址加 ?teacherview 可以看老師的畫面（用主管自己的任務）
+  const teacherPreview = adminMode && isNarrow && new URLSearchParams(window.location.search).has("teacherview");
+  if ((!adminMode && isNarrow) || teacherPreview) {
     const nowIso = new Date().toISOString();
     const mine = assignments
       .map((assignment) => ({
@@ -757,7 +759,6 @@ function TeacherAssignmentPage({ currentTeacher }) {
         ),
       }))
       .filter((row) => row.member && row.assignment.status === "active");
-
     const byDeadline = (a, b) =>
       String(a.assignment.deadline || "9999").localeCompare(
         String(b.assignment.deadline || "9999")
@@ -769,171 +770,66 @@ function TeacherAssignmentPage({ currentTeacher }) {
     const done = mine
       .filter((row) => row.member.admin_confirmed)
       .sort((a, b) => byDeadline(b, a));
-
+    const shortDate = (value) => {
+      const d = new Date(value);
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    };
     const card = ({ assignment, member }, kind) => {
-      const overdue =
-        kind === "todo" && assignment.deadline && assignment.deadline < nowIso;
+      const overdue = kind === "todo" && assignment.deadline && assignment.deadline < nowIso;
       const isOpen = openMobileTaskId === assignment.id;
-
       return (
-        <article
-          key={assignment.id}
-          style={{
-            padding: "14px",
-            border: `1px solid ${overdue ? "#efc2bf" : "#dfe2e5"}`,
-            borderRadius: "14px",
-            background: overdue ? "#fdf5f4" : "#fff",
-            display: "grid",
-            gap: "8px",
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setOpenMobileTaskId(isOpen ? "" : assignment.id)}
-            style={{
-              padding: 0,
-              border: "none",
-              background: "none",
-              font: "inherit",
-              textAlign: "left",
-              cursor: "pointer",
-              color: "#2a3a4c",
-            }}
-          >
-            <strong style={{ display: "block", fontSize: "16px", lineHeight: 1.4 }}>
-              {assignment.title}
-            </strong>
-            <span
-              style={{
-                display: "block",
-                marginTop: "2px",
-                fontSize: "13px",
-                color: overdue ? "#b2453f" : "#69717b",
-                fontWeight: overdue ? 700 : 400,
-              }}
-            >
-              {assignment.deadline
-                ? `${overdue ? "已逾期・" : "截止 "}${formatDeadline(assignment.deadline)}`
-                : "沒有截止時間"}
-              {kind === "reported" ? "　已回報，等主管確認" : ""}
-              {kind === "done" ? "　主管已確認" : ""}
+        <article key={assignment.id} className={`mt-card is-${kind}${overdue ? " is-late" : ""}`}>
+          <button type="button" className="mt-card__head" onClick={() => setOpenMobileTaskId(isOpen ? "" : assignment.id)}>
+            <strong>{assignment.title}</strong>
+            <span className="mt-card__when">
+              {assignment.deadline ? `${overdue ? "已逾期・" : "截止 "}${shortDate(assignment.deadline)}` : "沒有截止時間"}
             </span>
+            {assignment.description ? <i className="mt-card__more">{isOpen ? "收起" : "看內容"}</i> : null}
           </button>
-
-          {isOpen && assignment.description ? (
-            <p
-              style={{
-                margin: 0,
-                fontSize: "14px",
-                lineHeight: 1.6,
-                color: "#596068",
-                whiteSpace: "pre-wrap",
-              }}
-            >
-              {assignment.description}
-            </p>
-          ) : null}
-
+          {isOpen && assignment.description ? <p className="mt-card__desc">{assignment.description}</p> : null}
           {kind === "todo" ? (
-            <button
-              type="button"
-              onClick={() => handleTeacherComplete(member)}
-              disabled={processingId === member.id}
-              style={{
-                height: "44px",
-                border: "none",
-                borderRadius: "12px",
-                background: "#326795",
-                color: "#fff",
-                font: "inherit",
-                fontSize: "16px",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {processingId === member.id ? "回報中…" : "回報完成"}
+            <button type="button" className="mt-done" onClick={() => !teacherPreview && handleTeacherComplete(member)} disabled={processingId === member.id}>
+              {processingId === member.id ? "回報中…" : "✅ 回報完成"}
             </button>
           ) : null}
-
           {kind === "reported" ? (
-            <button
-              type="button"
-              onClick={() => handleTeacherComplete(member)}
-              disabled={processingId === member.id}
-              style={{
-                justifySelf: "start",
-                padding: "6px 12px",
-                border: "1px solid #d8dbde",
-                borderRadius: "10px",
-                background: "#fff",
-                color: "#69717b",
-                font: "inherit",
-                fontSize: "13px",
-                cursor: "pointer",
-              }}
-            >
-              {processingId === member.id ? "處理中…" : "取消回報"}
-            </button>
+            <div className="mt-card__foot">
+              <span>已回報，等主管確認</span>
+              <button type="button" className="mt-undo" onClick={() => !teacherPreview && handleTeacherComplete(member)} disabled={processingId === member.id}>
+                {processingId === member.id ? "處理中…" : "取消回報"}
+              </button>
+            </div>
           ) : null}
+          {kind === "done" ? <div className="mt-card__foot"><span>✅ 主管已確認</span></div> : null}
         </article>
       );
     };
-
-    const sectionTitle = (text, count) => (
-      <h2 style={{ margin: "8px 0 0", fontSize: "15px", color: "#596068" }}>
-        {text}（{count}）
-      </h2>
-    );
-
     return (
-      <main className="teacher-assignment-page" style={{ display: "grid", gap: "10px" }}>
-        <h1 style={{ margin: "4px 0 0" }}>我的任務</h1>
-
-        {errorMessage ? (
-          <p className="teacher-assignment-page__error">{errorMessage}</p>
-        ) : null}
-
+      <main className="teacher-assignment-page mt-page">
+        <h1 className="mt-title">我的任務</h1>
+        {teacherPreview ? <p className="mt-preview">預覽：這是老師手機看到的畫面（用你自己的任務，按鈕不會真的送出）</p> : null}
+        {!adminMode && !currentTeacher?.line_user_id && <LineBindingCard />}
+        {errorMessage ? <p className="teacher-assignment-page__error">{errorMessage}</p> : null}
         {loading ? (
           <Skeleton />
         ) : (
           <>
-            {sectionTitle("待完成", todo.length)}
-            {todo.length ? (
-              todo.map((row) => card(row, "todo"))
-            ) : (
-              <p style={{ margin: 0, color: "#969da6" }}>目前沒有要完成的任務 🎉</p>
-            )}
-
+            <h2 className="mt-sec">待完成 <b className={todo.length ? "is-hot" : ""}>{todo.length}</b></h2>
+            {todo.length ? todo.map((row) => card(row, "todo")) : <p className="mt-empty">目前沒有要完成的任務 🎉</p>}
             {reported.length ? (
               <>
-                {sectionTitle("已回報，等主管確認", reported.length)}
+                <h2 className="mt-sec">等主管確認 <b>{reported.length}</b></h2>
                 {reported.map((row) => card(row, "reported"))}
               </>
             ) : null}
-
             {done.length ? (
               <>
-                <button
-                  type="button"
-                  onClick={() => setShowDoneMobile((value) => !value)}
-                  style={{
-                    marginTop: "8px",
-                    padding: "10px",
-                    border: "1px dashed #d6d9dd",
-                    borderRadius: "12px",
-                    background: "transparent",
-                    color: "#69717b",
-                    font: "inherit",
-                    cursor: "pointer",
-                  }}
-                >
-                  {showDoneMobile ? "收起" : "看"}已完成的任務（{done.length}）
+                <button type="button" className="mt-toggle" onClick={() => setShowDoneMobile((value) => !value)}>
+                  {showDoneMobile ? "收起已完成" : `看已完成的任務（${done.length}）`}
                 </button>
-                {showDoneMobile ? done.map((row) => card(row, "done")) : null}
+                {showDoneMobile ? done.slice(0, 20).map((row) => card(row, "done")) : null}
               </>
             ) : null}
-
-            {!currentTeacher?.line_user_id && <LineBindingCard />}
           </>
         )}
       </main>
