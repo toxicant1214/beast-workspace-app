@@ -80,7 +80,6 @@ def send_week_notices(now):
         lines = [_label(r) for r in items]
         lines.append(" ")
         lines.append("請打開系統首頁，按「皆可補課」或「需要商討」。")
-        lines.append("週一下午 3 點前沒回覆，視同可以補課。")
         try:
             push_link_card(
                 t["line_user_id"],
@@ -166,7 +165,6 @@ def remind_unconfirmed(now):
         lines = [_label(r) for r in items]
         lines.append(" ")
         lines.append("還沒回覆喔！請到系統首頁按「皆可補課」或「需要商討」。")
-        lines.append("週一下午 3 點前沒回覆，視同可以補課。")
         try:
             push_link_card(
                 t["line_user_id"],
