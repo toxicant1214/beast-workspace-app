@@ -5,9 +5,10 @@
    （匯入後下一次排程就發，不管幾點）
 2. 老師按「需要商討」：立刻通知主管（哪個學生、什麼原因）
 3. 老師一直沒回覆：隔天早上 08:30 再提醒一次（只提醒一次）
+4. 到「週一 15:00（台灣時間）」還沒回覆 → 自動視同可以補課
 """
 import os
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from services.teacher_service import supabase
@@ -79,6 +80,7 @@ def send_week_notices(now):
         lines = [_label(r) for r in items]
         lines.append(" ")
         lines.append("請打開系統首頁，按「皆可補課」或「需要商討」。")
+        lines.append("週一下午 3 點前沒回覆，視同可以補課。")
         try:
             push_link_card(
                 t["line_user_id"],
@@ -164,6 +166,7 @@ def remind_unconfirmed(now):
         lines = [_label(r) for r in items]
         lines.append(" ")
         lines.append("還沒回覆喔！請到系統首頁按「皆可補課」或「需要商討」。")
+        lines.append("週一下午 3 點前沒回覆，視同可以補課。")
         try:
             push_link_card(
                 t["line_user_id"],
@@ -179,9 +182,37 @@ def remind_unconfirmed(now):
     return {"sent": sent}
 
 
+def last_monday_deadline(now):
+    """最近一次已經過去的「週一 15:00」（台灣時間）"""
+    monday = now.date() - timedelta(days=now.weekday())
+    deadline = datetime.combine(monday, time(15, 0), tzinfo=TAIPEI_TZ)
+    if now < deadline:
+        deadline -= timedelta(days=7)
+    return deadline
+
+
+def auto_confirm_overdue(now):
+    deadline = last_monday_deadline(now)
+    rows = (
+        supabase.table("makeup_classes")
+        .select("id")
+        .not_.is_("import_batch_id", "null")
+        .is_("confirm_status", "null")
+        .lt("week_notified_at", deadline.isoformat())
+        .neq("status", "CANCELLED")
+        .execute()
+    ).data or []
+    if not rows:
+        return {"auto": 0}
+    supabase.table("makeup_classes").update(
+        {"confirm_status": "OK", "confirm_note": "逾時未回覆，自動視同可以補課", "confirmed_at": now.isoformat()}
+    ).in_("id", [r["id"] for r in rows]).execute()
+    return {"auto": len(rows)}
+
+
 def process_makeup_import_notifications(now):
     result = {}
-    for name, fn in (("week", send_week_notices), ("discuss", notify_discussions), ("remind", remind_unconfirmed)):
+    for name, fn in (("week", send_week_notices), ("discuss", notify_discussions), ("remind", remind_unconfirmed), ("auto", auto_confirm_overdue)):
         try:
             result[name] = fn(now)
         except Exception as error:  # noqa: BLE001

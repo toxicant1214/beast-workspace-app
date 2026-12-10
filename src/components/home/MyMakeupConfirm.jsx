@@ -138,6 +138,7 @@ export default function MyMakeupConfirm({ teacherId }) {
         })}
       </div>
 
+      {pending.length && mode === "view" ? <p className="myMakeup__hint">週一下午 3 點前沒回覆，視同可以補課。</p> : null}
       {pending.length && mode === "view" ? (
         <div className="myMakeup__actions">
           <button type="button" className="myMakeup__ok" onClick={confirmAll} disabled={saving}>

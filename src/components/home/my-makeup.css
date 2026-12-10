@@ -58,3 +58,4 @@
   .myMakeup__row { grid-template-columns: minmax(0, 1fr) auto; }
   .myMakeup__when { grid-column: 1 / -1; color: #6b5d4c; font-size: 13px; }
 }
+.myMakeup__hint { margin: 10px 0 0; color: #8a7c6a; font-size: 12.5px; }
