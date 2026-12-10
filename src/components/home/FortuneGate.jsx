@@ -4,6 +4,16 @@ import { localDateKey } from "../../services/homeService";
 import FortuneCard from "./FortuneCard";
 
 // 每天第一次打開網站：先抽今日運勢，抽完才能開始用
+const TAGLINES = [
+  "不抽不准上班，這是規定（剛剛才訂的）",
+  "系統偵測到你今天還沒被宇宙祝福",
+  "抽完再工作，運氣比較好，這是科學（不是）",
+  "今天的運氣已經準備好了，就差你的手指",
+  "主任說抽完才能進來，有意見請找主任",
+  "先抽籤，再上班，人生要有儀式感",
+  "據說不抽的人，今天影印機會卡紙",
+  "請搖晃籤筒，不要搖晃手機",
+];
 export default function FortuneGate({ teacher }) {
   const dateKey = localDateKey();
   const enabled = fortuneEnabledFor(teacher);
@@ -18,7 +28,7 @@ export default function FortuneGate({ teacher }) {
     <div className="fortuneGate" role="dialog" aria-modal="true" aria-label="今日運勢">
       <div className="fortuneGate__box">
         <h2>{name ? `${name}，` : ""}先抽一支今天的籤</h2>
-        <p>每天第一次進來都要抽，抽完才能開始工作 🙏</p>
+        <p>{TAGLINES[new Date().getDate() % TAGLINES.length]}</p>
         <FortuneCard personId={teacher.id} dateKey={dateKey} big preview={test} onDrawn={() => setDrawn(true)} />
         {drawn ? (
           <button type="button" className="fortuneGate__go" onClick={() => {
