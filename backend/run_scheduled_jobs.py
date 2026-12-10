@@ -28,6 +28,7 @@ from services.leave_workflow_service import (
     append_substitute_section,
 )
 from services.makeup_import_notify_service import process_makeup_import_notifications
+from services.security_service import process_security
 from services.dinner_service import (
     send_daily_summary_if_due as send_dinner_summary_if_due,
 )
@@ -1021,6 +1022,12 @@ def main():
         )
     )
 
+    # 安全：凌晨 3 點每日備份；大量刪除、有人被設成主管 → LINE 主管
+    try:
+        security_result = process_security(now)
+    except Exception as error:  # noqa: BLE001
+        security_result = {"error": str(error)}
+
     # 美語課表匯入的補課：週通知、需要商討通知主管、隔天早上未回覆提醒
     try:
         makeup_import_result = process_makeup_import_notifications(now)
@@ -1067,6 +1074,10 @@ def main():
     print(
         "美語補課匯入通知結果：",
         makeup_import_result,
+    )
+    print(
+        "安全措施結果：",
+        security_result,
     )
     print(
         "待辦提醒結果：",
