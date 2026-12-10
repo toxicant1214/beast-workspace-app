@@ -64,7 +64,7 @@ function TeacherDashboard({ currentTeacher, onNavigate }) {
 
   return (
     <div className="homePage">
-      <HomeHeader name={name} />
+      <HomeHeader name={name} scene />
       {fortuneEnabledFor(currentTeacher) ? <FortuneCard personId={currentTeacher.id} dateKey={todayKey} /> : null}
 
       <div className="homeGrid">
