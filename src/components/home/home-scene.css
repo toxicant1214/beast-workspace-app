@@ -1,0 +1,254 @@
+/* 首頁小驚喜：問候語旁邊的小怪獸＋特效 */
+.homeHeader.has-scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 120px;
+}
+
+.scene {
+  position: relative;
+  flex: 0 0 auto;
+  width: 150px;
+  height: 130px;
+}
+
+.scene__monster {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 130px;
+  height: 130px;
+  padding: 0;
+  border: 0;
+  background: none !important;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 12px rgba(80, 90, 150, 0.22));
+}
+
+.scene__monster > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: sceneFloat 3.2s ease-in-out infinite;
+}
+
+.scene__monster > span.scene__hop {
+  animation: sceneHop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1), sceneFloat 3.2s ease-in-out 0.55s infinite;
+}
+
+.scene__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes sceneFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes sceneHop {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(4px) scale(1.08, 0.9); }
+  60% { transform: translateY(-22px) scale(0.95, 1.06); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+.scene__wave {
+  transform-origin: 104px 88px;
+  animation: sceneWave 1.6s ease-in-out infinite;
+}
+
+@keyframes sceneWave {
+  0%, 60%, 100% { transform: rotate(0); }
+  70% { transform: rotate(-18deg); }
+  80% { transform: rotate(10deg); }
+  90% { transform: rotate(-12deg); }
+}
+
+.scene__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneBlink 4.5s infinite;
+}
+
+@keyframes sceneBlink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+
+.scene__sun {
+  transform-origin: 114px 24px;
+  animation: sceneSpin 12s linear infinite;
+}
+
+@keyframes sceneSpin {
+  to { transform: rotate(360deg); }
+}
+
+.scene__bubble {
+  position: absolute;
+  right: 92px;
+  top: 0;
+  z-index: 2;
+  max-width: 180px;
+  padding: 8px 12px;
+  border-radius: 16px 16px 4px 16px;
+  background: rgba(255, 253, 249, 0.95);
+  color: #3b2f22;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(150, 110, 60, 0.18);
+  animation: sceneBubble 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes sceneBubble {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* 特效：蓋在整個問候區上 */
+.scene__fx {
+  position: absolute;
+  inset: -20px -40px -10px -400px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene__fx i {
+  position: absolute;
+  top: -20px;
+  font-style: normal;
+  animation-name: sceneFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.scene__fx.is-drop i {
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: rgba(91, 127, 214, 0.45);
+  animation-name: sceneRain;
+}
+
+.scene__fx.is-snow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(150, 170, 220, 0.6);
+  animation-name: sceneSnow;
+}
+
+.scene__fx.is-envelope i,
+.scene__fx.is-pumpkin i {
+  font-size: 16px;
+  animation-name: sceneSnow;
+}
+
+.scene__fx.is-balloon i {
+  top: auto;
+  bottom: -30px;
+  font-size: 18px;
+  animation-name: sceneRise;
+}
+
+.scene__fx.is-star i {
+  color: #e9b949;
+  font-size: 12px;
+  animation-name: sceneTwinkle;
+  top: auto;
+}
+
+.scene__fx.is-star i:nth-child(odd) { top: 10%; }
+.scene__fx.is-star i:nth-child(even) { top: 45%; }
+
+@keyframes sceneRain {
+  from { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  to { transform: translate(-20px, 190px); opacity: 0.6; }
+}
+
+@keyframes sceneSnow {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(12px, 90px) rotate(180deg); }
+  100% { transform: translate(-8px, 190px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes sceneRise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(10px, -200px); opacity: 0; }
+}
+
+@keyframes sceneTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* 主管預覽：切換場景 */
+.scenePreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.scenePreview button {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b5d4c;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.scenePreview button.is-on {
+  background: #ffd9a8;
+  color: #6b4210;
+}
+
+@media (max-width: 760px) {
+  .homeHeader.has-scene {
+    min-height: 100px;
+  }
+
+  .scene {
+    width: 104px;
+    height: 100px;
+  }
+
+  .scene__monster {
+    width: 100px;
+    height: 100px;
+  }
+
+  .scene__bubble {
+    right: 60px;
+    top: -6px;
+    font-size: 13px;
+    white-space: normal;
+    width: max-content;
+    max-width: 150px;
+  }
+
+  .scene__fx {
+    inset: -20px -20px -10px -260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__monster > span,
+  .scene__wave,
+  .scene__eye,
+  .scene__sun,
+  .scene__fx i { animation: none !important; }
+}

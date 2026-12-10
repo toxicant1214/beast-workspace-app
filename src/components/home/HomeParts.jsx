@@ -1,6 +1,7 @@
 import { Skeleton, EmptyState } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { getWeather } from "../../services/weatherService";
+import HomeScene, { SCENES, SCENE_LABELS } from "./HomeScene";
 
 const WEEKDAY_TEXT = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -30,8 +31,9 @@ function weatherEmoji(condition) {
   return "🌤️";
 }
 
-export function HomeHeader({ name }) {
+export function HomeHeader({ name, scene = false, scenePreview = false }) {
   const [weather, setWeather] = useState(null);
+  const [force, setForce] = useState("");
 
   useEffect(() => {
     getWeather()
@@ -42,19 +44,31 @@ export function HomeHeader({ name }) {
   const today = new Date();
 
   return (
-    <header className="homeHeader">
-      <h1>
-        {greetingText(today)}，{name}
-      </h1>
-      <p>
-        {today.getMonth() + 1}/{today.getDate()}（{WEEKDAY_TEXT[today.getDay()]}）
-        {weather ? (
-          <span>
-            {" "}
-            ・林口 {weatherEmoji(weather.condition)} {weather.condition} {weather.temperature}°C
-          </span>
+    <header className={`homeHeader${scene ? " has-scene" : ""}`}>
+      <div>
+        <h1>
+          {greetingText(today)}，{name}
+        </h1>
+        <p>
+          {today.getMonth() + 1}/{today.getDate()}（{WEEKDAY_TEXT[today.getDay()]}）
+          {weather ? (
+            <span>
+              {" "}
+              ・林口 {weatherEmoji(weather.condition)} {weather.condition} {weather.temperature}°C
+            </span>
+          ) : null}
+        </p>
+        {scene && scenePreview ? (
+          <div className="scenePreview" aria-label="預覽小怪獸場景">
+            {SCENES.map((key) => (
+              <button key={key} type="button" className={force === key ? "is-on" : ""} onClick={() => setForce(force === key ? "" : key)}>
+                {SCENE_LABELS[key]}
+              </button>
+            ))}
+          </div>
         ) : null}
-      </p>
+      </div>
+      {scene ? <HomeScene key={force || "auto"} weather={weather} forceScene={force || null} /> : null}
     </header>
   );
 }
