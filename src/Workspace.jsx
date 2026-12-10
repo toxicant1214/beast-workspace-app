@@ -341,10 +341,25 @@ function Workspace() {
   const publicAnnouncementToken =
     getPublicAnnouncementToken();
 
+  // 重新整理時留在原本的頁面（同一個分頁有效；重新打開 App 才回首頁）
   const [
     activePage,
     setActivePage,
-  ] = useState("首頁");
+  ] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("activePage") || "首頁";
+    } catch {
+      return "首頁";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem("activePage", activePage);
+    } catch {
+      // 記不住就算了
+    }
+  }, [activePage]);
 
   const [
     session,
@@ -964,6 +979,14 @@ function Workspace() {
     } catch {
       // 無法改網址就算了
     }
+  }, [currentTeacher, pages]);
+
+  // 記住的頁面這個帳號看不到（例如換帳號登入）→ 回首頁
+  useEffect(() => {
+    if (!currentTeacher || !pages.length) return;
+    if (window.location.search.includes("leave=")) return;
+    if (activePage !== "首頁" && !pages.includes(activePage)) setActivePage("首頁");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTeacher, pages]);
 
 
