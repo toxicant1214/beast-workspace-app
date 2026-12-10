@@ -2,7 +2,7 @@
 美語課表匯入的補課：LINE 通知（由 run_scheduled_jobs.py 每 5 分鐘呼叫）
 
 1. 匯入後：每位安親老師收到一則「美語補課（N 位）」，請他到系統按「皆可補課」或「需要商討」
-   （晚上 21:30～隔天 07:00 不發，等早上再發）
+   （匯入後下一次排程就發，不管幾點）
 2. 老師按「需要商討」：立刻通知主管（哪個學生、什麼原因）
 3. 老師一直沒回覆：隔天早上 08:30 再提醒一次（只提醒一次）
 """
@@ -54,8 +54,6 @@ def _quiet(now):
 
 
 def send_week_notices(now):
-    if _quiet(now):
-        return {"quiet": True}
     rows = (
         supabase.table("makeup_classes")
         .select(SELECT)
