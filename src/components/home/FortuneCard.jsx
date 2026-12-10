@@ -6,10 +6,10 @@ import "./fortune.css";
 const DRAWN_EVENT = "fortune-drawn";
 const CONFETTI = ["#ffc9d6", "#ffd9a8", "#bfe3d2", "#cddcff", "#e2d4ff", "#ffe08a"];
 
-export default function FortuneCard({ personId, dateKey, big = false, onDrawn }) {
+export default function FortuneCard({ personId, dateKey, big = false, preview = false, onDrawn }) {
   const key = fortuneStorageKey(personId, dateKey);
   const fortune = useMemo(() => fortuneFor(personId, dateKey), [personId, dateKey]);
-  const [state, setState] = useState(() => (hasDrawnToday(personId, dateKey) ? "shown" : "idle"));
+  const [state, setState] = useState(() => (!preview && hasDrawnToday(personId, dateKey) ? "shown" : "idle"));
   const [party, setParty] = useState(false);
 
   // 別的地方（例如每天第一次的抽籤視窗）抽完，這裡也跟著顯示
@@ -26,6 +26,11 @@ export default function FortuneCard({ personId, dateKey, big = false, onDrawn })
     setState("shaking");
     setTimeout(() => {
       setState("shown");
+      if (preview) {
+        if (fortune.level === "大吉") setParty(true);
+        onDrawn?.(fortune);
+        return;
+      }
       try {
         window.localStorage.setItem(key, "1");
       } catch {
