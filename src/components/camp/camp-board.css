@@ -129,3 +129,5 @@
   .cb-grid thead th { min-width: 58px; }
   .cb-name, .cb-grid thead th.cb-name { width: auto; min-width: 64px; }
 }
+.cb-grid thead th small { display: block; margin-left: 0; white-space: nowrap; }
+.cb-grid thead th em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
