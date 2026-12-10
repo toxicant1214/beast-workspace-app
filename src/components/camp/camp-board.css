@@ -132,3 +132,7 @@
 .cb-grid thead th small { display: block; margin-left: 0; white-space: nowrap; }
 .cb-grid thead th em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cb-probs { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #fdecea; color: #d0574a; font-size: 12px; font-weight: 700; cursor: help; }
+.cb-dayHead { cursor: pointer; }
+.cb-dayHead:hover { background: #f3f7fc !important; }
+.cb-addTag { color: #c9d2dc !important; visibility: hidden; }
+.cb-dayHead:hover .cb-addTag { visibility: visible; }

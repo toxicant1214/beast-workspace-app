@@ -56,7 +56,7 @@ function useBoard(camp) {
       supabase.from("camp_staff_days").select("*").eq("camp_id", id),
       supabase.from("camp_duty_days").select("*").eq("camp_id", id),
       supabase.from("camp_periods").select("id, name, start_date, end_date, sort_order").eq("camp_id", id).order("sort_order").order("start_date"),
-      supabase.from("camp_period_dates").select("period_id, camp_date, day_type").eq("camp_id", id).order("camp_date"),
+      supabase.from("camp_period_dates").select("id, period_id, camp_date, day_type, note").eq("camp_id", id).order("camp_date"),
       supabase.from("teachers").select("id, chinese_name").eq("status", "active").order("chinese_name"),
     ]);
     const bad = r.slice(0, 7).find((x) => x.error);
@@ -67,10 +67,14 @@ function useBoard(camp) {
     }
     const [staff, classes, duties, days, dutyDays, periods, pdates, teachers] = r.map((x) => x.data || []);
     const dayType = {};
+    const dayNote = {};
+    const dayRows = {};
     const periodDates = {};
     for (const d of pdates) {
       if (d.day_type === "CLOSED") continue;
       dayType[d.camp_date] = d.day_type;
+      if (d.note) dayNote[d.camp_date] = d.note;
+      (dayRows[d.camp_date] ||= []).push(d.id);
       (periodDates[d.period_id] ||= []).push(d.camp_date);
     }
     const tabs = periods
@@ -89,6 +93,8 @@ function useBoard(camp) {
       }, {}),
       tabs,
       dayType,
+      dayNote,
+      dayRows,
       teachers,
     });
   }
@@ -355,6 +361,50 @@ function MultiPickSheet({ title, list, initial, dates, date, onSave, onClose }) 
   );
 }
 
+const DAY_OPTIONS = [
+  { value: "GENERAL", label: "一般營隊日" },
+  { value: "FIELD_TRIP", label: "戶外教學" },
+  { value: "OVERNIGHT", label: "兩天一夜" },
+];
+
+function DaySheet({ b, date, onClose }) {
+  const [type, setType] = useState(b.dayType[date] || "GENERAL");
+  const [note, setNote] = useState(b.dayNote?.[date] || "");
+  const [saving, setSaving] = useState(false);
+  async function save() {
+    const ids = b.dayRows?.[date] || [];
+    if (!ids.length) return toast("這天不在活動梯次裡，請先到「學生作業 → 活動梯次」加日期", "error");
+    setSaving(true);
+    const { error } = await supabase.from("camp_period_dates").update({ day_type: type, note: note.trim() || null, updated_at: new Date().toISOString() }).in("id", ids);
+    setSaving(false);
+    if (error) return toast(error.message, "error");
+    b.set((p) => {
+      const dayNote = { ...p.dayNote };
+      if (note.trim()) dayNote[date] = note.trim();
+      else delete dayNote[date];
+      return { dayType: { ...p.dayType, [date]: type }, dayNote };
+    });
+    onClose();
+  }
+  return (
+    <Sheet title={`${md(date)}（${wd(date)}）這天是`} sub="戶外教學、兩天一夜的日子，系統會提醒你排跟團和留守" onClose={onClose}>
+      <div className="cb-opts">
+        {DAY_OPTIONS.map((o) => (
+          <button key={o.value} type="button" className={`cb-opt${type === o.value ? " is-on" : ""}`} onClick={() => setType(o.value)}>{o.label}</button>
+        ))}
+      </div>
+      <div className="cb-lab">標示文字（可不填，例如：烘焙課、科博館）</div>
+      <div className="cb-row" style={{ marginTop: 0 }}>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="會顯示在日期下面" maxLength={12} />
+      </div>
+      <div className="cb-acts">
+        <button type="button" className="cb-sec" onClick={onClose}>取消</button>
+        <button type="button" className="cb-pri" onClick={save} disabled={saving}>{saving ? "儲存中…" : "儲存"}</button>
+      </div>
+    </Sheet>
+  );
+}
+
 function HalfSheet({ staff, date, onPick, onClose }) {
   return (
     <Sheet title={`${staff.name}・${md(date)} 請假`} onClose={onClose}>
@@ -541,9 +591,14 @@ function BoardSection({ camp, b, h, tab, setTab }) {
           <thead>
             <tr>
               <th className="cb-name">工作人員</th>
-              {dates.map((d) => (
-                <th key={d}>{md(d)}<small>週{wd(d)}</small>{DAY_TYPE[b.dayType[d]] && <em>{DAY_TYPE[b.dayType[d]]}</em>}</th>
-              ))}
+              {dates.map((d) => {
+                const tag = b.dayNote?.[d] || DAY_TYPE[b.dayType[d]];
+                return (
+                  <th key={d} className="cb-dayHead" onClick={() => setSheet({ type: "day", date: d })} title="點一下標示這天（戶外教學、兩天一夜…）">
+                    {md(d)}<small>週{wd(d)}</small>{tag ? <em>{tag}</em> : <em className="cb-addTag">＋標示</em>}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -638,6 +693,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
           }}
         />
       )}
+      {sheet?.type === "day" && <DaySheet b={b} date={sheet.date} onClose={() => setSheet(null)} />}
       {sheet?.type === "half" && (
         <HalfSheet staff={sheet.staff} date={sheet.date} onClose={() => setSheet(null)} onPick={(k) => setHalf(sheet.staff, sheet.date, k)} />
       )}
@@ -690,7 +746,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
         {tab.dates.map((d) => (
           <button key={d} type="button" className={`cb-day${d === date ? " is-on" : ""}`} onClick={() => setDate(d)}>
             <strong>{md(d)}</strong>
-            <small>週{wd(d)}{DAY_TYPE[b.dayType[d]] ? `・${DAY_TYPE[b.dayType[d]]}` : ""}</small>
+            <small>週{wd(d)}{b.dayNote?.[d] || DAY_TYPE[b.dayType[d]] ? `・${b.dayNote?.[d] || DAY_TYPE[b.dayType[d]]}` : ""}</small>
             {h.problems(d).length > 0 && <i />}
           </button>
         ))}
@@ -701,7 +757,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
           <img src="/beast-logo.png" alt="" />
           <div>
             <h2>{md(date)}（{wd(date)}）工作分配</h2>
-            <p>{camp.name}・{DAY_TYPE[b.dayType[date]] || "一般營隊日"}</p>
+            <p>{camp.name}・{[DAY_TYPE[b.dayType[date]] || "一般營隊日", b.dayNote?.[date]].filter(Boolean).join("・")}</p>
           </div>
         </header>
         <div className="cb-cards">
