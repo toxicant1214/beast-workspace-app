@@ -19,6 +19,7 @@ import {
 } from "../components/home/HomeParts";
 import FortuneCard from "../components/home/FortuneCard";
 import MakeupImportStatus from "../components/MakeupImportStatus";
+import BackupCard from "../components/home/BackupCard";
 import { fortuneEnabledFor } from "../data/fortunes";
 
 // 主管首頁：今天要做什麼
@@ -156,6 +157,8 @@ function DashboardPage({ currentTeacher, onNavigate }) {
           <HomeCard title="接下來 7 天" action="行事曆" onAction={go("行事曆")}>
             <UpcomingList items={upcoming} todayKey={todayKey} />
           </HomeCard>
+
+          <BackupCard />
 
           <HomeCard title="在籍人數">
             <div className="homeMini">

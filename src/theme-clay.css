@@ -446,3 +446,8 @@ button[class$="-card"] {
   from { transform: translate(-50%, -30px); opacity: 0; }
   to { transform: translate(-50%, 0); opacity: 1; }
 }
+
+.homeBackup { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.homeBackup small { color: #8a7c6a; font-size: 12px; }
+.homeBackup button { border: 0; padding: 6px 14px; border-radius: 12px; background: #cddcff; color: #2c3f8f; font: inherit; font-size: 13px; cursor: pointer; box-shadow: inset -2px -2px 4px rgba(0,0,0,.1), inset 2px 2px 4px rgba(255,255,255,.7); }
+.homeBackup__none { margin: 0; color: #8a7c6a; font-size: 13px; }
