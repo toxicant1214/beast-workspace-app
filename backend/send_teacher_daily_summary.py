@@ -64,6 +64,7 @@ def get_today_makeups_by_teacher_id(
             status,
             note,
             reschedule_count,
+            confirm_status,
             students (
                 id,
                 chinese_name,

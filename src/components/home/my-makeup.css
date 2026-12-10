@@ -1,0 +1,60 @@
+.myMakeup {
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: rgba(255, 253, 249, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(150, 110, 60, 0.1), inset 0 2px 1px #fff, inset 0 -4px 8px rgba(150, 105, 50, 0.08);
+  color: #3b2f22;
+}
+
+.myMakeup__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.myMakeup__head h2 { margin: 0; font-size: 16px; }
+.myMakeup__badge { padding: 3px 12px; border-radius: 999px; background: #ffd9a8; color: #6b4210; font-size: 13px; }
+.myMakeup__badge.is-ok { background: #e3f3ea; color: #1f5a43; }
+
+.myMakeup__list { display: grid; }
+.myMakeup__row {
+  display: grid;
+  grid-template-columns: minmax(118px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px;
+  border: 0;
+  border-bottom: 1px dashed #ece4d3;
+  background: transparent !important;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  text-align: left;
+  border-radius: 12px;
+}
+.myMakeup__row:last-child { border-bottom: 0; }
+.myMakeup__row.is-pickable { cursor: pointer; }
+.myMakeup__row.is-on { background: #fbe6ea !important; }
+.myMakeup__who small { color: #8a7c6a; font-size: 12px; }
+.myMakeup__state { font-size: 13px; white-space: nowrap; }
+
+.myMakeup__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.myMakeup__actions button {
+  flex: 1;
+  min-width: 140px;
+  border: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.myMakeup__ok { background: #bfe3d2; color: #1f5a43; box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.1), inset 3px 3px 6px rgba(255, 255, 255, 0.7), 0 4px 0 #8cc4aa; }
+.myMakeup__talk { background: #ffc9d6; color: #7a1f3c; box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.1), inset 3px 3px 6px rgba(255, 255, 255, 0.7), 0 4px 0 #e8a2b4; }
+.myMakeup__cancel { background: #f3ede3 !important; color: #6b5d4c; flex: 0 0 auto !important; min-width: 0 !important; }
+
+.myMakeup__discuss { margin-top: 10px; display: grid; gap: 8px; }
+.myMakeup__discuss p { margin: 0; color: #8a7c6a; font-size: 13px; }
+.myMakeup__discuss textarea { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 12px; border: 1px solid #e6dccb; resize: vertical; }
+.myMakeup__err { color: #b42318 !important; }
+
+@media (max-width: 640px) {
+  .myMakeup__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .myMakeup__when { grid-column: 1 / -1; color: #6b5d4c; font-size: 13px; }
+}

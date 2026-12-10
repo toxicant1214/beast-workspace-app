@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import MyCleaningCard from "../components/cleaning/MyCleaningCard";
 import FortuneCard from "../components/home/FortuneCard";
+import MyMakeupConfirm from "../components/home/MyMakeupConfirm";
 import { fortuneEnabledFor } from "../data/fortunes";
 import {
   loadMySubstitutes,
@@ -66,6 +67,7 @@ function TeacherDashboard({ currentTeacher, onNavigate }) {
     <div className="homePage">
       <HomeHeader name={name} scene />
       {fortuneEnabledFor(currentTeacher) ? <FortuneCard personId={currentTeacher.id} dateKey={todayKey} /> : null}
+      {currentTeacher?.id ? <MyMakeupConfirm teacherId={currentTeacher.id} /> : null}
 
       <div className="homeGrid">
         <div className="homeCol">

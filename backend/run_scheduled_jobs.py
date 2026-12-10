@@ -27,6 +27,7 @@ from services.leave_workflow_service import (
     append_admin_leave_overview,
     append_substitute_section,
 )
+from services.makeup_import_notify_service import process_makeup_import_notifications
 from services.dinner_service import (
     send_daily_summary_if_due as send_dinner_summary_if_due,
 )
@@ -197,11 +198,6 @@ def normalize_taipei_time(now=None):
 MAKEUP_REMINDER_GRACE_MINUTES = 10
 
 MAKEUP_REMINDERS = {
-    "makeup_2_hours": {
-        "minutes": 120,
-        "headline": "🎒 補課提醒｜2 小時後",
-        "label": "2 小時",
-    },
     "makeup_30_minutes": {
         "minutes": 30,
         "headline": "🔔 補課即將開始｜30 分鐘後",
@@ -440,6 +436,10 @@ def process_makeup_reminders(
                     not makeup_id
                     or not makeup_start
                 ):
+                    continue
+
+                # 老師按了「需要商討」：主管喬好之前先不提醒
+                if makeup.get("confirm_status") == "DISCUSS":
                     continue
 
                 checked_count += 1
@@ -1021,6 +1021,12 @@ def main():
         )
     )
 
+    # 美語課表匯入的補課：週通知、需要商討通知主管、隔天早上未回覆提醒
+    try:
+        makeup_import_result = process_makeup_import_notifications(now)
+    except Exception as error:  # noqa: BLE001
+        makeup_import_result = {"error": str(error)}
+
     # 晚餐訂餐：平日 17:00 彙整推給主管
     try:
         dinner_result = send_dinner_summary_if_due(now)
@@ -1057,6 +1063,10 @@ def main():
     print(
         "晚餐彙整結果：",
         dinner_result,
+    )
+    print(
+        "美語補課匯入通知結果：",
+        makeup_import_result,
     )
     print(
         "待辦提醒結果：",

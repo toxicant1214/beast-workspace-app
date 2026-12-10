@@ -1048,3 +1048,14 @@
     justify-self: start;
   }
 }
+.makeupCalendar__headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.makeupCalendar__primaryButton.is-secondary {
+  background: rgba(255, 255, 255, 0.75) !important;
+  color: #3b2f22 !important;
+}

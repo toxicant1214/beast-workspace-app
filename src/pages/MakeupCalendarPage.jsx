@@ -7,6 +7,8 @@ import { supabase } from "../lib/supabase";
 import MakeupDrawer from "../components/MakeupDrawer";
 import MakeupDetailDrawer from "../components/MakeupDetailDrawer";
 import MakeupDayDrawer from "../components/MakeupDayDrawer";
+import MakeupImportDrawer from "../components/MakeupImportDrawer";
+import MakeupImportStatus from "../components/MakeupImportStatus";
 import "./MakeupCalendarPage.css";
 
 const WEEKDAY_LABELS = [
@@ -70,6 +72,8 @@ function getAutoCompleteCutoffDate() {
 }
 
 function MakeupCalendarPage() {
+  const [importOpen, setImportOpen] = useState(false);
+  const [importTick, setImportTick] = useState(0);
   const [
     currentMonth,
     setCurrentMonth,
@@ -462,14 +466,35 @@ function MakeupCalendarPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="makeupCalendar__primaryButton"
-          onClick={openDrawer}
-        >
-          ＋ 新增補課
-        </button>
+        <div className="makeupCalendar__headActions">
+          <button
+            type="button"
+            className="makeupCalendar__primaryButton"
+            onClick={() => setImportOpen(true)}
+          >
+            📄 匯入美語課表
+          </button>
+          <button
+            type="button"
+            className="makeupCalendar__primaryButton is-secondary"
+            onClick={openDrawer}
+          >
+            ＋ 新增補課
+          </button>
+        </div>
       </header>
+
+      <MakeupImportStatus reloadKey={importTick} />
+
+      {importOpen ? (
+        <MakeupImportDrawer
+          onClose={() => setImportOpen(false)}
+          onDone={async () => {
+            setImportTick((t) => t + 1);
+            await loadMakeups();
+          }}
+        />
+      ) : null}
 
       <section className="makeupCalendar__toolbar">
         <div className="makeupCalendar__monthControl">
