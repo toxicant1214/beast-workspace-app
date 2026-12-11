@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import { supabase } from "../../lib/supabase";
+import "./camp-auto-split.css";
 
 const GRADE_OPTIONS = [
   { value: "K", label: "幼兒園" },
@@ -74,6 +75,17 @@ function isWeekday(dateString) {
 
 function normalizeType(value) {
   return String(value || "").trim().toUpperCase();
+}
+
+/** 美語點名：只看下午（全天、下午、只上美語）；只上上午的當天不列 */
+function getEnglishMark(record) {
+  if (!record) return "/";
+  const status = normalizeType(record.attendance_status);
+  if (status === "ABSENT") return "/";
+  if (record.morning && !record.afternoon) return "/";
+  if (status === "LEAVE") return "假";
+  if (!record.morning && !record.afternoon) return "英";
+  return "";
 }
 
 function getAttendanceMark(record, dayMeta) {
@@ -152,6 +164,7 @@ function CampRollCallPanel({ camp, onBack }) {
 
   const [periods, setPeriods] = useState([]);
   const [selectedPeriodId, setSelectedPeriodId] = useState("");
+  const [track, setTrack] = useState("CARE");
   const [classes, setClasses] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [students, setStudents] = useState([]);
@@ -189,7 +202,8 @@ function CampRollCallPanel({ camp, onBack }) {
     }
 
     loadPeriodData(selectedPeriodId);
-  }, [selectedPeriodId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPeriodId, track]);
 
 
   useEffect(() => {
@@ -284,6 +298,7 @@ function CampRollCallPanel({ camp, onBack }) {
           .select("id, camp_id, period_id, name, sort_order")
           .eq("camp_id", camp.id)
           .eq("period_id", periodId)
+          .eq("track", track)
           .order("sort_order", { ascending: true })
           .order("name", { ascending: true }),
 
@@ -291,7 +306,8 @@ function CampRollCallPanel({ camp, onBack }) {
           .from("camp_class_students")
           .select("id, camp_id, period_id, class_id, student_id")
           .eq("camp_id", camp.id)
-          .eq("period_id", periodId),
+          .eq("period_id", periodId)
+          .eq("track", track),
 
         supabase
           .from("camp_period_dates")
@@ -679,7 +695,7 @@ function CampRollCallPanel({ camp, onBack }) {
         periodDates.forEach((dateKey) => {
           const record = recordByStudentDate.get(`${student.id}__${dateKey}`);
           const dayMeta = dayMetaByDate.get(dateKey);
-          const mark = getAttendanceMark(record, dayMeta);
+          const mark = track === "ENGLISH" ? getEnglishMark(record) : getAttendanceMark(record, dayMeta);
 
           drawCell({
             x: cellX,
@@ -753,6 +769,13 @@ function CampRollCallPanel({ camp, onBack }) {
           <p className="campEyebrow">ROLL CALL</p>
           <h1>點名表</h1>
           <p className="campPage__summary">一張圖為一個活動梯次 × 一個班級。</p>
+          <div className="cas-seg" style={{ marginTop: "10px" }}>
+            {[["CARE", "安親點名"], ["ENGLISH", "美語點名"]].map(([k, l]) => (
+              <button key={k} type="button" className={track === k ? "is-on" : ""} onClick={() => setTrack(k)}>
+                {l}
+              </button>
+            ))}
+          </div>
         </div>
 
         <button
@@ -816,7 +839,7 @@ function CampRollCallPanel({ camp, onBack }) {
       {!selectedClass ? (
         <div className="campEmptyState">
           <strong>這一梯尚未建立班級</strong>
-          <p>請先到「營隊編班」建立班級並完成分班。</p>
+          <p>請先到「營隊編班」{track === "ENGLISH" ? "的「美語分班」" : ""}建立班級並完成分班。</p>
         </div>
       ) : classStudents.length === 0 ? (
         <div className="campEmptyState"><strong>這個班級目前沒有學生</strong></div>
@@ -1069,10 +1092,12 @@ function CampRollCallPanel({ camp, onBack }) {
                           dayMetaByDate.get(dateKey);
 
                         const mark =
-                          getAttendanceMark(
-                            record,
-                            dayMeta
-                          );
+                          track === "ENGLISH"
+                            ? getEnglishMark(record)
+                            : getAttendanceMark(
+                                record,
+                                dayMeta
+                              );
 
                         return (
                           <td

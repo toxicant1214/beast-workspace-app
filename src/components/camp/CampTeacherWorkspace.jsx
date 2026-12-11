@@ -60,7 +60,7 @@ function useCampStaffData(camp) {
       supabase.from("camp_staff_leaves").select("*").eq("camp_id", id).order("start_date"),
       supabase.from("camp_cleaning_tasks").select("*").eq("camp_id", id).order("sort_order").order("created_at"),
       supabase.from("camp_staff_assignments").select("*").eq("camp_id", id),
-      supabase.from("camp_classes").select("id, name, period_id, grades, staff_needed, sort_order").eq("camp_id", id).order("sort_order"),
+      supabase.from("camp_classes").select("id, name, period_id, grades, staff_needed, sort_order").eq("camp_id", id).eq("track", "CARE").order("sort_order"),
       supabase.from("camp_period_dates").select("camp_date, day_type, note").eq("camp_id", id).order("camp_date"),
       supabase.from("teachers").select("id, chinese_name, status").eq("status", "active").order("chinese_name"),
     ]);

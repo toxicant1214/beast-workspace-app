@@ -51,7 +51,7 @@ function useBoard(camp) {
     const id = camp.id;
     const r = await Promise.all([
       supabase.from("camp_staff").select("id, name, teacher_id, notes, sort_order").eq("camp_id", id).order("sort_order").order("created_at"),
-      supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", id).order("sort_order"),
+      supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", id).eq("track", "CARE").order("sort_order"),
       supabase.from("camp_duties").select("*").eq("camp_id", id).order("sort_order").order("created_at"),
       supabase.from("camp_staff_days").select("*").eq("camp_id", id),
       supabase.from("camp_duty_days").select("*").eq("camp_id", id),
@@ -881,11 +881,11 @@ function useCampStudents(camp, date, periodId) {
         supabase.from("camp_students").select("id, chinese_name, english_name").eq("camp_id", camp.id),
         supabase.from("camp_dates").select("id").eq("camp_id", camp.id).eq("camp_date", date).maybeSingle(),
         periodId && periodId !== "all"
-          ? supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).eq("period_id", periodId).order("sort_order").order("name")
-          : supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).order("sort_order").order("name"),
+          ? supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", "CARE").order("sort_order").order("name")
+          : supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).eq("track", "CARE").order("sort_order").order("name"),
         periodId && periodId !== "all"
-          ? supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId)
-          : supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id),
+          ? supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", "CARE")
+          : supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("track", "CARE"),
       ]);
       let records = [];
       if (dateRow.data?.id) {

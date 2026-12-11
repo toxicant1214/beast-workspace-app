@@ -63,3 +63,35 @@
 .cas-total th, .cas-total td { font-size: 12px; color: #6b5d55; font-weight: 600; }
 .cas-total.is-first th, .cas-total.is-first td { border-top: 2px dashed rgba(120, 90, 70, 0.25); padding-top: 6px; }
 .cas-total.is-seat th, .cas-total.is-seat td { color: #3d2f28; font-weight: 800; }
+
+/* 營隊編班看板（直接嵌在頁面） */
+.cas-board { display: grid; gap: 12px; }
+.cas-btn.is-ghost { background: rgba(255,255,255,.75); }
+.cas-dirty { font-size: 12.5px; font-weight: 700; color: #b0405e; }
+.cas-table td b { display: inline-block; margin-left: 3px; font-size: 10px; padding: 0 4px; border-radius: 6px; background: rgba(255,255,255,.75); vertical-align: 1px; }
+.cas-chip em, .cas-note em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 7px; }
+.cas-note em { margin-right: 3px; }
+.t-am { background: #fff1c9; color: #9a6a00 !important; }
+.t-pm { background: #dbe6ff; color: #2c4a9a !important; }
+.t-ap { background: #efe1ff; color: #6a3fa0 !important; }
+.t-en { background: #ffe0ea; color: #a02c55 !important; }
+.cas-col.is-un { background: rgba(255,248,236,.7); box-shadow: none; border: 2px dashed rgba(214,180,140,.5); }
+.cas-name { cursor: text; }
+.cas-name i { font-style: normal; font-size: 11px; color: #c0a888; margin-left: 4px; opacity: .7; }
+.cas-rename { width: 100%; max-width: 130px; font: inherit; font-size: 15px; font-weight: 700; padding: 3px 8px; border-radius: 10px; border: 1px solid #e8c9a0; background: #fffaf3; color: #4a3a28; }
+.cas-pop { flex-basis: 100%; background: #fff; border-radius: 14px; padding: 8px 10px; box-shadow: 0 10px 24px rgba(120,80,40,.2); font-size: 12px; color: #5b4630; display: grid; gap: 6px; }
+.cas-popHead { display: flex; align-items: baseline; gap: 6px; }
+.cas-popHead span { color: #a8916f; }
+.cas-popHead button { margin-left: auto; border: 0; background: none; font-size: 16px; color: #a8916f; cursor: pointer; }
+.cas-popGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.cas-popGrid span { background: #fbf3e8; border-radius: 8px; text-align: center; padding: 3px 0; font-weight: 700; }
+.cas-popGrid span.is-none { color: #c9b9a3; font-weight: 400; }
+.cas-popGrid small { display: block; font-weight: 400; color: #a8916f; font-size: 10px; }
+.cas-popMove { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; color: #8a7a65; }
+.cas-popMove button { border: 0; border-radius: 8px; padding: 3px 8px; font: inherit; font-size: 12px; background: #fff1de; color: #7a4a1a; cursor: pointer; }
+.cas-popMove button:disabled { opacity: .4; cursor: default; }
+.cas-seg { display: inline-flex; background: rgba(240,225,205,.6); border-radius: 14px; padding: 3px; }
+.cas-seg button { border: 0; background: none; padding: 7px 18px; border-radius: 11px; font: inherit; font-weight: 700; font-size: 14px; color: #9a8068; cursor: pointer; }
+.cas-seg button.is-on { background: #fff; color: #4a3a28; box-shadow: 0 3px 8px rgba(150,110,60,.15); }
+.cas-pageBar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: rgba(255,253,249,.82); border-radius: 20px; padding: 10px 12px; box-shadow: 0 8px 18px rgba(150,110,60,.08), inset 0 2px 1px #fff; margin-bottom: 12px; }
+.cas-pageBar select { min-height: 40px; border-radius: 12px; padding: 0 10px; }
