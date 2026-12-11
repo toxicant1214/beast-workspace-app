@@ -3201,3 +3201,159 @@ background 0.15s ease;
 .month-calendar .month-calendar__events { gap: 4px; }
 .month-calendar .month-calendar-event span { display: none; }
 .month-calendar .month-calendar__more { height: 18px; }
+
+/* =========================================================
+   行事曆整頁：跟首頁一致的黏土＋玻璃（總表、月曆、管理）
+   ========================================================= */
+.calendar-page {
+  --cz-ink: #4a3a28;
+  --cz-sub: #7a6a55;
+  --cz-line: rgba(214, 190, 160, 0.38);
+  --cz-head: rgba(255, 240, 220, 0.75);
+  --cz-soft: rgba(255, 248, 238, 0.75);
+  --cz-card: rgba(255, 253, 249, 0.72);
+  --cz-shadow: 0 10px 24px rgba(150, 110, 60, 0.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08);
+  --cz-chip: inset -2px -2px 4px rgba(0,0,0,.08), inset 2px 2px 3px rgba(255,255,255,.7), 0 3px 8px rgba(150,110,60,.12);
+}
+
+/* 外框與分頁 */
+.calendar-page .calendar-workspace {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 24px;
+  background: var(--cz-card);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: var(--cz-shadow);
+}
+.calendar-page .calendar-workspace__topbar {
+  background: rgba(255, 246, 232, 0.55);
+  border-bottom: 1px solid var(--cz-line);
+}
+.calendar-page .calendar-workspace__label { color: var(--cz-sub); }
+.calendar-page .calendar-workspace__semester strong { color: var(--cz-ink); }
+.calendar-page .calendar-workspace__semester p { color: var(--cz-sub); }
+.calendar-page .calendar-view-tabs { gap: 8px; padding-bottom: 12px; }
+.calendar-page .calendar-view-tabs__button {
+  min-height: 38px; border: 0 !important; border-radius: 14px;
+  padding: 0 18px; color: var(--cz-sub); background: transparent;
+}
+.calendar-page .calendar-view-tabs__button:hover { color: var(--cz-ink); background: rgba(255,255,255,.5); }
+.calendar-page .calendar-view-tabs__button--active {
+  background: #ffe7b8 !important; color: #6b4a10 !important;
+  box-shadow: var(--cz-chip);
+}
+.calendar-page .calendar-page__header h1,
+.calendar-page .semester-table-view__header h2,
+.calendar-page .semester-card-heading h2,
+.calendar-page .semester-overview__header h2,
+.calendar-page .semester-section-title h2,
+.calendar-page .semester-section-title h3 { color: var(--cz-ink); }
+.calendar-page .semester-table-view__eyebrow,
+.calendar-page .semester-card-kicker,
+.calendar-page .calendar-page__eyebrow { color: #b08a5c; }
+
+/* 按鈕 */
+.calendar-page .calendar-primary-button,
+.calendar-page .semester-table-export-button {
+  border: 0 !important; border-radius: 14px;
+  background: #ffd2ad !important; color: #7a3c12 !important;
+  box-shadow: var(--cz-chip);
+}
+.calendar-page .calendar-primary-button:hover:not(:disabled),
+.calendar-page .semester-table-export-button:hover:not(:disabled) { background: #ffc79b !important; }
+.calendar-page .calendar-secondary-button {
+  border: 0; border-radius: 14px; background: #fff8ee; color: #5b4630;
+  box-shadow: 0 4px 10px rgba(150,110,60,.12), inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150,105,50,.08);
+}
+.calendar-page .semester-table-view__summary {
+  background: #fff1d6 !important; color: #6b4a10 !important;
+  border: 0 !important; box-shadow: var(--cz-chip);
+}
+
+/* ---------- 學期總表 ---------- */
+.calendar-page .semester-table-scroll {
+  border: 1px solid rgba(255,255,255,.9) !important;
+  border-radius: 20px;
+  background: rgba(255,253,249,.6);
+  box-shadow: 0 8px 20px rgba(150,110,60,.08);
+}
+.calendar-page .semester-table { color: var(--cz-ink); }
+.calendar-page .semester-table th,
+.calendar-page .semester-table td { border-color: var(--cz-line) !important; }
+.calendar-page .semester-table thead th {
+  background: var(--cz-head) !important; color: var(--cz-sub) !important;
+  letter-spacing: .08em;
+}
+/* 五個類別欄位標題：用跟月曆一樣的顏色當底線 */
+.calendar-page .semester-table thead th.semester-table__work-heading { box-shadow: inset 0 -4px 0 var(--cz-cat, transparent); }
+.calendar-page .semester-table thead tr:first-child th:nth-child(4) { --cz-cat: #b9cdff; }
+.calendar-page .semester-table thead tr:first-child th:nth-child(5) { --cz-cat: #ffdc8f; }
+.calendar-page .semester-table thead tr:first-child th:nth-child(6) { --cz-cat: #ffc08f; }
+.calendar-page .semester-table thead tr:first-child th:nth-child(7) { --cz-cat: #a9dfbd; }
+.calendar-page .semester-table thead tr:first-child th:nth-child(8) { --cz-cat: #ffb3c5; }
+.calendar-page .semester-table thead tr:nth-child(2) th:nth-child(6),
+.calendar-page .semester-table thead tr:nth-child(2) th:nth-child(7) { color: #c0607a !important; }
+
+.calendar-page .semester-table__month,
+.calendar-page .semester-table__week {
+  background: rgba(255, 244, 228, .6) !important; color: var(--cz-sub) !important;
+}
+.calendar-page .semester-table__date { background: transparent !important; color: var(--cz-ink) !important; }
+.calendar-page .semester-table__date--outside { color: #c3b39b !important; }
+.calendar-page .semester-table__date--start,
+.calendar-page .semester-table__date--end { background: rgba(255,226,170,.55) !important; }
+.calendar-page .semester-table__work-cell { background: transparent !important; }
+.calendar-page .semester-table tbody tr:hover td { background-color: rgba(255,240,215,.35) !important; }
+.calendar-page .semester-table-event-line__date,
+.calendar-page .semester-table-event-line__divider,
+.calendar-page .semester-table-event-line__slash,
+.calendar-page .semester-table-event-line__school { color: #a8916f !important; }
+.calendar-page .semester-table-event-line__title { color: var(--cz-ink) !important; }
+.calendar-page .semester-table-event-toggle {
+  border-radius: 10px; background: #fff1d6 !important; color: #8a5a1e !important;
+  box-shadow: var(--cz-chip);
+}
+
+/* ---------- 管理 ---------- */
+.calendar-page .semester-list-card,
+.calendar-page .semester-detail-card {
+  border: 1px solid rgba(255,255,255,.9) !important;
+  border-radius: 22px; background: var(--cz-card);
+  box-shadow: var(--cz-shadow);
+}
+.calendar-page .semester-list-item {
+  border: 0 !important; border-radius: 16px;
+  background: var(--cz-soft);
+  box-shadow: 0 3px 8px rgba(150,110,60,.08), inset 0 1px 0 #fff;
+}
+.calendar-page .semester-list-item:hover { background: #fff3df; }
+.calendar-page .semester-list-item.is-active {
+  background: #ffe7b8 !important; box-shadow: var(--cz-chip);
+}
+.calendar-page .semester-list-item__top strong { color: var(--cz-ink); }
+.calendar-page .semester-list-item__date { color: var(--cz-sub); }
+.calendar-page .semester-summary-item {
+  border-radius: 16px; background: #fff3df;
+  box-shadow: inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150,105,50,.08);
+}
+.calendar-page .semester-summary-item span { color: #b08a5c; }
+.calendar-page .semester-summary-item strong { color: var(--cz-ink); }
+.calendar-page .semester-school-tags span,
+.calendar-page .calendar-school-option {
+  border: 0 !important; border-radius: 14px;
+  background: #e3ebff; color: #2c3f8f;
+  box-shadow: var(--cz-chip);
+}
+.calendar-page .calendar-school-option.is-selected { background: #cddcff; }
+.calendar-page .calendar-school-option__name { color: #2c3f8f; }
+.calendar-page .day-override-item,
+.calendar-page .school-event-item {
+  border: 0 !important; border-radius: 16px; background: var(--cz-soft);
+  box-shadow: 0 4px 10px rgba(150,110,60,.08), inset 0 1px 0 #fff;
+}
+.calendar-page .calendar-empty-state {
+  border-color: var(--cz-line) !important; background: rgba(255,248,238,.5) !important; color: var(--cz-sub);
+}
+
+/* 月曆：事件文字置中 */
+.month-calendar .month-calendar-event,
+.month-calendar .month-calendar-range-event { justify-content: center !important; text-align: center; }
