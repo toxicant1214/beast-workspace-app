@@ -854,9 +854,9 @@ export default function SelfReviewPage({ currentTeacher }) {
     <div className="sr-page">
       {isAdmin && (
         <div className="sr-tabs">
-          <button type="button" className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>老師的自評</button>
-          <button type="button" className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>預覽（老師看到的畫面）</button>
-          <button type="button" className={tab === "test" ? "is-on" : ""} onClick={() => setTab("test")}>我實際填寫（測試）</button>
+          <button type="button" className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>老師填寫狀況</button>
+          <button type="button" className={tab === "test" ? "is-on" : ""} onClick={() => setTab("test")}>我試填（正式畫面）</button>
+          <button type="button" className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>範例與對照</button>
         </div>
       )}
       {tab === "all" && isAdmin ? (

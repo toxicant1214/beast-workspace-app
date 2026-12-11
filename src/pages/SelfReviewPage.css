@@ -267,3 +267,13 @@
   .sr-cats, .sr-high { grid-template-columns: minmax(0, 1fr); }
   .sr-cat, .sr-q, .sr-hero { min-width: 0; box-sizing: border-box; }
 }
+/* 手機：蓋過全站 h1 28px，標題與卡片表頭可換行不撐寬 */
+@media (max-width: 760px) {
+  .sr-page .sr-hero__brand h1 { font-size: 21px !important; line-height: 1.35; }
+  .sr-page .sr-subHead h1 { font-size: 21px !important; line-height: 1.35; }
+  .sr-page .sr-done h1 { font-size: 22px !important; }
+  .sr-hero__brand > div, .sr-subHead > div, .sr-cat header > div { min-width: 0; flex: 1 1 auto; }
+  .sr-page h1, .sr-page h2, .sr-page h3, .sr-page p, .sr-page small, .sr-page dd { overflow-wrap: anywhere; }
+  .sr-hero .sr-eyebrow { white-space: normal; }
+  .sr-tabs button { padding: 7px 12px; font-size: 14px; }
+}
