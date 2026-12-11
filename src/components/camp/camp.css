@@ -1361,3 +1361,43 @@
   font-size: 10px;
   line-height: 1.6;
 }
+/* =========================================================
+   營隊各頁：跟首頁一致的黏土＋玻璃（2026-12）
+   ========================================================= */
+.cdp-main .campPage { padding: 6px 2px 24px; color: #4a3a28; }
+.cdp-main .campPage h1, .cdp-main .campPage h2, .cdp-main .campPage h3 { color: #4a3a28; }
+.cdp-main .campEyebrow { color: #b08a5c; }
+.cdp-main .campBackButton { display: none; } /* 上方工具列已經有返回 */
+
+.cdp-main .campPrimaryButton, .campAutoSplitButton {
+  border: 0 !important; border-radius: 14px; background: #ffd2ad !important; color: #7a3c12 !important;
+  box-shadow: inset -2px -2px 4px rgba(0,0,0,.08), inset 2px 2px 3px rgba(255,255,255,.7), 0 4px 10px rgba(150,110,60,.15);
+}
+.cdp-main .campSecondaryButton {
+  border: 0 !important; border-radius: 14px; background: #fff8ee !important; color: #5b4630 !important;
+  box-shadow: 0 4px 10px rgba(150,110,60,.12), inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150,105,50,.08);
+}
+.campAutoSplitButton { margin-top: 12px; padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* 卡片與用行內樣式畫的區塊 */
+.cdp-main .campSectionCard,
+.cdp-main .campStatCard,
+.cdp-main .campEmptyState,
+.cdp-main .campPage section[style],
+.cdp-main .campPage div[style*="border-radius"] {
+  background: rgba(255,253,249,.78) !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08) !important;
+}
+.cdp-main .campPage select, .cdp-main .campPage input[type="text"], .cdp-main .campPage input[type="search"], .cdp-main .campPage input:not([type]) {
+  border: 0 !important; border-radius: 12px; background: #fffaf3 !important; color: #4a3a28;
+  box-shadow: inset 0 2px 4px rgba(150,105,50,.12); padding: 8px 12px;
+}
+
+/* 表格 */
+.cdp-main .campPage table { border-color: rgba(214,190,160,.35) !important; }
+.cdp-main .campPage table th { background: rgba(255,240,220,.8) !important; color: #7a5a35 !important; border-color: rgba(214,190,160,.35) !important; }
+.cdp-main .campPage table td { border-color: rgba(214,190,160,.3) !important; }
+.cdp-main .campMessage--success { background: #e4f4e8; color: #24603a; border: 0; border-radius: 14px; }
+.cdp-main .campMessage--error { background: #ffe0e8; color: #8f2d4a; border: 0; border-radius: 14px; }

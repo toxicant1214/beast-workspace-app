@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import { supabase } from "../../lib/supabase";
+import CampAutoSplit from "./CampAutoSplit";
 
 const GRADE_OPTIONS = [
   { value: "K", label: "幼兒園" },
@@ -48,6 +49,7 @@ function CampClassesPanel({
   camp,
   onBack,
 }) {
+  const [showAutoSplit, setShowAutoSplit] = useState(false);
   const [periods, setPeriods] = useState([]);
   const [selectedPeriodId, setSelectedPeriodId] = useState("");
 
@@ -940,6 +942,17 @@ function CampClassesPanel({
             )}
           </select>
         </label>
+
+        {selectedPeriodId && classes.length > 1 && (
+          <button
+            type="button"
+            className="campAutoSplitButton"
+            onClick={() => setShowAutoSplit(true)}
+            disabled={isWorking}
+          >
+            ✨ 自動分班建議
+          </button>
+        )}
       </section>
 
       {errorMessage && (
@@ -1686,6 +1699,18 @@ function CampClassesPanel({
             </section>
           )}
         </>
+      )}
+      {showAutoSplit && selectedPeriodId && (
+        <CampAutoSplit
+          camp={camp}
+          periodId={selectedPeriodId}
+          classes={[...classes].sort((x, y) => (x.sort_order ?? 0) - (y.sort_order ?? 0) || String(x.name).localeCompare(String(y.name), "zh-Hant"))}
+          onClose={() => setShowAutoSplit(false)}
+          onSaved={() => {
+            setShowAutoSplit(false);
+            loadPeriodData(selectedPeriodId);
+          }}
+        />
       )}
     </div>
   );
