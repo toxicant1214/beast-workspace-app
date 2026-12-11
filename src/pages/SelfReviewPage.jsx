@@ -46,6 +46,22 @@ function Glyph({ name, size = 20 }) {
   );
 }
 
+const previewKey = (tid, pk) => `selfreview-preview:${tid}:${pk}`;
+function readPreviewDraft(tid, pk) {
+  try {
+    return JSON.parse(window.localStorage.getItem(previewKey(tid, pk)) || "null");
+  } catch {
+    return null;
+  }
+}
+function writePreviewDraft(tid, pk, data) {
+  try {
+    window.localStorage.setItem(previewKey(tid, pk), JSON.stringify(data));
+  } catch {
+    /* 無法存就算了 */
+  }
+}
+
 function fmtTime(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -321,12 +337,13 @@ function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
     setLoading(true);
     setView("home");
     if (preview) {
-      // 主管用老師身分預覽：只讀班級，不讀也不存任何自評資料
+      // 主管用老師身分預覽：不碰資料庫，答案只記在這台電腦，下次可以接著看
       loadTeacherClasses(teacher.id).then((cls) => {
         if (!alive) return;
+        const draft = readPreviewDraft(teacher.id, period.key);
         setRow(null);
-        setAnswers({});
-        setSavedAt(null);
+        setAnswers(draft?.answers || {});
+        setSavedAt(draft?.savedAt || null);
         setClasses(cls);
         setLoading(false);
       });
@@ -360,7 +377,9 @@ function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
   async function persist() {
     clearTimeout(timer.current);
     if (preview) {
-      setSavedAt(new Date().toISOString());
+      const at = new Date().toISOString();
+      writePreviewDraft(teacher.id, period.key, { answers: latest.current.answers, savedAt: at });
+      setSavedAt(at);
       return;
     }
     const { answers: a, row: r } = latest.current;
@@ -421,7 +440,7 @@ function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
 
   if (loading) return <Skeleton lines={6} />;
 
-  const statusText = preview && !submitted ? "預覽中（不會儲存）" : submitted ? `已送出・${fmtTime(row.submitted_at)}` : row ? "填寫中" : "尚未開始";
+  const statusText = preview && !submitted ? "預覽中（只記在這台電腦）" : submitted ? `已送出・${fmtTime(row.submitted_at)}` : row ? "填寫中" : "尚未開始";
   const sub = SUBS.find((s) => s.id === subId) || SUBS[0];
   const subIndex = SUBS.findIndex((s) => s.id === sub.id);
 
@@ -451,6 +470,12 @@ function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
               </div>
               <Bar pct={overall.pct} />
               <small>這個百分比只代表表單填了多少，不代表工作表現。</small>
+              {!submitted && (
+                <small className="sr-autosave">
+                  每填一題就會自動儲存，沒填完可以先離開，下次回來按「繼續填寫」接著做。
+                  {savedAt ? `（最後儲存 ${fmtTime(savedAt)}）` : ""}
+                </small>
+              )}
             </div>
             <div className="sr-hero__actions">
               {submitted ? (
@@ -464,7 +489,11 @@ function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
                     goSub((firstOpen || SUBS[0]).id);
                   }}
                 >
-                  {row ? "繼續填寫" : "開始填寫"}
+                  {(() => {
+                    const firstOpen = SUBS.find((s) => s.questions.some((q) => isRequired(q) && !isAnswered(q, answers[q.id])));
+                    if (!overall.done) return "開始填寫";
+                    return firstOpen ? `繼續填寫（從 ${firstOpen.id} ${firstOpen.name}）` : "繼續填寫";
+                  })()}
                 </button>
               )}
               {!submitted && <button type="button" className="sr-btn" onClick={() => setView("preview")}>預覽全部回答</button>}
@@ -760,7 +789,7 @@ function PreviewAs({ period }) {
           </select>
         </label>
         <button type="button" className="sr-btn" onClick={() => setDemo((d) => !d)}>{demo ? "回到試填" : "直接看對照（範例回答）"}</button>
-        <span className="sr-muted">預覽模式：可以實際點選、送出，但不會存進資料庫，也不會影響老師本人的自評。預覽頁和完成頁下方會出現「對照考核紀錄」，那一區老師看不到。</span>
+        <span className="sr-muted">預覽模式：可以實際點選、送出，答案只記在這台電腦（下次打開可以接著填），不會存進資料庫，也不會影響老師本人的自評。預覽頁和完成頁下方會出現「對照考核紀錄」，那一區老師看不到。</span>
       </div>
       {t && demo && (
         <>
