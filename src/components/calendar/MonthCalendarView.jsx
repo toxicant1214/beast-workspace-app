@@ -1253,7 +1253,7 @@ function MonthCalendarView({
 
   function dayLimit(laneCount) {
     if (!fitRowH) return MAX_DAY_ITEMS;
-    return Math.max(1, Math.floor((fitRowH - 32 - laneCount * 26) / 25));
+    return Math.max(1, Math.floor((fitRowH - 26 - laneCount * 24) / 24));
   }
 
   return (
@@ -1426,7 +1426,7 @@ function MonthCalendarView({
                 return limit;
               })
             );
-            const contentH = 32 + maxLaneCount * 26 + shownSingle * 25 + 6;
+            const contentH = 26 + maxLaneCount * 24 + shownSingle * 24 + 4;
             const weekRowMinHeight =
               fitRowH && !weekExpanded
                 ? Math.max(fitRowH, contentH)
@@ -1521,7 +1521,7 @@ function MonthCalendarView({
                           style={{
                             paddingTop:
                               maxLaneCount > 0
-                                ? `${maxLaneCount * 26}px`
+                                ? `${maxLaneCount * 24}px`
                                 : undefined,
                           }}
                         >
@@ -1615,11 +1615,11 @@ function MonthCalendarView({
                       position: "absolute",
                       left: 0,
                       right: 0,
-                      top: "32px",
+                      top: "28px",
                       display: "grid",
                       gridTemplateColumns:
                         "repeat(7, minmax(0, 1fr))",
-                      gridAutoRows: "22px",
+                      gridAutoRows: "20px",
                       rowGap: "4px",
                       pointerEvents: "none",
                       zIndex: 4,
