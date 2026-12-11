@@ -576,7 +576,7 @@ function SelfReviewForm({ teacher, period, preview = false, facts = null }) {
           <footer className="sr-pager">
             <button type="button" className="sr-btn" disabled={subIndex === 0} onClick={() => goSub(SUBS[subIndex - 1].id)}>上一項</button>
             <button type="button" className="sr-btn is-ghost" onClick={persist} disabled={saving || submitted}>
-              {saving ? "儲存中…" : savedAt ? `已儲存 ${fmtTime(savedAt)}` : "儲存進度"}
+              {saving ? "儲存中…" : savedAt ? `已儲存 ${new Date(savedAt).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })}` : "儲存進度"}
             </button>
             {subIndex < SUBS.length - 1 ? (
               <button type="button" className="sr-btn is-primary" onClick={() => goSub(SUBS[subIndex + 1].id)}>下一項</button>

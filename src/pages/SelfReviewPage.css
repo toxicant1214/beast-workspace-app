@@ -277,3 +277,10 @@
   .sr-hero .sr-eyebrow { white-space: normal; }
   .sr-tabs button { padding: 7px 12px; font-size: 14px; }
 }
+/* 手機：上一項／下一項放在最後，不要浮在題目上 */
+@media (max-width: 760px) {
+  .sr-pager { position: static !important; background: none !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 6px 0 0 !important; margin-top: 4px; }
+  .sr-pager .sr-btn { white-space: nowrap; }
+  .sr-page { padding-bottom: 24px; }
+}
