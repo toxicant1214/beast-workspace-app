@@ -1,5 +1,5 @@
 import { confirmDialog } from "../ui/ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import {
   syncCalendarEventAssignment,
@@ -41,6 +41,27 @@ const CATEGORY_OPTIONS = [
   },
 ];
 
+
+const CATEGORY_LABEL = Object.fromEntries(
+  CATEGORY_OPTIONS.map((o) => [o.value, o.label])
+);
+
+// 跨 14 天以上的事項放到「本月持續」，不在每週重複
+const LONG_EVENT_DAYS = 14;
+
+function eventSpanDays(eventItem) {
+  const a = parseLocalDate(eventItem.start_date);
+  const b = parseLocalDate(eventItem.end_date || eventItem.start_date);
+  if (!a || !b) return 1;
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+function shortDate(dateString) {
+  const d = parseLocalDate(dateString);
+  return d ? `${d.getMonth() + 1}/${d.getDate()}` : "";
+}
+
+const MAX_DAY_ITEMS = 3;
 
 function parseLocalDate(dateString) {
   if (!dateString) {
@@ -541,6 +562,30 @@ function MonthCalendarView({
   }
 
 
+  const longEvents = useMemo(() => {
+    const monthStartKey = formatDateKey(
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1, 12)
+    );
+    const monthEndKey = formatDateKey(
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0, 12)
+    );
+    return events.filter((e) => {
+      const end = e.end_date || e.start_date;
+      return (
+        eventSpanDays(e) >= LONG_EVENT_DAYS &&
+        e.start_date <= monthEndKey &&
+        end >= monthStartKey
+      );
+    });
+  }, [events, currentMonth]);
+
+  const gridEvents = useMemo(
+    () => events.filter((e) => eventSpanDays(e) < LONG_EVENT_DAYS),
+    [events]
+  );
+
+  const todayKey = formatDateKey(new Date());
+
   const monthDays =
     useMemo(() => {
       const monthStart =
@@ -629,7 +674,7 @@ function MonthCalendarView({
     const dateKey =
       formatDateKey(date);
 
-    return events.filter(
+    return gridEvents.filter(
       (eventItem) => {
         const start =
           eventItem.start_date;
@@ -1188,6 +1233,29 @@ function MonthCalendarView({
       );
 
 
+  const gridRef = useRef(null);
+  const [fitRowH, setFitRowH] = useState(null);
+
+  useLayoutEffect(() => {
+    function measure() {
+      const el = gridRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const head = el.querySelector(".month-calendar__weekday");
+      const headH = head ? head.offsetHeight : 34;
+      const avail = window.innerHeight - top - headH - 16 - monthWeeks.length * 2;
+      setFitRowH(Math.max(78, Math.floor(avail / monthWeeks.length)));
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [monthWeeks.length, longEvents.length, loading]);
+
+  function dayLimit(laneCount) {
+    if (!fitRowH) return MAX_DAY_ITEMS;
+    return Math.max(1, Math.floor((fitRowH - 32 - laneCount * 26) / 25));
+  }
+
   return (
     <section className="month-calendar">
       <header className="month-calendar__header">
@@ -1204,6 +1272,15 @@ function MonthCalendarView({
           </h2>
         </div>
 
+
+        <div className="month-calendar__legend">
+          {CATEGORY_OPTIONS.map((o) => (
+            <span key={o.value} className={`mc-legend cat-${o.value}`}>
+              <i />
+              {o.label}
+            </span>
+          ))}
+        </div>
 
         <div className="month-calendar__nav">
           <button
@@ -1247,7 +1324,31 @@ function MonthCalendarView({
       )}
 
 
-      <div className="month-calendar__grid">
+
+      {longEvents.length > 0 && (
+        <div className="month-calendar__ongoing">
+          <span className="month-calendar__ongoing-label">本月持續</span>
+          <div className="month-calendar__ongoing-list">
+            {longEvents.map((e) => (
+              <button
+                key={e.id}
+                type="button"
+                className={`mc-ongoing cat-${e.category || "ADMIN"}`}
+                onClick={() => openEdit(e)}
+                disabled={!canEdit}
+                title={CATEGORY_LABEL[e.category] || ""}
+              >
+                <strong>{e.title || "行事項目"}</strong>
+                <span>
+                  {shortDate(e.start_date)}–{shortDate(e.end_date || e.start_date)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="month-calendar__grid" ref={gridRef}>
         {WEEKDAYS.map(
           (weekday) => (
             <div
@@ -1270,7 +1371,7 @@ function MonthCalendarView({
             const weekSegments =
               buildWeekEventSegments(
                 weekDays,
-                events
+                gridEvents
               );
 
             const rangeSegments =
@@ -1311,10 +1412,25 @@ function MonthCalendarView({
                 )
               );
 
+            const limit = dayLimit(maxLaneCount);
+            const weekExpanded = weekDays.some(
+              (date) => expandedDates[formatDateKey(date)]
+            );
+            const shownSingle = Math.max(
+              0,
+              ...weekDays.map((date) => {
+                const n = getEventsForDate(date).filter(
+                  (e) => (e.end_date || e.start_date) === e.start_date
+                ).length;
+                if (expandedDates[formatDateKey(date)] || n <= limit) return n;
+                return limit;
+              })
+            );
+            const contentH = 32 + maxLaneCount * 26 + shownSingle * 25 + 6;
             const weekRowMinHeight =
-              82 +
-              maxLaneCount * 36 +
-              maxSingleDayEventCount * 58;
+              fitRowH && !weekExpanded
+                ? Math.max(fitRowH, contentH)
+                : Math.max(fitRowH || 96, contentH);
 
             return (
               <div
@@ -1382,6 +1498,10 @@ function MonthCalendarView({
                           isOutsideSemester
                             ? "is-outside-semester"
                             : "",
+
+                          dateKey === todayKey
+                            ? "is-today"
+                            : "",
                         ]
                           .filter(
                             Boolean
@@ -1401,11 +1521,15 @@ function MonthCalendarView({
                           style={{
                             paddingTop:
                               maxLaneCount > 0
-                                ? `${maxLaneCount * 36 + 16}px`
+                                ? `${maxLaneCount * 26}px`
                                 : undefined,
                           }}
                         >
-                          {dateEvents.map(
+                          {(expandedDates[dateKey] ||
+                          dateEvents.length <= limit
+                            ? dateEvents
+                            : dateEvents.slice(0, limit - 1)
+                          ).map(
                             (eventItem) => {
                               const schoolLabel =
                                 eventItem.category === "SCHOOL"
@@ -1424,7 +1548,8 @@ function MonthCalendarView({
                                     eventItem.id
                                   }
                                   type="button"
-                                  className="month-calendar-event"
+                                  className={`month-calendar-event cat-${eventItem.category || "ADMIN"}`}
+                                  title={[eventItem.title, schoolLabel].filter(Boolean).join("・")}
                                   onClick={() =>
                                     openEdit(
                                       eventItem
@@ -1449,6 +1574,17 @@ function MonthCalendarView({
                                 </button>
                               );
                             }
+                          )}
+                          {dateEvents.length > limit && (
+                            <button
+                              type="button"
+                              className="month-calendar__more"
+                              onClick={() => toggleExpanded(dateKey)}
+                            >
+                              {expandedDates[dateKey]
+                                ? "收合"
+                                : `+${dateEvents.length - limit + 1} 件`}
+                            </button>
                           )}
                         </div>
 
@@ -1479,12 +1615,12 @@ function MonthCalendarView({
                       position: "absolute",
                       left: 0,
                       right: 0,
-                      top: "48px",
+                      top: "32px",
                       display: "grid",
                       gridTemplateColumns:
                         "repeat(7, minmax(0, 1fr))",
-                      gridAutoRows: "30px",
-                      rowGap: "6px",
+                      gridAutoRows: "22px",
+                      rowGap: "4px",
                       pointerEvents: "none",
                       zIndex: 4,
                     }}
@@ -1517,6 +1653,7 @@ function MonthCalendarView({
                             type="button"
                             className={[
                               "month-calendar-range-event",
+                              `cat-${eventItem.category || "ADMIN"}`,
                               segmentStartsHere
                                 ? "is-start"
                                 : "is-continued-start",
@@ -1534,25 +1671,12 @@ function MonthCalendarView({
                             disabled={
                               !canEdit
                             }
+                            title={[eventItem.title, schoolLabel].filter(Boolean).join("・")}
                             style={{
                               gridColumn: `${startColumn} / ${endColumn + 1}`,
                               gridRow: `${laneIndex + 1}`,
                               minWidth: 0,
-                              minHeight: "30px",
-                              margin: "0 7px",
-                              padding: "5px 12px",
-                              border: "1px solid #c5cdd7",
-                              borderRadius: "10px",
-                              background: "#f7f0e6",
-                              color: "#33465b",
-                              boxSizing: "border-box",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              gap: "5px",
-                              overflow: "hidden",
-                              whiteSpace: "nowrap",
-                              textOverflow: "ellipsis",
+                              margin: "0 4px",
                               pointerEvents: "auto",
                             }}
                           >

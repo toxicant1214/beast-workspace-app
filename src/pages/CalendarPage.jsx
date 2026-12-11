@@ -117,7 +117,11 @@ function CalendarPage({ currentTeacher }) {
   }
 
   return (
-    <section className="calendar-page">
+    <section
+      className={`calendar-page${
+        activeView === "month" ? " calendar-page--month" : ""
+      }`}
+    >
       <header className="calendar-page__header calendar-page__header--workspace">
         <div>
           <p className="calendar-page__eyebrow">
