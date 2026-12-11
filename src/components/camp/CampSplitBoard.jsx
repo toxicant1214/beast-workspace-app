@@ -481,14 +481,28 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
           keyToId[c.key] = r.data.id;
         }
       }
+      // 試算表同步可能剛刪掉某些孩子：只寫入還在的學生
+      const alive = await supabase.from("camp_students").select("id").eq("camp_id", camp.id);
+      if (alive.error) throw alive.error;
+      const aliveIds = new Set((alive.data || []).map((x) => x.id));
+      const old = await supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
+      if (old.error) throw old.error;
+      const rows = data.students
+        .filter((s) => keyToId[st.assign[s.id]] && aliveIds.has(s.id))
+        .map((s) => ({ camp_id: camp.id, period_id: periodId, class_period_id: null, class_id: keyToId[st.assign[s.id]], student_id: s.id, track }));
       const del = await supabase.from("camp_class_students").delete().eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
       if (del.error) throw del.error;
-      const rows = data.students
-        .filter((s) => keyToId[st.assign[s.id]])
-        .map((s) => ({ camp_id: camp.id, period_id: periodId, class_period_id: null, class_id: keyToId[st.assign[s.id]], student_id: s.id, track }));
       for (let i = 0; i < rows.length; i += 200) {
         const ins = await supabase.from("camp_class_students").insert(rows.slice(i, i + 200));
-        if (ins.error) throw ins.error;
+        if (ins.error) {
+          // 寫入失敗：把原本的分班放回去，避免資料不見
+          await supabase.from("camp_class_students").delete().eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
+          const back = (old.data || [])
+            .filter((r) => aliveIds.has(r.student_id) && Object.values(keyToId).includes(r.class_id))
+            .map((r) => ({ camp_id: camp.id, period_id: periodId, class_period_id: null, class_id: r.class_id, student_id: r.student_id, track }));
+          if (back.length) await supabase.from("camp_class_students").insert(back);
+          throw ins.error;
+        }
       }
       toast("已儲存分班", "success");
       setReloadKey((k) => k + 1);

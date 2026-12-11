@@ -95,3 +95,5 @@
 .cas-seg button.is-on { background: #fff; color: #4a3a28; box-shadow: 0 3px 8px rgba(150,110,60,.15); }
 .cas-pageBar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: rgba(255,253,249,.82); border-radius: 20px; padding: 10px 12px; box-shadow: 0 8px 18px rgba(150,110,60,.08), inset 0 2px 1px #fff; margin-bottom: 12px; }
 .cas-pageBar select { min-height: 40px; border-radius: 12px; padding: 0 10px; }
+.cas-sync { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.cas-sync small { font-size: 12px; color: #9a8468; }
