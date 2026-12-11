@@ -260,3 +260,10 @@
   .sr-pager .sr-btn { flex: 1; min-height: 42px; padding: 6px 10px; font-size: 14px; margin: 0; }
 }
 .sr-tabs { flex-wrap: wrap; } .sr-previewBar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+/* 手機：卡片不要超出右邊 */
+@media (max-width: 760px) {
+  .sr-page, .sr-root { min-width: 0; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
+  .sr-root > * { min-width: 0; }
+  .sr-cats, .sr-high { grid-template-columns: minmax(0, 1fr); }
+  .sr-cat, .sr-q, .sr-hero { min-width: 0; box-sizing: border-box; }
+}
