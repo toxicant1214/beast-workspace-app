@@ -1401,3 +1401,74 @@
 .cdp-main .campPage table td { border-color: rgba(214,190,160,.3) !important; }
 .cdp-main .campMessage--success { background: #e4f4e8; color: #24603a; border: 0; border-radius: 14px; }
 .cdp-main .campMessage--error { background: #ffe0e8; color: #8f2d4a; border: 0; border-radius: 14px; }
+
+/* =========================================================
+   營隊各頁黏土補強（2026-12-11）：營隊清單、學生總名單、活動梯次、每日報名
+   ========================================================= */
+.campPage h1 { color: #4a3a28; }
+.campPage .campEyebrow { color: #b08a5c; }
+.campPage .campPage__summary { color: #8a7766; }
+
+.campStatCard {
+  border: 1px solid rgba(255,255,255,.9) !important; border-radius: 22px !important;
+  background: rgba(255,253,249,.8) !important;
+  box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08) !important;
+}
+.campStatCard strong, .campStatCard span { color: #4a3a28; }
+
+/* 營隊資料夾卡片 */
+.campFolderCard {
+  border: 1px solid rgba(255,255,255,.95) !important; border-radius: 24px !important; overflow: hidden;
+  background: rgba(255,253,249,.82) !important;
+  box-shadow: 0 12px 28px rgba(150,110,60,.12), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -5px 10px rgba(150,105,50,.08) !important;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.campFolderCard:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(150,110,60,.16), inset 0 2px 1px #fff !important; }
+.campFolderCard__main { background: transparent !important; border: 0 !important; }
+.campFolderCard__folder { display: none !important; }
+.campFolderCard h2 { color: #4a3a28 !important; }
+.campFolderCard__type { color: #b0703a !important; }
+.campFolderCard__status { background: #fff1de !important; color: #9a5a1e !important; border: 0 !important; }
+.campFolderCard__status--active { background: #dff3e4 !important; color: #2f6b45 !important; }
+.campFolderCard__status--archived { background: #efe9e2 !important; color: #8a7766 !important; }
+.campFolderCard__dates, .campFolderCard__note { color: #8a7766 !important; }
+.campFolderCard__footer { border-top-color: rgba(214,190,160,.35) !important; color: #9a8468; }
+.campFolderCard__footer button, .campFolderCard__footer strong { color: #7a4a1a !important; }
+
+/* 面板、表格外框 */
+.cdp-main :is(.campStudentsPanel__summary, .campStudentsTableWrap, .campDailySelectors, .campPeriodsSidebar, .campPeriodDatesArea, .campPeriodStudentsTableWrap),
+.cdp-main [style*="rgb(250, 252, 254)"], .cdp-main [style*="rgb(249, 251, 254)"], .cdp-main [style*="rgb(241, 245, 250)"] {
+  background: rgba(255,253,249,.8) !important;
+  border: 1px solid rgba(255,255,255,.9) !important; border-radius: 20px !important;
+  box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08) !important;
+}
+.cdp-main .campStudentsTableWrap { overflow: hidden; }
+.cdp-main table th { background: rgba(255,240,220,.85) !important; color: #7a5a35 !important; border-color: rgba(214,190,160,.35) !important; }
+.cdp-main table td { border-color: rgba(214,190,160,.3) !important; color: #4a3a28; }
+.cdp-main .campStudentsTable tbody tr { background: transparent !important; }
+.cdp-main .campStudentsTable tbody tr:hover { background: rgba(255,240,220,.35) !important; }
+.cdp-main .campStudentsTable__name { color: #3d2f28 !important; }
+.cdp-main .campStudentsTable__actions button {
+  border: 0 !important; border-radius: 10px !important; padding: 4px 12px !important; margin-left: 4px;
+  background: #fff8ee !important; color: #6b5040 !important; font-weight: 700;
+  box-shadow: 0 2px 5px rgba(150,110,60,.12), inset 0 1px 1px #fff !important;
+}
+.cdp-main .campStudentsTable__actions button.is-danger { background: #ffe8ec !important; color: #a33a55 !important; }
+
+/* 活動梯次 */
+.cdp-main .campPeriodsSidebar span:not([class]) { background: #fff1de !important; color: #9a5a1e !important; border: 0 !important; }
+.cdp-main .campPeriodSelectCard {
+  border: 0 !important; border-radius: 16px !important; background: #fffaf3 !important; color: #4a3a28 !important;
+  box-shadow: 0 3px 8px rgba(150,110,60,.1), inset 0 1px 1px #fff !important;
+}
+.cdp-main .campPeriodSelectCard.is-active { background: #ffe6cc !important; color: #7a3c12 !important; box-shadow: inset 0 2px 4px rgba(150,90,30,.15) !important; }
+.cdp-main .campPeriodSelectCard * { color: inherit; }
+.cdp-main .campPeriodDateCard { border: 0 !important; background: #fffaf3 !important; border-radius: 18px !important; box-shadow: 0 4px 10px rgba(150,110,60,.1), inset 0 1px 1px #fff !important; }
+
+/* 輸入框、選單、勾選標籤 */
+.cdp-main select, .cdp-main input[type="text"], .cdp-main input[type="search"], .cdp-main input[type="date"], .cdp-main input[type="number"], .cdp-main input:not([type]), .cdp-main textarea {
+  border: 0 !important; border-radius: 12px !important; background: #fffaf3 !important; color: #4a3a28 !important;
+  box-shadow: inset 0 2px 4px rgba(150,105,50,.12) !important;
+}
+.cdp-main select:focus, .cdp-main input:focus, .cdp-main textarea:focus { outline: 2px solid rgba(240,160,80,.45) !important; }
+.cdp-main label.campDailyRegistered, .cdp-main .campDailyCard label { border-color: rgba(214,190,160,.45) !important; }

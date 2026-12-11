@@ -97,3 +97,20 @@
 .cas-pageBar select { min-height: 40px; border-radius: 12px; padding: 0 10px; }
 .cas-sync { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .cas-sync small { font-size: 12px; color: #9a8468; }
+.cas-cols { grid-template-columns: minmax(170px, 1fr) repeat(var(--k, 5), minmax(150px, 1fr)); }
+.cas-cols.is-unEmpty { grid-template-columns: 96px repeat(var(--k, 5), minmax(140px, 1fr)); }
+.cas-cols.is-unEmpty .cas-col.is-un .cas-mix { font-size: 10.5px; line-height: 1.4; }
+
+/* 點名表：選梯次、選班級 */
+.rc-pick { display: grid; gap: 10px; margin: 14px 0 18px; padding: 14px 16px; border-radius: 20px; background: rgba(255,253,249,.8);
+  box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08); }
+.rc-period { max-width: 460px; min-height: 40px; }
+.rc-classes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rc-label { font-weight: 800; color: #7a5a35; margin-right: 4px; font-size: 15px; }
+.rc-none { color: #9a8468; font-size: 14px; }
+.rc-class { border: 0; border-radius: 16px; padding: 9px 18px; font: inherit; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px;
+  background: #fff8ee; color: #5b4630; box-shadow: 0 4px 10px rgba(150,110,60,.12), inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150,105,50,.08); }
+.rc-class strong { font-size: 17px; }
+.rc-class small { font-size: 12.5px; color: #9a8468; }
+.rc-class.is-on { background: #ffd2ad; color: #7a3c12; box-shadow: inset 0 3px 6px rgba(150,80,20,.18), 0 2px 4px rgba(150,110,60,.1); }
+.rc-class.is-on small { color: #9a5a2a; }

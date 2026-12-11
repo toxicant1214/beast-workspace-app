@@ -27,22 +27,19 @@ const A4_HORIZONTAL_PADDING = 52;
 const A4_TABLE_WIDTH =
   A4_WIDTH - A4_HORIZONTAL_PADDING * 2;
 
-const MAX_A4_STUDENTS = 26;
 
 const FIXED_COLUMN_WIDTHS = {
   number: 48,
   grade: 68,
   chineseName: 104,
-  englishName: 98,
-  phone: 138,
+  englishName: 130,
 };
 
 const FIXED_COLUMNS_TOTAL =
   FIXED_COLUMN_WIDTHS.number +
   FIXED_COLUMN_WIDTHS.grade +
   FIXED_COLUMN_WIDTHS.chineseName +
-  FIXED_COLUMN_WIDTHS.englishName +
-  FIXED_COLUMN_WIDTHS.phone;
+  FIXED_COLUMN_WIDTHS.englishName;
 
 function getGradeLabel(value) {
   return GRADE_OPTIONS.find((item) => item.value === value)?.label || value || "—";
@@ -150,6 +147,18 @@ function getAttendanceMark(record, dayMeta) {
   return "";
 }
 
+function isOutingDay(dayMeta) {
+  const t = normalizeType(dayMeta?.day_type);
+  return t === "FIELD_TRIP" || t === "OVERNIGHT" || t.includes("FIELD") || t.includes("戶外");
+}
+function outingLabel(dayMeta) {
+  return normalizeType(dayMeta?.day_type) === "OVERNIGHT" ? "兩天一夜" : "戶外";
+}
+function stamp(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
 function safeFileName(value) {
   return String(value || "點名表")
     .replace(/[\\/:*?"<>|]/g, "_")
@@ -165,6 +174,7 @@ function CampRollCallPanel({ camp, onBack }) {
   const [periods, setPeriods] = useState([]);
   const [selectedPeriodId, setSelectedPeriodId] = useState("");
   const [track, setTrack] = useState("CARE");
+  const [syncedAt, setSyncedAt] = useState("");
   const [classes, setClasses] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [students, setStudents] = useState([]);
@@ -262,7 +272,7 @@ function CampRollCallPanel({ camp, onBack }) {
 
         supabase
           .from("camp_students")
-          .select("id, camp_id, chinese_name, english_name, grade, parent_phone")
+          .select("id, camp_id, chinese_name, english_name, grade")
           .eq("camp_id", camp.id),
       ]);
 
@@ -274,6 +284,8 @@ function CampRollCallPanel({ camp, onBack }) {
       setStudents(studentResult.data ?? []);
 
       if (nextPeriods.length > 0) setSelectedPeriodId(nextPeriods[0].id);
+      const sres = await supabase.from("camp_sheet_sync").select("last_synced_at").eq("camp_id", camp.id).maybeSingle();
+      if (sres.data?.last_synced_at) setSyncedAt(sres.data.last_synced_at);
     } catch (error) {
       console.error("讀取點名表基本資料失敗：", error);
       setErrorMessage(`讀取點名表資料失敗：${error.message}`);
@@ -398,28 +410,29 @@ function CampRollCallPanel({ camp, onBack }) {
     return map;
   }, [dailyRecords]);
 
-  const classStudents = useMemo(() => {
-    if (!selectedClassId) return [];
+  const sortStudents = (list) =>
+    list.sort((a, b) => {
+      const gradeDiff = (GRADE_ORDER[a.grade] ?? 999) - (GRADE_ORDER[b.grade] ?? 999);
+      if (gradeDiff !== 0) return gradeDiff;
+      return String(a.chinese_name || "").localeCompare(String(b.chinese_name || ""), "zh-Hant");
+    });
 
-    const studentIds = new Set(
-      classAssignments
-        .filter((row) => row.class_id === selectedClassId)
-        .map((row) => row.student_id)
-    );
+  function studentsOfClass(classId) {
+    const ids = new Set(classAssignments.filter((row) => row.class_id === classId).map((row) => row.student_id));
+    return sortStudents(students.filter((student) => ids.has(student.id)));
+  }
 
-    return students
-      .filter((student) => studentIds.has(student.id))
-      .sort((a, b) => {
-        const gradeDiff =
-          (GRADE_ORDER[a.grade] ?? 999) -
-          (GRADE_ORDER[b.grade] ?? 999);
-        if (gradeDiff !== 0) return gradeDiff;
-        return String(a.chinese_name || "").localeCompare(
-          String(b.chinese_name || ""),
-          "zh-Hant"
-        );
-      });
-  }, [students, classAssignments, selectedClassId]);
+  const classCounts = useMemo(() => {
+    const m = {};
+    for (const row of classAssignments) m[row.class_id] = (m[row.class_id] || 0) + 1;
+    return m;
+  }, [classAssignments]);
+
+  const classStudents = useMemo(
+    () => (selectedClassId ? studentsOfClass(selectedClassId) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [students, classAssignments, selectedClassId]
+  );
 
   const dateColumnWidth =
     useMemo(() => {
@@ -440,38 +453,17 @@ function CampRollCallPanel({ camp, onBack }) {
       periodDates.length,
     ]);
 
-  const studentRowHeight =
-    useMemo(() => {
-      if (
-        classStudents.length >=
-        24
-      ) {
-        return 27;
-      }
+  // 不管幾個人都塞進一張 A4：依人數縮小行高與字
+  const studentRowHeight = Math.max(14, Math.min(32, Math.floor(930 / Math.max(1, classStudents.length))));
+  const bodyFontSize = Math.max(8, Math.min(13, Math.round(studentRowHeight * 0.44)));
 
-      if (
-        classStudents.length >=
-        20
-      ) {
-        return 29;
-      }
-
-      return 32;
-    }, [
-      classStudents.length,
-    ]);
-
-  const hasTooManyStudents =
-    classStudents.length >
-    MAX_A4_STUDENTS;
-
-  async function exportVectorPdf() {
-    if (
-      !selectedPeriod ||
-      !selectedClass ||
-      classStudents.length === 0 ||
-      hasTooManyStudents
-    ) {
+  async function exportVectorPdf(allClasses = false) {
+    const targets = allClasses
+      ? classes.map((c) => ({ cls: c, list: studentsOfClass(c.id) })).filter((t) => t.list.length)
+      : selectedClass
+      ? [{ cls: selectedClass, list: classStudents }]
+      : [];
+    if (!selectedPeriod || !targets.length) {
       return;
     }
 
@@ -520,28 +512,21 @@ function CampRollCallPanel({ camp, onBack }) {
         number: 10,
         grade: 15,
         chineseName: 24,
-        englishName: 23,
-        phone: 31,
+        englishName: 30,
       };
 
       const fixedTotal =
         fixedWidths.number +
         fixedWidths.grade +
         fixedWidths.chineseName +
-        fixedWidths.englishName +
-        fixedWidths.phone;
+        fixedWidths.englishName;
 
       const dateWidth =
         (contentWidth - fixedTotal) /
         Math.max(periodDates.length, 1);
 
       const headerRowHeight = 10;
-      const rowHeight =
-        classStudents.length >= 24
-          ? 5.25
-          : classStudents.length >= 20
-          ? 5.65
-          : 6.1;
+      const pageHeight = pdf.internal.pageSize.getHeight();
 
       function drawCell({
         x,
@@ -599,145 +584,150 @@ function CampRollCallPanel({ camp, onBack }) {
         });
       }
 
-      // Header
-      pdf.setTextColor(67, 63, 58);
-      pdf.setFont("Iansui", "normal");
-      pdf.setFontSize(20);
-      pdf.text("倍思學院", marginX, topY + 7);
+      targets.forEach(({ cls, list }, pageIndex) => {
+        if (pageIndex > 0) pdf.addPage();
+        // Header
+        pdf.setTextColor(67, 63, 58);
+        pdf.setFont("Iansui", "normal");
+        pdf.setFontSize(20);
+        pdf.text("倍思學院", marginX, topY + 7);
 
-      pdf.setFontSize(7.5);
-      pdf.setTextColor(135, 130, 122);
-      pdf.text("BEAST ACADEMY", marginX, topY + 11.5);
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(135, 130, 122);
+        pdf.text("BEAST ACADEMY", marginX, topY + 11.5);
 
-      pdf.setFontSize(16);
-      pdf.setTextColor(67, 63, 58);
-      pdf.text(`${camp.name} 點名表`, pageWidth - marginX, topY + 6.5, {
-        align: "right",
-      });
-
-      pdf.setFontSize(8);
-      pdf.setTextColor(118, 113, 106);
-      pdf.text(
-        `${selectedPeriod.name}　｜　${selectedClass.name}　｜　${classStudents.length} 人`,
-        pageWidth - marginX,
-        topY + 11.5,
-        { align: "right" }
-      );
-
-      pdf.setDrawColor(165, 174, 154);
-      pdf.setLineWidth(0.7);
-      pdf.line(marginX, topY + 17, pageWidth - marginX, topY + 17);
-
-      const tableY = topY + 21;
-      const headerFill = [241, 239, 233];
-      let x = marginX;
-
-      const fixedHeaders = [
-        ["編號", fixedWidths.number],
-        ["年級", fixedWidths.grade],
-        ["中文姓名", fixedWidths.chineseName],
-        ["英文姓名", fixedWidths.englishName],
-        ["聯絡電話", fixedWidths.phone],
-      ];
-
-      fixedHeaders.forEach(([label, width]) => {
-        drawCell({
-          x,
-          y: tableY,
-          width,
-          height: headerRowHeight,
-          textValue: label,
-          fontSize: 7,
-          fill: headerFill,
+        pdf.setFontSize(16);
+        pdf.setTextColor(67, 63, 58);
+        pdf.text(`${camp.name} 點名表`, pageWidth - marginX, topY + 6.5, {
+          align: "right",
         });
-        x += width;
-      });
 
-      periodDates.forEach((dateKey) => {
-        drawCell({
-          x,
-          y: tableY,
-          width: dateWidth,
-          height: headerRowHeight,
-          textValue: `${formatShortDate(dateKey)}
-（${getWeekday(dateKey)}）`,
-          fontSize: periodDates.length >= 14 ? 6.1 : 6.6,
-          fill: headerFill,
-        });
-        x += dateWidth;
-      });
+        pdf.setFontSize(8);
+        pdf.setTextColor(118, 113, 106);
+        pdf.text(
+          `${selectedPeriod.name}　｜　${cls.name}　｜　${list.length} 人`,
+          pageWidth - marginX,
+          topY + 11.5,
+          { align: "right" }
+        );
 
-      classStudents.forEach((student, index) => {
-        const y = tableY + headerRowHeight + index * rowHeight;
-        let cellX = marginX;
+        pdf.setDrawColor(165, 174, 154);
+        pdf.setLineWidth(0.7);
+        pdf.line(marginX, topY + 17, pageWidth - marginX, topY + 17);
 
-        const fixedCells = [
-          [index + 1, fixedWidths.number, 7, false],
-          [getGradeLabel(student.grade), fixedWidths.grade, 7, false],
-          [student.chinese_name, fixedWidths.chineseName, 7.5, true],
-          [student.english_name || "", fixedWidths.englishName, 7, false],
-          [student.parent_phone || "", fixedWidths.phone, 6.6, false],
+        const tableY = topY + 21;
+        // 一張 A4 放得下：依人數算行高
+        const rowHeight = Math.min(6.1, (pageHeight - tableY - headerRowHeight - 12) / Math.max(1, list.length));
+        const fs = Math.max(4.6, Math.min(7.2, rowHeight * 1.25));
+        const headerFill = [241, 239, 233];
+        let x = marginX;
+
+        const fixedHeaders = [
+          ["編號", fixedWidths.number],
+          ["年級", fixedWidths.grade],
+          ["中文姓名", fixedWidths.chineseName],
+          ["英文姓名", fixedWidths.englishName],
         ];
 
-        fixedCells.forEach(([value, width, fontSize, bold]) => {
+        fixedHeaders.forEach(([label, width]) => {
           drawCell({
-            x: cellX,
-            y,
+            x,
+            y: tableY,
             width,
-            height: rowHeight,
-            textValue: value,
-            fontSize,
-            bold,
+            height: headerRowHeight,
+            textValue: label,
+            fontSize: 7,
+            fill: headerFill,
           });
-          cellX += width;
+          x += width;
         });
 
         periodDates.forEach((dateKey) => {
-          const record = recordByStudentDate.get(`${student.id}__${dateKey}`);
-          const dayMeta = dayMetaByDate.get(dateKey);
-          const mark = track === "ENGLISH" ? getEnglishMark(record) : getAttendanceMark(record, dayMeta);
-
+          const meta = dayMetaByDate.get(dateKey);
+          const out = isOutingDay(meta);
           drawCell({
-            x: cellX,
-            y,
+            x,
+            y: tableY,
             width: dateWidth,
-            height: rowHeight,
-            textValue: mark,
-            fontSize:
-              mark === "兩天一夜"
-                ? 5.5
-                : periodDates.length >= 14
-                ? 6.1
-                : 6.6,
-            textColor:
-              mark === "/" ? [168, 163, 155] : [67, 63, 58],
-            bold: mark !== "/",
+            height: headerRowHeight,
+            textValue: `${formatShortDate(dateKey)}
+  （${getWeekday(dateKey)}）${out ? outingLabel(meta) : ""}`,
+            fontSize: periodDates.length >= 14 ? 6.1 : 6.6,
+            fill: out ? [226, 224, 216] : headerFill,
           });
-          cellX += dateWidth;
+          x += dateWidth;
         });
+
+        list.forEach((student, index) => {
+          const y = tableY + headerRowHeight + index * rowHeight;
+          let cellX = marginX;
+
+          const fixedCells = [
+            [index + 1, fixedWidths.number, Math.min(7, fs), false],
+            [getGradeLabel(student.grade), fixedWidths.grade, Math.min(7, fs), false],
+            [student.chinese_name, fixedWidths.chineseName, Math.min(7.5, fs + 0.5), true],
+            [student.english_name || "", fixedWidths.englishName, Math.min(7, fs), false],
+          ];
+
+          fixedCells.forEach(([value, width, fontSize, bold]) => {
+            drawCell({
+              x: cellX,
+              y,
+              width,
+              height: rowHeight,
+              textValue: value,
+              fontSize,
+              bold,
+            });
+            cellX += width;
+          });
+
+          periodDates.forEach((dateKey) => {
+            const record = recordByStudentDate.get(`${student.id}__${dateKey}`);
+            const dayMeta = dayMetaByDate.get(dateKey);
+            const mark = track === "ENGLISH" ? getEnglishMark(record) : getAttendanceMark(record, dayMeta);
+
+            drawCell({
+              x: cellX,
+              y,
+              width: dateWidth,
+              height: rowHeight,
+              textValue: mark,
+              fill: isOutingDay(dayMeta) ? [238, 236, 230] : null,
+              fontSize: Math.min(
+                mark === "兩天一夜" ? 5.5 : periodDates.length >= 14 ? 6.1 : 6.6,
+                fs
+              ),
+              textColor:
+                mark === "/" ? [168, 163, 155] : [67, 63, 58],
+              bold: mark !== "/",
+            });
+            cellX += dateWidth;
+          });
+        });
+
+        const tableBottom =
+          tableY + headerRowHeight + list.length * rowHeight;
+
+        pdf.setFont("Iansui", "normal");
+        pdf.setFontSize(7);
+        pdf.setTextColor(118, 113, 106);
+        pdf.text(
+          "空白＝一般整日　／＝未報名　假＝請假　出＝戶外教學　其餘顯示實際報名內容",
+          marginX,
+          tableBottom + 5
+        );
+        pdf.text(
+          `${formatDate(selectedPeriod.start_date)} — ${formatDate(selectedPeriod.end_date)}　｜　列印 ${stamp(new Date().toISOString())}${syncedAt ? `　｜　試算表同步 ${stamp(syncedAt)}` : ""}`,
+          pageWidth - marginX,
+          tableBottom + 5,
+          { align: "right" }
+        );
       });
-
-      const tableBottom =
-        tableY + headerRowHeight + classStudents.length * rowHeight;
-
-      pdf.setFont("Iansui", "normal");
-      pdf.setFontSize(7);
-      pdf.setTextColor(118, 113, 106);
-      pdf.text(
-        "空白＝一般整日　／＝未報名　假＝請假　出＝戶外教學　其餘顯示實際報名內容",
-        marginX,
-        tableBottom + 5
-      );
-      pdf.text(
-        `${formatDate(selectedPeriod.start_date)} — ${formatDate(selectedPeriod.end_date)}`,
-        pageWidth - marginX,
-        tableBottom + 5,
-        { align: "right" }
-      );
 
       pdf.save(
         safeFileName(
-          `${camp.name}_${selectedPeriod.name}_${selectedClass.name}_點名表.pdf`
+          `${camp.name}_${selectedPeriod.name}_${allClasses ? "全部班級" : targets[0].cls.name}_${track === "ENGLISH" ? "美語" : "安親"}點名表.pdf`
         )
       );
     } catch (error) {
@@ -778,50 +768,54 @@ function CampRollCallPanel({ camp, onBack }) {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="campPrimaryButton"
-          onClick={exportVectorPdf}
-          disabled={
-            isExporting ||
-            !selectedPeriod ||
-            !selectedClass ||
-            classStudents.length === 0 ||
-            hasTooManyStudents
-          }
-        >
-          {isExporting ? "產生 PDF 中…" : "下載列印 PDF"}
-        </button>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="campSecondaryButton"
+            onClick={() => exportVectorPdf(true)}
+            disabled={isExporting || !selectedPeriod || !classAssignments.length}
+          >
+            全部班級一起下載
+          </button>
+          <button
+            type="button"
+            className="campPrimaryButton"
+            onClick={() => exportVectorPdf(false)}
+            disabled={isExporting || !selectedPeriod || !selectedClass || classStudents.length === 0}
+          >
+            {isExporting ? "產生 PDF 中…" : selectedClass ? `下載 ${selectedClass.name} 班` : "下載列印 PDF"}
+          </button>
+        </div>
       </header>
 
-      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "20px", background: "#fafcfe", border: "1px solid #d5dbe1", borderRadius: "18px", padding: "18px" }}>
-        <label style={{ display: "grid", gap: "8px" }}>
-          <strong>活動梯次</strong>
-          <select value={selectedPeriodId} onChange={(event) => setSelectedPeriodId(event.target.value)}>
+      <section className="rc-pick">
+        {periods.length > 1 && (
+          <select className="rc-period" value={selectedPeriodId} onChange={(event) => setSelectedPeriodId(event.target.value)}>
             {periods.map((period) => (
               <option key={period.id} value={period.id}>
                 {period.name}　{formatDate(period.start_date)}～{formatDate(period.end_date)}
               </option>
             ))}
           </select>
-        </label>
-
-        <label style={{ display: "grid", gap: "8px" }}>
-          <strong>班級</strong>
-          <select
-            value={selectedClassId}
-            onChange={(event) => setSelectedClassId(event.target.value)}
-            disabled={isLoadingPeriod || classes.length === 0}
-          >
-            {classes.length === 0 ? (
-              <option value="">這一梯尚未建立班級</option>
-            ) : (
-              classes.map((classItem) => (
-                <option key={classItem.id} value={classItem.id}>{classItem.name}</option>
-              ))
-            )}
-          </select>
-        </label>
+        )}
+        <div className="rc-classes">
+          <span className="rc-label">選班級</span>
+          {classes.length === 0 ? (
+            <span className="rc-none">{isLoadingPeriod ? "讀取中…" : "這一梯尚未建立班級"}</span>
+          ) : (
+            classes.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`rc-class${c.id === selectedClassId ? " is-on" : ""}`}
+                onClick={() => setSelectedClassId(c.id)}
+              >
+                <strong>{/^[A-Za-z0-9]{1,2}$/.test(c.name) ? `${c.name} 班` : c.name}</strong>
+                <small>{classCounts[c.id] || 0} 人</small>
+              </button>
+            ))
+          )}
+        </div>
       </section>
 
       {errorMessage && (
@@ -830,11 +824,6 @@ function CampRollCallPanel({ camp, onBack }) {
         </div>
       )}
 
-      {hasTooManyStudents && (
-        <div className="campMessage campMessage--error">
-          此班共有 {classStudents.length} 人；A4 單張點名表目前鎖定最多 26 人，請先分班後再匯出。
-        </div>
-      )}
 
       {!selectedClass ? (
         <div className="campEmptyState">
@@ -869,10 +858,10 @@ function CampRollCallPanel({ camp, onBack }) {
                 height: `${A4_HEIGHT}px`,
                 boxSizing: "border-box",
                 padding: `38px ${A4_HORIZONTAL_PADDING}px 30px`,
-                background: "#f9fbfe",
-                color: "#324458",
+                background: "#ffffff",
+                color: "#3d3a36",
                 fontFamily: '"Iansui", "芫荽", cursive',
-                border: "1px solid #c6ced8",
+                border: "1px solid #ddd6cc",
                 display: "flex",
                 flexDirection: "column",
                 overflow: "hidden",
@@ -946,7 +935,7 @@ function CampRollCallPanel({ camp, onBack }) {
                 style={{
                   height: "4px",
                   borderRadius: "999px",
-                  background: "#9aa3ae",
+                  background: "#b8ad9c",
                   opacity: 0.78,
                   marginBottom: "14px",
                   flexShrink: 0,
@@ -968,7 +957,6 @@ function CampRollCallPanel({ camp, onBack }) {
                   <col style={{ width: `${FIXED_COLUMN_WIDTHS.grade}px` }} />
                   <col style={{ width: `${FIXED_COLUMN_WIDTHS.chineseName}px` }} />
                   <col style={{ width: `${FIXED_COLUMN_WIDTHS.englishName}px` }} />
-                  <col style={{ width: `${FIXED_COLUMN_WIDTHS.phone}px` }} />
 
                   {periodDates.map((dateKey) => (
                     <col
@@ -986,7 +974,6 @@ function CampRollCallPanel({ camp, onBack }) {
                     <th style={headerCellStyle()}>年級</th>
                     <th style={headerCellStyle()}>中文姓名</th>
                     <th style={headerCellStyle()}>英文姓名</th>
-                    <th style={headerCellStyle()}>聯絡電話</th>
 
                     {periodDates.map((dateKey) => {
                       const dayMeta =
@@ -995,7 +982,7 @@ function CampRollCallPanel({ camp, onBack }) {
                       return (
                         <th
                           key={dateKey}
-                          style={headerCellStyle()}
+                          style={{ ...headerCellStyle(), ...(isOutingDay(dayMeta) ? { background: "#e2e0d8" } : {}) }}
                         >
                           <div
                             style={{
@@ -1022,9 +1009,7 @@ function CampRollCallPanel({ camp, onBack }) {
                             }}
                           >
                             （{getWeekday(dateKey)}）
-                            {dayMeta?.title
-                              ? ` ${dayMeta.title}`
-                              : ""}
+                            {isOutingDay(dayMeta) ? outingLabel(dayMeta) : dayMeta?.title ? ` ${dayMeta.title}` : ""}
                           </div>
                         </th>
                       );
@@ -1039,6 +1024,7 @@ function CampRollCallPanel({ camp, onBack }) {
                         style={{
                           ...bodyCellStyle,
                           height: `${studentRowHeight}px`,
+                          fontSize: `${bodyFontSize}px`,
                         }}
                       >
                         {index + 1}
@@ -1048,6 +1034,7 @@ function CampRollCallPanel({ camp, onBack }) {
                         style={{
                           ...bodyCellStyle,
                           height: `${studentRowHeight}px`,
+                          fontSize: `${bodyFontSize}px`,
                         }}
                       >
                         {getGradeLabel(student.grade)}
@@ -1057,6 +1044,7 @@ function CampRollCallPanel({ camp, onBack }) {
                         style={{
                           ...bodyCellStyle,
                           height: `${studentRowHeight}px`,
+                          fontSize: `${bodyFontSize}px`,
                           fontWeight: 700,
                         }}
                       >
@@ -1067,20 +1055,12 @@ function CampRollCallPanel({ camp, onBack }) {
                         style={{
                           ...bodyCellStyle,
                           height: `${studentRowHeight}px`,
+                          fontSize: `${bodyFontSize}px`,
                         }}
                       >
                         {student.english_name || ""}
                       </td>
 
-                      <td
-                        style={{
-                          ...bodyCellStyle,
-                          height: `${studentRowHeight}px`,
-                          fontSize: "12px",
-                        }}
-                      >
-                        {student.parent_phone || ""}
-                      </td>
 
                       {periodDates.map((dateKey) => {
                         const record =
@@ -1105,21 +1085,17 @@ function CampRollCallPanel({ camp, onBack }) {
                             style={{
                               ...bodyCellStyle,
                               height: `${studentRowHeight}px`,
+                              background: isOutingDay(dayMeta) ? "#eeece6" : undefined,
                               fontWeight:
                                 mark === "/"
                                   ? 400
                                   : 700,
                               color:
                                 mark === "/"
-                                  ? "#9aa1aa"
-                                  : "#324458",
+                                  ? "#aaa49b"
+                                  : "#3d3a36",
                               whiteSpace: "nowrap",
-                              fontSize:
-                                mark === "兩天一夜"
-                                  ? "10px"
-                                  : mark.length >= 5
-                                  ? "10px"
-                                  : "12px",
+                              fontSize: `${Math.min(mark === "兩天一夜" || mark.length >= 5 ? 10 : 12, bodyFontSize)}px`,
                             }}
                           >
                             {mark}
@@ -1152,6 +1128,8 @@ function CampRollCallPanel({ camp, onBack }) {
                   {formatDate(selectedPeriod.start_date)}
                   {" — "}
                   {formatDate(selectedPeriod.end_date)}
+                  {"　｜　列印 "}{stamp(new Date().toISOString())}
+                  {syncedAt ? `　｜　試算表同步 ${stamp(syncedAt)}` : ""}
                 </div>
               </div>
             </div>
@@ -1164,11 +1142,11 @@ function CampRollCallPanel({ camp, onBack }) {
 
 function headerCellStyle() {
   return {
-    border: "1px solid #9ca3ab",
+    border: "1px solid #a8a196",
     padding: "7px 3px",
     textAlign: "center",
     verticalAlign: "middle",
-    background: "#e8edf2",
+    background: "#f1efe9",
     fontWeight: 700,
     lineHeight: 1.2,
     whiteSpace: "nowrap",
@@ -1177,7 +1155,7 @@ function headerCellStyle() {
 }
 
 const bodyCellStyle = {
-  border: "1px solid #aab1b8",
+  border: "1px solid #b5afa6",
   padding: "4px 3px",
   textAlign: "center",
   verticalAlign: "middle",

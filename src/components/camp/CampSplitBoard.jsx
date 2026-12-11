@@ -615,18 +615,9 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
               {st.classes.map((c, k) => (
                 <tr key={c.key}>
                   <th>{classLabel(c.name)}</th>
-                  {data.days.map((d, di) => {
-                    const v = grid.seats[k][di];
-                    const off = Math.round(v - grid.avg[di]);
-                    const out = data.outing.has(d);
-                    const tone = out ? " is-out" : off >= 2 ? " is-high" : off <= -2 ? " is-low" : "";
-                    return (
-                      <td key={d} className={tone}>
-                        {v}
-                        {!out && Math.abs(off) >= 2 && <b>{off > 0 ? `+${off}` : off}</b>}
-                      </td>
-                    );
-                  })}
+                  {data.days.map((d, di) => (
+                    <td key={d} className={data.outing.has(d) ? "is-out" : ""}>{grid.seats[k][di]}</td>
+                  ))}
                 </tr>
               ))}
               <tr className="cas-spread">
@@ -653,7 +644,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         </div>
       )}
 
-      <div className="cas-cols" style={{ "--k": st.classes.length + 1 }}>
+      <div className={`cas-cols${grid.unassigned.length ? "" : " is-unEmpty"}`} style={{ "--k": st.classes.length }}>
         <section className={`cas-col is-un${dragId ? " is-drop" : ""}`} {...dropProps(null)}>
           <header>
             <strong>未分班</strong>
