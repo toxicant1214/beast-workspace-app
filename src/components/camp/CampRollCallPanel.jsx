@@ -943,6 +943,7 @@ function CampRollCallPanel({ camp, onBack }) {
               />
 
               <table
+                className="rc-paper"
                 style={{
                   width: `${A4_TABLE_WIDTH}px`,
                   borderCollapse: "collapse",

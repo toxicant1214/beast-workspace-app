@@ -1397,8 +1397,8 @@
 
 /* 表格 */
 .cdp-main .campPage table { border-color: rgba(214,190,160,.35) !important; }
-.cdp-main .campPage table th { background: rgba(255,240,220,.8) !important; color: #7a5a35 !important; border-color: rgba(214,190,160,.35) !important; }
-.cdp-main .campPage table td { border-color: rgba(214,190,160,.3) !important; }
+.cdp-main .campPage table:not(.rc-paper) th { background: rgba(255,240,220,.8) !important; color: #7a5a35 !important; border-color: rgba(214,190,160,.35) !important; }
+.cdp-main .campPage table:not(.rc-paper) td { border-color: rgba(214,190,160,.3) !important; }
 .cdp-main .campMessage--success { background: #e4f4e8; color: #24603a; border: 0; border-radius: 14px; }
 .cdp-main .campMessage--error { background: #ffe0e8; color: #8f2d4a; border: 0; border-radius: 14px; }
 
@@ -1443,8 +1443,8 @@
   box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08) !important;
 }
 .cdp-main .campStudentsTableWrap { overflow: hidden; }
-.cdp-main table th { background: rgba(255,240,220,.85) !important; color: #7a5a35 !important; border-color: rgba(214,190,160,.35) !important; }
-.cdp-main table td { border-color: rgba(214,190,160,.3) !important; color: #4a3a28; }
+.cdp-main table:not(.rc-paper) th { background: rgba(255,240,220,.85) !important; color: #7a5a35 !important; border-color: rgba(214,190,160,.35) !important; }
+.cdp-main table:not(.rc-paper) td { border-color: rgba(214,190,160,.3) !important; color: #4a3a28; }
 .cdp-main .campStudentsTable tbody tr { background: transparent !important; }
 .cdp-main .campStudentsTable tbody tr:hover { background: rgba(255,240,220,.35) !important; }
 .cdp-main .campStudentsTable__name { color: #3d2f28 !important; }
@@ -1472,3 +1472,11 @@
 }
 .cdp-main select:focus, .cdp-main input:focus, .cdp-main textarea:focus { outline: 2px solid rgba(240,160,80,.45) !important; }
 .cdp-main label.campDailyRegistered, .cdp-main .campDailyCard label { border-color: rgba(214,190,160,.45) !important; }
+
+.workspace .campPage h1, .campPage h1 { color: #4a3a28 !important; }
+.campPage .campPrimaryButton {
+  border: 0 !important; border-radius: 14px !important; background: #ffd2ad !important; color: #7a3c12 !important;
+  box-shadow: inset -2px -2px 4px rgba(0,0,0,.08), inset 2px 2px 3px rgba(255,255,255,.7), 0 4px 10px rgba(150,110,60,.15) !important;
+}
+.cdp-main td.campStudentsTable__actions { white-space: nowrap; }
+.cdp-main .campStudentsTable__actions button { display: inline-block !important; width: auto !important; }
