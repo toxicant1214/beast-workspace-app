@@ -257,3 +257,10 @@
 .cb-stack:has(.cb-sheetWrap.is-fit) { gap: 8px; }
 .cb-sheetWrap.is-fit .cb-grid thead th { font-size: 12px; }
 .cb-sheetWrap.is-fit .cb-cell.is-off, .cb-sheetWrap.is-fit .cb-dutyRow .cb-cell { font-size: 11.5px; }
+/* 列高真的照 --cb-row：名字欄不要撐高 */
+.cb-sheetWrap.is-fit tbody th.cb-name { padding: 0 8px !important; height: var(--cb-row, 30px); line-height: 1.1; }
+.cb-sheetWrap.is-fit tbody td { height: var(--cb-row, 30px); line-height: 1.1; }
+.cb-sheetWrap.is-fit .cb-sep th { height: auto; }
+.cb-sheetWrap.is-fit .cb-mini { display: inline-block; margin: 0 0 0 4px; padding: 0 4px; font-size: 10.5px; line-height: 1.3; }
+.cb-sheetWrap.is-fit .cb-chip { padding: 1px 7px; font-size: 12px; line-height: 1.25; }
+.cb-sheetWrap.is-fit thead th { padding: 3px 2px; line-height: 1.15; }
