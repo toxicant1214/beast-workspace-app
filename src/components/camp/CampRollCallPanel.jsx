@@ -11,6 +11,7 @@ const GRADE_OPTIONS = [
   { value: "G5", label: "五年級" },
   { value: "G6", label: "六年級" },
   { value: "GRADUATED", label: "畢業生" },
+  { value: "OTHER", label: "美語／班外" },
 ];
 
 const GRADE_ORDER = GRADE_OPTIONS.reduce(
