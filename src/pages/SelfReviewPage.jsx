@@ -15,6 +15,7 @@ import {
   saveDraft,
   submitReview,
   unlockReview,
+  deleteMyTestReview,
 } from "../services/selfReviewService";
 import { Skeleton, confirmDialog, toast } from "../components/ui/ui";
 import { loadEvaluationFacts } from "../services/selfReviewCompare";
@@ -814,6 +815,33 @@ function useSelfReviewFonts() {
   }, []);
 }
 
+/** 主管：用自己的帳號走一次正式流程（真的存進資料庫），測完可以清掉重來 */
+function TestAsMe({ teacher, period }) {
+  const [key, setKey] = useState(0);
+  async function reset() {
+    const ok = await confirmDialog("清除你自己的測試自評？清掉後會從頭開始，老師的資料不受影響。", { okText: "清除", title: "清除測試", danger: true });
+    if (!ok) return;
+    try {
+      await deleteMyTestReview(teacher.id, period.key);
+      setKey((k) => k + 1);
+      toast("已清除，可以重新測試", "success");
+    } catch (e) {
+      toast(`清除失敗：${e.message}`, "error");
+    }
+  }
+  return (
+    <>
+      <div className="sr-previewBar">
+        <span className="sr-muted">
+          正式填寫模式：跟老師實際使用的畫面一樣，答案會真的存起來，手機和電腦可以接著填。這份是你自己的測試，老師看不到。
+        </span>
+        <button type="button" className="sr-btn is-small is-ghost" onClick={reset}>清除我的測試，重新開始</button>
+      </div>
+      <SelfReviewForm key={key} teacher={teacher} period={period} />
+    </>
+  );
+}
+
 export default function SelfReviewPage({ currentTeacher }) {
   useSelfReviewFonts();
   const period = useMemo(() => currentSelfReviewPeriod(), []);
@@ -828,10 +856,13 @@ export default function SelfReviewPage({ currentTeacher }) {
         <div className="sr-tabs">
           <button type="button" className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>老師的自評</button>
           <button type="button" className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>預覽（老師看到的畫面）</button>
+          <button type="button" className={tab === "test" ? "is-on" : ""} onClick={() => setTab("test")}>我實際填寫（測試）</button>
         </div>
       )}
       {tab === "all" && isAdmin ? (
         <AdminOverview period={period} />
+      ) : isAdmin && tab === "test" ? (
+        <TestAsMe teacher={currentTeacher} period={period} />
       ) : isAdmin ? (
         <PreviewAs period={period} />
       ) : (

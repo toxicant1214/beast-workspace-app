@@ -259,3 +259,4 @@
   .sr-pager { flex-wrap: nowrap; }
   .sr-pager .sr-btn { flex: 1; min-height: 42px; padding: 6px 10px; font-size: 14px; margin: 0; }
 }
+.sr-tabs { flex-wrap: wrap; } .sr-previewBar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }

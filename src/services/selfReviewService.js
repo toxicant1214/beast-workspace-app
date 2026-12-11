@@ -159,3 +159,13 @@ export function overallProgress(answers) {
 }
 
 export { SELF_REVIEW_CATEGORIES, QUESTIONS as SELF_REVIEW_QUESTIONS };
+
+/** 主管刪除自己的測試自評（資料庫只允許主管刪） */
+export async function deleteMyTestReview(teacherId, periodKey) {
+  const { error } = await supabase
+    .from(TABLE)
+    .delete()
+    .eq("teacher_id", teacherId)
+    .eq("period_key", periodKey);
+  if (error) throw error;
+}
