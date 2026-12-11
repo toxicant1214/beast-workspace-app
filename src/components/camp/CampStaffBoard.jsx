@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 
 import { supabase } from "../../lib/supabase";
@@ -570,6 +570,26 @@ function BoardSection({ camp, b, h, tab, setTab }) {
     }
   }
 
+  // 一眼看完：依視窗高度算每一列的高度
+  const wrapRef = useRef(null);
+  const [rowH, setRowH] = useState(null);
+  const rowCount = b.staff.length + b.duties.length + (b.duties.length ? 1 : 0) + 1;
+  useLayoutEffect(() => {
+    function measure() {
+      const el = wrapRef.current;
+      if (!el || window.innerWidth < 760) return setRowH(null);
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const head = el.querySelector("thead");
+      const headH = head ? head.offsetHeight : 44;
+      const avail = window.innerHeight - top - headH - 18;
+      setRowH(Math.max(22, Math.min(40, Math.floor(avail / rowCount))));
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [rowCount, dates.length]);
+  const colType = (d) => (b.dayType[d] === "FIELD_TRIP" ? " is-trip" : b.dayType[d] === "OVERNIGHT" ? " is-night" : "");
+
   if (b.staff.length === 0) return <EmptyState>先到「人員與設定」加入這次的工作人員</EmptyState>;
 
   return (
@@ -586,7 +606,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
         <span className="cb-mute">{leaveMode ? "點格子＝整天休假，再點一次取消；按右鍵或長按可選上午／下午" : "點老師的格子安排工作；點下面清潔的格子選人"}</span>
       </div>
 
-      <div className="cb-sheetWrap">
+      <div className="cb-sheetWrap is-fit" ref={wrapRef} style={rowH ? { "--cb-row": `${rowH}px` } : undefined}>
         <table className="cb-grid">
           <thead>
             <tr>
@@ -594,7 +614,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
               {dates.map((d) => {
                 const tag = b.dayNote?.[d] || DAY_TYPE[b.dayType[d]];
                 return (
-                  <th key={d} className="cb-dayHead" onClick={() => setSheet({ type: "day", date: d })} title="點一下標示這天（戶外教學、兩天一夜…）">
+                  <th key={d} className={`cb-dayHead${colType(d)}`} onClick={() => setSheet({ type: "day", date: d })} title="點一下標示這天（戶外教學、兩天一夜…）">
                     {md(d)}<small>週{wd(d)}</small>{tag ? <em>{tag}</em> : <em className="cb-addTag">＋標示</em>}
                   </th>
                 );
@@ -608,7 +628,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                 <tr key={x.id}>
                   <th className="cb-name" title={x.name}>
                     <span className="cb-nm">{h.shortName(x.name)}</span>
-                    <small className="cb-cnt" title={`上班 ${dates.length - offs} 天`}>{dates.length - offs}{offs ? <span className="cb-red">・休{offs}</span> : null}</small>
+                    {offs > 0 && <small className="cb-cnt" title={`上班 ${dates.length - offs} 天、休 ${offs} 天`}>休{offs}</small>}
                     {leaveMode && (
                       <button type="button" className="cb-mini" onClick={() => allOff(x)}>{dates.every((d) => h.offAll(x.id, d)) ? "取消整梯" : "整梯請假"}</button>
                     )}
@@ -622,16 +642,24 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                       onTouchStart: () => { if (leaveMode) press.current = setTimeout(() => { press.current = "fired"; setSheet({ type: "half", staff: x, date: d }); }, 500); },
                       onTouchEnd: (e) => { if (press.current === "fired") { e.preventDefault(); } else clearTimeout(press.current); press.current = null; },
                     };
-                    if (v?.off === "全天") return <td key={d}><button type="button" className="cb-cell is-off" {...handlers}><b>休</b></button></td>;
+                    if (v?.off === "全天") return <td key={d} className={colType(d)}><button type="button" className="cb-cell is-off" {...handlers}>休</button></td>;
                     const text = h.label(v);
-                    if (!text) return <td key={d}><button type="button" className="cb-cell is-empty" {...handlers}>＋</button></td>;
+                    if (!text) return <td key={d} className={colType(d)}><button type="button" className="cb-cell is-empty" {...handlers}><span>＋</span></button></td>;
+                    const timeText = v.start_time && v.end_time ? `${hm(v.start_time)}–${hm(v.end_time)}` : "時間未填";
                     return (
-                      <td key={d}>
-                        <button type="button" className={`cb-cell${v.task ? " is-task" : ""}${v.off ? " is-half" : ""}`} {...handlers}>
-                          {v.off && <small className="cb-red">{v.off}休</small>}
-                          <b>{text}</b>
-                          {v.start_time && v.end_time ? <small>{hm(v.start_time)}–{hm(v.end_time)}</small> : <small className="cb-amber">未填</small>}
-                          {myDuty.length > 0 && <span className="cb-dutyTag">{myDuty.join("・")}</span>}
+                      <td key={d} className={colType(d)}>
+                        <button
+                          type="button"
+                          className={`cb-cell${v.task ? " is-task" : ""}${v.off ? " is-half" : ""}`}
+                          title={[text, timeText, v.off ? `${v.off}休` : "", myDuty.length ? `清潔：${myDuty.join("、")}` : ""].filter(Boolean).join("\n")}
+                          {...handlers}
+                        >
+                          <span className="cb-chip">
+                            {v.off && <i className="cb-half">{v.off.slice(0, 1)}休</i>}
+                            {text}
+                            {!(v.start_time && v.end_time) && <i className="cb-dotAmber" />}
+                            {myDuty.length > 0 && <i className="cb-dotDuty" />}
+                          </span>
                         </button>
                       </td>
                     );
@@ -651,7 +679,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                   const names = ps.map((p) => `${h.shortName(h.staffName[p] || "?")}${h.offAll(p, d) ? "(假)" : ""}`);
                   const text = names.length > 2 ? `${names[0]}＋${names.length - 1}` : names.join("、");
                   return (
-                    <td key={d}>
+                    <td key={d} className={colType(d)}>
                       <button type="button" title={names.join("、")} className={`cb-cell${!ps.length ? " is-miss" : bad ? " is-bad" : ""}`} onClick={() => setSheet({ type: "duty", duty: du, date: d })}>
                         {ps.length ? text : "沒人"}
                       </button>
@@ -665,7 +693,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
               {dates.map((d) => {
                 const p = h.problems(d);
                 return (
-                  <td key={d} className={p.length ? "" : "is-ok"} title={p.join("\n")}>
+                  <td key={d} className={`${p.length ? "" : "is-ok"}${colType(d)}`} title={p.join("\n")}>
                     {p.length ? <span className="cb-probs">⚠️ {p.length}</span> : "✓"}
                   </td>
                 );
@@ -831,4 +859,183 @@ export default function CampStaffBoard({ camp, section }) {
   if (section === "board") return <BoardSection camp={camp} b={b} h={h} tab={tab} setTab={setTabId} />;
   if (section === "check") return <CheckSection camp={camp} b={b} h={h} tab={tab} setTab={setTabId} />;
   return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* 手機：只看某一天的到班學生、老師工作與上班時間                          */
+/* ------------------------------------------------------------------ */
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function useCampStudents(camp, date, periodId) {
+  const [s, setS] = useState({ loading: true });
+  useEffect(() => {
+    if (!date) return;
+    let alive = true;
+    setS((p) => ({ ...p, loading: true }));
+    (async () => {
+      const [stu, dateRow, cls, assign] = await Promise.all([
+        supabase.from("camp_students").select("id, chinese_name, english_name").eq("camp_id", camp.id),
+        supabase.from("camp_dates").select("id").eq("camp_id", camp.id).eq("camp_date", date).maybeSingle(),
+        periodId && periodId !== "all"
+          ? supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).eq("period_id", periodId).order("sort_order").order("name")
+          : supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).order("sort_order").order("name"),
+        periodId && periodId !== "all"
+          ? supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId)
+          : supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id),
+      ]);
+      let records = [];
+      if (dateRow.data?.id) {
+        const r = await supabase
+          .from("camp_student_daily_records")
+          .select("student_id, attendance_status, leave_type")
+          .eq("camp_id", camp.id)
+          .eq("camp_date_id", dateRow.data.id);
+        records = r.data || [];
+      }
+      if (!alive) return;
+      const name = Object.fromEntries((stu.data || []).map((x) => [x.id, x.chinese_name || x.english_name || "—"]));
+      const status = {};
+      for (const r of records) {
+        const st = String(r.attendance_status || "").toUpperCase();
+        if (st === "ABSENT") continue;
+        status[r.student_id] = st === "LEAVE" ? "leave" : "in";
+      }
+      const classOf = {};
+      for (const a of assign.data || []) classOf[a.student_id] = a.class_id;
+      const groups = (cls.data || []).map((c) => ({ id: c.id, name: c.name, in: [], leave: [] }));
+      const byId = Object.fromEntries(groups.map((g) => [g.id, g]));
+      const none = { id: "none", name: "未編班", in: [], leave: [] };
+      for (const [sid, st] of Object.entries(status)) {
+        const g = byId[classOf[sid]] || none;
+        g[st].push(name[sid] || "—");
+      }
+      if (none.in.length || none.leave.length) groups.push(none);
+      for (const g of groups) {
+        g.in.sort((a, b) => a.localeCompare(b, "zh-Hant"));
+        g.leave.sort((a, b) => a.localeCompare(b, "zh-Hant"));
+      }
+      const total = Object.values(status).filter((v) => v === "in").length;
+      const leave = Object.values(status).filter((v) => v === "leave").length;
+      setS({ loading: false, groups: groups.filter((g) => g.in.length || g.leave.length), total, leave });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [camp.id, date, periodId]);
+  return s;
+}
+
+export function CampTodayMobile({ camp, onBack }) {
+  const b = useBoard(camp);
+  const h = useMemo(() => helpers(b), [b]);
+  const allDates = useMemo(() => [...new Set((b.tabs || []).flatMap((t) => t.dates))].sort(), [b.tabs]);
+  const [date, setDate] = useState(null);
+  const [open, setOpen] = useState({});
+  const stripRef = useRef(null);
+
+  useEffect(() => {
+    if (!allDates.length || date) return;
+    const t = todayKey();
+    setDate(allDates.includes(t) ? t : allDates.find((d) => d >= t) || allDates[allDates.length - 1]);
+  }, [allDates, date]);
+
+  useEffect(() => {
+    stripRef.current?.querySelector(".is-on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [date]);
+
+  const periodId = (b.tabs || []).find((t) => t.dates.includes(date))?.id;
+  const stu = useCampStudents(camp, date, periodId);
+
+  if (b.loading) return <Skeleton lines={6} />;
+  if (!allDates.length) return <EmptyState>這個營隊還沒有日期</EmptyState>;
+
+  const working = (b.staff || [])
+    .filter((x) => !h.offAll(x.id, date) && h.label(h.day(x.id, date)))
+    .map((x) => {
+      const v = h.day(x.id, date);
+      return {
+        id: x.id,
+        name: h.shortName(x.name),
+        job: h.label(v),
+        task: !!v.task,
+        time: v.start_time && v.end_time ? `${hm(v.start_time)}–${hm(v.end_time)}` : "時間未填",
+        half: v.off || "",
+        start: hm(v.start_time) || "99",
+        duties: (b.duties || []).filter((du) => h.dutyPeople(du.id, date).includes(x.id)).map((du) => du.name),
+      };
+    })
+    .sort((a, b2) => a.start.localeCompare(b2.start));
+  const offList = (b.staff || []).filter((x) => h.offAll(x.id, date)).map((x) => h.shortName(x.name));
+  const tag = b.dayNote?.[date] || DAY_TYPE[b.dayType?.[date]];
+  const isToday = date === todayKey();
+
+  return (
+    <div className="ct">
+      <header className="ct-head">
+        {onBack && <button type="button" className="ct-back" onClick={onBack}>‹</button>}
+        <div>
+          <h1>{camp.name}</h1>
+          <small>{isToday ? "今天 " : ""}{date && `${md(date)}（${wd(date)}）`}{tag ? `・${tag}` : ""}</small>
+        </div>
+      </header>
+
+      <div className="ct-days" ref={stripRef}>
+        {allDates.map((d) => (
+          <button key={d} type="button" className={`ct-day${d === date ? " is-on" : ""}${d === todayKey() ? " is-today" : ""}`} onClick={() => setDate(d)}>
+            {md(d)}<small>{wd(d)}</small>
+          </button>
+        ))}
+      </div>
+
+      <section className="ct-card">
+        <h2>當日到班學生<span>點班級看名單</span></h2>
+        {stu.loading ? (
+          <Skeleton lines={3} />
+        ) : (
+          <>
+            <div className="ct-big">
+              <div><small>到班</small><b>{stu.total}</b> 人</div>
+              <div className="is-leave"><small>請假</small><b>{stu.leave}</b> 人</div>
+            </div>
+            {stu.groups.length === 0 && <p className="ct-mute">這天還沒有報名資料</p>}
+            {stu.groups.map((g) => (
+              <div key={g.id} className="ct-class">
+                <button type="button" className="ct-classRow" onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
+                  <b>{g.name}</b>
+                  <span className="ct-num">{g.in.length}<small> 人</small></span>
+                  {g.leave.length > 0 && <span className="ct-lv">請假 {g.leave.length}</span>}
+                  <i>{open[g.id] ? "⌃" : "⌄"}</i>
+                </button>
+                {open[g.id] && (
+                  <div className="ct-names">
+                    {g.in.map((n) => <span key={n}>{n}</span>)}
+                    {g.leave.map((n) => <span key={`l-${n}`} className="is-leave">{n}（假）</span>)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+      </section>
+
+      <section className="ct-card">
+        <h2>老師工作與上班時間<span>{working.length} 人上班</span></h2>
+        {working.length === 0 && <p className="ct-mute">這天還沒有排班</p>}
+        {working.map((x) => (
+          <div key={x.id} className="ct-t">
+            <b>{x.name}</b>
+            <span className={`ct-chip${x.task ? " is-task" : ""}`}>{x.job}</span>
+            {x.half && <span className="ct-half">{x.half}休</span>}
+            <span className={`ct-time${x.time === "時間未填" ? " is-miss" : ""}`}>{x.time}</span>
+            {x.duties.length > 0 && <span className="ct-duty">{x.duties.join("、")}</span>}
+          </div>
+        ))}
+        {offList.length > 0 && <p className="ct-off">休假：{offList.join("、")}</p>}
+      </section>
+    </div>
+  );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import CampStudentsPanel from "../components/camp/CampStudentsPanel";
 import CampPeriodsPanel from "../components/camp/CampPeriodsPanel";
@@ -6,7 +6,7 @@ import CampDailyRegistrationPanel from "../components/camp/CampDailyRegistration
 import CampClassesPanel from "../components/camp/CampClassesPanel";
 import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
-import CampStaffBoard from "../components/camp/CampStaffBoard";
+import CampStaffBoard, { CampTodayMobile } from "../components/camp/CampStaffBoard";
 import { supabase } from "../lib/supabase";
 import { confirmDialog, toast } from "../components/ui/ui";
 
@@ -36,8 +36,21 @@ function formatDate(dateString) {
   return `${year}/${month}/${day}`;
 }
 
+function useIsPhone() {
+  const q = "(max-width: 760px)";
+  const [v, setV] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setV(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return v;
+}
+
 function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
   const [deleting, setDeleting] = useState(false);
+  const isPhone = useIsPhone();
 
   async function handleDeleteCamp() {
     const [students, staff] = await Promise.all([
@@ -129,6 +142,9 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
       </div>
     );
   }
+
+  // 手機只看當日：到班學生＋老師工作與上班時間
+  if (isPhone) return <CampTodayMobile camp={camp} onBack={onBack} />;
 
   return (
     <div
