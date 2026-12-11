@@ -582,7 +582,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
       const head = el.querySelector("thead");
       const headH = head ? head.offsetHeight : 44;
       const avail = window.innerHeight - top - headH - 18;
-      setRowH(Math.max(18, Math.min(40, Math.floor(avail / rowCount))));
+      setRowH(Math.max(16, Math.min(38, Math.floor(avail / rowCount) - 2)));
     }
     measure();
     window.addEventListener("resize", measure);
