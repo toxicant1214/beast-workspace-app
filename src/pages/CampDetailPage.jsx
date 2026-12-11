@@ -9,6 +9,7 @@ import CampFormModal from "../components/camp/CampFormModal";
 import CampStaffBoard, { CampTodayMobile } from "../components/camp/CampStaffBoard";
 import { supabase } from "../lib/supabase";
 import { confirmDialog, toast } from "../components/ui/ui";
+import "./CampDetailPage.css";
 
 const STATUS_LABELS = {
   PLANNING: "規劃中",
@@ -147,162 +148,51 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
   if (isPhone) return <CampTodayMobile camp={camp} onBack={onBack} />;
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#f3f7fb",
-        display: "grid",
-        gridTemplateColumns: "250px minmax(0, 1fr)",
-      }}
-    >
-      <aside
-        style={{
-          background: "#fbfcfe",
-          borderRight: "1px solid #d7dde4",
-          padding: "24px 18px",
-          position: "sticky",
-          top: 0,
-          height: "100vh",
-          overflowY: "auto",
-        }}
-      >
-        <button
-          type="button"
-          className="campBackButton"
-          onClick={onBack}
-          style={{ width: "100%", marginBottom: 22 }}
-        >
-          ← 返回營隊列表
-        </button>
-
-        <div style={{ padding: "0 8px 20px", borderBottom: "1px solid #e1e5ea" }}>
-          <p className="campEyebrow" style={{ marginBottom: 6 }}>
-            CAMP FOLDER
-          </p>
-
-          <strong style={{ display: "block", fontSize: 22 }}>
-            {camp.name}
-          </strong>
-
-          <small style={{ opacity: 0.6 }}>
+    <div className="cdp">
+      <header className="cdp-top">
+        <button type="button" className="cdp-back" onClick={onBack} title="返回營隊列表">‹</button>
+        <div className="cdp-title">
+          <strong>{camp.name}</strong>
+          <small>
             {formatDate(camp.start_date)} — {formatDate(camp.end_date)}
+            <span className="cdp-status">{STATUS_LABELS[camp.status] || camp.status}</span>
           </small>
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 8,
-            margin: "18px 0",
-          }}
-        >
+        <div className="cdp-seg">
           {[
             ["student", "學生作業"],
             ["teacher", "教師作業"],
           ].map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => switchWorkspace(key)}
-              style={{
-                border: "1px solid #cdd4dc",
-                borderRadius: 12,
-                padding: "10px 8px",
-                cursor: "pointer",
-                fontWeight: 700,
-                background: workspace === key ? "#3a4f68" : "#fbfcfe",
-                color: workspace === key ? "#fff" : "#3a4f68",
-              }}
-            >
+            <button key={key} type="button" className={workspace === key ? "is-on" : ""} onClick={() => switchWorkspace(key)}>
               {label}
             </button>
           ))}
         </div>
 
-        <nav style={{ display: "grid", gap: 5 }}>
-          {items.map(([key, label, ready], index) => {
-            const active = activeSection === key;
+        <div className="cdp-acts">
+          <button type="button" className="cdp-btn" onClick={() => setIsEditCampOpen(true)}>編輯營隊</button>
+          <button type="button" className="cdp-btn is-danger" disabled={deleting} onClick={handleDeleteCamp}>
+            {deleting ? "刪除中…" : "刪除"}
+          </button>
+        </div>
+      </header>
 
-            return (
-              <button
-                key={key}
-                type="button"
-                disabled={!ready}
-                onClick={() => ready && setActiveSection(key)}
-                style={{
-                  border: 0,
-                  borderRadius: 12,
-                  padding: "13px 14px",
-                  textAlign: "left",
-                  background: active ? "#e3eaf1" : "transparent",
-                  color: ready ? "#33465b" : "#98a0aa",
-                  cursor: ready ? "pointer" : "default",
-                  opacity: ready ? 1 : 0.72,
-                }}
-              >
-                <strong>
-                  {index + 1}. {label}
-                </strong>
-                {!ready && (
-                  <small style={{ display: "block", marginTop: 4 }}>
-                    即將建立
-                  </small>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
+      <nav className="cdp-tabs">
+        {items.map(([key, label, ready]) => (
+          <button
+            key={key}
+            type="button"
+            disabled={!ready}
+            className={activeSection === key ? "is-on" : ""}
+            onClick={() => ready && setActiveSection(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
 
-      <main style={{ minWidth: 0, padding: "28px 34px 48px" }}>
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: 20,
-            alignItems: "flex-start",
-            paddingBottom: 18,
-            borderBottom: "1px solid #d7dde4",
-            marginBottom: 22,
-          }}
-        >
-          <div>
-            <p className="campEyebrow" style={{ marginBottom: 6 }}>
-              {workspace === "student" ? "STUDENT WORKSPACE" : "TEACHER WORKSPACE"}
-            </p>
-
-            <h1 style={{ margin: 0 }}>
-              {workspace === "student" ? "學生作業" : "教師作業"}
-            </h1>
-          </div>
-
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <span className="campDetailHeader__status">
-              {STATUS_LABELS[camp.status] || camp.status}
-            </span>
-
-            <button
-              type="button"
-              className="campSecondaryButton"
-              onClick={() => setIsEditCampOpen(true)}
-            >
-              編輯營隊資料
-            </button>
-
-            <button
-              type="button"
-              className="campDangerButton"
-              disabled={deleting}
-              onClick={handleDeleteCamp}
-            >
-              {deleting ? "刪除中…" : "刪除營隊"}
-            </button>
-          </div>
-        </header>
-
-        {renderContent()}
-      </main>
+      <main className="cdp-main">{renderContent()}</main>
 
       <CampFormModal
         isOpen={isEditCampOpen}
