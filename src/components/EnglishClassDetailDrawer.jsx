@@ -594,7 +594,7 @@ function EnglishClassDetailDrawer({
                 style={{
                   width: "100%",
                   minHeight: "44px",
-                  border: "1px solid #c7cbcf",
+                  border: "1px solid #d8cdbe",
                   borderRadius: "12px",
                   background: "rgba(255,255,255,0.66)",
                   fontWeight: 700,
@@ -605,7 +605,7 @@ function EnglishClassDetailDrawer({
                   opacity:
                     isChangingClassStatus
                       ? 0.6
-                      : 1, boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
+                      : 1, boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" }}
               >
                 {isChangingClassStatus
                   ? "處理中…"
@@ -630,7 +630,7 @@ function EnglishClassDetailDrawer({
               <p
                 style={{
                   margin: "0 0 14px",
-                  color: "#5f6e7f",
+                  color: "#7f6e5f",
                   lineHeight: 1.7,
                 }}
               >
@@ -659,7 +659,7 @@ function EnglishClassDetailDrawer({
                     : "pointer",
                   opacity: isDeletingClass
                     ? 0.6
-                    : 1, boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}
+                    : 1, boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" }}
               >
                 {isDeletingClass
                   ? "刪除中…"

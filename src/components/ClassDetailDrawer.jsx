@@ -687,7 +687,7 @@ function ClassDetailDrawer({
                                   <span
                                     style={{
                                       marginLeft: "8px",
-                                      color: "#868e98",
+                                      color: "#9c8e82",
                                       fontSize: "12px",
                                     }}
                                   >
@@ -700,8 +700,8 @@ function ClassDetailDrawer({
                                     marginLeft: "8px",
                                     padding: "2px 7px",
                                     borderRadius: "999px",
-                                    background: "#eaf1f8",
-                                    color: "#5d6874",
+                                    background: "#f8f2ea",
+                                    color: "#75685c",
                                     fontSize: "11px",
                                   }}
                                 >
@@ -757,7 +757,7 @@ function ClassDetailDrawer({
                         minWidth: "210px",
                         height: "40px",
                         padding: "0 10px",
-                        border: "1px solid #d8dbde",
+                        border: "1px solid #e4dcd2",
                         borderRadius: "9px",
                         background: "#fff",
                       }}

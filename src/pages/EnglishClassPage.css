@@ -12,7 +12,7 @@
 
 .englishClassPage__eyebrow {
   margin: 0 0 8px;
-  color: #8f97a0;
+  color: #a4978b;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -20,14 +20,14 @@
 
 .englishClassPage__header h1 {
   margin: 0;
-  color: #243241;
+  color: #413224;
   font-size: 34px;
   line-height: 1.2;
 }
 
 .englishClassPage__summary {
   margin: 9px 0 0;
-  color: #7d8690;
+  color: #958678;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -37,7 +37,7 @@
   padding: 12px 20px;
   border: 0;
   border-radius: 14px;
-  background: #5e97c9;
+  background: #c9905e;
   color: #ffffff;
   font: inherit;
   font-size: 14px;
@@ -57,9 +57,9 @@
   align-items: center;
   justify-content: center;
   padding: 36px;
-  border: 1px dashed #ccd3db;
+  border: 1px dashed #ded5c9;
   border-radius: 24px;
-  background: #f3f7fb;
+  background: #fbf8f3;
   text-align: center;
 }
 
@@ -71,22 +71,22 @@
   justify-content: center;
   margin-bottom: 18px;
   border-radius: 18px;
-  background: #e9f0f6;
-  color: #717e8d;
+  background: #f6f1e9;
+  color: #8e7e70;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
 
 .englishClassPage__empty strong {
-  color: #314357;
+  color: #574331;
   font-size: 18px;
 }
 
 .englishClassPage__empty p {
   max-width: 480px;
   margin: 8px 0 0;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -114,10 +114,10 @@
 .englishClassCard {
   min-width: 0;
   padding: 22px;
-  border: 1px solid #dadfe5;
+  border: 1px solid #e7e1d8;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.66);
-  box-shadow: 0 12px 28px rgba(44, 58, 74, 0.04);
+  box-shadow: 0 12px 28px rgba(74, 58, 44, 0.04);
 }
 
 .englishClassCard--inactive {
@@ -136,7 +136,7 @@
 }
 
 .englishClassCard__top span {
-  color: #8b939d;
+  color: #a19387;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -144,7 +144,7 @@
 
 .englishClassCard__top h2 {
   margin: 6px 0 0;
-  color: #283647;
+  color: #473628;
   font-size: 26px;
   line-height: 1.2;
 }
@@ -159,13 +159,13 @@
 }
 
 .englishClassCard__status--active {
-  background: #e6eef5;
-  color: #647180;
+  background: #f5efe6;
+  color: #807164;
 }
 
 .englishClassCard__status--inactive {
-  background: #e3e9ef;
-  color: #7e8791;
+  background: #f3ebdf;
+  color: #968779;
 }
 
 .englishClassCard__meta {
@@ -175,30 +175,30 @@
   gap: 18px;
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid #dee6f0;
+  border-top: 1px solid #f2e9dc;
 }
 
 .englishClassCard__meta span {
-  color: #585f67;
+  color: #6b5f54;
   font-size: 13px;
   font-weight: 700;
 }
 
 .englishClassCard__meta small {
-  color: #8a929b;
+  color: #a09285;
   font-size: 12px;
   white-space: nowrap;
 }
 
 .englishClassCard__teacher {
   margin-top: 16px;
-  color: #808892;
+  color: #97887b;
   font-size: 13px;
 }
 
 .englishClassCard__teacher strong {
   margin-left: 5px;
-  color: #34475d;
+  color: #5d4734;
 }
 
 .englishClassCard__scheduleList {
@@ -214,31 +214,31 @@
   gap: 16px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .englishClassCard__scheduleList strong {
-  color: #3e546d;
+  color: #6d543e;
   font-size: 13px;
 }
 
 .englishClassCard__scheduleList span {
-  color: #6c757f;
+  color: #847567;
   font-size: 13px;
   white-space: nowrap;
 }
 
 .englishClassCard__scheduleList p {
   margin: 0;
-  color: #88909a;
+  color: #9e9084;
   font-size: 13px;
 }
 
 .englishClassCard__note {
   margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid #dee6f0;
-  color: #7a838d;
+  border-top: 1px solid #f2e9dc;
+  color: #928375;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -254,7 +254,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.34);
+  background: rgba(45, 34, 25, 0.34);
   backdrop-filter: blur(3px);
 }
 
@@ -265,7 +265,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.16);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.16);
 }
 
 .englishClassDrawer__header {
@@ -274,12 +274,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 24px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .englishClassDrawer__header p {
   margin: 0 0 7px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -287,7 +287,7 @@
 
 .englishClassDrawer__header h2 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 30px;
 }
 
@@ -300,8 +300,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #616871;
+  background: #f5eee4;
+  color: #76685c;
   font: inherit;
   font-size: 25px;
   cursor: pointer;
@@ -316,7 +316,7 @@
 
 .englishClassDrawer__section {
   padding: 24px 0;
-  border-top: 1px solid #dee6f0;
+  border-top: 1px solid #f2e9dc;
 }
 
 .englishClassDrawer__section:first-child {
@@ -326,7 +326,7 @@
 
 .englishClassDrawer__section h3 {
   margin: 0 0 18px;
-  color: #324458;
+  color: #584432;
   font-size: 17px;
 }
 
@@ -341,7 +341,7 @@
 }
 
 .englishClassDrawer__section label > span {
-  color: #6d7681;
+  color: #857669;
   font-size: 13px;
   font-weight: 700;
 }
@@ -351,10 +351,10 @@
 .englishClassDrawer__section textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 12px;
   background: #ffffff;
-  color: #304155;
+  color: #554130;
   font: inherit;
   font-size: 14px;
   outline: 0;
@@ -375,7 +375,7 @@
 .englishClassDrawer__section input:focus,
 .englishClassDrawer__section select:focus,
 .englishClassDrawer__section textarea:focus {
-  border-color: #9ea8b3;
+  border-color: #b3a89e;
 }
 
 .englishClassDrawer__grid {
@@ -402,7 +402,7 @@
 
 .englishClassDrawer__scheduleHeader p {
   margin: 0;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -410,10 +410,10 @@
 .englishClassDrawer__scheduleHeader > button {
   flex: 0 0 auto;
   padding: 9px 12px;
-  border: 1px solid #ccd2d9;
+  border: 1px solid #ded4c7;
   border-radius: 10px;
-  background: #eef4fa;
-  color: #667381;
+  background: #faf5ee;
+  color: #817366;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -444,7 +444,7 @@
 }
 
 .englishClassDrawer__scheduleItem > span {
-  color: #9aa1aa;
+  color: #ada197;
   text-align: center;
 }
 
@@ -454,10 +454,10 @@
   height: 34px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d4dae1;
+  border: 1px solid #e4dcd1;
   border-radius: 9px;
   background: #ffffff;
-  color: #67788b;
+  color: #8b7867;
   font: inherit;
   font-size: 18px;
   cursor: pointer;
@@ -485,17 +485,17 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 30px;
-  border-top: 1px solid #dde2e8;
+  border-top: 1px solid #eae3db;
   background: #fafcfe;
 }
 
 .englishClassDrawer__footer button {
   min-width: 110px;
   padding: 12px 18px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 12px;
   background: #ffffff;
-  color: #606770;
+  color: #74675c;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -505,8 +505,8 @@
 
 .englishClassDrawer__footer
   .englishClassDrawer__save {
-  border-color: #5e97c9;
-  background: #5e97c9;
+  border-color: #c9905e;
+  background: #c9905e;
   color: #ffffff;
 }
 
@@ -555,7 +555,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.34);
+  background: rgba(45, 34, 25, 0.34);
   backdrop-filter: blur(3px);
 }
 
@@ -566,7 +566,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.16);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.16);
 }
 
 .englishClassDetail__header {
@@ -575,12 +575,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 24px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .englishClassDetail__header p {
   margin: 0 0 7px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -588,7 +588,7 @@
 
 .englishClassDetail__header h2 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 32px;
   line-height: 1.2;
 }
@@ -596,7 +596,7 @@
 .englishClassDetail__header span {
   display: block;
   margin-top: 8px;
-  color: #7c8590;
+  color: #958577;
   font-size: 13px;
 }
 
@@ -609,8 +609,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #616871;
+  background: #f5eee4;
+  color: #76685c;
   font: inherit;
   font-size: 25px;
   cursor: pointer;
@@ -625,7 +625,7 @@
 
 .englishClassDetail__section {
   padding: 26px 0;
-  border-top: 1px solid #dee6f0;
+  border-top: 1px solid #f2e9dc;
 }
 
 .englishClassDetail__section:first-child {
@@ -640,7 +640,7 @@
 .englishClassDetail__sectionHeading p,
 .englishClassDetail__studentHeader p {
   margin: 0;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -649,7 +649,7 @@
 .englishClassDetail__sectionHeading h3,
 .englishClassDetail__studentHeader h3 {
   margin: 6px 0 0;
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 20px;
 }
 
@@ -663,19 +663,19 @@
   min-width: 0;
   padding: 15px 16px;
   border-radius: 14px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .englishClassDetail__infoGrid span {
   display: block;
   margin-bottom: 6px;
-  color: #848c96;
+  color: #9b8c7f;
   font-size: 12px;
 }
 
 .englishClassDetail__infoGrid strong {
   display: block;
-  color: #324458;
+  color: #584432;
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -693,23 +693,23 @@
   gap: 20px;
   padding: 12px 15px;
   border-radius: 13px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .englishClassDetail__scheduleList strong {
-  color: #394e65;
+  color: #654e39;
   font-size: 14px;
 }
 
 .englishClassDetail__scheduleList span {
-  color: #68707a;
+  color: #7f7063;
   font-size: 14px;
   white-space: nowrap;
 }
 
 .englishClassDetail__scheduleList > p {
   margin: 0;
-  color: #88909a;
+  color: #9e9084;
   font-size: 13px;
 }
 
@@ -724,17 +724,17 @@
 .englishClassDetail__studentHeader > div > span {
   display: block;
   margin-top: 6px;
-  color: #828a94;
+  color: #998a7d;
   font-size: 13px;
 }
 
 .englishClassDetail__addStudent {
   flex: 0 0 auto;
   padding: 10px 14px;
-  border: 1px solid #bbd3e8;
+  border: 1px solid #e3d4c0;
   border-radius: 11px;
-  background: #eaf1f8;
-  color: #667381;
+  background: #f8f2ea;
+  color: #817366;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -754,9 +754,9 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  border: 1px dashed #cad2db;
+  border: 1px dashed #ded4c7;
   border-radius: 17px;
-  background: #f3f7fb;
+  background: #fbf8f3;
   text-align: center;
 }
 
@@ -768,19 +768,19 @@
   justify-content: center;
   margin-bottom: 10px;
   border-radius: 50%;
-  background: #e9f0f6;
-  color: #738190;
+  background: #f6f1e9;
+  color: #918072;
   font-size: 19px;
 }
 
 .englishClassDetail__empty strong {
-  color: #33465b;
+  color: #5b4633;
   font-size: 15px;
 }
 
 .englishClassDetail__empty p {
   margin: 6px 0 0;
-  color: #88909a;
+  color: #9e9084;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -788,8 +788,8 @@
 .englishClassDetail__note {
   padding: 16px;
   border-radius: 14px;
-  background: #ecf2f9;
-  color: #3e546d;
+  background: #f9f4ec;
+  color: #6d543e;
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -805,8 +805,8 @@
 
 .englishClassCard--clickable:hover {
   transform: translateY(-2px);
-  border-color: #d4d8dd;
-  box-shadow: 0 16px 34px rgba(44, 58, 74, 0.08);
+  border-color: #e2dacf;
+  box-shadow: 0 16px 34px rgba(74, 58, 44, 0.08);
 }
 
 @media (max-width: 650px) {
@@ -843,7 +843,7 @@
   justify-content: space-between;
   gap: 18px;
   padding: 14px 15px;
-  border: 1px solid #dadfe5;
+  border: 1px solid #e7e1d8;
   border-radius: 14px;
   background: #fafcfe;
 }
@@ -855,18 +855,18 @@
 }
 
 .englishClassDetail__studentInfo strong {
-  color: #2f4053;
+  color: #53402f;
   font-size: 15px;
 }
 
 .englishClassDetail__studentInfo span {
-  color: #7d8691;
+  color: #958679;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 .englishClassDetail__studentInfo small {
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
 }
 
@@ -900,7 +900,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.38);
+  background: rgba(45, 34, 25, 0.38);
   backdrop-filter: blur(4px);
 }
 
@@ -911,7 +911,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.18);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.18);
 }
 
 .englishStudentDrawer__header {
@@ -920,12 +920,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 28px 22px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .englishStudentDrawer__header p {
   margin: 0 0 6px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -933,14 +933,14 @@
 
 .englishStudentDrawer__header h2 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 28px;
 }
 
 .englishStudentDrawer__header span {
   display: block;
   margin-top: 7px;
-  color: #7c858f;
+  color: #948577;
   font-size: 13px;
 }
 
@@ -953,8 +953,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #616871;
+  background: #f5eee4;
+  color: #76685c;
   font: inherit;
   font-size: 25px;
   cursor: pointer;
@@ -972,13 +972,13 @@
   align-items: center;
   gap: 9px;
   padding: 0 13px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 12px;
   background: #ffffff;
 }
 
 .englishStudentDrawer__search > span {
-  color: #8b939d;
+  color: #a19387;
   font-size: 18px;
 }
 
@@ -988,7 +988,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #304155;
+  color: #554130;
   font: inherit;
   font-size: 14px;
 }
@@ -999,12 +999,12 @@
   justify-content: space-between;
   gap: 18px;
   padding: 14px 2px;
-  color: #7d8691;
+  color: #958679;
   font-size: 12px;
 }
 
 .englishStudentDrawer__summary strong {
-  color: #687481;
+  color: #827467;
 }
 
 .englishStudentDrawer__list {
@@ -1018,7 +1018,7 @@
   align-items: center;
   gap: 12px;
   padding: 13px 14px;
-  border: 1px solid #dadfe5;
+  border: 1px solid #e7e1d8;
   border-radius: 13px;
   background: #fafcfe;
   color: inherit;
@@ -1028,13 +1028,13 @@
 }
 
 .englishStudentDrawer__student:hover {
-  border-color: #c6ced7;
-  background: #f3f7fb;
+  border-color: #dbd0c2;
+  background: #fbf8f3;
 }
 
 .englishStudentDrawer__student--selected {
-  border-color: #a9b2bc;
-  background: #ecf2f9;
+  border-color: #c6b59f;
+  background: #f9f4ec;
 }
 
 .englishStudentDrawer__student--disabled {
@@ -1049,18 +1049,18 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 1px solid #c8cfd8;
+  border: 1px solid #dcd2c4;
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.66);
-  color: #6d7a89;
+  color: #8a7a6c;
   font-size: 14px;
   font-weight: 700;
 }
 
 .englishStudentDrawer__student--selected
   .englishStudentDrawer__checkbox {
-  border-color: #939fad;
-  background: #e2ebf3;
+  border-color: #ad9f93;
+  background: #f4ece1;
 }
 
 .englishStudentDrawer__studentInfo {
@@ -1071,26 +1071,26 @@
 }
 
 .englishStudentDrawer__studentInfo strong {
-  color: #2f4053;
+  color: #53402f;
   font-size: 14px;
 }
 
 .englishStudentDrawer__studentInfo small {
-  color: #808892;
+  color: #97887b;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 .englishStudentDrawer__already {
   flex: 0 0 auto;
-  color: #7d8690;
+  color: #958678;
   font-size: 11px;
   white-space: nowrap;
 }
 
 .englishStudentDrawer__empty {
   padding: 42px 20px;
-  color: #88909a;
+  color: #9e9084;
   font-size: 13px;
   text-align: center;
 }
@@ -1100,17 +1100,17 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 28px;
-  border-top: 1px solid #dde2e8;
+  border-top: 1px solid #eae3db;
   background: #fafcfe;
 }
 
 .englishStudentDrawer__footer button {
   min-width: 110px;
   padding: 11px 16px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 11px;
   background: #ffffff;
-  color: #606770;
+  color: #74675c;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -1119,8 +1119,8 @@
 }
 
 .englishStudentDrawer__confirm {
-  border-color: #5e97c9 !important;
-  background: #5e97c9 !important;
+  border-color: #c9905e !important;
+  background: #c9905e !important;
   color: #ffffff !important;
 }
 

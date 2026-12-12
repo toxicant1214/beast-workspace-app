@@ -2,7 +2,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 8px 0 40px;
-  color: #202c3a;
+  color: #3a2c20;
 }
 
 .cleaningPage__header {
@@ -20,7 +20,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.8px;
-  color: #7b848e;
+  color: #938476;
 }
 
 .cleaningPage__header h1,
@@ -31,7 +31,7 @@
 
 .cleaningPage__header > div > p:last-child {
   margin: 8px 0 0;
-  color: #6b747e;
+  color: #827467;
   line-height: 1.7;
 }
 
@@ -44,7 +44,7 @@
 
 .cleaningPage__stats article {
   padding: 16px 18px;
-  border: 1px solid #dfe2e5;
+  border: 1px solid #e9e3db;
   border-radius: 16px;
   background: #f8fafd;
 }
@@ -52,7 +52,7 @@
 .cleaningPage__stats span,
 .cleaningPage__stats small {
   display: block;
-  color: #737d88;
+  color: #8d7c6e;
 }
 
 .cleaningPage__stats strong {
@@ -68,7 +68,7 @@
   padding: 5px;
   border: 1px solid #e1e3e5;
   border-radius: 14px;
-  background: #f2f6fb;
+  background: #fbf7f2;
 }
 
 .cleaningPage__tabs button {
@@ -77,7 +77,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #6b737d;
+  color: #827366;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -85,8 +85,8 @@
 
 .cleaningPage__tabs button.active {
   background: #ffffff;
-  color: #2d3d4f;
-  box-shadow: 0 2px 10px rgba(35, 48, 63, 0.08);
+  color: #4f3d2d;
+  box-shadow: 0 2px 10px rgba(63, 48, 35, 0.08);
 }
 
 .cleaningPage__layout {
@@ -99,7 +99,7 @@
 .cleaningCard {
   min-width: 0;
   padding: 20px;
-  border: 1px solid #dfe2e5;
+  border: 1px solid #e9e3db;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.66);
 }
@@ -113,7 +113,7 @@
 }
 
 .cleaningCard__header > strong {
-  color: #747d88;
+  color: #8d7d6f;
 }
 
 .cleaningForm {
@@ -132,7 +132,7 @@
 .cleaningMemberPicker > span,
 .cleaningChoiceGroup > span {
   font-weight: 700;
-  color: #3b5068;
+  color: #68503b;
 }
 
 .cleaningForm input,
@@ -141,7 +141,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 11px 12px;
-  border: 1px solid #d7dade;
+  border: 1px solid #e4dcd1;
   border-radius: 11px;
   background: #ffffff;
   color: inherit;
@@ -164,7 +164,7 @@
 .cleaningSwitchRow small {
   display: block;
   margin-top: 4px;
-  color: #7b848f;
+  color: #948476;
 }
 
 .cleaningSwitchRow input {
@@ -181,24 +181,24 @@
 .cleaningChoiceGroup button,
 .cleaningMemberPicker button {
   min-height: 40px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 10px;
   background: #ffffff;
-  color: #5c636c;
+  color: #706358;
   font: inherit;
   cursor: pointer;
 }
 
 .cleaningChoiceGroup button.active,
 .cleaningMemberPicker button.selected {
-  border-color: #909caa;
-  background: #e9f0f8;
-  color: #224767;
+  border-color: #aa9c90;
+  background: #f8f2e9;
+  color: #604329;
   font-weight: 700;
 }
 
 .cleaningMemberPicker > small {
-  color: #7f8892;
+  color: #97887a;
 }
 
 .cleaningMemberPicker > div {
@@ -220,7 +220,7 @@
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: #657281;
+  background: #817265;
   color: #ffffff;
   font-size: 12px;
 }
@@ -236,18 +236,18 @@
 .cleaningListItem__actions button {
   min-height: 38px;
   padding: 8px 13px;
-  border: 1px solid #d8dbdf;
+  border: 1px solid #e4ddd3;
   border-radius: 10px;
   background: #ffffff;
-  color: #555c63;
+  color: #675b51;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .cleaningForm__actions .primary {
-  border-color: #6f7c8b;
-  background: #6f7c8b;
+  border-color: #8c7c6e;
+  background: #8c7c6e;
   color: #ffffff;
 }
 
@@ -268,7 +268,7 @@
   gap: 14px;
   align-items: center;
   padding: 15px 16px;
-  border: 1px solid #e0e3e6;
+  border: 1px solid #eae4dc;
   border-radius: 14px;
   background: #ffffff;
 }
@@ -288,22 +288,22 @@
 .cleaningListItem__title span {
   padding: 3px 8px;
   border-radius: 999px;
-  background: #e8f0f8;
-  color: #656d76;
+  background: #f8f2e8;
+  color: #7b6d60;
   font-size: 12px;
   font-weight: 700;
 }
 
 .cleaningListItem p {
   margin: 6px 0 0;
-  color: #6d7680;
+  color: #857668;
   line-height: 1.6;
 }
 
 .cleaningListItem small {
   display: block;
   margin-top: 5px;
-  color: #848d97;
+  color: #9b8d80;
 }
 
 .cleaningPage__message {
@@ -318,15 +318,15 @@
 }
 
 .cleaningPage__message--success {
-  background: #ebf2f8;
-  color: #2a567d;
+  background: #f8f3eb;
+  color: #755132;
 }
 
 .cleaningEmpty,
 .cleaningPage__loading {
   padding: 30px 18px;
   text-align: center;
-  color: #7b848f;
+  color: #948476;
 }
 
 .cleaningTodayPlaceholder {
@@ -343,7 +343,7 @@
 
 .cleaningTodayPlaceholder > span {
   max-width: 560px;
-  color: #727b86;
+  color: #8b7b6d;
   line-height: 1.8;
 }
 
@@ -420,7 +420,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: #7b848e;
+  color: #938476;
 }
 
 .cleaningMonth__toolbar h2 {
@@ -437,18 +437,18 @@
 .cleaningMonth__actions button {
   min-height: 38px;
   padding: 8px 12px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 10px;
   background: #fff;
-  color: #555c63;
+  color: #675b51;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .cleaningMonth__actions button.primary {
-  border-color: #6f7c8b;
-  background: #6f7c8b;
+  border-color: #8c7c6e;
+  background: #8c7c6e;
   color: #fff;
 }
 
@@ -460,7 +460,7 @@
 
 .cleaningMonth__summary article {
   padding: 14px;
-  border: 1px solid #dfe2e5;
+  border: 1px solid #e9e3db;
   border-radius: 14px;
   background: #f8fafd;
 }
@@ -473,13 +473,13 @@
 
 .cleaningMonth__summary span {
   margin-top: 4px;
-  color: #6c747e;
+  color: #837467;
   font-size: 13px;
 }
 
 .cleaningMonth__summary small {
   margin-top: 7px;
-  color: #7b848e;
+  color: #938476;
   line-height: 1.5;
 }
 
@@ -496,13 +496,13 @@
 .cleaningMonth__table th,
 .cleaningMonth__table td {
   padding: 11px 12px;
-  border-bottom: 1px solid #e3e8ee;
+  border-bottom: 1px solid #f3ebde;
   text-align: left;
   vertical-align: top;
 }
 
 .cleaningMonth__table th {
-  color: #68717b;
+  color: #7f7164;
   font-size: 13px;
 }
 
@@ -535,7 +535,7 @@
 .cleaningMonth__task select {
   width: 100%;
   padding: 7px 9px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 9px;
   background: #fff;
   font: inherit;
@@ -545,13 +545,13 @@
   padding: 3px 7px;
   border-radius: 999px;
   background: #f2e9d8;
-  color: #495f79;
+  color: #795f49;
   font-size: 11px;
   font-weight: 700;
 }
 
 .cleaningMonth__emptyDay {
-  color: #9ca3ab;
+  color: #aea399;
 }
 
 .cleaningTodayList {
@@ -565,7 +565,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 13px 14px;
-  border: 1px solid #e0e3e6;
+  border: 1px solid #eae4dc;
   border-radius: 12px;
 }
 
@@ -575,7 +575,7 @@
 }
 
 .cleaningTodayList article span {
-  color: #727b85;
+  color: #8a7b6d;
 }
 
 .cleaningTodayList label {
@@ -609,7 +609,7 @@
 
 .cleaningWeekdayPicker > span {
   font-weight: 700;
-  color: #3b5068;
+  color: #68503b;
 }
 
 .cleaningWeekdayPicker > div {
@@ -621,19 +621,19 @@
 .cleaningWeekdayPicker button {
   width: 42px;
   height: 42px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 10px;
   background: #fff;
-  color: #5c636c;
+  color: #706358;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .cleaningWeekdayPicker button.selected {
-  border-color: #909caa;
-  background: #e9f0f8;
-  color: #224767;
+  border-color: #aa9c90;
+  background: #f8f2e9;
+  color: #604329;
 }
 
 .cleaningTeacherSettings {
@@ -647,7 +647,7 @@
   gap: 16px;
   align-items: center;
   padding: 14px 15px;
-  border: 1px solid #e0e3e6;
+  border: 1px solid #eae4dc;
   border-radius: 13px;
 }
 
@@ -666,7 +666,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 9px 10px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 9px;
   font: inherit;
 }
@@ -719,7 +719,7 @@
 
 .cleaningCalendarControls__view > span {
   margin-right: 2px;
-  color: #747d88;
+  color: #8d7d6f;
   font-size: 13px;
   font-weight: 700;
 }
@@ -728,10 +728,10 @@
 .cleaningCalendarControls select {
   min-height: 38px;
   padding: 8px 11px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 10px;
   background: #ffffff;
-  color: #555c63;
+  color: #675b51;
   font: inherit;
   font-weight: 700;
 }
@@ -741,9 +741,9 @@
 }
 
 .cleaningCalendarControls button.active {
-  border-color: #8d98a5;
-  background: #e9f0f8;
-  color: #224767;
+  border-color: #a5988d;
+  background: #f8f2e9;
+  color: #604329;
 }
 
 .cleaningCalendarControls button:disabled {
@@ -759,28 +759,28 @@
 .cleaningCalendar__weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-bottom: 1px solid #dfe2e5;
-  background: #f0f5fa;
+  border-bottom: 1px solid #e9e3db;
+  background: #faf6f0;
 }
 
 .cleaningCalendar__weekdays > div {
   padding: 12px 8px;
   text-align: center;
-  color: #626a74;
+  color: #786a5e;
   font-size: 13px;
   font-weight: 800;
 }
 
 .cleaningCalendar__weekdays > div:nth-child(6),
 .cleaningCalendar__weekdays > div:nth-child(7) {
-  color: #7c8a9a;
-  background: #ebf2f8;
+  color: #9a8a7c;
+  background: #f8f3eb;
 }
 
 .cleaningCalendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: #dfe2e5;
+  background: #e9e3db;
   gap: 1px;
 }
 
@@ -791,7 +791,7 @@
   padding: 10px;
   border: 0;
   background: #ffffff;
-  color: #2a394b;
+  color: #4b392a;
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -803,22 +803,22 @@
 }
 
 .cleaningCalendarDay.is-weekend {
-  background: #f4f8fc;
+  background: #fcf9f4;
 }
 
 .cleaningCalendarDay.is-closed {
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .cleaningCalendarDay.is-outside {
-  background: #ebf1f8;
-  color: #b0b5bb;
+  background: #f8f3eb;
+  color: #c8b8a3;
   cursor: default;
 }
 
 .cleaningCalendarDay.is-today {
   z-index: 1;
-  box-shadow: inset 0 0 0 2px #7f8c9b;
+  box-shadow: inset 0 0 0 2px #9b8c7f;
 }
 
 .cleaningCalendarDay__header {
@@ -840,7 +840,7 @@
 }
 
 .cleaningCalendarDay.is-today .cleaningCalendarDay__header strong {
-  background: #6f7c8b;
+  background: #8c7c6e;
   color: #ffffff;
 }
 
@@ -865,16 +865,16 @@
   gap: 5px;
   min-width: 0;
   padding: 5px 6px;
-  border: 1px solid #e2e5e8;
+  border: 1px solid #ebe6de;
   border-radius: 7px;
-  background: #f5f8fc;
+  background: #fcf9f5;
   line-height: 1.2;
 }
 
 .cleaningCalendarTask span {
   min-width: 0;
   overflow: hidden;
-  color: #34475d;
+  color: #5d4734;
   font-size: 11px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -884,7 +884,7 @@
 .cleaningCalendarTask b {
   max-width: 62px;
   overflow: hidden;
-  color: #707983;
+  color: #88796b;
   font-size: 10px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -901,7 +901,7 @@
 
 .cleaningCalendarDay__more {
   padding: 3px 4px;
-  color: #6f7883;
+  color: #88786a;
   font-size: 10px;
   font-weight: 800;
 }
@@ -913,7 +913,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(28, 38, 49, 0.42);
+  background: rgba(49, 38, 28, 0.42);
 }
 
 .cleaningDayModal {
@@ -923,7 +923,7 @@
   padding: 20px;
   border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 24px 70px rgba(25, 34, 44, 0.22);
+  box-shadow: 0 24px 70px rgba(44, 34, 25, 0.22);
 }
 
 .cleaningDayModal__header {
@@ -936,7 +936,7 @@
 
 .cleaningDayModal__header p {
   margin: 0 0 4px;
-  color: #7b848e;
+  color: #938476;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -949,10 +949,10 @@
 
 .cleaningDayModal__header button {
   padding: 7px 10px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 9px;
   background: #ffffff;
-  color: #626a73;
+  color: #776a5e;
   font: inherit;
   cursor: pointer;
 }
@@ -978,14 +978,14 @@
 }
 
 .cleaningDayModal__tasks article span {
-  color: #747d88;
+  color: #8d7d6f;
   font-size: 13px;
 }
 
 .cleaningDayModal__tasks select {
   width: 100%;
   padding: 8px 9px;
-  border: 1px solid #d9dce0;
+  border: 1px solid #e5ded4;
   border-radius: 9px;
   background: #ffffff;
   font: inherit;
@@ -1074,7 +1074,7 @@
 
 .cleaningSemesterPanel__select select {
   min-height: 42px;
-  border: 1px solid rgba(48, 66, 86, 0.14);
+  border: 1px solid rgba(86, 66, 48, 0.14);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.72);
   padding: 0 12px;
@@ -1097,7 +1097,7 @@
   display: grid;
   align-content: center;
   gap: 1px;
-  background: rgba(105, 113, 123, 0.08);
+  background: rgba(128, 113, 100, 0.08);
 }
 
 .cleaningSemesterPanel__status span {
@@ -1111,7 +1111,7 @@
 }
 
 .cleaningSemesterPanel__status.is-ready {
-  background: rgba(113, 125, 139, 0.12);
+  background: rgba(141, 125, 111, 0.12);
 }
 
 .cleaningMonth__toolbar {
@@ -1120,7 +1120,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(48, 66, 86, 0.1);
+  border-top: 1px solid rgba(86, 66, 48, 0.1);
 }
 
 /* ��𠯫�滨迂銝滚�憛𧼮銁�交��喳�嚗峕㺿�鞉𠯫�煺��寧�撠𤩺�蝐� */
@@ -1152,12 +1152,12 @@
 }
 
 .cleaningCalendarDay__override.is-workday {
-  background: rgba(103, 117, 133, 0.11);
-  color: rgba(40, 82, 119, 0.88);
+  background: rgba(133, 117, 103, 0.11);
+  color: rgba(111, 77, 48, 0.88);
 }
 
 .cleaningCalendarDay.is-closed {
-  background: rgba(241, 245, 250, 0.78);
+  background: rgba(250, 246, 241, 0.78);
 }
 
 .cleaningCalendarDay.is-closed .cleaningCalendarDay__tasks {
@@ -1193,9 +1193,9 @@
   gap: 16px;
   margin-bottom: 16px;
   padding: 13px 14px;
-  border: 1px solid #e1e4e7;
+  border: 1px solid #ebe5dd;
   border-radius: 12px;
-  background: #f5f8fc;
+  background: #fcf9f5;
 }
 
 .cleaningSpecialWorkdaySetting > div {
@@ -1204,7 +1204,7 @@
 }
 
 .cleaningSpecialWorkdaySetting > div span {
-  color: #737c87;
+  color: #8c7c6e;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -1215,14 +1215,14 @@
   gap: 8px;
   flex: 0 0 auto;
   font-weight: 700;
-  color: #405771;
+  color: #715740;
   cursor: pointer;
 }
 
 .cleaningSpecialWorkdaySetting input {
   width: 18px;
   height: 18px;
-  accent-color: #6f7c8b;
+  accent-color: #8c7c6e;
 }
 
 @media (max-width: 640px) {

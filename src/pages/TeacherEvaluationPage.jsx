@@ -854,7 +854,7 @@ const styles = {
     fontSize: "11px",
     letterSpacing: "0.16em",
     fontWeight: 800,
-    color: "#617ea0",
+    color: "#a07e61",
     marginBottom: "7px",
   },
 
@@ -862,20 +862,20 @@ const styles = {
     margin: 0,
     fontSize: "30px",
     lineHeight: 1.2,
-    color: "#232f3d",
+    color: "#3d2f23",
   },
 
   subtitle: {
     margin: "9px 0 0",
-    color: "#6e7782",
+    color: "#86776a",
     fontSize: "14px",
     lineHeight: 1.7,
   },
 
   settingsButton: {
-    border: "1px solid #ccd3db",
+    border: "1px solid #ded5c9",
     background: "#fafcfe",
-    color: "#374c63",
+    color: "#634c37",
     borderRadius: "14px",
     padding: "11px 15px",
     fontSize: "13px",
@@ -884,7 +884,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: "7px",
-    boxShadow: "0 6px 18px rgba(43, 57, 72, 0.05)",
+    boxShadow: "0 6px 18px rgba(72, 57, 43, 0.05)",
   },
 
   gear: {
@@ -902,9 +902,9 @@ const styles = {
   },
 
   successBanner: {
-    background: "#f0f5fa",
-    border: "1px solid #ccdbe9",
-    color: "#326795",
+    background: "#faf6f0",
+    border: "1px solid #e6dccf",
+    color: "#956032",
     borderRadius: "14px",
     padding: "12px 15px",
     marginBottom: "18px",
@@ -920,7 +920,7 @@ const styles = {
   tab: {
     border: 0,
     background: "transparent",
-    color: "#88909a",
+    color: "#9e9084",
     padding: "9px 13px",
     borderRadius: "10px",
     fontWeight: 700,
@@ -928,22 +928,22 @@ const styles = {
   },
 
   activeTab: {
-    background: "#e3eaf2",
-    color: "#33465b",
+    background: "#f4ece1",
+    color: "#5b4633",
   },
 
   soon: {
     marginLeft: "6px",
     fontSize: "9px",
-    background: "#e2e8ef",
+    background: "#f3ebde",
     borderRadius: "999px",
     padding: "2px 5px",
   },
 
   heroCard: {
     background:
-      "linear-gradient(135deg, #e8f0f8 0%, #eaf1f8 100%)",
-    border: "1px solid #d7dde3",
+      "linear-gradient(135deg, #f8f2e8 0%, #f8f2ea 100%)",
+    border: "1px solid #e6ded4",
     borderRadius: "22px",
     padding: "24px 26px",
     display: "flex",
@@ -954,7 +954,7 @@ const styles = {
   },
 
   heroLabel: {
-    color: "#6682a3",
+    color: "#a38266",
     fontSize: "11px",
     fontWeight: 800,
     letterSpacing: "0.12em",
@@ -964,13 +964,13 @@ const styles = {
   heroTitle: {
     margin: 0,
     fontSize: "21px",
-    color: "#29384a",
+    color: "#4a3829",
   },
 
   heroText: {
     margin: "8px 0 0",
     maxWidth: "650px",
-    color: "#6f7882",
+    color: "#87786a",
     fontSize: "13px",
     lineHeight: 1.7,
   },
@@ -985,14 +985,14 @@ const styles = {
 
   metricNumber: {
     display: "block",
-    color: "#3c4f65",
+    color: "#654f3c",
     fontSize: "28px",
     lineHeight: 1,
     marginBottom: "7px",
   },
 
   metricLabel: {
-    color: "#707c8a",
+    color: "#8c7c6e",
     fontSize: "11px",
   },
 
@@ -1006,20 +1006,20 @@ const styles = {
 
   sectionTitle: {
     margin: 0,
-    color: "#2a394a",
+    color: "#4a392a",
     fontSize: "18px",
   },
 
   sectionHint: {
     margin: "6px 0 0",
-    color: "#7e8792",
+    color: "#96877a",
     fontSize: "12px",
   },
 
   textButton: {
     border: 0,
     background: "transparent",
-    color: "#56718f",
+    color: "#8f7156",
     fontWeight: 700,
     fontSize: "12px",
     cursor: "pointer",
@@ -1033,19 +1033,19 @@ const styles = {
   },
 
   periodCard: {
-    border: "1px solid #dce1e6",
+    border: "1px solid #e8e2da",
     background: "rgba(255,255,255,0.66)",
     borderRadius: "18px",
     padding: "18px",
     minHeight: "128px",
     boxShadow:
-      "0 7px 22px rgba(37, 48, 61, 0.04)",
+      "0 7px 22px rgba(61, 48, 37, 0.04)",
   },
 
   semesterBadge: {
     display: "inline-flex",
-    background: "#e8f0f8",
-    color: "#636c77",
+    background: "#f8f2e8",
+    color: "#7a6c60",
     borderRadius: "999px",
     padding: "4px 8px",
     fontSize: "10px",
@@ -1055,7 +1055,7 @@ const styles = {
   vacationBadge: {
     display: "inline-flex",
     background: "#f7efe2",
-    color: "#55708e",
+    color: "#8e7055",
     borderRadius: "999px",
     padding: "4px 8px",
     fontSize: "10px",
@@ -1064,22 +1064,22 @@ const styles = {
 
   periodName: {
     margin: "15px 0 9px",
-    color: "#2c3c4e",
+    color: "#4e3c2c",
     fontSize: "17px",
   },
 
   periodDate: {
-    color: "#7e8791",
+    color: "#968779",
     fontSize: "12px",
   },
 
   dateDash: {
     margin: "0 7px",
-    color: "#adb6c0",
+    color: "#c9b9a4",
   },
 
   emptyState: {
-    border: "1px dashed #cfd6dd",
+    border: "1px dashed #e0d7cc",
     borderRadius: "18px",
     minHeight: "150px",
     padding: "26px",
@@ -1088,14 +1088,14 @@ const styles = {
     justifyContent: "center",
     alignItems: "center",
     gap: "7px",
-    color: "#78818c",
+    color: "#918173",
     background: "#f8fafd",
     fontSize: "13px",
   },
 
   emptyIcon: {
     fontSize: "25px",
-    color: "#9aa8b8",
+    color: "#b8a89a",
   },
 
   overlay: {
@@ -1110,7 +1110,7 @@ const styles = {
     position: "absolute",
     inset: 0,
     border: 0,
-    background: "rgba(25, 34, 45, 0.24)",
+    background: "rgba(45, 34, 25, 0.24)",
     cursor: "default",
   },
 
@@ -1122,7 +1122,7 @@ const styles = {
     overflowY: "auto",
     background: "#f7f9fc",
     boxShadow:
-      "-18px 0 50px rgba(28, 36, 46, 0.13)",
+      "-18px 0 50px rgba(46, 36, 28, 0.13)",
     padding: "26px",
   },
 
@@ -1131,18 +1131,18 @@ const styles = {
     justifyContent: "space-between",
     gap: "20px",
     paddingBottom: "22px",
-    borderBottom: "1px solid #dde2e7",
+    borderBottom: "1px solid #e9e3db",
   },
 
   drawerTitle: {
     margin: 0,
-    color: "#293748",
+    color: "#483729",
     fontSize: "23px",
   },
 
   drawerSubtitle: {
     margin: "7px 0 0",
-    color: "#78818c",
+    color: "#918173",
     fontSize: "12px",
     lineHeight: 1.6,
   },
@@ -1151,9 +1151,9 @@ const styles = {
     width: "34px",
     height: "34px",
     borderRadius: "50%",
-    border: "1px solid #d1d8df",
+    border: "1px solid #e2d9ce",
     background: "#fff",
-    color: "#5f6975",
+    color: "#77695d",
     fontSize: "20px",
     cursor: "pointer",
   },
@@ -1167,19 +1167,19 @@ const styles = {
   },
 
   drawerSectionTitle: {
-    color: "#2f4054",
+    color: "#54402f",
     fontSize: "15px",
   },
 
   drawerSectionHint: {
     marginTop: "4px",
-    color: "#87909b",
+    color: "#9e9084",
     fontSize: "11px",
   },
 
   primaryButton: {
     border: 0,
-    background: "#42566d",
+    background: "#6d5642",
     color: "#fff",
     borderRadius: "11px",
     padding: "10px 13px",
@@ -1189,11 +1189,11 @@ const styles = {
   },
 
   drawerEmpty: {
-    border: "1px dashed #cdd4dc",
+    border: "1px dashed #dfd6ca",
     borderRadius: "14px",
     padding: "24px",
     textAlign: "center",
-    color: "#858e99",
+    color: "#9c8e82",
     fontSize: "12px",
   },
 
@@ -1209,9 +1209,9 @@ const styles = {
     justifyContent: "space-between",
     gap: "16px",
     padding: "14px",
-    border: "1px solid #dadfe5",
+    border: "1px solid #e7e1d8",
     borderRadius: "14px",
-    background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
+    background: "rgba(255,255,255,0.66)", boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" },
 
   periodRowMain: {
     minWidth: 0,
@@ -1222,19 +1222,19 @@ const styles = {
     alignItems: "center",
     flexWrap: "wrap",
     gap: "7px",
-    color: "#2e3f53",
+    color: "#533f2e",
     fontSize: "13px",
   },
 
   periodRowDate: {
     marginTop: "6px",
-    color: "#808a95",
+    color: "#988a7d",
     fontSize: "11px",
   },
 
   smallSemesterBadge: {
-    background: "#e8f0f8",
-    color: "#68717b",
+    background: "#f8f2e8",
+    color: "#7f7164",
     borderRadius: "999px",
     padding: "3px 6px",
     fontSize: "9px",
@@ -1243,7 +1243,7 @@ const styles = {
 
   smallVacationBadge: {
     background: "#f7efe2",
-    color: "#55708e",
+    color: "#8e7055",
     borderRadius: "999px",
     padding: "3px 6px",
     fontSize: "9px",
@@ -1251,7 +1251,7 @@ const styles = {
   },
 
   inactiveBadge: {
-    background: "#ebeff3",
+    background: "#f6f0e8",
     color: "#888",
     borderRadius: "999px",
     padding: "3px 6px",
@@ -1266,9 +1266,9 @@ const styles = {
   },
 
   rowButton: {
-    border: "1px solid #ccd3db",
+    border: "1px solid #ded5c9",
     background: "#fff",
-    color: "#5c6876",
+    color: "#76685c",
     borderRadius: "9px",
     padding: "7px 9px",
     fontSize: "10px",
@@ -1289,7 +1289,7 @@ const styles = {
     position: "absolute",
     inset: 0,
     border: 0,
-    background: "rgba(27, 36, 47, 0.34)",
+    background: "rgba(47, 36, 27, 0.34)",
   },
 
   modal: {
@@ -1300,7 +1300,7 @@ const styles = {
     borderRadius: "20px",
     padding: "23px",
     boxShadow:
-      "0 24px 70px rgba(30, 39, 50, 0.2)",
+      "0 24px 70px rgba(50, 39, 30, 0.2)",
   },
 
   modalHeader: {
@@ -1312,7 +1312,7 @@ const styles = {
 
   modalTitle: {
     margin: 0,
-    color: "#293849",
+    color: "#493829",
     fontSize: "20px",
   },
 
@@ -1324,7 +1324,7 @@ const styles = {
   },
 
   fieldLabel: {
-    color: "#58636f",
+    color: "#6f6358",
     fontSize: "11px",
     fontWeight: 800,
   },
@@ -1332,11 +1332,11 @@ const styles = {
   input: {
     width: "100%",
     boxSizing: "border-box",
-    border: "1px solid #cdd4dc",
+    border: "1px solid #dfd6ca",
     background: "#fff",
     borderRadius: "11px",
     padding: "11px 12px",
-    color: "#2e3f53",
+    color: "#533f2e",
     fontSize: "13px",
     outline: "none",
   },
@@ -1348,8 +1348,8 @@ const styles = {
   },
 
   modalNote: {
-    background: "#eff4fa",
-    color: "#727e8b",
+    background: "#faf6ef",
+    color: "#8e7d6f",
     borderRadius: "11px",
     padding: "11px 12px",
     fontSize: "11px",
@@ -1364,9 +1364,9 @@ const styles = {
   },
 
   cancelButton: {
-    border: "1px solid #cdd4dc",
+    border: "1px solid #dfd6ca",
     background: "#fff",
-    color: "#616c78",
+    color: "#7a6c5f",
     borderRadius: "10px",
     padding: "9px 14px",
     fontWeight: 700,
@@ -1376,7 +1376,7 @@ const styles = {
 
   saveButton: {
     border: 0,
-    background: "#41566d",
+    background: "#6d5641",
     color: "#fff",
     borderRadius: "10px",
     padding: "9px 15px",

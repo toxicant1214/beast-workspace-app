@@ -4,7 +4,7 @@
   z-index: 1200;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.4);
+  background: rgba(45, 34, 25, 0.4);
   backdrop-filter: blur(4px);
 }
 
@@ -15,7 +15,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.18);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.18);
 }
 
 .singleDayDetail__header {
@@ -24,12 +24,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 22px;
-  border-bottom: 1px solid #dce1e7;
+  border-bottom: 1px solid #e9e2da;
 }
 
 .singleDayDetail__header p {
   margin: 0 0 7px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -37,7 +37,7 @@
 
 .singleDayDetail__header h2 {
   margin: 0;
-  color: #263444;
+  color: #443426;
   font-size: 30px;
 }
 
@@ -46,8 +46,8 @@
   margin-top: 10px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: #e8f0f8;
-  color: #646f7b;
+  background: #f8f2e8;
+  color: #7d6f62;
   font-size: 11px;
   font-weight: 700;
 }
@@ -61,8 +61,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #626972;
+  background: #f5eee4;
+  color: #77695d;
   font: inherit;
   font-size: 26px;
   cursor: pointer;
@@ -77,7 +77,7 @@
 
 .singleDayDetail__section {
   padding: 24px 0;
-  border-top: 1px solid #dee6f0;
+  border-top: 1px solid #f2e9dc;
 }
 
 .singleDayDetail__section:first-child {
@@ -88,7 +88,7 @@
 .singleDayDetail__section > p,
 .singleDayDetail__studentHeader p {
   margin: 0 0 5px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -97,7 +97,7 @@
 .singleDayDetail__section h3,
 .singleDayDetail__studentHeader h3 {
   margin: 0 0 18px;
-  color: #304155;
+  color: #554130;
   font-size: 19px;
 }
 
@@ -111,19 +111,19 @@
   min-width: 0;
   padding: 15px 16px;
   border-radius: 14px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .singleDayDetail__infoGrid span {
   display: block;
   margin-bottom: 6px;
-  color: #848c96;
+  color: #9b8c7f;
   font-size: 12px;
 }
 
 .singleDayDetail__infoGrid strong {
   display: block;
-  color: #304155;
+  color: #554130;
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -139,8 +139,8 @@
 .singleDayDetail__studentHeader > span {
   padding: 5px 9px;
   border-radius: 999px;
-  background: #eaf1f8;
-  color: #6f7883;
+  background: #f8f2ea;
+  color: #88786a;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -153,29 +153,29 @@
 
 .singleDayDetail__student {
   padding: 13px 15px;
-  border: 1px solid #dadfe5;
+  border: 1px solid #e7e1d8;
   border-radius: 13px;
   background: #fafcfe;
 }
 
 .singleDayDetail__student strong {
   display: block;
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 14px;
 }
 
 .singleDayDetail__student span {
   display: block;
   margin-top: 4px;
-  color: #889099;
+  color: #9e9083;
   font-size: 12px;
 }
 
 .singleDayDetail__empty {
   padding: 30px 20px;
   border-radius: 14px;
-  background: #eef3f9;
-  color: #889099;
+  background: #f9f5ee;
+  color: #9e9083;
   font-size: 13px;
   text-align: center;
 }
@@ -184,8 +184,8 @@
   min-height: 72px;
   padding: 15px 16px;
   border-radius: 14px;
-  background: #ecf2f9;
-  color: #3d536c;
+  background: #f9f4ec;
+  color: #6c533d;
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -196,7 +196,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   padding: 18px 30px;
-  border-top: 1px solid #dce1e7;
+  border-top: 1px solid #e9e2da;
   background: #fafcfe;
 }
 
@@ -211,21 +211,21 @@
 }
 
 .singleDayDetail__edit {
-  border: 1px solid #bdc5ce;
-  background: #ebf1f8;
-  color: #616b77;
+  border: 1px solid #d4c7b7;
+  background: #f8f3eb;
+  color: #796b5f;
 }
 
 .singleDayDetail__complete {
-  border: 1px solid #a4c5e1;
-  background: #e8eff5;
-  color: #586370;
+  border: 1px solid #dbc6aa;
+  background: #f6f0e7;
+  color: #706358;
 }
 
 .singleDayDetail__cancel {
-  border: 1px solid #c2cad4;
-  background: #f6f9fc;
-  color: #536d8a;
+  border: 1px solid #d8cdbe;
+  background: #fcfaf6;
+  color: #8a6d53;
 }
 
 .singleDayDetail__delete {

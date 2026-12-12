@@ -9,7 +9,7 @@
 
   padding: 28px;
 
-  background: rgba(25, 34, 45, 0.42);
+  background: rgba(45, 34, 25, 0.42);
   backdrop-filter: blur(5px);
 }
 
@@ -29,7 +29,7 @@
 
   box-shadow:
     0 24px 70px
-    rgba(27, 36, 47, 0.24);
+    rgba(47, 36, 27, 0.24);
 }
 
 
@@ -43,14 +43,14 @@
   padding: 28px 30px 22px;
 
   border-bottom:
-    1px solid #dfe3e8;
+    1px solid #eae4dd;
 }
 
 
 .teacherPermission__header p {
   margin: 0 0 7px;
 
-  color: #9aa1aa;
+  color: #ada197;
 
   font-size: 11px;
   font-weight: 700;
@@ -62,7 +62,7 @@
 .teacherPermission__header h2 {
   margin: 0;
 
-  color: #2a394b;
+  color: #4b392a;
 
   font-size: 27px;
 }
@@ -73,7 +73,7 @@
 
   margin-top: 8px;
 
-  color: #7e8791;
+  color: #968779;
 
   font-size: 13px;
 }
@@ -93,9 +93,9 @@
   border: 0;
   border-radius: 50%;
 
-  background: #e7ecf2;
+  background: #f5eee4;
 
-  color: #626972;
+  color: #77695d;
 
   font: inherit;
   font-size: 26px;
@@ -126,7 +126,7 @@
 
   margin: 0 0 12px auto;
 
-  color: #89919b;
+  color: #9f9185;
 
   font-size: 11px;
   font-weight: 700;
@@ -155,7 +155,7 @@
   padding: 15px 17px;
 
   border:
-    1px solid #dfe3e8;
+    1px solid #eae4dd;
 
   border-radius: 14px;
 
@@ -166,7 +166,7 @@
 .teacherPermission__info strong {
   display: block;
 
-  color: #2e3f53;
+  color: #533f2e;
 
   font-size: 14px;
 }
@@ -177,7 +177,7 @@
 
   margin-top: 4px;
 
-  color: #878f98;
+  color: #9d8f82;
 
   font-size: 12px;
 }
@@ -206,13 +206,13 @@
   padding: 8px 10px;
 
   border:
-    1px solid #d5dbe2;
+    1px solid #e4ddd3;
 
   border-radius: 10px;
 
-  background: #f3f7fb;
+  background: #fbf8f3;
 
-  color: #6e7782;
+  color: #86776a;
 
   font-size: 12px;
   font-weight: 600;
@@ -227,18 +227,18 @@
 
 
 .teacherPermission__option.is-selected {
-  border-color: #b8c0c9;
+  border-color: #d0c3b1;
 
-  background: #e9f0f8;
+  background: #f8f2e9;
 
-  color: #5f6974;
+  color: #76695d;
 }
 
 
 .teacherPermission__loading {
   padding: 50px 20px;
 
-  color: #889099;
+  color: #9e9083;
 
   font-size: 13px;
 
@@ -270,7 +270,7 @@
   padding: 18px 30px;
 
   border-top:
-    1px solid #dfe3e8;
+    1px solid #eae4dd;
 
   background: #fafcfe;
 }
@@ -294,21 +294,21 @@
 
 .teacherPermission__cancel {
   border:
-    1px solid #cdd4dc;
+    1px solid #dfd6ca;
 
   background: #fff;
 
-  color: #676f78;
+  color: #7d6f62;
 }
 
 
 .teacherPermission__save {
   border:
-    1px solid #adb5bf;
+    1px solid #c8b8a4;
 
-  background: #e7eef5;
+  background: #f6f0e6;
 
-  color: #586370;
+  color: #706358;
 }
 
 

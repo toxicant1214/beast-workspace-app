@@ -6,9 +6,9 @@ import { supabase } from "../../lib/supabase";
 const WEEKDAY_TEXT = ["日", "一", "二", "三", "四", "五", "六"];
 
 const CATEGORY_META = {
-  SCHOOL: { label: "學校事務", color: "#4a78b5" },
-  ADMIN: { label: "行政事務", color: "#66778a" },
-  ACADEMIC: { label: "學科事務", color: "#3a77ad" },
+  SCHOOL: { label: "學校事務", color: "#b57c4a" },
+  ADMIN: { label: "行政事務", color: "#8a7766" },
+  ACADEMIC: { label: "學科事務", color: "#ad703a" },
   CLASSROOM: { label: "教室活動", color: "#d08a3c" },
   SOCIAL: { label: "臉書發文", color: "#8b6bb8" },
 };
@@ -16,7 +16,7 @@ const CATEGORY_META = {
 const OVERRIDE_META = {
   HOLIDAY: { label: "放假", color: "#c0504d", bg: "#fbeceb" },
   CLASSROOM_CLOSED: { label: "停課", color: "#c0504d", bg: "#fbeceb" },
-  SPECIAL_WORKDAY: { label: "補上班", color: "#6b7a8c", bg: "#eef1f5" },
+  SPECIAL_WORKDAY: { label: "補上班", color: "#8c7a6b", bg: "#f8f3eb" },
 };
 
 function toKey(date) {
@@ -178,12 +178,12 @@ function MobileMonthAgenda() {
   const navButton = (disabled) => ({
     width: "40px",
     height: "40px",
-    border: "1px solid #d8dbde",
+    border: "1px solid #e4dcd2",
     borderRadius: "12px",
     background: "rgba(255,255,255,0.66)",
-    color: disabled ? "#c7cbd0" : "#36495f",
+    color: disabled ? "#d8cdbf" : "#5f4936",
     fontSize: "20px",
-    cursor: disabled ? "default" : "pointer", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" });
+    cursor: disabled ? "default" : "pointer", boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" });
 
   const prevDisabled = Boolean(minMonth && month <= minMonth);
   const nextDisabled = Boolean(maxMonth && month >= maxMonth);
@@ -199,7 +199,7 @@ function MobileMonthAgenda() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "8px 0",
-          background: "rgba(243, 247, 251, 0.97)",
+          background: "rgba(251, 248, 243, 0.97)",
         }}
       >
         <button
@@ -211,7 +211,7 @@ function MobileMonthAgenda() {
         >
           ‹
         </button>
-        <strong style={{ fontSize: "18px", color: "#2a3a4c" }}>
+        <strong style={{ fontSize: "18px", color: "#4c3a2a" }}>
           {year} 年 {monthNumber} 月
         </strong>
         <button
@@ -230,7 +230,7 @@ function MobileMonthAgenda() {
       ) : null}
 
       {loading ? (
-        <div style={{ padding: "32px 0", textAlign: "center", color: "#828b95" }}>
+        <div style={{ padding: "32px 0", textAlign: "center", color: "#998b7e" }}>
           讀取中…
         </div>
       ) : days.length === 0 ? (
@@ -238,8 +238,8 @@ function MobileMonthAgenda() {
           style={{
             padding: "32px 16px",
             textAlign: "center",
-            color: "#828b95",
-            border: "1px dashed #d6d9dd",
+            color: "#998b7e",
+            border: "1px dashed #e3dbd0",
             borderRadius: "14px",
           }}
         >
@@ -267,14 +267,14 @@ function MobileMonthAgenda() {
                 gridTemplateColumns: "54px 1fr",
                 gap: "12px",
                 padding: "12px 14px",
-                border: `1px solid ${isToday ? "#96bbdc" : "#dfe2e5"}`,
+                border: `1px solid ${isToday ? "#d5bd9d" : "#e9e3db"}`,
                 borderRadius: "14px",
                 background: offMeta ? offMeta.bg : "#fff",
                 opacity: isPast && !isToday ? 0.6 : 1,
                 cursor: hasDetail ? "pointer" : "default",
               }}
             >
-              <div style={{ textAlign: "center", color: offMeta ? offMeta.color : "#2a3a4c" }}>
+              <div style={{ textAlign: "center", color: offMeta ? offMeta.color : "#4c3a2a" }}>
                 <div style={{ fontSize: "22px", fontWeight: 800, lineHeight: 1.1 }}>
                   {date.getDate()}
                 </div>
@@ -290,14 +290,14 @@ function MobileMonthAgenda() {
                 {day.overrides.map((item) => {
                   const meta = OVERRIDE_META[item.override_type] || {
                     label: item.override_type,
-                    color: "#6b7a8c",
+                    color: "#8c7a6b",
                   };
                   return (
                     <div key={item.id} style={{ fontSize: "15px", fontWeight: 700, color: meta.color }}>
                       {meta.label}
                       {item.title ? `｜${item.title}` : ""}
                       {isOpen && item.notes ? (
-                        <div style={{ marginTop: "4px", fontSize: "13px", fontWeight: 400, color: "#596068" }}>
+                        <div style={{ marginTop: "4px", fontSize: "13px", fontWeight: 400, color: "#6c6055" }}>
                           {item.notes}
                         </div>
                       ) : null}
@@ -306,7 +306,7 @@ function MobileMonthAgenda() {
                 })}
 
                 {day.events.map((item) => {
-                  const meta = CATEGORY_META[item.category] || { label: "", color: "#868e98" };
+                  const meta = CATEGORY_META[item.category] || { label: "", color: "#9c8e82" };
                   const end = item.end_date && item.end_date !== item.start_date ? item.end_date : "";
                   const school =
                     item.category === "SCHOOL"
@@ -328,19 +328,19 @@ function MobileMonthAgenda() {
                         }}
                       />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: "15px", color: "#2a3a4c", lineHeight: 1.45, wordBreak: "break-word" }}>
+                        <div style={{ fontSize: "15px", color: "#4c3a2a", lineHeight: 1.45, wordBreak: "break-word" }}>
                           {item.title || "行事項目"}
                           {end ? (
-                            <span style={{ marginLeft: "6px", fontSize: "12px", color: "#828b95" }}>
+                            <span style={{ marginLeft: "6px", fontSize: "12px", color: "#998b7e" }}>
                               {shortDate(item.start_date)}～{shortDate(end)}
                             </span>
                           ) : null}
                         </div>
                         {isOpen ? (
-                          <div style={{ marginTop: "2px", fontSize: "12px", color: "#69717b", lineHeight: 1.6 }}>
+                          <div style={{ marginTop: "2px", fontSize: "12px", color: "#807164", lineHeight: 1.6 }}>
                             {[meta.label, school].filter(Boolean).join("・")}
                             {item.notes ? (
-                              <div style={{ whiteSpace: "pre-wrap", color: "#596068" }}>{item.notes}</div>
+                              <div style={{ whiteSpace: "pre-wrap", color: "#6c6055" }}>{item.notes}</div>
                             ) : null}
                           </div>
                         ) : null}

@@ -1208,7 +1208,7 @@ function CoursePage() {
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
+      .replaceAll("'", "&#6b4a2e;");
   }
 
   function splitIntoChunks(items, chunkSize) {
@@ -1320,13 +1320,13 @@ function CoursePage() {
       const contentWidth = pageWidth - marginX * 2;
 
       const palette = {
-        ink: "#1f2a37",
-        muted: "#626a74",
-        border: "#7b848e",
-        softBorder: "#babfc4",
-        green: "#3b7ab2",
-        paleGreen: "#e5edf4",
-        cream: "#ebf1f8",
+        ink: "#372a1f",
+        muted: "#786a5e",
+        border: "#938476",
+        softBorder: "#cfc1af",
+        green: "#b2733b",
+        paleGreen: "#f5eee4",
+        cream: "#f8f3eb",
         yellow: "#e9c968",
         white: "#ffffff",
         stripe: "#f7f9fc",
@@ -1395,9 +1395,9 @@ function CoursePage() {
 
       // 頂部柔和底色
       const headerGradient = ctx.createLinearGradient(0, 0, pageWidth, 0);
-      headerGradient.addColorStop(0, "#ebf1f8");
+      headerGradient.addColorStop(0, "#f8f3eb");
       headerGradient.addColorStop(0.58, "#ffffff");
-      headerGradient.addColorStop(1, "#eaf1f8");
+      headerGradient.addColorStop(1, "#f8f2ea");
       ctx.fillStyle = headerGradient;
       ctx.fillRect(0, 0, pageWidth, 470);
 
@@ -1459,7 +1459,7 @@ function CoursePage() {
       roundedRect(countBoxX, countBoxY, countBoxWidth, countBoxHeight, 28);
       ctx.fill();
 
-      ctx.strokeStyle = "#c2d7eb";
+      ctx.strokeStyle = "#e7d9c6";
       ctx.lineWidth = 2;
       roundedRect(countBoxX, countBoxY, countBoxWidth, countBoxHeight, 28);
       ctx.stroke();
@@ -1523,8 +1523,8 @@ function CoursePage() {
         tableX,
         tableY + headerHeight
       );
-      tableGradient.addColorStop(0, "#e0eaf2");
-      tableGradient.addColorStop(1, "#f0f5fa");
+      tableGradient.addColorStop(0, "#f3ebdf");
+      tableGradient.addColorStop(1, "#faf6f0");
       ctx.fillStyle = tableGradient;
       ctx.fillRect(tableX, tableY, tableWidth, headerHeight);
       ctx.restore();
@@ -2100,7 +2100,7 @@ function CoursePage() {
                     style={{
                       display: "block",
                       marginTop: "6px",
-                      color: "#8a929c",
+                      color: "#a09286",
                       fontSize: "15px",
                     }}
                   >
@@ -2150,7 +2150,7 @@ function CoursePage() {
                               justifyContent: "space-between",
                               gap: "12px",
                               padding: "12px",
-                              border: "1px solid #e2e7ed",
+                              border: "1px solid #f2eadd",
                               borderRadius: "12px",
                             }}
                           >
@@ -2187,7 +2187,7 @@ function CoursePage() {
                             key={item.id}
                             style={{
                               padding: "12px",
-                              border: "1px dashed #d8dbdf",
+                              border: "1px dashed #e4ddd3",
                               borderRadius: "12px",
                               background: "#f7fafc",
                             }}
@@ -2234,10 +2234,10 @@ function CoursePage() {
                               alignItems: "center",
                               gap: "8px",
                               padding: "8px 12px",
-                              border: "1px solid #acc9e3",
+                              border: "1px solid #decab2",
                               borderRadius: "999px",
-                              background: "#f1f5fa",
-                              color: "#214463",
+                              background: "#faf6f1",
+                              color: "#5c4028",
                               cursor: isSavingStudents ? "default" : "pointer",
                               font: "inherit",
                             }}
@@ -2317,7 +2317,7 @@ function CoursePage() {
                               boxSizing: "border-box",
                               padding: "12px 14px",
                               marginBottom: "10px",
-                              border: "1px solid #dfe3e7",
+                              border: "1px solid #eae4dc",
                               borderRadius: "14px",
                               cursor: isSavingStudents ? "default" : "pointer",
                             }}

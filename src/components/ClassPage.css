@@ -17,7 +17,7 @@
 .classPage__eyebrow,
 .classDrawer__eyebrow {
   margin: 0 0 8px;
-  color: #8a929b;
+  color: #a09285;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -25,14 +25,14 @@
 
 .classPage__header h1 {
   margin: 0;
-  color: #23303e;
+  color: #3e3023;
   font-size: 38px;
   line-height: 1.2;
 }
 
 .classPage__summary {
   margin: 10px 0 0;
-  color: #77818c;
+  color: #918072;
   font-size: 15px;
   line-height: 1.7;
 }
@@ -41,7 +41,7 @@
 .classDrawer__saveButton {
   border: 0;
   border-radius: 14px;
-  background: #5e97c9;
+  background: #c9905e;
   color: #ffffff;
   font: inherit;
   font-size: 14px;
@@ -68,7 +68,7 @@
 
 .classPage__statCard {
   padding: 20px 22px;
-  border: 1px solid #dce1e7;
+  border: 1px solid #e9e2da;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.66);
 }
@@ -76,22 +76,22 @@
 .classPage__statCard span {
   display: block;
   margin-bottom: 8px;
-  color: #808993;
+  color: #98897b;
   font-size: 13px;
 }
 
 .classPage__statCard strong {
-  color: #263443;
+  color: #433426;
   font-size: 27px;
   font-weight: 700;
 }
 
 .classPage__content {
   overflow: hidden;
-  border: 1px solid #dce1e7;
+  border: 1px solid #e9e2da;
   border-radius: 24px;
   background: #fafcfe;
-  box-shadow: 0 15px 35px rgba(44, 57, 72, 0.04);
+  box-shadow: 0 15px 35px rgba(72, 57, 44, 0.04);
 }
 
 .classPage__toolbar {
@@ -99,7 +99,7 @@
   grid-template-columns: minmax(260px, 1fr) 180px 150px;
   gap: 12px;
   padding: 20px;
-  border-bottom: 1px solid #dee6f0;
+  border-bottom: 1px solid #f2e9dc;
 }
 
 .classPage__search {
@@ -108,13 +108,13 @@
   gap: 10px;
   min-width: 0;
   padding: 0 14px;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 13px;
-  background: #f3f7fb;
+  background: #fbf8f3;
 }
 
 .classPage__search > span {
-  color: #8a929b;
+  color: #a09285;
   font-size: 22px;
 }
 
@@ -126,31 +126,31 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #2c3b4d;
+  color: #4d3b2c;
   font: inherit;
 }
 
 .classPage__toolbar select {
   height: 46px;
   padding: 0 12px;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 13px;
   outline: 0;
-  background: #f3f7fb;
-  color: #374b61;
+  background: #fbf8f3;
+  color: #614b37;
   font: inherit;
 }
 
 .classPage__search:focus-within,
 .classPage__toolbar select:focus {
-  border-color: #9aa5b2;
+  border-color: #b2a59a;
   background: #ffffff;
 }
 
 .classPage__resultInfo {
   padding: 13px 20px;
-  border-bottom: 1px solid #dee6f0;
-  color: #868e98;
+  border-bottom: 1px solid #f2e9dc;
+  color: #9c8e82;
   font-size: 13px;
 }
 
@@ -167,8 +167,8 @@
 
 .classTable th {
   padding: 15px 18px;
-  background: #f3f7fb;
-  color: #808993;
+  background: #fbf8f3;
+  color: #98897b;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -178,21 +178,21 @@
 
 .classTable td {
   padding: 19px 18px;
-  border-top: 1px solid #dee6f0;
-  color: #364a60;
+  border-top: 1px solid #f2e9dc;
+  color: #604a36;
   font-size: 14px;
   vertical-align: middle;
 }
 
 .classTable tbody tr:hover {
-  background: rgba(236, 242, 249, 0.6);
+  background: rgba(249, 244, 236, 0.6);
 }
 
 .classTable__className {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #273545;
+  color: #453527;
   font: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -201,14 +201,14 @@
 }
 
 .classTable__className:hover {
-  color: #718091;
+  color: #918071;
 }
 
 .classTable__note {
   max-width: 290px;
   margin: 6px 0 0;
   overflow: hidden;
-  color: #878f99;
+  color: #9d8f83;
   font-size: 12px;
   line-height: 1.5;
   text-overflow: ellipsis;
@@ -229,43 +229,43 @@
 }
 
 .classTable__typeBadge {
-  background: #e6ebf1;
-  color: #626972;
+  background: #f4ede3;
+  color: #77695d;
 }
 
 .classTable__typeBadge--after_school {
-  background: #e9f0f6;
-  color: #687380;
+  background: #f6f1e9;
+  color: #827366;
 }
 
 .classTable__typeBadge--english {
-  background: #eef1f7;
-  color: #687894;
+  background: #f8f4ed;
+  color: #947d68;
 }
 
 .classTable__typeBadge--logic {
   background: #f4eef6;
-  color: #6d7b8c;
+  color: #8c7b6d;
 }
 
 .classTable__typeBadge--go {
-  background: #e8eef4;
-  color: #546e8b;
+  background: #f6f0e6;
+  color: #8b6e54;
 }
 
 .classTable__typeBadge--reading {
   background: #f6f1e8;
-  color: #556f8d;
+  color: #8d6f55;
 }
 
 .classTable__typeBadge--writing {
   background: #f2eceb;
-  color: #6b7a8b;
+  color: #8b7a6b;
 }
 
 .classTable__typeBadge--camp {
   background: #edf3f3;
-  color: #657384;
+  color: #847365;
 }
 
 .classTable__stackedText {
@@ -274,12 +274,12 @@
 }
 
 .classTable__stackedText strong {
-  color: #374b61;
+  color: #614b37;
   font-size: 14px;
 }
 
 .classTable__stackedText span {
-  color: #868e98;
+  color: #9c8e82;
   font-size: 12px;
 }
 
@@ -291,17 +291,17 @@
 }
 
 .classTable__dateRange small {
-  color: #9aa1aa;
+  color: #ada197;
 }
 
 .classTable__status--active {
-  background: #e7eef5;
-  color: #637180;
+  background: #f6f0e6;
+  color: #807163;
 }
 
 .classTable__status--inactive {
-  background: #eaeef2;
-  color: #7f8892;
+  background: #f6f0e6;
+  color: #97887a;
 }
 
 .classTable__actions {
@@ -312,17 +312,17 @@
 
 .classTable__actions button {
   padding: 7px 10px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 9px;
   background: #ffffff;
-  color: #5e656e;
+  color: #72655a;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 
 .classTable__actions button:hover {
-  background: #eef3f9;
+  background: #f9f5ee;
 }
 
 .classTable__statusButton--disable {
@@ -330,7 +330,7 @@
 }
 
 .classTable__statusButton--enable {
-  color: #637180 !important;
+  color: #807163 !important;
 }
 
 .classTable__empty {
@@ -340,7 +340,7 @@
   align-items: center;
   justify-content: center;
   padding: 40px;
-  color: #808993;
+  color: #98897b;
   text-align: center;
 }
 
@@ -352,13 +352,13 @@
   justify-content: center;
   margin-bottom: 14px;
   border-radius: 50%;
-  background: #e9f0f6;
-  color: #728090;
+  background: #f6f1e9;
+  color: #908072;
   font-size: 23px;
 }
 
 .classTable__empty strong {
-  color: #374b61;
+  color: #614b37;
   font-size: 16px;
 }
 
@@ -373,7 +373,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.28);
+  background: rgba(45, 34, 25, 0.28);
   backdrop-filter: blur(2px);
 }
 
@@ -384,7 +384,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.14);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.14);
 }
 
 .classDrawer__header {
@@ -393,12 +393,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 26px 28px 22px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .classDrawer__header h2 {
   margin: 0;
-  color: #24313f;
+  color: #3f3124;
   font-size: 28px;
 }
 
@@ -410,8 +410,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e8edf3;
-  color: #636b75;
+  background: #f5efe6;
+  color: #796b5f;
   font: inherit;
   font-size: 25px;
   line-height: 1;
@@ -426,7 +426,7 @@
 
 .classDrawer__section {
   padding: 27px 0;
-  border-bottom: 1px solid #e0e4e9;
+  border-bottom: 1px solid #ebe5de;
 }
 
 .classDrawer__section:last-child {
@@ -448,21 +448,21 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #e9f0f6;
-  color: #707d8b;
+  background: #f6f1e9;
+  color: #8d7c6e;
   font-size: 11px;
   font-weight: 700;
 }
 
 .classDrawer__sectionHeading h3 {
   margin: 0;
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 17px;
 }
 
 .classDrawer__sectionHeading p {
   margin: 5px 0 0;
-  color: #889099;
+  color: #9e9083;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -484,7 +484,7 @@
 }
 
 .classDrawer__field > span {
-  color: #5f666f;
+  color: #73665b;
   font-size: 13px;
   font-weight: 600;
 }
@@ -500,11 +500,11 @@
 .classDrawer__field textarea {
   width: 100%;
   padding: 12px 13px;
-  border: 1px solid #d5dbe2;
+  border: 1px solid #e4ddd3;
   border-radius: 12px;
   outline: 0;
-  background: #f3f7fb;
-  color: #2c3b4d;
+  background: #fbf8f3;
+  color: #4d3b2c;
   font: inherit;
   font-size: 14px;
   box-sizing: border-box;
@@ -524,7 +524,7 @@
 .classDrawer__field input:focus,
 .classDrawer__field select:focus,
 .classDrawer__field textarea:focus {
-  border-color: #97a2ae;
+  border-color: #aea297;
   background: #ffffff;
 }
 
@@ -536,24 +536,24 @@
   margin-bottom: 21px;
   padding: 17px;
   border-radius: 14px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .classDrawer__toggleField strong {
-  color: #32455a;
+  color: #5a4532;
   font-size: 14px;
 }
 
 .classDrawer__toggleField p {
   margin: 5px 0 0;
-  color: #889099;
+  color: #9e9083;
   font-size: 12px;
 }
 
 .classDrawer__toggleField input {
   width: 20px;
   height: 20px;
-  accent-color: #5e97c9;
+  accent-color: #c9905e;
 }
 
 .classDrawer__footer {
@@ -561,7 +561,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 28px;
-  border-top: 1px solid #dde2e8;
+  border-top: 1px solid #eae3db;
   background: #fafcfe;
 }
 
@@ -572,10 +572,10 @@
 }
 
 .classDrawer__cancelButton {
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 14px;
   background: #ffffff;
-  color: #606770;
+  color: #74675c;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -634,7 +634,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.28);
+  background: rgba(45, 34, 25, 0.28);
   backdrop-filter: blur(2px);
 }
 
@@ -645,7 +645,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.14);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.14);
 }
 
 .classDetailDrawer__header {
@@ -654,18 +654,18 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 24px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .classDetailDrawer__header h2 {
   margin: 0;
-  color: #24313f;
+  color: #3f3124;
   font-size: 30px;
 }
 
 .classDetailDrawer__header p:last-child {
   margin: 7px 0 0;
-  color: #808993;
+  color: #98897b;
   font-size: 14px;
 }
 
@@ -678,8 +678,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e8edf3;
-  color: #636b75;
+  background: #f5efe6;
+  color: #796b5f;
   font: inherit;
   font-size: 26px;
   cursor: pointer;
@@ -693,7 +693,7 @@
 
 .classDetailDrawer__section {
   padding: 28px 0;
-  border-bottom: 1px solid #e0e4e9;
+  border-bottom: 1px solid #ebe5de;
 }
 
 .classDetailDrawer__section:last-child {
@@ -711,7 +711,7 @@
 
 .classDetailDrawer__sectionTitle span,
 .classDetailDrawer__studentHeader span {
-  color: #8a929b;
+  color: #a09285;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -720,22 +720,22 @@
 .classDetailDrawer__sectionTitle h3,
 .classDetailDrawer__studentHeader h3 {
   margin: 5px 0 0;
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 19px;
 }
 
 .classDetailDrawer__studentHeader p {
   margin: 5px 0 0;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 13px;
 }
 
 .classDetailDrawer__sectionTitle button {
   padding: 8px 13px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 10px;
   background: #ffffff;
-  color: #5e656e;
+  color: #72655a;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -750,7 +750,7 @@
 .classDetailDrawer__infoGrid > div {
   padding: 16px;
   border-radius: 14px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .classDetailDrawer__infoGrid span,
@@ -758,12 +758,12 @@
 .classDetailDrawer__note > span {
   display: block;
   margin-bottom: 6px;
-  color: #878f99;
+  color: #9d8f83;
   font-size: 12px;
 }
 
 .classDetailDrawer__infoGrid strong {
-  color: #32455a;
+  color: #5a4532;
   font-size: 14px;
 }
 
@@ -773,7 +773,7 @@
   justify-content: space-between;
   margin-top: 14px;
   padding: 15px 16px;
-  border: 1px solid #e0e4e9;
+  border: 1px solid #ebe5de;
   border-radius: 14px;
 }
 
@@ -784,13 +784,13 @@
 .classDetailDrawer__note {
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid #e0e4e9;
+  border: 1px solid #ebe5de;
   border-radius: 14px;
 }
 
 .classDetailDrawer__note p {
   margin: 0;
-  color: #555c63;
+  color: #675b51;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -799,7 +799,7 @@
   padding: 10px 15px;
   border: 0;
   border-radius: 11px;
-  background: #5e97c9;
+  background: #c9905e;
   color: #ffffff;
   font: inherit;
   font-size: 13px;
@@ -818,9 +818,9 @@
   align-items: center;
   justify-content: center;
   padding: 30px;
-  border: 1px dashed #cdd4dc;
+  border: 1px dashed #dfd6ca;
   border-radius: 18px;
-  background: #f3f7fb;
+  background: #fbf8f3;
   text-align: center;
 }
 
@@ -832,19 +832,19 @@
   justify-content: center;
   margin-bottom: 13px;
   border-radius: 50%;
-  background: #e9f0f6;
-  color: #728090;
+  background: #f6f1e9;
+  color: #908072;
   font-size: 23px;
 }
 
 .classDetailDrawer__empty strong {
-  color: #374b61;
+  color: #614b37;
   font-size: 15px;
 }
 
 .classDetailDrawer__empty p {
   margin: 7px 0 0;
-  color: #889099;
+  color: #9e9083;
   font-size: 13px;
 }
 
@@ -869,7 +869,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.34);
+  background: rgba(45, 34, 25, 0.34);
   backdrop-filter: blur(3px);
 }
 
@@ -880,7 +880,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.16);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.16);
 }
 
 .classStudentDrawer__header {
@@ -889,18 +889,18 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 24px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .classStudentDrawer__header h2 {
   margin: 0;
-  color: #24313f;
+  color: #3f3124;
   font-size: 30px;
 }
 
 .classStudentDrawer__header p:last-child {
   margin: 7px 0 0;
-  color: #808993;
+  color: #98897b;
   font-size: 14px;
 }
 
@@ -913,8 +913,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e8edf3;
-  color: #636b75;
+  background: #f5efe6;
+  color: #796b5f;
   font: inherit;
   font-size: 26px;
   cursor: pointer;
@@ -932,13 +932,13 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 13px;
-  background: #f3f7fb;
+  background: #fbf8f3;
 }
 
 .classStudentDrawer__search > span {
-  color: #8a929b;
+  color: #a09285;
   font-size: 21px;
 }
 
@@ -950,7 +950,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #2c3b4d;
+  color: #4d3b2c;
   font: inherit;
 }
 
@@ -960,12 +960,12 @@
   justify-content: space-between;
   gap: 15px;
   padding: 16px 2px;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 13px;
 }
 
 .classStudentDrawer__summary strong {
-  color: #718091;
+  color: #918071;
   font-size: 13px;
 }
 
@@ -980,7 +980,7 @@
   align-items: center;
   gap: 13px;
   padding: 14px 15px;
-  border: 1px solid #dbe0e6;
+  border: 1px solid #e8e2d9;
   border-radius: 14px;
   background: #fafcfe;
   color: inherit;
@@ -990,12 +990,12 @@
 }
 
 .classStudentDrawer__student:hover {
-  background: #f3f7fb;
+  background: #fbf8f3;
 }
 
 .classStudentDrawer__student--selected {
-  border-color: #9aa5b2;
-  background: #ecf2f9;
+  border-color: #b2a59a;
+  background: #f9f4ec;
 }
 
 .classStudentDrawer__checkbox {
@@ -1005,7 +1005,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 1px solid #c8cfd7;
+  border: 1px solid #dbd1c4;
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.66);
   color: #ffffff;
@@ -1015,8 +1015,8 @@
 
 .classStudentDrawer__student--selected
   .classStudentDrawer__checkbox {
-  border-color: #5e97c9;
-  background: #5e97c9;
+  border-color: #c9905e;
+  background: #c9905e;
 }
 
 .classStudentDrawer__studentInfo {
@@ -1026,13 +1026,13 @@
 }
 
 .classStudentDrawer__studentInfo strong {
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 15px;
 }
 
 .classStudentDrawer__studentInfo small {
   overflow: hidden;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1043,7 +1043,7 @@
   min-height: 220px;
   align-items: center;
   justify-content: center;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 14px;
   text-align: center;
 }
@@ -1053,17 +1053,17 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 30px;
-  border-top: 1px solid #dde2e8;
+  border-top: 1px solid #eae3db;
   background: #fafcfe;
 }
 
 .classStudentDrawer__footer button {
   min-width: 105px;
   padding: 12px 18px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 13px;
   background: #ffffff;
-  color: #606770;
+  color: #74675c;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -1072,8 +1072,8 @@
 
 .classStudentDrawer__footer
   .classStudentDrawer__confirm {
-  border-color: #5e97c9;
-  background: #5e97c9;
+  border-color: #c9905e;
+  background: #c9905e;
   color: #ffffff;
 }
 
@@ -1105,7 +1105,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 15px 17px;
-  border: 1px solid #dbe0e6;
+  border: 1px solid #e8e2d9;
   border-radius: 14px;
   background: #fafcfe;
   transition:
@@ -1114,8 +1114,8 @@
 }
 
 .classDetailDrawer__studentItem:hover {
-  border-color: #c6ced7;
-  background: #f3f7fb;
+  border-color: #dbd0c2;
+  background: #fbf8f3;
 }
 
 .classDetailDrawer__studentItem > div {
@@ -1125,14 +1125,14 @@
 }
 
 .classDetailDrawer__studentItem strong {
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 15px;
   font-weight: 700;
 }
 
 .classDetailDrawer__studentItem span {
   overflow: hidden;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 12px;
   line-height: 1.5;
   text-overflow: ellipsis;
@@ -1141,7 +1141,7 @@
 
 .classDetailDrawer__studentItem small {
   flex: 0 0 auto;
-  color: #939aa3;
+  color: #a79a8f;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -1180,17 +1180,17 @@
   height: 32px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d4dae1;
+  border: 1px solid #e4dcd1;
   border-radius: 9px;
   background: #ffffff;
-  color: #646c76;
+  color: #7a6c60;
   font: inherit;
   font-size: 18px;
   cursor: pointer;
 }
 
 .classDetailDrawer__studentMenuButton:hover {
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .classDetailDrawer__studentMenu {
@@ -1201,10 +1201,10 @@
   display: grid;
   width: 150px;
   padding: 6px;
-  border: 1px solid #d5dbe2;
+  border: 1px solid #e4ddd3;
   border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 10px 30px rgba(31, 40, 51, 0.12);
+  box-shadow: 0 10px 30px rgba(51, 40, 31, 0.12);
 }
 
 .classDetailDrawer__studentMenu button {
@@ -1212,7 +1212,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #555c63;
+  color: #675b51;
   font: inherit;
   font-size: 12px;
   text-align: left;
@@ -1220,7 +1220,7 @@
 }
 
 .classDetailDrawer__studentMenu button:hover {
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .classDetailDrawer__studentMenuDanger {

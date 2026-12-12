@@ -13,7 +13,7 @@
 
 .makeupCalendar__eyebrow {
   margin: 0;
-  color: #9098a1;
+  color: #a5988c;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -21,14 +21,14 @@
 
 .makeupCalendar__header h1 {
   margin: 8px 0 0;
-  color: #212e3c;
+  color: #3c2e21;
   font-size: 36px;
   line-height: 1.2;
 }
 
 .makeupCalendar__summary {
   margin: 10px 0 0;
-  color: #7a838e;
+  color: #938375;
   font-size: 14px;
 }
 
@@ -37,7 +37,7 @@
   padding: 12px 20px;
   border: 0;
   border-radius: 13px;
-  background: #5e97c9;
+  background: #c9905e;
   color: #ffffff;
   font: inherit;
   font-size: 14px;
@@ -63,7 +63,7 @@
 .makeupCalendar__monthControl h2 {
   min-width: 150px;
   margin: 0;
-  color: #293748;
+  color: #483729;
   font-size: 20px;
   text-align: center;
 }
@@ -74,10 +74,10 @@
   height: 36px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d4dae1;
+  border: 1px solid #e4dcd1;
   border-radius: 10px;
   background: #fafcfe;
-  color: #646c76;
+  color: #7a6c60;
   font: inherit;
   font-size: 24px;
   cursor: pointer;
@@ -85,10 +85,10 @@
 
 .makeupCalendar__todayButton {
   padding: 9px 15px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 10px;
   background: #fafcfe;
-  color: #626972;
+  color: #77695d;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -97,9 +97,9 @@
 
 .makeupCalendar__calendar {
   overflow: hidden;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 20px;
-  background: #d7dde4;
+  background: #e6dfd5;
 }
 
 .makeupCalendar__weekdays {
@@ -110,8 +110,8 @@
 
 .makeupCalendar__weekdays > div {
   padding: 13px 8px;
-  background: #e9f0f8;
-  color: #7a838d;
+  background: #f8f2e9;
+  color: #928375;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -140,11 +140,11 @@
 }
 
 .makeupCalendar__day:hover {
-  background: #f2f6fb;
+  background: #fbf7f2;
 }
 
 .makeupCalendar__day--empty {
-  background: #eef3f9;
+  background: #f9f5ee;
   cursor: default;
 }
 
@@ -154,7 +154,7 @@
   height: 28px;
   align-items: center;
   justify-content: center;
-  color: #3f5671;
+  color: #71563f;
   font-size: 13px;
   font-weight: 700;
 }
@@ -162,7 +162,7 @@
 .makeupCalendar__day--today
   .makeupCalendar__date {
   border-radius: 50%;
-  background: #5e97c9;
+  background: #c9905e;
   color: #ffffff;
 }
 
@@ -199,7 +199,7 @@
 
 .makeupCalendar__loading {
   margin: -4px 0 14px;
-  color: #828a94;
+  color: #998a7d;
   font-size: 13px;
 }
 
@@ -207,9 +207,9 @@
   display: grid;
   gap: 3px;
   padding: 7px 8px;
-  border: 1px solid #d9e4ee;
+  border: 1px solid #ece5db;
   border-radius: 9px;
-  background: #f1f5fa;
+  background: #faf6f1;
 }
 
 .makeupCalendar__eventTop {
@@ -220,19 +220,19 @@
 }
 
 .makeupCalendar__eventTop strong {
-  color: #5f6b78;
+  color: #786b5f;
   font-size: 11px;
 }
 
 .makeupCalendar__studentName {
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .makeupCalendar__event small {
-  color: #7c858f;
+  color: #948577;
   font-size: 10px;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -246,7 +246,7 @@
   height: 19px;
   border-radius: 999px;
   background: #f1e7d8;
-  color: #577291;
+  color: #917257;
   font-size: 12px;
   font-weight: 700;
 }
@@ -257,8 +257,8 @@
 }
 
 .makeupCalendar__event--completed {
-  border-color: #dadee2;
-  background: #edf3f9;
+  border-color: #e6dfd6;
+  background: #f9f4ed;
   opacity: 0.72;
 }
 
@@ -266,7 +266,7 @@
   .makeupCalendar__eventTop strong,
 .makeupCalendar__event--completed
   .makeupCalendar__studentName {
-  color: #707984;
+  color: #89796b;
 }
 
 .makeupCalendar__event--cancelled {
@@ -291,7 +291,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.38);
+  background: rgba(45, 34, 25, 0.38);
   backdrop-filter: blur(4px);
 }
 
@@ -302,7 +302,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.18);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.18);
 }
 
 .makeupDrawer__header {
@@ -311,12 +311,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 22px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .makeupDrawer__header p {
   margin: 0 0 6px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -324,7 +324,7 @@
 
 .makeupDrawer__header h2 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 30px;
 }
 
@@ -337,8 +337,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #616871;
+  background: #f5eee4;
+  color: #76685c;
   font: inherit;
   font-size: 25px;
   cursor: pointer;
@@ -353,7 +353,7 @@
 
 .makeupDrawer__section {
   padding: 24px 0;
-  border-top: 1px solid #dee6f0;
+  border-top: 1px solid #f2e9dc;
 }
 
 .makeupDrawer__section:first-child {
@@ -363,7 +363,7 @@
 
 .makeupDrawer__section h3 {
   margin: 0 0 14px;
-  color: #304155;
+  color: #554130;
   font-size: 17px;
 }
 
@@ -371,7 +371,7 @@
 .makeupDrawer__section > small {
   display: block;
   margin: 8px 0 0;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -381,10 +381,10 @@
 .makeupDrawer__section textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 11px;
   background: #ffffff;
-  color: #304155;
+  color: #554130;
   font: inherit;
   font-size: 14px;
   outline: none;
@@ -405,8 +405,8 @@
 .makeupDrawer__section input:focus,
 .makeupDrawer__section select:focus,
 .makeupDrawer__section textarea:focus {
-  border-color: #9da8b4;
-  box-shadow: 0 0 0 3px rgba(94, 151, 201, 0.08);
+  border-color: #b4a89d;
+  box-shadow: 0 0 0 3px rgba(201, 144, 94, 0.08);
 }
 
 .makeupDrawer__section
@@ -422,10 +422,10 @@
 
 .makeupDrawer__typeButton {
   min-height: 46px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 11px;
   background: #ffffff;
-  color: #676f78;
+  color: #7d6f62;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -433,9 +433,9 @@
 }
 
 .makeupDrawer__typeButton--active {
-  border-color: #9da8b4;
-  background: #eaf1f8;
-  color: #616c79;
+  border-color: #b4a89d;
+  background: #f8f2ea;
+  color: #7a6c60;
 }
 
 .makeupDrawer__grid {
@@ -454,7 +454,7 @@
 }
 
 .makeupDrawer__grid label span {
-  color: #7d8691;
+  color: #958679;
   font-size: 12px;
 }
 
@@ -463,17 +463,17 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 30px;
-  border-top: 1px solid #dde2e8;
+  border-top: 1px solid #eae3db;
   background: #fafcfe;
 }
 
 .makeupDrawer__footer button {
   min-width: 110px;
   padding: 11px 16px;
-  border: 1px solid #cfd6de;
+  border: 1px solid #e1d8cc;
   border-radius: 11px;
   background: #ffffff;
-  color: #606770;
+  color: #74675c;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -482,8 +482,8 @@
 }
 
 .makeupDrawer__save {
-  border-color: #5e97c9 !important;
-  background: #5e97c9 !important;
+  border-color: #c9905e !important;
+  background: #c9905e !important;
   color: #ffffff !important;
 }
 
@@ -517,7 +517,7 @@
 
 .makeupDrawer__studentResults > small {
   padding: 12px 2px;
-  color: #88909a;
+  color: #9e9084;
   font-size: 12px;
 }
 
@@ -526,7 +526,7 @@
   width: 100%;
   gap: 3px;
   padding: 11px 13px;
-  border: 1px solid #d5dbe2;
+  border: 1px solid #e4ddd3;
   border-radius: 11px;
   background: #fafcfe;
   color: inherit;
@@ -536,17 +536,17 @@
 }
 
 .makeupDrawer__studentResult:hover {
-  border-color: #aeb6c0;
-  background: #f0f5fa;
+  border-color: #c9b9a5;
+  background: #faf6f0;
 }
 
 .makeupDrawer__studentResult strong {
-  color: #2f4053;
+  color: #53402f;
   font-size: 14px;
 }
 
 .makeupDrawer__studentResult span {
-  color: #808892;
+  color: #97887b;
   font-size: 12px;
 }
 
@@ -556,9 +556,9 @@
   justify-content: space-between;
   gap: 18px;
   padding: 14px 15px;
-  border: 1px solid #bcd4e9;
+  border: 1px solid #e4d5c0;
   border-radius: 13px;
-  background: #eef3f9;
+  background: #f9f5ee;
 }
 
 .makeupDrawer__selectedStudent > div {
@@ -568,27 +568,27 @@
 }
 
 .makeupDrawer__selectedStudent span {
-  color: #88909a;
+  color: #9e9084;
   font-size: 11px;
 }
 
 .makeupDrawer__selectedStudent strong {
-  color: #35485d;
+  color: #5d4835;
   font-size: 16px;
 }
 
 .makeupDrawer__selectedStudent small {
-  color: #848d97;
+  color: #9b8d80;
   font-size: 12px;
 }
 
 .makeupDrawer__selectedStudent > button {
   flex: 0 0 auto;
   padding: 8px 10px;
-  border: 1px solid #ccd1d7;
+  border: 1px solid #ddd3c6;
   border-radius: 9px;
   background: #ffffff;
-  color: #656d77;
+  color: #7b6d61;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -598,9 +598,9 @@
 .makeupCalendar__event {
   width: 100%;
   padding: 5px 7px;
-  border: 1px solid #d9e4ee;
+  border: 1px solid #ece5db;
   border-radius: 8px;
-  background: #f1f5fa;
+  background: #faf6f1;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -608,8 +608,8 @@
 }
 
 .makeupCalendar__event:hover {
-  border-color: #b6d0e7;
-  background: #eaf1f8;
+  border-color: #e2d1bb;
+  background: #f8f2ea;
 }
 
 .makeupCalendar__eventLine {
@@ -621,7 +621,7 @@
 
 .makeupCalendar__eventLine strong {
   flex: 0 0 auto;
-  color: #616d7a;
+  color: #7b6d60;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -629,7 +629,7 @@
 .makeupCalendar__eventLine > span {
   min-width: 0;
   overflow: hidden;
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 11px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -638,7 +638,7 @@
 
 .makeupCalendar__rescheduledMark {
   margin-right: 3px;
-  color: #5a7697;
+  color: #97765a;
   font-weight: 800;
 }
 
@@ -647,7 +647,7 @@
   padding: 4px 7px;
   border: 0;
   background: transparent;
-  color: #7c858f;
+  color: #948577;
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -668,7 +668,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.4);
+  background: rgba(45, 34, 25, 0.4);
   backdrop-filter: blur(4px);
 }
 
@@ -679,7 +679,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.18);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.18);
 }
 
 .makeupDetail__header {
@@ -688,12 +688,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 30px 22px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .makeupDetail__header p {
   margin: 0 0 6px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -701,14 +701,14 @@
 
 .makeupDetail__header h2 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 30px;
 }
 
 .makeupDetail__header span {
   display: block;
   margin-top: 7px;
-  color: #7c858f;
+  color: #948577;
   font-size: 13px;
 }
 
@@ -721,8 +721,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #616871;
+  background: #f5eee4;
+  color: #76685c;
   font: inherit;
   font-size: 25px;
   cursor: pointer;
@@ -737,7 +737,7 @@
 
 .makeupDetail__section {
   padding: 24px 0;
-  border-top: 1px solid #dee6f0;
+  border-top: 1px solid #f2e9dc;
 }
 
 .makeupDetail__section:first-child {
@@ -747,7 +747,7 @@
 
 .makeupDetail__section > p {
   margin: 0;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -755,7 +755,7 @@
 
 .makeupDetail__section h3 {
   margin: 6px 0 18px;
-  color: #304155;
+  color: #554130;
   font-size: 19px;
 }
 
@@ -769,19 +769,19 @@
   min-width: 0;
   padding: 15px 16px;
   border-radius: 14px;
-  background: #ecf2f9;
+  background: #f9f4ec;
 }
 
 .makeupDetail__infoGrid span {
   display: block;
   margin-bottom: 6px;
-  color: #848c96;
+  color: #9b8c7f;
   font-size: 12px;
 }
 
 .makeupDetail__infoGrid strong {
   display: block;
-  color: #304155;
+  color: #554130;
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -791,8 +791,8 @@
   min-height: 80px;
   padding: 16px;
   border-radius: 14px;
-  background: #ecf2f9;
-  color: #3c516a;
+  background: #f9f4ec;
+  color: #6a513c;
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -803,7 +803,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   padding: 18px 30px;
-  border-top: 1px solid #dde2e8;
+  border-top: 1px solid #eae3db;
   background: #fafcfe;
 }
 
@@ -818,21 +818,21 @@
 }
 
 .makeupDetail__reschedule {
-  border: 1px solid #bcc6d1;
-  background: #f6f9fc;
-  color: #516a86;
+  border: 1px solid #d5c8b8;
+  background: #fcfaf6;
+  color: #866a51;
 }
 
 .makeupDetail__complete {
-  border: 1px solid #a5c5e1;
-  background: #ebf1f8;
-  color: #5f6b78;
+  border: 1px solid #dbc6ab;
+  background: #f8f3eb;
+  color: #786b5f;
 }
 
 .makeupDetail__cancel {
-  border: 1px solid #cfd6dd;
-  background: #f3f7fb;
-  color: #666e78;
+  border: 1px solid #e0d7cc;
+  background: #fbf8f3;
+  color: #7c6e62;
 }
 
 .makeupDetail__delete {
@@ -873,7 +873,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: rgba(25, 34, 45, 0.38);
+  background: rgba(45, 34, 25, 0.38);
   backdrop-filter: blur(4px);
 }
 
@@ -884,7 +884,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fafcfe;
-  box-shadow: -20px 0 55px rgba(31, 40, 51, 0.18);
+  box-shadow: -20px 0 55px rgba(51, 40, 31, 0.18);
 }
 
 .makeupDay__header {
@@ -893,12 +893,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px 28px 22px;
-  border-bottom: 1px solid #dde2e8;
+  border-bottom: 1px solid #eae3db;
 }
 
 .makeupDay__header p {
   margin: 0 0 6px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -906,14 +906,14 @@
 
 .makeupDay__header h2 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 28px;
 }
 
 .makeupDay__header span {
   display: block;
   margin-top: 7px;
-  color: #7c858f;
+  color: #948577;
   font-size: 13px;
 }
 
@@ -926,8 +926,8 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #e7ecf2;
-  color: #616871;
+  background: #f5eee4;
+  color: #76685c;
   font: inherit;
   font-size: 25px;
   cursor: pointer;
@@ -955,7 +955,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 15px;
-  border: 1px solid #d6dce3;
+  border: 1px solid #e5ded4;
   border-radius: 14px;
   background: #fafcfe;
   color: inherit;
@@ -965,8 +965,8 @@
 }
 
 .makeupDay__item:hover {
-  border-color: #cbd1d8;
-  background: #f2f6fb;
+  border-color: #ddd3c6;
+  background: #fbf7f2;
 }
 
 .makeupDay__time {
@@ -977,13 +977,13 @@
 }
 
 .makeupDay__time > span {
-  color: #5a7697;
+  color: #97765a;
   font-size: 13px;
   font-weight: 800;
 }
 
 .makeupDay__time strong {
-  color: #626d79;
+  color: #7b6d60;
   font-size: 13px;
   white-space: nowrap;
 }
@@ -995,20 +995,20 @@
 }
 
 .makeupDay__info > strong {
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 15px;
 }
 
 .makeupDay__info > span {
   overflow: hidden;
-  color: #79828c;
+  color: #918274;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .makeupDay__info > small {
-  color: #9198a1;
+  color: #a5988d;
   font-size: 11px;
 }
 
@@ -1016,8 +1016,8 @@
   flex: 0 0 auto;
   padding: 5px 8px;
   border-radius: 999px;
-  background: #eaf1f8;
-  color: #66717d;
+  background: #f8f2ea;
+  color: #7f7164;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -1025,7 +1025,7 @@
 
 .makeupDay__empty {
   padding: 48px 20px;
-  color: #88909a;
+  color: #9e9084;
   font-size: 13px;
   text-align: center;
 }

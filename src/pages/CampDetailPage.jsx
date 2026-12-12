@@ -123,7 +123,7 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
       <div
         style={{
           minHeight: 420,
-          border: "1px dashed #c8cfd8",
+          border: "1px dashed #dcd2c4",
           borderRadius: 18,
           background: "#fbfcfe",
           display: "grid",

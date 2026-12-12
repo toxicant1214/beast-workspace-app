@@ -324,18 +324,18 @@ function PickupPage({
             "11px 18px",
           border:
             isActive
-              ? "1px solid #8f9caa"
-              : "1px solid #d4d9de",
+              ? "1px solid #aa9c8f"
+              : "1px solid #e3dad0",
           borderRadius:
             "13px",
           background:
             isActive
-              ? "#e8f0f8"
+              ? "#f8f2e8"
               : "#ffffff",
           color:
             isActive
-              ? "#2a577e"
-              : "#565d65",
+              ? "#765232"
+              : "#695d52",
           fontFamily:
             "inherit",
           fontSize:
@@ -350,7 +350,7 @@ function PickupPage({
             "all 0.18s ease",
           boxShadow:
             isActive
-              ? "0 5px 14px rgba(94, 104, 116, 0.07)"
+              ? "0 5px 14px rgba(118, 104, 92, 0.07)"
               : "none",
           whiteSpace:
             "nowrap",
@@ -463,13 +463,13 @@ function PickupPage({
       height: "40px",
       minWidth: "40px",
       padding: "0 12px",
-      border: "1px solid #d8dbde",
+      border: "1px solid #e4dcd2",
       borderRadius: "12px",
       background: "rgba(255,255,255,0.66)",
-      color: "#36495f",
+      color: "#5f4936",
       font: "inherit",
       fontSize: "15px",
-      cursor: "pointer", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" };
+      cursor: "pointer", boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" };
 
     return (
       <div className="pickupPage" style={{ display: "grid", gap: "12px" }}>
@@ -487,7 +487,7 @@ function PickupPage({
             ‹
           </button>
           <div style={{ textAlign: "center" }}>
-            <strong style={{ display: "block", fontSize: "18px", color: "#2a3a4c" }}>
+            <strong style={{ display: "block", fontSize: "18px", color: "#4c3a2a" }}>
               {m}/{d}（{weekdayText}）
             </strong>
             {isToday ? (
@@ -499,7 +499,7 @@ function PickupPage({
                 style={{
                   border: "none",
                   background: "none",
-                  color: "#4a78b5",
+                  color: "#b57c4a",
                   font: "inherit",
                   fontSize: "12px",
                   cursor: "pointer",
@@ -557,11 +557,11 @@ function PickupPage({
           padding:
             "20px 22px",
           border:
-            "1px solid #d9dfe5",
+            "1px solid #e7e0d7",
           borderRadius:
             "18px",
           background:
-            "#f6f9fc",
+            "#fcfaf6",
         }}
       >
         <div
@@ -600,7 +600,7 @@ function PickupPage({
                   borderRadius:
                     "999px",
                   background:
-                    "#929da9",
+                    "#a99d92",
                 }}
               />
 
@@ -613,7 +613,7 @@ function PickupPage({
                   letterSpacing:
                     "0.14em",
                   color:
-                    "#7a838e",
+                    "#938375",
                 }}
               >
                 日常作業
@@ -645,7 +645,7 @@ function PickupPage({
                 paddingLeft:
                   "26px",
                 borderLeft:
-                  "1px solid #d7dde3",
+                  "1px solid #e6ded4",
               }}
             >
               <div
@@ -669,7 +669,7 @@ function PickupPage({
                     borderRadius:
                       "999px",
                     background:
-                      "#a9b5c3",
+                      "#c8b8a4",
                   }}
                 />
 
@@ -682,7 +682,7 @@ function PickupPage({
                     letterSpacing:
                       "0.14em",
                     color:
-                      "#7a838e",
+                      "#938375",
                   }}
                 >
                   管理設定
@@ -733,7 +733,7 @@ function PickupPage({
               margin:
                 "6px 0 0",
               color:
-                "#757f8a",
+                "#8f7e70",
               fontSize:
                 "14px",
               lineHeight:

@@ -466,7 +466,7 @@
   z-index: 2000;
   padding: 28px;
   box-sizing: border-box;
-  background: rgba(14, 20, 26, 0.28);
+  background: rgba(26, 20, 14, 0.28);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   display: flex;
@@ -910,7 +910,7 @@
 }
 
 .leave-csv-status--external {
-  background: rgba(70, 90, 150, 0.08);
+  background: rgba(150, 107, 70, 0.08);
 }
 
 .leave-csv-status--unmatched {
@@ -1050,7 +1050,7 @@
   z-index: 2200;
   padding: 28px;
   box-sizing: border-box;
-  background: rgba(14, 20, 26, 0.22);
+  background: rgba(26, 20, 14, 0.22);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   display: flex;
@@ -1136,7 +1136,7 @@
   margin-top: 22px;
   padding: 22px 24px;
   border-radius: 18px;
-  background: #11171d;
+  background: #1d1711;
   color: #fff;
   display: flex;
   align-items: center;

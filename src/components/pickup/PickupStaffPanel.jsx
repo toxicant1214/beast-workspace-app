@@ -819,7 +819,7 @@ function PickupStaffPanel({ readOnly = false }) {
           height: "794px",
           padding: "28px 34px 24px",
           background: "#ffffff",
-          color: "#222e3c",
+          color: "#3c2e22",
           fontFamily:
             '"Iansui", "Noto Sans TC", sans-serif',
         }}
@@ -832,14 +832,14 @@ function PickupStaffPanel({ readOnly = false }) {
             gap: "20px",
             paddingBottom: "12px",
             marginBottom: "16px",
-            borderBottom: "1px solid #818a94",
+            borderBottom: "1px solid #988a7d",
           }}
         >
           <div>
             <div
               style={{
                 marginBottom: "4px",
-                color: "#68717b",
+                color: "#7f7164",
                 fontSize: "10px",
                 letterSpacing: "1.7px",
               }}
@@ -861,7 +861,7 @@ function PickupStaffPanel({ readOnly = false }) {
 
           <div
             style={{
-              color: "#626a73",
+              color: "#776a5e",
               fontSize: "10px",
               lineHeight: 1.5,
               textAlign: "right",
@@ -883,7 +883,7 @@ function PickupStaffPanel({ readOnly = false }) {
             <section
               key={period.value}
               style={{
-                border: "1px solid #afb5bb",
+                border: "1px solid #c7b7a2",
                 borderRadius: "9px",
                 overflow: "hidden",
               }}
@@ -894,8 +894,8 @@ function PickupStaffPanel({ readOnly = false }) {
                   alignItems: "baseline",
                   gap: "8px",
                   padding: "8px 12px",
-                  background: "#ebeff4",
-                  borderBottom: "1px solid #bec3c8",
+                  background: "#f6f1e9",
+                  borderBottom: "1px solid #d2c5b4",
                 }}
               >
                 <strong
@@ -908,7 +908,7 @@ function PickupStaffPanel({ readOnly = false }) {
 
                 <span
                   style={{
-                    color: "#68717b",
+                    color: "#7f7164",
                     fontSize: "11px",
                   }}
                 >
@@ -930,14 +930,14 @@ function PickupStaffPanel({ readOnly = false }) {
                       borderLeft:
                         weekdayIndex === 0
                           ? "none"
-                          : "1px solid #c8cdd2",
+                          : "1px solid #dacfc0",
                     }}
                   >
                     <div
                       style={{
                         padding: "6px 8px",
-                        borderBottom: "1px solid #c8cdd2",
-                        background: "#f4f8fc",
+                        borderBottom: "1px solid #dacfc0",
+                        background: "#fcf9f4",
                         fontSize: "12px",
                         fontWeight: 700,
                         textAlign: "center",
@@ -972,13 +972,13 @@ function PickupStaffPanel({ readOnly = false }) {
                             borderTop:
                               schoolIndex === 0
                                 ? "none"
-                                : "1px solid #d7dbe0",
+                                : "1px solid #e4ddd3",
                           }}
                         >
                           <div
                             style={{
                               padding: "5px 5px",
-                              color: "#535a61",
+                              color: "#65594f",
                               fontSize: "9.5px",
                               fontWeight: 700,
                               textAlign: "center",
@@ -993,12 +993,12 @@ function PickupStaffPanel({ readOnly = false }) {
                               minWidth: 0,
                               padding: "5px 6px",
                               borderLeft:
-                                "1px solid #d7dbe0",
+                                "1px solid #e4ddd3",
                               color:
                                 teacherText === "尚未安排" ||
                                 teacherText === "—"
-                                  ? "#8d949d"
-                                  : "#222e3c",
+                                  ? "#a29488"
+                                  : "#3c2e22",
                               fontSize: "9.5px",
                               lineHeight: 1.35,
                               textAlign: "center",
@@ -1025,8 +1025,8 @@ function PickupStaffPanel({ readOnly = false }) {
             justifyContent: "space-between",
             marginTop: "12px",
             paddingTop: "7px",
-            borderTop: "1px solid #c7cbd0",
-            color: "#727b85",
+            borderTop: "1px solid #d8cdbf",
+            color: "#8a7b6d",
             fontSize: "9px",
           }}
         >
@@ -1044,7 +1044,7 @@ function PickupStaffPanel({ readOnly = false }) {
   }
 
   function renderSummaryTable(isPdf = false) {
-    const borderColor = isPdf ? "#9299a2" : "#3d536d";
+    const borderColor = isPdf ? "#a6998e" : "#6d533d";
     const thinBorder = isPdf ? `0.35px solid ${borderColor}` : `1px solid ${borderColor}`;
     const strongBorder = isPdf ? `0.55px solid ${borderColor}` : `2px solid ${borderColor}`;
     const labelWidth = isPdf ? 46 : 58;
@@ -1056,7 +1056,7 @@ function PickupStaffPanel({ readOnly = false }) {
           borderCollapse: "collapse",
           tableLayout: "fixed",
           fontSize: isPdf ? "10px" : "12px",
-          color: "#222e3c",
+          color: "#3c2e22",
           background: "#ffffff",
         }}
       >
@@ -1220,7 +1220,7 @@ function PickupStaffPanel({ readOnly = false }) {
                             overflow: "visible",
                             background: cell.hasSchedule
                               ? "#ffffff"
-                              : "#ebf2f8",
+                              : "#f8f3eb",
                           }}
                         >
                           {cell.hasSchedule
@@ -1273,7 +1273,7 @@ function PickupStaffPanel({ readOnly = false }) {
                             textAlign: "center",
                             background: cell.hasSchedule
                               ? "#ffffff"
-                              : "#ebf2f8",
+                              : "#f8f3eb",
                           }}
                         >
                           {cell.hasSchedule
@@ -1575,7 +1575,7 @@ function PickupStaffPanel({ readOnly = false }) {
             minWidth: 0,
             marginTop: "28px",
             paddingTop: "24px",
-            borderTop: "1px solid #d3d6da",
+            borderTop: "1px solid #e1d8cc",
             boxSizing: "border-box",
             overflow: "hidden",
           }}
@@ -1607,7 +1607,7 @@ function PickupStaffPanel({ readOnly = false }) {
                 flexWrap: "wrap",
               }}
             >
-              <small style={{ color: "#68717b" }}>
+              <small style={{ color: "#7f7164" }}>
                 人數依學生年級與接車規則自動計算
               </small>
 

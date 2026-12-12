@@ -46,16 +46,16 @@ import {
 } from "../services/dinnerService";
 
 const C = {
-  green: "#306491",
-  ink: "#263443",
-  muted: "#6b7580",
-  line: "#e2e8ee",
+  green: "#915d30",
+  ink: "#433426",
+  muted: "#847567",
+  line: "#f2eade",
   late: "#c2410c",
 };
 
 const btn = {
   padding: "8px 14px",
-  border: "1px solid #d8dbde",
+  border: "1px solid #e4dcd2",
   borderRadius: 10,
   background: "#fff",
   color: C.ink,
@@ -66,7 +66,7 @@ const btn = {
 const primaryBtn = { ...btn, background: C.green, borderColor: C.green, color: "#fff" };
 const input = {
   padding: "8px 10px",
-  border: "1px solid #d8dbde",
+  border: "1px solid #e4dcd2",
   borderRadius: 10,
   font: "inherit",
   fontSize: 15,
@@ -265,12 +265,12 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
   }
 
   const chip = (st, late, locked) => {
-    const color = !st ? C.ink : late ? C.late : st.other ? "#2563eb" : C.green;
+    const color = !st ? C.ink : late ? C.late : st.other ? "#c98447" : C.green;
     return {
       padding: "10px 6px",
       borderRadius: 12,
       border: `1.5px solid ${st ? color : C.line}`,
-      background: !st ? "#fff" : late ? "#ecf2f9" : st.other ? "#eaf1ff" : "#ebf1f8",
+      background: !st ? "#fff" : late ? "#f9f4ec" : st.other ? "#eaf1ff" : "#f8f3eb",
       color,
       fontWeight: st ? 700 : 400,
       fontSize: 15,
@@ -292,7 +292,7 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
           <p style={{ color: C.muted, margin: 0 }}>週末不用訂晚餐。</p>
         ) : (
           <>
-            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#ebf2f8" : "#ebf1f8", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
+            <div style={{ fontSize: 14, borderRadius: 10, padding: "8px 12px", background: past ? "#f8f3eb" : "#f8f3eb", color: past ? "#8a5a12" : C.ink, lineHeight: 1.7 }}>
               {past ? (
                 canAddAfterLock
                   ? "🔒 主管已鎖單（已經跟店家訂好）。你還可以加訂（主管會收到通知），已送出的不能更改。"
@@ -385,8 +385,8 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
       {data && draft && !weekend && plan && !data.locked ? <div className="ui-sticky-spacer" aria-hidden="true" /> : null}
 
       {confirming && plan ? (
-        <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(12, 25, 36,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "rgba(255,255,255,0.66)", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12, boxShadow: "0 8px 24px rgba(37,108,172,0.08)" }}>
+        <div onClick={() => !saving && setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(34, 23, 14,.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflowY: "auto", background: "rgba(255,255,255,0.66)", borderRadius: "18px 18px 0 0", padding: 18, display: "grid", gap: 12, boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" }}>
             <strong style={{ fontSize: 18 }}>確認 {dayLabel(day)} 晚餐</strong>
             {past ? <div style={{ fontSize: 14, color: C.late }}>主管已鎖單，這次新增的會算「加訂」，主管會另外訂並收到通知。</div> : null}
 
@@ -402,7 +402,7 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
             {plan.perClass.map((p) => {
               const total = p.normal.length + p.other.length;
               return (
-                <div key={p.c.id} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 12px", background: total ? "#fff" : "#f2f6fb", display: "grid", gap: 6 }}>
+                <div key={p.c.id} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 12px", background: total ? "#fff" : "#fbf7f2", display: "grid", gap: 6 }}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <b>{p.c.class_name}</b>
                     <b style={{ color: total ? C.green : C.late }}>{total} 份</b>
@@ -416,7 +416,7 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
                   ) : null}
                   {p.other.length ? (
                     <div style={{ fontSize: 14, lineHeight: 1.7 }}>
-                      <span style={{ color: "#2563eb", fontWeight: 700 }}>另外點 {p.other.length}：</span>
+                      <span style={{ color: "#c98447", fontWeight: 700 }}>另外點 {p.other.length}：</span>
                       {p.other.map((k) => `${givenName(k.s.name)}${draft.get(k.key)?.note ? `（${draft.get(k.key).note}）` : ""}`).join("、")}
                     </div>
                   ) : null}
@@ -507,7 +507,7 @@ function AdminDinnerMobile({ currentTeacher }) {
       <div style={{ background: "rgba(255,255,255,0.66)", borderRadius: 16, padding: 16, display: "grid", gap: 10, boxShadow: "0 1px 4px rgba(0,0,0,.06)" }}>
         <DayNav day={day} setDay={setDay} />
         {data && !isWeekend(day) ? (
-          <div style={{ display: "flex", alignItems: "baseline", gap: 6, background: "#ebf1f8", borderRadius: 12, padding: "12px 14px" }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 6, background: "#f8f3eb", borderRadius: 12, padding: "12px 14px" }}>
             <span>共</span>
             <strong style={{ fontSize: 34, color: C.green, lineHeight: 1 }}>{data.orders.length}</strong>
             <span>份</span>
@@ -545,7 +545,7 @@ function AdminDinnerMobile({ currentTeacher }) {
                 {names.length ? (
                   <div style={{ marginTop: 4, fontSize: 14, lineHeight: 1.7 }}>
                     {names.map((n, i) => (
-                      <span key={n.id} style={{ color: n.late ? C.late : n.other ? "#2563eb" : C.ink, fontWeight: n.late || n.other ? 700 : 400 }}>
+                      <span key={n.id} style={{ color: n.late ? C.late : n.other ? "#c98447" : C.ink, fontWeight: n.late || n.other ? 700 : 400 }}>
                         {n.label}
                         {i < names.length - 1 ? "、" : ""}
                       </span>
@@ -766,9 +766,9 @@ function AdminDayTab({ currentTeacher }) {
                             ...btn,
                             padding: "5px 10px",
                             fontSize: 13,
-                            borderColor: order ? (order.is_late ? C.late : order.is_other ? "#2563eb" : C.green) : C.line,
-                            background: order ? (order.is_late ? "#ecf2f9" : order.is_other ? "#eaf1ff" : "#ebf1f8") : "#fff",
-                            color: order ? (order.is_late ? C.late : order.is_other ? "#2563eb" : C.green) : C.muted,
+                            borderColor: order ? (order.is_late ? C.late : order.is_other ? "#c98447" : C.green) : C.line,
+                            background: order ? (order.is_late ? "#f9f4ec" : order.is_other ? "#eaf1ff" : "#f8f3eb") : "#fff",
+                            color: order ? (order.is_late ? C.late : order.is_other ? "#c98447" : C.green) : C.muted,
                             fontWeight: order ? 700 : 400,
                           }}
                           title={order ? "點一下取消" : "點一下訂餐"}
@@ -786,8 +786,8 @@ function AdminDayTab({ currentTeacher }) {
                               padding: "3px 7px",
                               fontSize: 12,
                               borderColor: "#9db8f0",
-                              background: order.is_other ? "#2563eb" : "#fff",
-                              color: order.is_other ? "#fff" : "#2563eb",
+                              background: order.is_other ? "#c98447" : "#fff",
+                              color: order.is_other ? "#fff" : "#c98447",
                             }}
                           >
                             另
@@ -825,7 +825,7 @@ function AdminDayTab({ currentTeacher }) {
                 <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 13 }}>
                   {teacherOrders.map((o) => (
                     <span key={o.id} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <button type="button" style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: C.green, background: "#ebf1f8", color: C.green, fontWeight: 700 }} onClick={() => removeOrder(o.id).then(reload).catch((er) => setMsg(er.message))} title="點一下取消">
+                      <button type="button" style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: C.green, background: "#f8f3eb", color: C.green, fontWeight: 700 }} onClick={() => removeOrder(o.id).then(reload).catch((er) => setMsg(er.message))} title="點一下取消">
                         {givenName(data.teacherName(o.teacher_id))}老師
                       </button>
                       <input
@@ -859,7 +859,7 @@ function AdminDayTab({ currentTeacher }) {
       <p style={{ color: C.muted, fontSize: 13 }}>
         點名字可以幫忙訂或取消（主管不受鎖單限制）。綠色名字旁的小格子只有價錢跟當天不同時才要填，空白就用當天價錢。
         <b style={{ color: C.late }}>橘色是鎖單後加訂</b>，會自動當成另外點：請在旁邊補店家和價錢（不會套用當天價錢）。
-        名字旁的 <b style={{ color: "#2563eb" }}>「另」</b> 也可以手動把孩子改成另外點別家；再按一次改回一般。
+        名字旁的 <b style={{ color: "#c98447" }}>「另」</b> 也可以手動把孩子改成另外點別家；再按一次改回一般。
       </p>
     </div>
   );
@@ -1126,8 +1126,8 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
     return wb;
   }
 
-  const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#eaf1f8", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };
-  const td = { padding: "5px 8px", borderBottom: "1px solid #ebeff3", fontSize: 13.5, textAlign: "center", whiteSpace: "nowrap" };
+  const th = { padding: "6px 8px", borderBottom: `1px solid ${C.line}`, background: "#f8f2ea", fontSize: 12.5, whiteSpace: "nowrap", position: "sticky", top: 0 };
+  const td = { padding: "5px 8px", borderBottom: "1px solid #f6f0e8", fontSize: 13.5, textAlign: "center", whiteSpace: "nowrap" };
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
@@ -1158,7 +1158,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
       ) : null}
       {error ? <p style={{ color: C.late }}>{error}</p> : null}
       {table?.missingDays.length ? (
-        <div style={{ background: "#ebf2f8", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
+        <div style={{ background: "#f8f3eb", color: "#8a5a12", borderRadius: 10, padding: "8px 12px", fontSize: 14 }}>
           ⚠️ 這幾天還沒填價錢：{table.missingDays.map((d) => `${dayLabel(d)}${table.dayMap.get(d)?.vendor_name ? ` ${table.dayMap.get(d).vendor_name}` : ""}`).join("、")}。請到「每日」補上。
         </div>
       ) : null}
@@ -1166,7 +1166,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>💰 付款明細｜{rangeLabel}</strong>
           {payouts.direct.map((p) => (
-            <div key={p.name} style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+            <div key={p.name} style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #f6f0e8", paddingTop: 8 }}>
               <b style={{ minWidth: 170 }}>{p.account.account_name ? `${p.account.account_name}／${p.name}` : p.name}</b>
               <span style={{ color: C.muted }}>{p.count} 份</span>
               <b style={{ fontSize: 17, color: C.green }}>
@@ -1179,7 +1179,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
             </div>
           ))}
           {payouts.self.count ? (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", borderTop: "1px solid #f6f0e8", paddingTop: 8 }}>
               <b style={{ minWidth: 170 }}>{payouts.self.name}</b>
               <span style={{ color: C.muted }}>{payouts.self.count} 份</span>
               <b style={{ fontSize: 17, color: selfNet < 0 ? C.late : C.green }}>
@@ -1204,7 +1204,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
           {teacherMeals.map((r) => {
             const paid = teacherPaid.get(r.key.slice(2))?.paid_on;
             return (
-              <div key={r.key} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+              <div key={r.key} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", borderTop: "1px solid #f6f0e8", paddingTop: 8 }}>
                 <b style={{ minWidth: 120 }}>{r.name}</b>
                 <span style={{ color: C.muted }}>{Object.keys(r.cells).length} 份</span>
                 <b style={{ color: C.green }}>{r.total.toLocaleString()} 元</b>
@@ -1227,7 +1227,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
               </div>
             );
           })}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", justifyContent: "flex-end", fontSize: 14, borderTop: "1px solid #ebeff3", paddingTop: 8 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", justifyContent: "flex-end", fontSize: 14, borderTop: "1px solid #f6f0e8", paddingTop: 8 }}>
             <span>從你這筆扣除 <b>{teacherPaidSum.toLocaleString()}</b> 元</span>
             <span style={{ color: "#a8205f" }}>月底要交給公司 <b>{toCompanySum.toLocaleString()}</b> 元</span>
             {unpaidTeacherSum ? <span style={{ color: C.late }}>老師還沒給 {unpaidTeacherSum.toLocaleString()} 元</span> : null}
@@ -1261,7 +1261,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
                       <td
                         key={d}
                         title={c?.other ? `另外點${c.vendor ? `：${c.vendor}` : ""}` : ""}
-                        style={{ ...td, background: c ? (c.price === null ? "#ebf2f8" : c.other ? "#eaf1ff" : "#f3f7fb") : "transparent", color: c?.late ? C.late : c?.other ? "#2563eb" : C.ink }}
+                        style={{ ...td, background: c ? (c.price === null ? "#f8f3eb" : c.other ? "#eaf1ff" : "#fbf8f3") : "transparent", color: c?.late ? C.late : c?.other ? "#c98447" : C.ink }}
                       >
                         {c ? (c.price === null ? "待補" : c.price) : ""}
                         {c?.other ? <div style={{ fontSize: 11 }}>{c.vendor || "另外點"}</div> : null}
@@ -1381,7 +1381,7 @@ function VendorTab() {
       {!vendors ? <Skeleton /> : vendors.length === 0 ? <p style={{ color: C.muted }}>還沒有店家。</p> : (
         <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12 }}>
           {vendors.map((v) => (
-            <div key={v.id} style={{ display: "grid", gap: 6, padding: "10px 12px", borderBottom: "1px solid #ebeff3", opacity: v.is_active ? 1 : 0.5 }}>
+            <div key={v.id} style={{ display: "grid", gap: 6, padding: "10px 12px", borderBottom: "1px solid #f6f0e8", opacity: v.is_active ? 1 : 0.5 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <input style={{ ...input, flex: 1, fontWeight: 700 }} defaultValue={v.name} onBlur={(e) => e.target.value.trim() && e.target.value !== v.name && saveVendor({ ...v, name: e.target.value }).then(load)} />
                 <input style={{ ...input, width: 100 }} type="number" placeholder="預設價錢" defaultValue={v.default_price ?? ""} onBlur={(e) => String(e.target.value) !== String(v.default_price ?? "") && saveVendor({ ...v, default_price: e.target.value }).then(load)} />
@@ -1464,8 +1464,8 @@ function AdminMobileWrap({ currentTeacher }) {
     borderRadius: 12,
     border: 0,
     fontSize: 15,
-    background: active ? "#256cac" : "rgba(37,108,172,0.08)",
-    color: active ? "#fff" : "#34495e",
+    background: active ? "#a2652f" : "rgba(162, 101, 47,0.08)",
+    color: active ? "#fff" : "#5e4834",
   });
   return (
     <div style={{ display: "grid", gap: 12 }}>

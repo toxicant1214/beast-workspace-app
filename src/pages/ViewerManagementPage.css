@@ -20,7 +20,7 @@
 .viewer-management-page__header p {
   margin: 0;
   max-width: 760px;
-  color: #525961;
+  color: #64594f;
   line-height: 1.75;
 }
 
@@ -28,13 +28,13 @@
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: #727f8d !important;
+  color: #8f7e70 !important;
 }
 
 .viewer-management-page__summary {
   min-width: 150px;
   padding: 18px 20px;
-  border: 1px solid #cfd6dd;
+  border: 1px solid #e0d7cc;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.68);
   display: grid;
@@ -44,7 +44,7 @@
 
 .viewer-management-page__summary span {
   font-size: 13px;
-  color: #6a737d;
+  color: #817366;
 }
 
 .viewer-management-page__summary strong {
@@ -66,10 +66,10 @@
 
 .viewer-card {
   padding: 24px;
-  border: 1px solid #cfd6dd;
+  border: 1px solid #e0d7cc;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.66);
-  box-shadow: 0 10px 30px rgba(39, 51, 64, 0.04);
+  box-shadow: 0 10px 30px rgba(64, 51, 39, 0.04);
 }
 
 .viewer-card__heading {
@@ -95,7 +95,7 @@
   margin: 0;
   max-width: 280px;
   text-align: right;
-  color: #6e7781;
+  color: #867769;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -107,7 +107,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #202b38;
+  background: #382b20;
   color: #fff;
   font-size: 12px;
   font-weight: 800;
@@ -126,13 +126,13 @@
 .viewer-field > span {
   font-size: 14px;
   font-weight: 700;
-  color: #2b3b4d;
+  color: #4d3b2b;
 }
 
 .viewer-field input {
   width: 100%;
   min-height: 46px;
-  border: 1px solid #c5ccd5;
+  border: 1px solid #dacfc0;
   border-radius: 12px;
   background: #fff;
   padding: 0 14px;
@@ -142,12 +142,12 @@
 }
 
 .viewer-field input:focus {
-  border-color: #78838f;
-  box-shadow: 0 0 0 3px rgba(120, 131, 143, 0.12);
+  border-color: #928375;
+  box-shadow: 0 0 0 3px rgba(146, 131, 117, 0.12);
 }
 
 .viewer-field small {
-  color: #77808b;
+  color: #908072;
   line-height: 1.5;
 }
 
@@ -164,7 +164,7 @@
   gap: 12px;
   text-align: left;
   padding: 15px;
-  border: 1px solid #cfd6dd;
+  border: 1px solid #e0d7cc;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.66);
   color: inherit;
@@ -174,12 +174,12 @@
 
 .viewer-permission-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(39, 51, 64, 0.06);
+  box-shadow: 0 8px 20px rgba(64, 51, 39, 0.06);
 }
 
 .viewer-permission-card--active {
-  border-color: #3e556f;
-  box-shadow: inset 0 0 0 1px #3e556f;
+  border-color: #6f553e;
+  box-shadow: inset 0 0 0 1px #6f553e;
 }
 
 .viewer-permission-card__check {
@@ -187,7 +187,7 @@
   height: 24px;
   flex: 0 0 24px;
   border-radius: 8px;
-  border: 1px solid #b8c1cb;
+  border: 1px solid #d1c4b2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,8 +196,8 @@
 }
 
 .viewer-permission-card--active .viewer-permission-card__check {
-  background: #202b38;
-  border-color: #202b38;
+  background: #382b20;
+  border-color: #382b20;
   color: #fff;
 }
 
@@ -211,7 +211,7 @@
 }
 
 .viewer-permission-card__text small {
-  color: #6d7681;
+  color: #857669;
   line-height: 1.5;
 }
 
@@ -221,7 +221,7 @@
   justify-content: space-between;
   gap: 18px;
   padding: 18px 20px;
-  border: 1px solid #cfd6dd;
+  border: 1px solid #e0d7cc;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.66);
 }
@@ -232,7 +232,7 @@
   border: 0;
   border-radius: 12px;
   padding: 0 20px;
-  background: #202b38;
+  background: #382b20;
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -251,7 +251,7 @@
 }
 
 .viewer-message--success {
-  color: #285276;
+  color: #6f4d2f;
 }
 
 .viewer-message--error {

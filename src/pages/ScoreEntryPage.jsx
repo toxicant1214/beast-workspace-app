@@ -1023,7 +1023,7 @@ const styles = {
 
   panel: {
     background: "rgba(255,255,255,0.66)",
-    border: "1px solid #e2e8ee",
+    border: "1px solid #f2eade",
     borderRadius: "18px",
     padding: "24px",
     marginBottom: "18px",
@@ -1092,7 +1092,7 @@ const styles = {
     marginTop: "20px",
     padding: "13px 15px",
     borderRadius: "10px",
-    background: "#f3f7fb",
+    background: "#fbf8f3",
     color: "#333",
     fontSize: "14px",
   },
@@ -1120,7 +1120,7 @@ const styles = {
     background: "rgba(255,255,255,0.66)",
     cursor: "pointer",
     textAlign: "left",
-    fontFamily: "inherit", boxShadow: "0 8px 24px rgba(37,108,172,0.08)" },
+    fontFamily: "inherit", boxShadow: "0 8px 24px rgba(162, 101, 47,0.08)" },
 
   classCardSelected: {
     border: "2px solid #333",

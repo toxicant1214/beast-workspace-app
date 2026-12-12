@@ -1345,10 +1345,10 @@ async function refreshSemesterStatus(
 
     const context = canvas.getContext("2d");
     context.scale(scale, scale);
-    context.fillStyle = "#f1f5fa";
+    context.fillStyle = "#faf6f1";
     context.fillRect(0, 0, width, height);
 
-    context.fillStyle = "#202c3a";
+    context.fillStyle = "#3a2c20";
     context.font = "700 38px system-ui, -apple-system, sans-serif";
     context.fillText(
       `${selectedYear} 年 ${selectedMonth} 月清潔安排`,
@@ -1356,7 +1356,7 @@ async function refreshSemesterStatus(
       70
     );
 
-    context.fillStyle = "#727b85";
+    context.fillStyle = "#8a7b6d";
     context.font = "500 21px system-ui, -apple-system, sans-serif";
     context.fillText(
       exportTeacher ? `${getTeacherName(exportTeacher)}｜個人清潔月表` : "全部清潔月表",
@@ -1367,7 +1367,7 @@ async function refreshSemesterStatus(
     const weekdayLabels = ["一", "二", "三", "四", "五", "六", "日"];
     context.textAlign = "center";
     context.font = "700 20px system-ui, -apple-system, sans-serif";
-    context.fillStyle = "#5c636b";
+    context.fillStyle = "#6f6358";
 
     weekdayLabels.forEach((label, index) => {
       context.fillText(
@@ -1390,17 +1390,17 @@ async function refreshSemesterStatus(
         const isWeekend = column >= 5;
 
         context.fillStyle = !cell.isCurrentMonth
-          ? "#ebeff3"
+          ? "#f6f0e8"
           : isWeekend || ["HOLIDAY", "CLASSROOM_CLOSED"].includes(override?.override_type)
-            ? "#e8f0f8"
+            ? "#f8f2e8"
             : "#ffffff";
         context.fillRect(x, y, cellWidth, rowHeight);
 
-        context.strokeStyle = "#dfe2e5";
+        context.strokeStyle = "#e9e3db";
         context.strokeRect(x, y, cellWidth, rowHeight);
 
         context.textAlign = "left";
-        context.fillStyle = cell.isCurrentMonth ? "#2d3d4f" : "#aab0b6";
+        context.fillStyle = cell.isCurrentMonth ? "#4f3d2d" : "#b9afa7";
         context.font = "700 20px system-ui, -apple-system, sans-serif";
         context.fillText(String(cell.day), x + 14, y + 28);
 
@@ -1417,7 +1417,7 @@ async function refreshSemesterStatus(
 
         context.textAlign = "left";
         tasks.forEach((entry, taskIndex) => {
-          context.fillStyle = "#384d64";
+          context.fillStyle = "#644d38";
           context.font = "500 15px system-ui, -apple-system, sans-serif";
 
           const raw = includeTeacher

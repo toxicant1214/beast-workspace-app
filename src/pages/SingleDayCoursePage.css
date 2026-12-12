@@ -12,7 +12,7 @@
 
 .singleDayCourse__eyebrow {
   margin: 0 0 6px;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -20,13 +20,13 @@
 
 .singleDayCourse__header h1 {
   margin: 0;
-  color: #253241;
+  color: #413225;
   font-size: 30px;
 }
 
 .singleDayCourse__summary {
   margin: 8px 0 0;
-  color: #7d8691;
+  color: #958679;
   font-size: 14px;
 }
 
@@ -35,7 +35,7 @@
   padding: 11px 16px;
   border: 0;
   border-radius: 11px;
-  background: #5e97c9;
+  background: #c9905e;
   color: #ffffff;
   font: inherit;
   font-size: 13px;
@@ -46,7 +46,7 @@
 
 .singleDayCourse__loading {
   padding: 24px 0;
-  color: #88909a;
+  color: #9e9084;
   font-size: 13px;
 }
 
@@ -55,7 +55,7 @@
   place-items: center;
   min-height: 280px;
   padding: 40px;
-  border: 1px dashed #cfd6de;
+  border: 1px dashed #e1d8cc;
   border-radius: 18px;
   background: #fafcfe;
   text-align: center;
@@ -63,20 +63,20 @@
 
 .singleDayCourse__empty > div {
   margin-bottom: 12px;
-  color: #a2aab3;
+  color: #b5aaa0;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
 }
 
 .singleDayCourse__empty strong {
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 18px;
 }
 
 .singleDayCourse__empty p {
   margin: 8px 0 0;
-  color: #808892;
+  color: #97887b;
   font-size: 13px;
 }
 
@@ -87,7 +87,7 @@
 
 .singleDayCourse__card {
   padding: 18px 20px;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 15px;
   background: rgba(255, 255, 255, 0.66);
 }
@@ -100,13 +100,13 @@
 }
 
 .singleDayCourse__cardTop span {
-  color: #828a94;
+  color: #998a7d;
   font-size: 12px;
 }
 
 .singleDayCourse__cardTop h2 {
   margin: 5px 0 0;
-  color: #2c3c4f;
+  color: #4f3c2c;
   font-size: 20px;
 }
 
@@ -114,8 +114,8 @@
   flex: 0 0 auto;
   padding: 5px 9px;
   border-radius: 999px;
-  background: #eaf1f8;
-  color: #66717d !important;
+  background: #f8f2ea;
+  color: #7f7164 !important;
   font-size: 11px !important;
   font-weight: 700;
 }
@@ -125,21 +125,21 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   margin-top: 14px;
-  color: #727b86;
+  color: #8b7b6d;
   font-size: 12px;
 }
 
 .singleDayCourse__partner {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #dee6f0;
-  color: #7c858f;
+  border-top: 1px solid #f2e9dc;
+  color: #948577;
   font-size: 12px;
 }
 .singleDayCourse__card {
   width: 100%;
   padding: 18px 20px;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 15px;
   background: rgba(255, 255, 255, 0.66);
   color: inherit;
@@ -149,7 +149,7 @@
 }
 
 .singleDayCourse__card:hover {
-  border-color: #cbd1d8;
+  border-color: #ddd3c6;
   background: #f9fbfd;
-  box-shadow: 0 8px 24px rgba(36, 50, 65, 0.05);
+  box-shadow: 0 8px 24px rgba(65, 50, 36, 0.05);
 }

@@ -189,7 +189,7 @@ function EventFormModal({ teachers, types, onClose, onSaved }) {
           <button
             type="button"
             onClick={() => setTypeId("__custom")}
-            style={{ ...S.typeButton, ...(typeId === "__custom" ? S.typeSelected : {}), background: "#e8eef4", color: "#3b4d62" }}
+            style={{ ...S.typeButton, ...(typeId === "__custom" ? S.typeSelected : {}), background: "#f6f0e6", color: "#624d3b" }}
           >
             ＋ 自訂
           </button>
@@ -715,7 +715,7 @@ export default function EvaluationWorkspace({ tab }) {
           );
         })}
         <div style={{ ...S.folder, borderStyle: "dashed", cursor: "default" }}>
-          <strong style={{ color: "#767f8a" }}>＋ {years[0] + 1}</strong>
+          <strong style={{ color: "#8f7f71" }}>＋ {years[0] + 1}</strong>
           <span style={S.muted}>{years[0] + 1}/2/1 自動建立</span>
         </div>
       </div>
@@ -998,7 +998,7 @@ function CategoryCard({ code, name, weight, score, indicators }) {
     <div style={S.catCard}>
       <div style={S.rowBetween}>
         <strong>{code} {name}</strong>
-        <span style={S.muted}>比重 {weight}%・<strong style={{ color: "#29384a" }}>{r1(score)}</strong> 分</span>
+        <span style={S.muted}>比重 {weight}%・<strong style={{ color: "#4a3829" }}>{r1(score)}</strong> 分</span>
       </div>
       <div style={S.meter}><i style={{ ...S.meterBar, width: `${Math.max(0, Math.min(100, score || 0))}%` }} /></div>
       {indicators.map((ind) => (
@@ -1112,7 +1112,7 @@ function TeacherDetail({ row, results, settings, info, events, teacherMap, locke
             {results.map((r) => <option key={r.teacher.id} value={r.teacher.id}>{teacherName(r.teacher)}</option>)}
           </select>
           <span style={S.muted}>
-            年度總分 <strong style={{ fontSize: 18, color: "#29384a" }}>{r1(row.total)}</strong>・係數 {row.factor ?? "—"}・加分 {row.bonus}・扣分 {row.deduct || 0}
+            年度總分 <strong style={{ fontSize: 18, color: "#4a3829" }}>{r1(row.total)}</strong>・係數 {row.factor ?? "—"}・加分 {row.bonus}・扣分 {row.deduct || 0}
             {row.bonusRaw > row.bonus && `（原 ${row.bonusRaw}，超過上限）`}
           </span>
         </div>
@@ -1203,7 +1203,7 @@ function YearEndPanel({ rows, locked, settings, saving, onSave, info }) {
                 <td style={S.tdNum} title={r.workloadDetail ? [r.workloadDetail.spring && `114 下平均 ${r.workloadDetail.spring.avg} 人`, r.workloadDetail.fall && `115 上平均 ${r.workloadDetail.fall.avg} 人`].filter(Boolean).join("、") : ""}>
                   {Math.round((r.workload ?? 1) * 100) / 100}
                   {r.workloadDetail && (r.workloadDetail.spring || r.workloadDetail.fall) ? (
-                    <div style={{ fontSize: 11, color: "#8a95a3" }}>
+                    <div style={{ fontSize: 11, color: "#a3968a" }}>
                       {[r.workloadDetail.spring && `下 ${r.workloadDetail.spring.avg}人`, r.workloadDetail.fall && `上 ${r.workloadDetail.fall.avg}人`].filter(Boolean).join("・")}
                     </div>
                   ) : null}
@@ -1541,9 +1541,9 @@ function PunchSection({ info, sources, settings, teachers, locked, onSave, onTog
             style={{
               padding: "5px 12px",
               borderRadius: 999,
-              border: `1px solid ${month === key ? "#36475b" : "#c6ced8"}`,
-              background: month === key ? "#36475b" : "#fff",
-              color: month === key ? "#fff" : "#36475b",
+              border: `1px solid ${month === key ? "#5b4736" : "#dbd1c3"}`,
+              background: month === key ? "#5b4736" : "#fff",
+              color: month === key ? "#fff" : "#5b4736",
               fontSize: 14,
               cursor: "pointer",
             }}
@@ -1770,7 +1770,7 @@ function InspectionEditor({ draft: initial, settings, teachers, info, onClose, o
                 <strong>{teacherName(t)}</strong>
                 <span style={S.actionRow}>
                   <label style={S.muted}><input type="checkbox" checked={Boolean(res.skip)} onChange={(e) => putRes(t.id, { skip: e.target.checked })} /> 本次不計</label>
-                  <strong style={{ fontSize: 18, color: score !== null && score < 100 ? "#c0392b" : "#29384a" }}>{score === null ? "—" : Math.round(score)}</strong>
+                  <strong style={{ fontSize: 18, color: score !== null && score < 100 ? "#c0392b" : "#4a3829" }}>{score === null ? "—" : Math.round(score)}</strong>
                 </span>
               </div>
               {!res.skip && (
@@ -2027,7 +2027,7 @@ function SingleDayTable({ semKey, label, settings, teachers, sources, locked, on
                     ["當時全校人數", "schoolTotal"],
                     ["全校報名人數", "enrolled"],
                   ].map(([labelText, field]) => (
-                    <tr key={field} style={{ background: "#f0f5fa" }}>
+                    <tr key={field} style={{ background: "#faf6f0" }}>
                       <td style={{ ...S.td, fontWeight: 700 }} colSpan={2}>{labelText}{field === "enrolled" && <span style={S.muted}>（不含美語）</span>}</td>
                       {courses.map((c, ci) => {
                         const missing = field !== "enrolled" && !c[field];
@@ -2481,7 +2481,7 @@ function SemesterDataPanel({ info, settings, teachers, sources, events, assignme
           )}
 
           <div style={{ ...S.rowBetween, marginTop: 12 }}>
-            <span style={S.muted}>這學期試算 <strong style={{ fontSize: 18, color: "#29384a" }}>{taught ? r1(sem.score) : "不計"}</strong></span>
+            <span style={S.muted}>這學期試算 <strong style={{ fontSize: 18, color: "#4a3829" }}>{taught ? r1(sem.score) : "不計"}</strong></span>
             {!locked && (
               <span style={S.actionRow}>
                 <span style={saveState.status === "error" ? S.minusText : S.muted}>
@@ -2804,80 +2804,80 @@ function YearSettingsPanel({ info, settings, types, teachers, locked, saving, on
 
 const S = {
   folders: { display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "16px" },
-  folder: { border: "1px solid #dee3e8", background: "#fafcfe", borderRadius: "14px", padding: "10px 14px", cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", gap: "3px", fontFamily: "inherit", fontSize: "14px", color: "#29384a", minWidth: "200px" },
-  folderOn: { borderColor: "#42566d", boxShadow: "0 0 0 2px rgba(66, 86, 109,0.15)" },
-  lockBar: { background: "#eef2f7", border: "1px solid #d3dbe6", color: "#4a5a70", borderRadius: "14px", padding: "10px 14px", fontSize: "13px", marginBottom: "16px", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" },
-  chipBlue: { background: "#eef2f7", color: "#4a5a70" },
+  folder: { border: "1px solid #eae4dc", background: "#fafcfe", borderRadius: "14px", padding: "10px 14px", cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", gap: "3px", fontFamily: "inherit", fontSize: "14px", color: "#4a3829", minWidth: "200px" },
+  folderOn: { borderColor: "#6d5642", boxShadow: "0 0 0 2px rgba(109, 86, 66,0.15)" },
+  lockBar: { background: "#f8f4ed", border: "1px solid #e5ded4", color: "#705c4a", borderRadius: "14px", padding: "10px 14px", fontSize: "13px", marginBottom: "16px", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" },
+  chipBlue: { background: "#f8f4ed", color: "#705c4a" },
   grid2: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "16px" },
-  catCard: { border: "1px solid #dee3e8", borderRadius: "14px", padding: "12px 14px", marginBottom: "10px", fontSize: "13px", color: "#29384a", display: "flex", flexDirection: "column", gap: "4px" },
-  meter: { height: "6px", background: "#e3eaf2", borderRadius: "99px", overflow: "hidden", margin: "4px 0" },
-  meterBar: { display: "block", height: "100%", background: "#42566d", borderRadius: "99px" },
-  indRow: { display: "flex", justifyContent: "space-between", gap: "10px", padding: "5px 0", borderTop: "1px dashed #dee7f2" },
+  catCard: { border: "1px solid #eae4dc", borderRadius: "14px", padding: "12px 14px", marginBottom: "10px", fontSize: "13px", color: "#4a3829", display: "flex", flexDirection: "column", gap: "4px" },
+  meter: { height: "6px", background: "#f4ece1", borderRadius: "99px", overflow: "hidden", margin: "4px 0" },
+  meterBar: { display: "block", height: "100%", background: "#6d5642", borderRadius: "99px" },
+  indRow: { display: "flex", justifyContent: "space-between", gap: "10px", padding: "5px 0", borderTop: "1px dashed #f2eade" },
   toolbar: { display: "flex", gap: "10px", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", marginBottom: "16px" },
-  rangeSelect: { border: "1px solid #ccd3db", background: "#fafcfe", borderRadius: "12px", padding: "9px 12px", fontSize: "13px", color: "#374c63" },
-  primaryButton: { border: 0, background: "#42566d", color: "#fff", borderRadius: "12px", padding: "9px 15px", fontSize: "13px", fontWeight: 700, cursor: "pointer" },
-  ghostButton: { border: "1px solid #ccd3db", background: "#fafcfe", color: "#374c63", borderRadius: "12px", padding: "8px 13px", fontSize: "13px", fontWeight: 700, cursor: "pointer" },
+  rangeSelect: { border: "1px solid #ded5c9", background: "#fafcfe", borderRadius: "12px", padding: "9px 12px", fontSize: "13px", color: "#634c37" },
+  primaryButton: { border: 0, background: "#6d5642", color: "#fff", borderRadius: "12px", padding: "9px 15px", fontSize: "13px", fontWeight: 700, cursor: "pointer" },
+  ghostButton: { border: "1px solid #ded5c9", background: "#fafcfe", color: "#634c37", borderRadius: "12px", padding: "8px 13px", fontSize: "13px", fontWeight: 700, cursor: "pointer" },
   dangerButton: { border: "1px solid #efd3cf", background: "#fff4f2", color: "#a24e47", borderRadius: "12px", padding: "8px 13px", fontSize: "13px", fontWeight: 700, cursor: "pointer" },
-  textButton: { border: 0, background: "transparent", color: "#546e8c", fontWeight: 700, fontSize: "13px", cursor: "pointer", padding: "12px 0" },
-  linkButton: { border: 0, background: "transparent", color: "#546e8c", fontSize: "12px", cursor: "pointer", padding: "0 4px", textDecoration: "underline" },
+  textButton: { border: 0, background: "transparent", color: "#8c6e54", fontWeight: 700, fontSize: "13px", cursor: "pointer", padding: "12px 0" },
+  linkButton: { border: 0, background: "transparent", color: "#8c6e54", fontSize: "12px", cursor: "pointer", padding: "0 4px", textDecoration: "underline" },
   linkGroup: { display: "flex", gap: "2px" },
   errorBanner: { background: "#fff4f2", border: "1px solid #efd3cf", color: "#a24e47", borderRadius: "14px", padding: "12px 15px", marginBottom: "16px", fontSize: "13px" },
-  successBanner: { background: "#f0f5fa", border: "1px solid #ccdbe9", color: "#326795", borderRadius: "14px", padding: "12px 15px", marginBottom: "16px", fontSize: "13px" },
-  section: { background: "#fafcfe", border: "1px solid #dee3e8", borderRadius: "20px", padding: "20px", marginBottom: "18px" },
-  sectionTitle: { margin: "0 0 6px", fontSize: "17px", color: "#29384a", display: "flex", alignItems: "center", gap: "8px" },
-  subTitle: { margin: "18px 0 8px", fontSize: "14px", color: "#29384a" },
-  hint: { margin: "0 0 12px", color: "#767f8a", fontSize: "12px", lineHeight: 1.6 },
+  successBanner: { background: "#faf6f0", border: "1px solid #e6dccf", color: "#956032", borderRadius: "14px", padding: "12px 15px", marginBottom: "16px", fontSize: "13px" },
+  section: { background: "#fafcfe", border: "1px solid #eae4dc", borderRadius: "20px", padding: "20px", marginBottom: "18px" },
+  sectionTitle: { margin: "0 0 6px", fontSize: "17px", color: "#4a3829", display: "flex", alignItems: "center", gap: "8px" },
+  subTitle: { margin: "18px 0 8px", fontSize: "14px", color: "#4a3829" },
+  hint: { margin: "0 0 12px", color: "#8f7f71", fontSize: "12px", lineHeight: 1.6 },
   countBadge: { background: "#a24e47", color: "#fff", borderRadius: "999px", fontSize: "11px", padding: "2px 8px" },
   cardGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "12px" },
-  disputeCard: { border: "1px solid #efd3cf", background: "#fffaf8", borderRadius: "16px", padding: "14px", display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#29384a" },
+  disputeCard: { border: "1px solid #efd3cf", background: "#fffaf8", borderRadius: "16px", padding: "14px", display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#4a3829" },
   reasonBox: { background: "#fff", border: "1px dashed #e3c9c4", borderRadius: "10px", padding: "8px 10px" },
   rowBetween: { display: "flex", justifyContent: "space-between", gap: "8px" },
   actionRow: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" },
-  inlineGroup: { display: "flex", gap: "6px", alignItems: "center", fontSize: "13px", color: "#374c63", marginBottom: "6px", flexWrap: "wrap" },
-  smallInput: { width: "64px", border: "1px solid #ccd3db", borderRadius: "8px", padding: "5px 7px", fontSize: "13px" },
-  salaryInput: { width: "90px", border: "1px solid #ccd3db", borderRadius: "8px", padding: "5px 7px", fontSize: "13px", textAlign: "right" },
+  inlineGroup: { display: "flex", gap: "6px", alignItems: "center", fontSize: "13px", color: "#634c37", marginBottom: "6px", flexWrap: "wrap" },
+  smallInput: { width: "64px", border: "1px solid #ded5c9", borderRadius: "8px", padding: "5px 7px", fontSize: "13px" },
+  salaryInput: { width: "90px", border: "1px solid #ded5c9", borderRadius: "8px", padding: "5px 7px", fontSize: "13px", textAlign: "right" },
   tableWrap: { overflowX: "auto" },
-  table: { width: "100%", borderCollapse: "collapse", fontSize: "13px", color: "#29384a" },
-  th: { textAlign: "left", padding: "8px 10px", borderBottom: "1px solid #dee3e8", color: "#767f8a", fontWeight: 700, whiteSpace: "nowrap" },
-  thNum: { textAlign: "right", padding: "8px 10px", borderBottom: "1px solid #dee3e8", color: "#767f8a", fontWeight: 700, whiteSpace: "nowrap" },
-  td: { padding: "9px 10px", borderBottom: "1px solid #e7edf4", whiteSpace: "nowrap" },
-  tdNum: { padding: "9px 10px", borderBottom: "1px solid #e7edf4", textAlign: "right", whiteSpace: "nowrap" },
+  table: { width: "100%", borderCollapse: "collapse", fontSize: "13px", color: "#4a3829" },
+  th: { textAlign: "left", padding: "8px 10px", borderBottom: "1px solid #eae4dc", color: "#8f7f71", fontWeight: 700, whiteSpace: "nowrap" },
+  thNum: { textAlign: "right", padding: "8px 10px", borderBottom: "1px solid #eae4dc", color: "#8f7f71", fontWeight: 700, whiteSpace: "nowrap" },
+  td: { padding: "9px 10px", borderBottom: "1px solid #f5efe6", whiteSpace: "nowrap" },
+  tdNum: { padding: "9px 10px", borderBottom: "1px solid #f5efe6", textAlign: "right", whiteSpace: "nowrap" },
   clickRow: { cursor: "pointer" },
-  leaderTag: { marginLeft: "6px", fontSize: "10px", background: "#e3eaf2", color: "#42566d", borderRadius: "999px", padding: "2px 6px" },
+  leaderTag: { marginLeft: "6px", fontSize: "10px", background: "#f4ece1", color: "#6d5642", borderRadius: "999px", padding: "2px 6px" },
   alertTag: { marginLeft: "6px", fontSize: "10px", background: "#fff4f2", color: "#a24e47", borderRadius: "999px", padding: "2px 6px" },
-  sourceTag: { marginLeft: "6px", fontSize: "10px", background: "#eef2f7", color: "#4a5a70", borderRadius: "999px", padding: "2px 6px" },
+  sourceTag: { marginLeft: "6px", fontSize: "10px", background: "#f8f4ed", color: "#705c4a", borderRadius: "999px", padding: "2px 6px" },
   plusText: { color: "#2f855a" },
   minusText: { color: "#c53030" },
-  muted: { color: "#767f8a", fontSize: "12px" },
+  muted: { color: "#8f7f71", fontSize: "12px" },
   errorText: { color: "#a24e47", fontSize: "12px" },
-  empty: { padding: "26px", textAlign: "center", color: "#767f8a", fontSize: "13px" },
+  empty: { padding: "26px", textAlign: "center", color: "#8f7f71", fontSize: "13px" },
   list: { display: "flex", flexDirection: "column" },
-  listRow: { display: "flex", gap: "12px", padding: "10px 4px", borderBottom: "1px solid #e7edf4", fontSize: "13px", color: "#29384a", alignItems: "flex-start" },
+  listRow: { display: "flex", gap: "12px", padding: "10px 4px", borderBottom: "1px solid #f5efe6", fontSize: "13px", color: "#4a3829", alignItems: "flex-start" },
   voidRow: { opacity: 0.45 },
-  listDate: { minWidth: "44px", color: "#767f8a" },
+  listDate: { minWidth: "44px", color: "#8f7f71" },
   listMain: { flex: 1, display: "flex", flexDirection: "column", gap: "3px" },
   listSide: { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px", whiteSpace: "nowrap" },
   chip: { fontSize: "11px", borderRadius: "999px", padding: "2px 8px", fontWeight: 700 },
-  chipOk: { background: "#f0f5fa", color: "#326795" },
-  chipWarn: { background: "#ebf2f8", color: "#a1741f" },
+  chipOk: { background: "#faf6f0", color: "#956032" },
+  chipWarn: { background: "#f8f3eb", color: "#a1741f" },
   chipAlert: { background: "#fff4f2", color: "#a24e47" },
-  chipMuted: { background: "#e9edf2", color: "#767f8a" },
+  chipMuted: { background: "#f5efe6", color: "#8f7f71" },
   statRow: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: "10px", marginBottom: "14px" },
-  stat: { background: "#e8f0f8", borderRadius: "14px", padding: "12px", display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", color: "#767f8a" },
+  stat: { background: "#f8f2e8", borderRadius: "14px", padding: "12px", display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", color: "#8f7f71" },
   overlay: { position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" },
-  backdrop: { position: "absolute", inset: 0, border: 0, background: "rgba(23, 30, 39, 0.35)", cursor: "pointer" },
-  modal: { position: "relative", background: "#fafcfe", borderRadius: "20px", padding: "22px", width: "min(460px, 100%)", maxHeight: "90vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: "6px", boxShadow: "0 20px 60px rgba(23, 30, 39,0.2)" },
-  modalTitle: { margin: "0 0 8px", fontSize: "18px", color: "#29384a" },
+  backdrop: { position: "absolute", inset: 0, border: 0, background: "rgba(39, 30, 23, 0.35)", cursor: "pointer" },
+  modal: { position: "relative", background: "#fafcfe", borderRadius: "20px", padding: "22px", width: "min(460px, 100%)", maxHeight: "90vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: "6px", boxShadow: "0 20px 60px rgba(39, 30, 23,0.2)" },
+  modalTitle: { margin: "0 0 8px", fontSize: "18px", color: "#4a3829" },
   modalActions: { display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "12px" },
-  label: { fontSize: "12px", color: "#767f8a", fontWeight: 700, marginTop: "6px", display: "flex", flexDirection: "column", gap: "4px" },
-  input: { border: "1px solid #ccd3db", borderRadius: "10px", padding: "9px 11px", fontSize: "14px", background: "#fff", color: "#29384a", fontFamily: "inherit" },
+  label: { fontSize: "12px", color: "#8f7f71", fontWeight: 700, marginTop: "6px", display: "flex", flexDirection: "column", gap: "4px" },
+  input: { border: "1px solid #ded5c9", borderRadius: "10px", padding: "9px 11px", fontSize: "14px", background: "#fff", color: "#4a3829", fontFamily: "inherit" },
   typeGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "6px" },
   typeButton: { border: "1px solid transparent", borderRadius: "10px", padding: "8px 10px", fontSize: "13px", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: "6px", fontWeight: 700 },
   typeMinus: { background: "#fff4f2", color: "#a24e47" },
-  typePlus: { background: "#f0f5fa", color: "#326795" },
-  typeSelected: { borderColor: "#42566d", boxShadow: "0 0 0 2px rgba(66, 86, 109,0.15)" },
+  typePlus: { background: "#faf6f0", color: "#956032" },
+  typeSelected: { borderColor: "#6d5642", boxShadow: "0 0 0 2px rgba(109, 86, 66,0.15)" },
   typePoints: { fontWeight: 400, opacity: 0.8 },
-  previewLine: { fontSize: "13px", color: "#374c63", marginTop: "8px" },
-  settingsBox: { borderTop: "1px solid #dee3e8", paddingTop: "12px" },
+  previewLine: { fontSize: "13px", color: "#634c37", marginTop: "8px" },
+  settingsBox: { borderTop: "1px solid #eae4dc", paddingTop: "12px" },
   settingsGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "10px" },
 };

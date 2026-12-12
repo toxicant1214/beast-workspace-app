@@ -4,7 +4,7 @@
 
 /* ---------- 背景光暈（磨砂玻璃要有顏色透上來） ---------- */
 body {
-  background: #eef4fb;
+  background: #fbf6ee;
 }
 
 body::before {
@@ -14,11 +14,11 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 8% 12%, rgba(37, 108, 172, 0.22), transparent 38%),
+    radial-gradient(circle at 8% 12%, rgba(162, 101, 47, 0.22), transparent 38%),
     radial-gradient(circle at 95% 30%, rgba(213, 45, 130, 0.14), transparent 36%),
-    radial-gradient(circle at 25% 92%, rgba(90, 160, 230, 0.2), transparent 42%),
-    radial-gradient(circle at 80% 85%, rgba(37, 108, 172, 0.12), transparent 40%),
-    #eef4fb;
+    radial-gradient(circle at 25% 92%, rgba(212, 157, 108, 0.2), transparent 42%),
+    radial-gradient(circle at 80% 85%, rgba(162, 101, 47, 0.12), transparent 40%),
+    #fbf6ee;
 }
 
 /* ---------- 磨砂玻璃 ---------- */
@@ -27,7 +27,7 @@ body::before {
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 10px 30px rgba(37, 108, 172, 0.1);
+  box-shadow: 0 10px 30px rgba(162, 101, 47, 0.1);
 }
 
 .glass-strong {
@@ -35,7 +35,7 @@ body::before {
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 16px 40px rgba(29, 51, 80, 0.16);
+  box-shadow: 0 16px 40px rgba(76, 53, 33, 0.16);
 }
 
 /* 側欄 */
@@ -48,7 +48,7 @@ body::before {
 
 .sidebar-group__item.active,
 nav button.active {
-  background: rgba(37, 108, 172, 0.12) !important;
+  background: rgba(162, 101, 47, 0.12) !important;
   color: var(--brand-blue) !important;
 }
 
@@ -96,10 +96,10 @@ button:not(:disabled):active,
 
 /* ---------- 字的層次（芫荽體只有一種粗細，用大小和深淺分層） ---------- */
 :root {
-  --text-strong: #1d3350;
-  --text-body: #34495e;
-  --text-muted: #6b7a8c;
-  --text-faint: #94a1b0;
+  --text-strong: #4c3521;
+  --text-body: #5e4834;
+  --text-muted: #8c7a6b;
+  --text-faint: #b0a194;
 }
 
 .main h1 {
@@ -143,10 +143,10 @@ button:not(:disabled):active,
   font-size: 15px;
   line-height: 1.5;
   white-space: pre-line;
-  background: rgba(29, 51, 80, 0.86);
+  background: rgba(76, 53, 33, 0.86);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  box-shadow: 0 12px 30px rgba(29, 51, 80, 0.28);
+  box-shadow: 0 12px 30px rgba(76, 53, 33, 0.28);
   animation: uiToastIn 0.25s ease both;
   cursor: pointer;
 }
@@ -181,7 +181,7 @@ button:not(:disabled):active,
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(20, 35, 55, 0.28);
+  background: rgba(52, 37, 23, 0.28);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   animation: uiFadeIn 0.18s ease both;
@@ -225,9 +225,9 @@ button:not(:disabled):active,
   font-family: inherit;
 }
 
-.ui-btn--primary { background: var(--brand-blue); color: #fff; box-shadow: 0 6px 16px rgba(37, 108, 172, 0.28); }
+.ui-btn--primary { background: var(--brand-blue); color: #fff; box-shadow: 0 6px 16px rgba(162, 101, 47, 0.28); }
 .ui-btn--danger { background: #c0392b; color: #fff; box-shadow: 0 6px 16px rgba(192, 57, 43, 0.25); }
-.ui-btn--ghost { background: rgba(37, 108, 172, 0.08); color: var(--text-body); }
+.ui-btn--ghost { background: rgba(162, 101, 47, 0.08); color: var(--text-body); }
 
 /* ---------- 骨架 ---------- */
 .ui-skeleton {
@@ -239,7 +239,7 @@ button:not(:disabled):active,
 .ui-skeleton__line {
   display: block;
   border-radius: 8px;
-  background: linear-gradient(90deg, rgba(37, 108, 172, 0.07) 0%, rgba(37, 108, 172, 0.15) 50%, rgba(37, 108, 172, 0.07) 100%);
+  background: linear-gradient(90deg, rgba(162, 101, 47, 0.07) 0%, rgba(162, 101, 47, 0.15) 50%, rgba(162, 101, 47, 0.07) 100%);
   background-size: 200% 100%;
   animation: uiShimmer 1.3s ease-in-out infinite;
 }
@@ -262,12 +262,12 @@ button:not(:disabled):active,
   vertical-align: middle;
 }
 
-.ui-chip.is-blue { background: rgba(37, 108, 172, 0.12); color: #1b5285; }
+.ui-chip.is-blue { background: rgba(162, 101, 47, 0.12); color: #704e30; }
 .ui-chip.is-green { background: rgba(31, 122, 69, 0.12); color: #1f7a45; }
 .ui-chip.is-pink { background: rgba(213, 45, 130, 0.12); color: #a8205f; }
 .ui-chip.is-red { background: rgba(180, 35, 24, 0.1); color: #b42318; }
 .ui-chip.is-amber { background: rgba(196, 128, 0, 0.13); color: #8a5a00; }
-.ui-chip.is-gray { background: rgba(29, 51, 80, 0.07); color: #556577; }
+.ui-chip.is-gray { background: rgba(76, 53, 33, 0.07); color: #776555; }
 
 /* ---------- 空狀態 ---------- */
 .ui-empty {
@@ -327,7 +327,7 @@ button:not(:disabled):active,
     width: calc(100% + 28px);
     max-width: none !important;
     padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
-    background: rgba(238, 244, 251, 0.72);
+    background: rgba(251, 246, 238, 0.72);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.7);
@@ -351,7 +351,7 @@ button:not(:disabled):active,
     -webkit-backdrop-filter: blur(22px) saturate(170%);
     backdrop-filter: blur(22px) saturate(170%);
     border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 12px 34px rgba(29, 51, 80, 0.18);
+    box-shadow: 0 12px 34px rgba(76, 53, 33, 0.18);
   }
 
   .ui-tabbar__item {
@@ -363,7 +363,7 @@ button:not(:disabled):active,
     gap: 3px;
     border: 0;
     background: transparent !important;
-    color: #7a8899;
+    color: #99887a;
     font-size: 11.5px;
     font-family: inherit;
     padding: 0;
@@ -384,7 +384,7 @@ button:not(:disabled):active,
   }
 
   .ui-tabbar__item.is-active .ui-tabbar__pill {
-    background: rgba(37, 108, 172, 0.13);
+    background: rgba(162, 101, 47, 0.13);
   }
 
   .ui-more {
@@ -393,7 +393,7 @@ button:not(:disabled):active,
     inset: 0;
     z-index: 1600;
     align-items: flex-end;
-    background: rgba(20, 35, 55, 0.25);
+    background: rgba(52, 37, 23, 0.25);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
     animation: uiFadeIn 0.18s ease both;
@@ -408,7 +408,7 @@ button:not(:disabled):active,
     background: rgba(255, 255, 255, 0.86);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
-    box-shadow: 0 -10px 30px rgba(29, 51, 80, 0.15);
+    box-shadow: 0 -10px 30px rgba(76, 53, 33, 0.15);
     animation: uiSheetIn 0.24s ease both;
   }
 
@@ -416,7 +416,7 @@ button:not(:disabled):active,
     width: 40px;
     height: 5px;
     border-radius: 3px;
-    background: rgba(29, 51, 80, 0.18);
+    background: rgba(76, 53, 33, 0.18);
     margin: 0 auto 12px;
   }
 
@@ -441,14 +441,14 @@ button:not(:disabled):active,
     padding: 12px 2px;
     border: 0;
     border-radius: 16px;
-    background: rgba(37, 108, 172, 0.06) !important;
+    background: rgba(162, 101, 47, 0.06) !important;
     color: var(--text-body);
     font-size: 12.5px;
     font-family: inherit;
   }
 
   .ui-more__item.is-active {
-    background: rgba(37, 108, 172, 0.14) !important;
+    background: rgba(162, 101, 47, 0.14) !important;
     color: var(--brand-blue);
   }
 
@@ -471,7 +471,7 @@ button:not(:disabled):active,
     background: rgba(255, 255, 255, 0.78) !important;
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
-    box-shadow: 0 10px 28px rgba(29, 51, 80, 0.16) !important;
+    box-shadow: 0 10px 28px rgba(76, 53, 33, 0.16) !important;
   }
 
   /* 讓最後一排名字不會被浮動的確認列蓋住 */

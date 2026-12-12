@@ -1227,8 +1227,8 @@ function CampDailyRegistrationPanel({
                             overnightDay
                               ? "#eef0ff"
                               : outdoorDay
-                              ? "#eaf1f8"
-                              : "#e9eef4",
+                              ? "#f8f2ea"
+                              : "#f6f0e7",
                           fontSize:
                             "13px",
                           fontWeight:
@@ -1472,11 +1472,11 @@ function CampDailyRegistrationPanel({
                           padding:
                             "14px 16px",
                           border:
-                            "1px solid #d3e0ec",
+                            "1px solid #e9e1d6",
                           borderRadius:
                             "14px",
                           background:
-                            "#f1f5fa",
+                            "#faf6f1",
                         }}
                       >
                         <label
@@ -1672,7 +1672,7 @@ function CampDailyRegistrationPanel({
                           fontSize:
                             "13px",
                           color:
-                            "#818a94",
+                            "#988a7d",
                         }}
                       >
                         戶外教學日不開放室內課程，因此上午、下午、午餐與才藝選項固定關閉。

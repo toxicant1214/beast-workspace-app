@@ -8,7 +8,7 @@
 
 .courseHub__eyebrow {
   margin: 0 0 8px;
-  color: #8b939d;
+  color: #a19387;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -16,13 +16,13 @@
 
 .courseHub__header h1 {
   margin: 0;
-  color: #24313f;
+  color: #3f3124;
   font-size: 34px;
 }
 
 .courseHub__summary {
   margin: 8px 0 0;
-  color: #7a838e;
+  color: #938375;
   font-size: 14px;
 }
 
@@ -39,7 +39,7 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 18px 20px;
-  border: 1px solid #d7dde4;
+  border: 1px solid #e6dfd5;
   border-radius: 18px;
   background: #fafcfe;
   color: inherit;
@@ -53,13 +53,13 @@
 }
 
 .courseHub__tab:hover {
-  border-color: #c1cad4;
-  background: #f3f7fb;
+  border-color: #d8ccbd;
+  background: #fbf8f3;
   transform: translateY(-1px);
 }
 
 .courseHub__tab > span {
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -67,25 +67,25 @@
 
 .courseHub__tab > strong {
   margin-top: 7px;
-  color: #2e3e51;
+  color: #513e2e;
   font-size: 18px;
 }
 
 .courseHub__tab > small {
   margin-top: 7px;
-  color: #868e98;
+  color: #9c8e82;
   font-size: 12px;
   line-height: 1.55;
 }
 
 .courseHub__tab--active {
-  border-color: #9ea8b3;
-  background: #edf3f9;
+  border-color: #b3a89e;
+  background: #f9f4ed;
 }
 
 .courseHub__tab--active > span,
 .courseHub__tab--active > strong {
-  color: #667381;
+  color: #817366;
 }
 
 .courseHub__content {
@@ -99,15 +99,15 @@
   align-items: center;
   justify-content: center;
   padding: 40px;
-  border: 1px dashed #ccd3db;
+  border: 1px dashed #ded5c9;
   border-radius: 24px;
-  background: #f3f7fb;
+  background: #fbf8f3;
   text-align: center;
 }
 
 .courseHub__comingSoon > p {
   margin: 0;
-  color: #9aa1aa;
+  color: #ada197;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -115,13 +115,13 @@
 
 .courseHub__comingSoon h2 {
   margin: 10px 0 0;
-  color: #2e3f53;
+  color: #533f2e;
   font-size: 27px;
 }
 
 .courseHub__comingSoon > span {
   margin-top: 8px;
-  color: #818993;
+  color: #98897c;
   font-size: 14px;
 }
 
@@ -129,8 +129,8 @@
   margin-top: 24px;
   padding: 10px 15px;
   border-radius: 999px;
-  background: #e1e7ee;
-  color: #707983;
+  background: #f2eadd;
+  color: #88796b;
   font-size: 12px;
 }
 
