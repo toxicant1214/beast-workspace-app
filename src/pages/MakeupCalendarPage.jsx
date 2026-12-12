@@ -43,6 +43,23 @@ function formatTime(timeString) {
   return timeString.slice(0, 5);
 }
 
+const STATUS_LABEL = { COMPLETED: "已完成", CANCELLED: "已取消" };
+function sourceName(item) {
+  if (item.makeup_type === "ENGLISH") return item.english_classes?.class_name || "美語補課";
+  return [item.course_classes?.courses?.course_name, item.course_classes?.class_name].filter(Boolean).join("・") || "才藝補課";
+}
+function usePhone() {
+  const q = "(max-width: 720px)";
+  const [v, setV] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const h = () => setV(m.matches);
+    m.addEventListener("change", h);
+    return () => m.removeEventListener("change", h);
+  }, []);
+  return v;
+}
+
 function formatDateLabel(dateKey) {
   if (!dateKey) return "";
 
@@ -72,6 +89,8 @@ function getAutoCompleteCutoffDate() {
 }
 
 function MakeupCalendarPage() {
+  const isPhone = usePhone();
+  const [pickedKey, setPickedKey] = useState(() => formatDateKey(new Date()));
   const [importOpen, setImportOpen] = useState(false);
   const [importTick, setImportTick] = useState(0);
   const [
@@ -589,6 +608,20 @@ function MakeupCalendarPage() {
                   0
                 );
 
+              if (isPhone) {
+                return (
+                  <button
+                    key={dateKey}
+                    type="button"
+                    className={`makeupCalendar__day mkc-phoneDay${isToday(date) ? " makeupCalendar__day--today" : ""}${pickedKey === dateKey ? " is-picked" : ""}`}
+                    onClick={() => setPickedKey(dateKey)}
+                  >
+                    <span className="makeupCalendar__date">{date.getDate()}</span>
+                    {dayMakeups.length > 0 && <span className="mkc-count">{dayMakeups.length}</span>}
+                  </button>
+                );
+              }
+
               return (
                 <div
                   key={dateKey}
@@ -678,6 +711,32 @@ function MakeupCalendarPage() {
           )}
         </div>
       </section>
+
+      {isPhone && (() => {
+        const list = makeupsByDate[pickedKey] || [];
+        const d = new Date(`${pickedKey}T00:00:00`);
+        return (
+          <section className="mkc-dayList">
+            <h3>
+              {d.getMonth() + 1}/{d.getDate()}（{WEEKDAY_LABELS[d.getDay()]}）
+              <span>{list.length ? `${list.length} 筆補課` : "沒有補課"}</span>
+            </h3>
+            {list.map((item) => (
+              <button key={item.id} type="button" className={`mkc-item is-${(item.status || "pending").toLowerCase()}`} onClick={() => openMakeupDetail(item)}>
+                <strong className="mkc-time">
+                  {Number(item.reschedule_count || 0) > 0 && <em>↻</em>}
+                  {formatTime(item.start_time)}
+                </strong>
+                <span className="mkc-info">
+                  <b>{item.students?.chinese_name || "未命名學生"}</b>
+                  <small>{sourceName(item)}・{item.teachers?.chinese_name || "未設定老師"}</small>
+                </span>
+                <span className="mkc-status">{STATUS_LABEL[item.status] || "待補課"}</span>
+              </button>
+            ))}
+          </section>
+        );
+      })()}
 
       {isDrawerOpen && (
         <MakeupDrawer

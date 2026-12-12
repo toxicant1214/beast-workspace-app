@@ -1059,3 +1059,68 @@
   background: rgba(255, 255, 255, 0.75) !important;
   color: #3b2f22 !important;
 }
+
+/* =========================================================
+   月曆黏土風（2026-12-12）＋手機版：格子只顯示筆數，下方列當天明細
+   ========================================================= */
+.makeupCalendar .makeupCalendar__calendar {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 24px;
+  background: rgba(240,226,206,.55);
+  box-shadow: 0 12px 28px rgba(150,110,60,.12), inset 0 2px 1px rgba(255,255,255,.9);
+}
+.makeupCalendar .makeupCalendar__weekdays > div { background: rgba(255,240,220,.9); color: #8a6a45; }
+.makeupCalendar .makeupCalendar__day { background: rgba(255,253,249,.92); }
+.makeupCalendar .makeupCalendar__day:hover { background: #fff6ea; }
+.makeupCalendar .makeupCalendar__day--empty { background: rgba(250,243,232,.7); }
+.makeupCalendar .makeupCalendar__date { color: #5b4630; }
+.makeupCalendar .makeupCalendar__day--today .makeupCalendar__date {
+  background: #f0a060; color: #fff; box-shadow: 0 3px 8px rgba(200,110,40,.3), inset 0 1px 1px rgba(255,255,255,.5);
+}
+.makeupCalendar .makeupCalendar__event {
+  border: 0; border-radius: 10px; background: #fff1de; color: #6b4a28;
+  box-shadow: 0 2px 5px rgba(150,110,60,.1), inset 0 1px 1px #fff;
+}
+.makeupCalendar .makeupCalendar__event--completed { background: #e3f3e7; color: #2f6b45; }
+.makeupCalendar .makeupCalendar__event--cancelled { background: #f1ece6; color: #a8998a; text-decoration: line-through; }
+.makeupCalendar .makeupCalendar__more { color: #a0602a; white-space: nowrap; }
+.makeupCalendar .makeupCalendar__monthControl h2 { color: #4a3a28; }
+.makeupCalendar .makeupCalendar__monthControl button,
+.makeupCalendar .makeupCalendar__todayButton {
+  border: 0; background: #fff8ee; color: #6b4a28;
+  box-shadow: 0 4px 10px rgba(150,110,60,.12), inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150,105,50,.08);
+}
+
+/* 手機：小格子＋筆數 */
+.makeupCalendar .mkc-phoneDay {
+  min-height: 58px; padding: 6px 2px; align-items: center; gap: 4px; text-align: center;
+}
+.makeupCalendar .mkc-phoneDay .makeupCalendar__date { width: 26px; height: 26px; font-size: 13px; }
+.makeupCalendar .mkc-phoneDay.is-picked { background: #ffe6cc; box-shadow: inset 0 2px 5px rgba(150,80,20,.15); }
+.mkc-count {
+  min-width: 22px; padding: 1px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  background: #f0a060; color: #fff; box-shadow: 0 2px 4px rgba(200,110,40,.25);
+}
+.mkc-dayList {
+  margin-top: 14px; padding: 14px; border-radius: 22px; display: grid; gap: 8px;
+  background: rgba(255,253,249,.85);
+  box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08);
+}
+.mkc-dayList h3 { margin: 0 2px 2px; font-size: 18px; color: #4a3a28; display: flex; align-items: baseline; gap: 8px; }
+.mkc-dayList h3 span { font-size: 13px; color: #9a8468; font-weight: 600; }
+.mkc-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; cursor: pointer;
+  border: 0; border-radius: 16px; padding: 10px 12px; background: #fff8ee; color: #4a3a28;
+  box-shadow: 0 3px 8px rgba(150,110,60,.1), inset 0 1px 1px #fff;
+}
+.mkc-time { font-size: 17px; color: #a0602a; min-width: 52px; }
+.mkc-time em { font-style: normal; font-size: 12px; margin-right: 2px; }
+.mkc-info { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.mkc-info b { font-size: 15.5px; }
+.mkc-info small { font-size: 12.5px; color: #8a7766; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mkc-status { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #fff1de; color: #9a5a1e; white-space: nowrap; }
+.mkc-item.is-completed .mkc-status { background: #dff3e4; color: #2f6b45; }
+.mkc-item.is-cancelled { opacity: .55; }
+@media (max-width: 720px) {
+  .makeupCalendar .makeupCalendar__day--empty, .makeupCalendar .mkc-phoneDay { min-height: 0 !important; height: 60px !important; box-sizing: border-box; aspect-ratio: auto !important; justify-content: flex-start; }
+}
