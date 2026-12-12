@@ -145,3 +145,50 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   黏土風＋手機好讀（2026-12-12）
+   ========================================================= */
+.courseHub__eyebrow { color: #b08a5c; }
+.courseHub__header h1 { color: #4a3a28 !important; }
+.courseHub__summary { color: #8a7766; }
+
+.courseHub__tab {
+  position: relative;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 24px;
+  background: rgba(255,253,249,.82);
+  box-shadow: 0 10px 24px rgba(150,110,60,.1), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -5px 10px rgba(150,105,50,.08);
+}
+.courseHub__tab:hover { border-color: rgba(255,255,255,.95); background: #fffaf3; transform: translateY(-2px); }
+.courseHub__tab > i {
+  font-style: normal; font-size: 22px; width: 42px; height: 42px; border-radius: 14px;
+  display: grid; place-items: center; margin-bottom: 10px;
+  background: #fff1de; box-shadow: inset 0 2px 1px #fff, 0 3px 6px rgba(150,110,60,.12);
+}
+.courseHub__tab > span { color: #c0a07a; }
+.courseHub__tab > strong { color: #4a3a28; }
+.courseHub__tab > small { color: #8a7766; }
+.courseHub__tab--active {
+  border-color: rgba(255,255,255,.95);
+  background: #ffe6cc;
+  box-shadow: inset 0 3px 8px rgba(150,80,20,.15), 0 4px 10px rgba(150,110,60,.1);
+}
+.courseHub__tab--active > i { background: #f0a060; box-shadow: 0 3px 8px rgba(200,110,40,.3); }
+.courseHub__tab--active > span { color: #c0783a; }
+.courseHub__tab--active > strong { color: #7a3c12; }
+
+.courseHub__comingSoon { border: 2px dashed rgba(214,180,140,.5); background: rgba(255,248,236,.7); }
+.courseHub__comingSoon h2 { color: #4a3a28; }
+.courseHub__comingSoon > div { background: #fff1de; color: #9a5a1e; }
+
+/* 手機：四個分類變成一排小按鈕，不再佔滿整個畫面 */
+@media (max-width: 650px) {
+  .courseHub__header { margin-bottom: 14px; }
+  .courseHub__header h1 { font-size: 26px !important; }
+  .courseHub__tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .courseHub__tab { min-height: 0; padding: 10px 4px 9px; border-radius: 18px; align-items: center; text-align: center; }
+  .courseHub__tab > i { width: 34px; height: 34px; font-size: 18px; border-radius: 12px; margin-bottom: 5px; }
+  .courseHub__tab > span, .courseHub__tab > small { display: none; }
+  .courseHub__tab > strong { margin-top: 0; font-size: 13px; white-space: nowrap; }
+}

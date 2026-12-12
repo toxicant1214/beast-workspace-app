@@ -8,24 +8,28 @@ import "./CourseHubPage.css";
 const COURSE_SECTIONS = [
   {
     key: "TALENT",
+    icon: "🎨",
     label: "才藝班",
     english: "TALENT CLASSES",
     description: "固定班級、學生名單、上課日期與點名管理",
   },
   {
     key: "SINGLE_DAY",
+    icon: "📅",
     label: "單日課程",
     english: "SINGLE-DAY COURSES",
     description: "一次性課程、活動或不需建立長期班級的課程",
   },
   {
     key: "ENGLISH",
+    icon: "🔤",
     label: "美語班",
     english: "ENGLISH CLASSES",
     description: "管理美語班級與班級人員組成",
   },
   {
     key: "MAKEUP",
+    icon: "🔁",
     label: "補課系統",
     english: "MAKEUP CALENDAR",
     description: "補課日曆、學生安排與安親老師 LINE 提醒",
@@ -69,6 +73,7 @@ function CoursePage() {
               setActiveSection(section.key)
             }
           >
+            <i aria-hidden="true">{section.icon}</i>
             <span>{section.english}</span>
             <strong>{section.label}</strong>
             <small>{section.description}</small>
