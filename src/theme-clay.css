@@ -471,7 +471,7 @@ button[class$="-card"] {
   outline: 2px solid rgba(240, 160, 80, 0.45);
   outline-offset: 1px;
 }
-:where(button) {
+:where(button:not([class]), .pickupDateNavigator__arrow, .pickupDateNavigator button) {
   padding: 5px 12px;
   border: 0;
   border-radius: 12px;
@@ -481,7 +481,7 @@ button[class$="-card"] {
   cursor: pointer;
   box-shadow: 0 3px 8px rgba(150, 110, 60, 0.12), inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150, 105, 50, 0.08);
 }
-:where(button):disabled { opacity: 0.5; cursor: default; }
+:where(button:not([class]), .pickupDateNavigator__arrow, .pickupDateNavigator button):disabled { opacity: 0.5; cursor: default; }
 
 @media (max-width: 650px) {
   :is(.classPage__stats, .teacher-summary, .coursePage__stats, .campPage__stats, .cleaningPage__stats,

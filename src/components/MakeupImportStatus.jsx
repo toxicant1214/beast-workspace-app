@@ -44,7 +44,9 @@ export default function MakeupImportStatus({ reloadKey, limit = 2, onOpen, upcom
         return (
           <div key={b.id} className="mkStatus__batch">
             <h3>
-              📚 {created.getMonth() + 1}/{created.getDate()} 匯入的美語補課・老師回覆
+              <span className="mkStatus__title">
+                📚 {created.getMonth() + 1}/{created.getDate()} 美語補課<span className="mkStatus__titleMore">・老師回覆</span>
+              </span>
               <ProgressRing done={teacherDone} total={teacherTotal} size={36} label="已回覆的老師" />
               {onOpen ? (
                 <button type="button" className="mkStatus__open" onClick={onOpen}>

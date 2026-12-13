@@ -162,3 +162,5 @@
 }
 .mkStatus__batch h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mkStatus__open { border: 0; background: none !important; color: #7d6d5f; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.mkStatus__title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .mkStatus__titleMore { display: none; } }
