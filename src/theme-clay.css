@@ -451,3 +451,70 @@ button[class$="-card"] {
 .homeBackup small { color: #8a7c6a; font-size: 12px; }
 .homeBackup button { border: 0; padding: 6px 14px; border-radius: 12px; background: #cddcff; color: #2c3f8f; font: inherit; font-size: 13px; cursor: pointer; box-shadow: inset -2px -2px 4px rgba(0,0,0,.1), inset 2px 2px 4px rgba(255,255,255,.7); }
 .homeBackup__none { margin: 0; color: #8a7c6a; font-size: 13px; }
+
+/* =========================================================
+   全站補強（2026-12-13）
+   1. 沒有自訂樣式的下拉選單、日期框、按鈕：改成黏土樣式（:where 權重 0，頁面自己的樣式仍優先）
+   2. 手機：數字卡改成一排並列，不再一張佔一行
+   ========================================================= */
+:where(select, input[type="date"], input[type="time"], input[type="month"], input[type="week"], input[type="number"], input[type="datetime-local"]) {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid rgba(214, 190, 160, 0.6);
+  border-radius: 12px;
+  background-color: #fffaf3;
+  color: #4a3a28;
+  font: inherit;
+  box-shadow: inset 0 2px 4px rgba(150, 105, 50, 0.08);
+}
+:where(select, input[type="date"], input[type="time"], input[type="month"], input[type="week"], input[type="number"], input[type="datetime-local"]):focus {
+  outline: 2px solid rgba(240, 160, 80, 0.45);
+  outline-offset: 1px;
+}
+:where(button) {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff8ee;
+  color: #6b4a28;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(150, 110, 60, 0.12), inset 0 2px 1px #fff, inset 0 -3px 6px rgba(150, 105, 50, 0.08);
+}
+:where(button):disabled { opacity: 0.5; cursor: default; }
+
+@media (max-width: 650px) {
+  :is(.classPage__stats, .teacher-summary, .coursePage__stats, .campPage__stats, .cleaningPage__stats,
+      .leave-summary-grid, .teacher-assignment-summary, .viewer-management-page__summary,
+      .financeMiniStats, .lwf-stats, .semester-summary-grid, .monthlyPickupSummary) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important;
+    gap: 8px !important;
+  }
+  :is(.classPage__stats, .teacher-summary, .coursePage__stats, .campPage__stats, .cleaningPage__stats,
+      .leave-summary-grid, .teacher-assignment-summary, .viewer-management-page__summary,
+      .financeMiniStats, .lwf-stats, .semester-summary-grid, .monthlyPickupSummary) > * {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+  }
+  :is(.classPage__stats, .teacher-summary, .coursePage__stats, .campPage__stats, .cleaningPage__stats,
+      .leave-summary-grid, .teacher-assignment-summary, .viewer-management-page__summary,
+      .financeMiniStats, .lwf-stats, .semester-summary-grid, .monthlyPickupSummary) > * :is(strong, b, h2, h3, [class*="value"], [class*="Value"], [class*="number"], [class*="Number"]) {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+  }
+  :is(.classPage__stats, .teacher-summary, .coursePage__stats, .campPage__stats, .cleaningPage__stats,
+      .leave-summary-grid, .teacher-assignment-summary, .viewer-management-page__summary,
+      .financeMiniStats, .lwf-stats, .semester-summary-grid, .monthlyPickupSummary) > * :is(small, p) {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    margin-top: 2px !important;
+  }
+  :is(.classPage__stats, .teacher-summary, .coursePage__stats, .campPage__stats, .cleaningPage__stats,
+      .leave-summary-grid, .teacher-assignment-summary, .viewer-management-page__summary,
+      .financeMiniStats, .lwf-stats, .semester-summary-grid, .monthlyPickupSummary) > * span {
+    font-size: 12px;
+  }
+}
