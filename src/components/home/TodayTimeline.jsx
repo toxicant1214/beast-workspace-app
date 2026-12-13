@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./today-timeline.css";
 
 /* =========================================================
@@ -66,6 +66,40 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
   const groups = atEnd.length ? [...baseGroups, { min: end, label: "下班前", items: atEnd }] : baseGroups;
   const pct = (m) => `${((Math.min(Math.max(m, start), end) - start) / (end - start)) * 100}%`;
   const nowIn = now >= start && now <= end;
+
+  // 電腦版：卡片自動排上下好幾層，彼此不重疊（事情越多，時間軸越高，但不會超出頁面寬度）
+  const trackRef = useRef(null);
+  const [trackW, setTrackW] = useState(0);
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(([entry]) => setTrackW(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isPhone, groups.length]);
+  const CARD_W = 132;
+  const LANE_H = 100;
+  const layout = useMemo(() => {
+    const lanes = []; // { side, level, last }
+    const order = [];
+    for (let level = 0; level < 4; level += 1) {
+      order.push({ side: "up", level, last: -Infinity }, { side: "down", level, last: -Infinity });
+    }
+    const placed = groups.map((g) => {
+      const ratio = (g.min - start) / (end - start);
+      const x = ratio * (trackW || 1);
+      const align = ratio < 0.08 ? "start" : ratio > 0.92 ? "end" : "mid";
+      const x0 = align === "start" ? x - 14 : align === "end" ? x - CARD_W + 14 : x - CARD_W / 2;
+      let lane = order.find((l) => x0 > l.last + 8);
+      if (!lane) lane = order.reduce((a, b) => (a.last < b.last ? a : b));
+      lane.last = x0 + CARD_W;
+      if (!lanes.includes(lane)) lanes.push(lane);
+      return { side: lane.side, level: lane.level, align };
+    });
+    const up = Math.max(0, ...placed.filter((p) => p.side === "up").map((p) => p.level + 1));
+    const down = Math.max(0, ...placed.filter((p) => p.side === "down").map((p) => p.level + 1));
+    return { placed, up: Math.max(1, up), down: Math.max(1, down) };
+  }, [groups, start, end, trackW]);
   const nextIndex = groups.findIndex((g) => g.min >= now);
 
   return (
@@ -127,8 +161,8 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
           ) : null}
         </ol>
       ) : (
-        <div className="ttl__h">
-          <div className="ttl__track">
+        <div className="ttl__h" style={{ paddingTop: 24 + layout.up * LANE_H, paddingBottom: 30 + layout.down * LANE_H }}>
+          <div className="ttl__track" ref={trackRef}>
             <div className="ttl__done" style={{ width: nowIn ? pct(now) : now > end ? "100%" : "0%" }} />
             {Array.from({ length: (end - start) / 60 + 1 }, (_, i) => start + i * 60).map((h) => (
               <span key={h} className="ttl__tick" style={{ left: pct(h) }}>
@@ -143,12 +177,13 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
             {groups.map((g, gi) => (
               <div
                 key={gi}
-                className={`ttl__pin${gi % 2 ? " is-down" : ""}${g.min < now ? " is-past" : ""}${gi === nextIndex ? " is-next" : ""}${
-                  (g.min - start) / (end - start) < 0.08 ? " is-start" : (g.min - start) / (end - start) > 0.92 ? " is-end" : ""
+                className={`ttl__pin${layout.placed[gi]?.side === "down" ? " is-down" : ""}${g.min < now ? " is-past" : ""}${gi === nextIndex ? " is-next" : ""}${
+                  layout.placed[gi]?.align === "start" ? " is-start" : layout.placed[gi]?.align === "end" ? " is-end" : ""
                 }`}
-                style={{ left: pct(g.min) }}
+                style={{ left: pct(g.min), "--lvl": layout.placed[gi]?.level || 0 }}
               >
                 <span className="ttl__dot" />
+                <span className="ttl__stem" />
                 <div className="ttl__card">
                   <strong>{g.label || fmt(g.min)}</strong>
                   {g.items.slice(0, 3).map((it, i) => (

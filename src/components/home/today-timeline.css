@@ -60,3 +60,15 @@
 .ttl__card .ttl__item small { flex-basis: 100%; padding-left: 18px; }
 .ttl__pin.is-start .ttl__card { transform: translateX(-14px); }
 .ttl__pin.is-end .ttl__card { transform: translateX(calc(-100% + 14px)); }
+/* 電腦卡片只放標題，避免太高被切掉 */
+.ttl__card .ttl__item small { display: none; }
+.ttl__h { padding: 112px 8px 112px; }
+.ttl__vBody .ttl__item.is-clean { flex-wrap: wrap; }
+.ttl__vBody .ttl__item.is-clean b { white-space: normal; }
+.ttl__vBody .ttl__item.is-clean small { flex-basis: 100%; white-space: normal; padding-left: 20px; }
+/* 多層排列：每往外一層高 100px，用細線連回時間點 */
+.ttl__h { padding-left: 8px; padding-right: 8px; }
+.ttl__card { bottom: calc(18px + var(--lvl, 0) * 100px); max-height: 92px; overflow: hidden; }
+.ttl__pin.is-down .ttl__card { bottom: auto; top: calc(18px + var(--lvl, 0) * 100px); }
+.ttl__stem { position: absolute; left: -1px; width: 2px; bottom: 8px; height: calc(10px + var(--lvl, 0) * 100px); background: rgba(240, 160, 96, 0.45); border-radius: 2px; }
+.ttl__pin.is-down .ttl__stem { bottom: auto; top: 8px; }
