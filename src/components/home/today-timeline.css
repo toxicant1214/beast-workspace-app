@@ -52,3 +52,11 @@
 .ttl__vNow { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 800; color: #e0703a; }
 .ttl__vNow i { flex: 0 0 auto; width: 46px; height: 3px; border-radius: 3px; background: #e0703a; }
 .ttl__vNow::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #f0a060 0 6px, transparent 6px 10px); }
+
+.ttl__item.is-link { cursor: pointer; }
+.ttl__item.is-link:hover b { text-decoration: underline; text-decoration-color: rgba(160, 96, 42, 0.4); }
+.ttl__card { width: 132px; }
+.ttl__card .ttl__item { flex-wrap: wrap; }
+.ttl__card .ttl__item small { flex-basis: 100%; padding-left: 18px; }
+.ttl__pin.is-start .ttl__card { transform: translateX(-14px); }
+.ttl__pin.is-end .ttl__card { transform: translateX(calc(-100% + 14px)); }

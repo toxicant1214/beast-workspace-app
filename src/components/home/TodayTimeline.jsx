@@ -9,7 +9,7 @@ import "./today-timeline.css";
    allDay：[{ title, kind: "leave" | "event" | "off" }]
    ========================================================= */
 
-const KIND_ICON = { pickup: "🚌", makeup: "📚", sub: "🙋", task: "📌", snack: "🍪" };
+const KIND_ICON = { pickup: "🚌", makeup: "📚", sub: "🙋", task: "📌", snack: "🍪", clean: "🧹" };
 
 const toMin = (t) => {
   const [h, m] = String(t || "").split(":").map(Number);
@@ -43,8 +43,10 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
   const isPhone = usePhone();
 
   // 同一個時間（15 分鐘內）的事情合成一個點
-  const groups = useMemo(() => {
-    const sorted = (items || [])
+  const timed = (items || []).filter((it) => it.time !== "END");
+  const atEnd = (items || []).filter((it) => it.time === "END");
+  const baseGroups = useMemo(() => {
+    const sorted = timed
       .map((it) => ({ ...it, min: toMin(it.time) }))
       .filter((it) => it.min !== null)
       .sort((a, b) => a.min - b.min);
@@ -55,10 +57,13 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
       else out.push({ min: it.min, items: [it] });
     });
     return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
 
-  const start = Math.min(11 * 60, ...(groups.length ? [Math.floor(groups[0].min / 60) * 60] : []));
-  const end = Math.max(20 * 60, ...(groups.length ? [Math.ceil((groups[groups.length - 1].min + 30) / 60) * 60] : []));
+  const start = Math.min(11 * 60, ...(baseGroups.length ? [Math.floor(baseGroups[0].min / 60) * 60] : []));
+  const end = Math.max(20 * 60, ...(baseGroups.length ? [Math.ceil((baseGroups[baseGroups.length - 1].min + 30) / 60) * 60] : []));
+  // 「下班前」的事（例如清潔）排在最後
+  const groups = atEnd.length ? [...baseGroups, { min: end, label: "下班前", items: atEnd }] : baseGroups;
   const pct = (m) => `${((Math.min(Math.max(m, start), end) - start) / (end - start)) * 100}%`;
   const nowIn = now >= start && now <= end;
   const nextIndex = groups.findIndex((g) => g.min >= now);
@@ -94,11 +99,16 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
                   現在 {fmt(now)}
                 </div>
               ) : null}
-              <strong className="ttl__vTime">{fmt(g.min)}</strong>
+              <strong className="ttl__vTime">{g.label || fmt(g.min)}</strong>
               <span className="ttl__vDot" />
               <div className="ttl__vBody">
                 {g.items.map((it, i) => (
-                  <div key={i} className={`ttl__item is-${it.kind}`}>
+                  <div
+                    key={i}
+                    className={`ttl__item is-${it.kind}${it.onClick ? " is-link" : ""}`}
+                    onClick={it.onClick}
+                    role={it.onClick ? "button" : undefined}
+                  >
                     <span>{KIND_ICON[it.kind] || "•"}</span>
                     <b>{it.title}</b>
                     {it.sub ? <small>{it.sub}</small> : null}
@@ -133,16 +143,24 @@ export default function TodayTimeline({ items, allDay = [], title = "今天時�
             {groups.map((g, gi) => (
               <div
                 key={gi}
-                className={`ttl__pin${gi % 2 ? " is-down" : ""}${g.min < now ? " is-past" : ""}${gi === nextIndex ? " is-next" : ""}`}
+                className={`ttl__pin${gi % 2 ? " is-down" : ""}${g.min < now ? " is-past" : ""}${gi === nextIndex ? " is-next" : ""}${
+                  (g.min - start) / (end - start) < 0.08 ? " is-start" : (g.min - start) / (end - start) > 0.92 ? " is-end" : ""
+                }`}
                 style={{ left: pct(g.min) }}
               >
                 <span className="ttl__dot" />
                 <div className="ttl__card">
-                  <strong>{fmt(g.min)}</strong>
+                  <strong>{g.label || fmt(g.min)}</strong>
                   {g.items.slice(0, 3).map((it, i) => (
-                    <div key={i} className={`ttl__item is-${it.kind}`}>
+                    <div
+                      key={i}
+                      className={`ttl__item is-${it.kind}${it.onClick ? " is-link" : ""}`}
+                      onClick={it.onClick}
+                      role={it.onClick ? "button" : undefined}
+                    >
                       <span>{KIND_ICON[it.kind] || "•"}</span>
                       <b>{it.title}</b>
+                      {it.sub ? <small>{it.sub}</small> : null}
                     </div>
                   ))}
                   {g.items.length > 3 ? <small>還有 {g.items.length - 3} 項</small> : null}

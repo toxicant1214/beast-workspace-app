@@ -190,7 +190,7 @@ export function startDayTint() {
 
 /* ---------- 電腦：卡片傾斜反光、主要按鈕果凍、小怪獸看游標 ---------- */
 const TILT_SEL = ".homeStat, .campFolderCard, .courseHub__tab, .campStatCard";
-const JELLY_SEL = 'button[class*="rimary"], .cas-btn.is-pri, .campPrimaryButton, .homeHeader .scene__monster, .gsearch__open, [class*="__add"], [class*="AddButton"]';
+const JELLY_SEL = 'button[class*="rimary"], .cas-btn.is-pri, .campPrimaryButton, .gsearch__open, [class*="__add"], [class*="AddButton"]';
 
 export function startMotion() {
   if (typeof document === "undefined" || window.__delightMotion || reducedMotion()) return;
@@ -235,7 +235,7 @@ export function startMotion() {
     document.addEventListener(
       "pointermove",
       (e) => {
-        const m = document.querySelector(".scene__monster .scene__img");
+        const m = document.querySelector(".scene__monster .scene__body");
         if (!m) return;
         const r = m.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);

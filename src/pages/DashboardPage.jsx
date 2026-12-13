@@ -14,7 +14,6 @@ import {
   EmptyLine,
   HomeCard,
   HomeHeader,
-  PickupList,
   StatTile,
   UpcomingList,
 } from "../components/home/HomeParts";
@@ -22,6 +21,7 @@ import FortuneCard from "../components/home/FortuneCard";
 import MakeupImportStatus from "../components/MakeupImportStatus";
 import BackupCard from "../components/home/BackupCard";
 import TodayTimeline from "../components/home/TodayTimeline";
+import { loadCleaningDays } from "../services/cleaningDayService";
 import { fortuneEnabledFor } from "../data/fortunes";
 
 // 主管首頁：今天要做什麼
@@ -35,6 +35,7 @@ function DashboardPage({ currentTeacher, onNavigate }) {
   const [snack, setSnack] = useState(null);
   const [movement, setMovement] = useState(null);
   const [makeups, setMakeups] = useState(null);
+  const [cleaning, setCleaning] = useState(null);
 
   const name =
     currentTeacher?.display_name ||
@@ -61,6 +62,9 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       console.error("首頁進退班：", e);
       setMovement({ semester: null, joined: [], left: [] });
     });
+    loadCleaningDays(todayKey, 1)
+      .then((map) => setCleaning(map.get(todayKey) || []))
+      .catch(() => setCleaning([]));
     loadTodayMakeups(todayKey).then(setMakeups).catch((e) => {
       console.error("首頁補課：", e);
       setMakeups([]);
@@ -79,15 +83,27 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       title: g.school,
       sub: `${g.count} 人・${g.teacherNames.join("、") || "未指派"}`,
       kind: "pickup",
+      onClick: go("接送管理"),
     })),
-    ...(makeups || []).map((m) => ({ time: m.time, title: `${m.student} 補課`, sub: m.teacher, kind: "makeup" })),
+    ...(makeups || []).map((m) => ({ time: m.time, title: `${m.student} 補課`, sub: m.teacher, kind: "makeup", onClick: go("課程管理") })),
+    ...(cleaning && cleaning.length
+      ? [
+          {
+            time: "END",
+            title: `全校清潔 ${cleaning.length} 區`,
+            sub: cleaning.map((c) => `${c.itemName}・${c.teacherName || "未排"}`).join("、"),
+            kind: "clean",
+            onClick: go("清潔分配"),
+          },
+        ]
+      : []),
   ];
   const timelineAllDay = [
+    ...(pickup?.offReason ? [{ title: `今天沒有接車（${pickup.offReason}）`, kind: "off" }] : []),
     ...(leaves || []).map((l) => ({ title: `${l.teacherName} ${l.leaveType || "請假"}`, kind: "leave" })),
     ...(upcoming || []).filter((u) => u.date === todayKey).map((u) => ({ title: u.title, kind: u.isOff ? "off" : "event" })),
   ];
 
-  const pickupStudents = pickup?.groups?.reduce((sum, g) => sum + g.count, 0) || 0;
 
   return (
     <div className="homePage">
@@ -166,17 +182,6 @@ function DashboardPage({ currentTeacher, onNavigate }) {
             )}
           </HomeCard>
 
-          <HomeCard
-            title={
-              pickup && !pickup.offReason && pickup.groups.length
-                ? `今天接車　${pickup.groups.length} 趟・${pickupStudents} 人`
-                : "今天接車"
-            }
-            action="接送管理"
-            onAction={go("接送管理")}
-          >
-            <PickupList data={pickup} emptyText="今天沒有接車資料" />
-          </HomeCard>
         </div>
 
         <div className="homeCol">

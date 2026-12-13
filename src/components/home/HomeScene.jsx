@@ -83,6 +83,9 @@ const TIME_LINES = {
   late: ["這麼晚還在忙…", "Zzz…（假裝在睡）", "早點休息啦（我不是在叫你睡，是我想睡）"],
 };
 
+// 眨眼用的眼皮位置（依每張圖量出來的眼睛位置，單位是圖片的百分比）；萬聖節（眨一隻眼）和中秋（瞇眼笑）不眨
+const EYES = {"default": [{"x": 36.42, "y": 38.12, "w": 16.9, "h": 15.95, "c": "#a9d3eb"}, {"x": 61.15, "y": 36.15, "w": 16.54, "h": 15.62, "c": "#afd8f2"}], "rain": [{"x": 33.44, "y": 48.23, "w": 13.73, "h": 12.96, "c": "#a7d2ee"}, {"x": 53.86, "y": 46.67, "w": 13.38, "h": 12.63, "c": "#aad4f1"}], "hot": [{"x": 39.74, "y": 32.4, "w": 19.01, "h": 17.94, "c": "#a4d1ef"}, {"x": 63.91, "y": 28.96, "w": 17.6, "h": 16.61, "c": "#a7d1ef"}], "cold": [{"x": 38.08, "y": 44.27, "w": 15.14, "h": 14.29, "c": "#aed5f1"}, {"x": 59.27, "y": 43.44, "w": 14.43, "h": 13.63, "c": "#aad3f0"}], "xmas": [{"x": 36.98, "y": 40.83, "w": 16.19, "h": 15.29, "c": "#a2d0f1"}, {"x": 59.38, "y": 39.58, "w": 15.49, "h": 14.62, "c": "#9ecdee"}], "cny": [{"x": 35.54, "y": 33.12, "w": 17.6, "h": 16.61, "c": "#a8d4f3"}, {"x": 59.38, "y": 30.94, "w": 17.25, "h": 16.28, "c": "#a7d3f2"}], "kids": [{"x": 31.35, "y": 44.06, "w": 15.49, "h": 14.62, "c": "#a3cfef"}, {"x": 52.1, "y": 39.79, "w": 14.78, "h": 13.96, "c": "#a1ccec"}]};
+
 function timeOfDay(h) {
   if (h >= 5 && h < 11) return "morning";
   if (h >= 11 && h < 14) return "noon";
@@ -146,10 +149,7 @@ export default function HomeScene({ weather, forceScene, mood }) {
   useEffect(() => {
     if (said.current || !mood?.ready) return undefined;
     said.current = true;
-    const id = setTimeout(() => {
-      setLine(statusLine(mood, tod));
-      setHop((h) => h + 1);
-    }, 700);
+    const id = setTimeout(() => setLine(statusLine(mood, tod)), 700);
     return () => clearTimeout(id);
   }, [mood, tod]);
 
@@ -175,7 +175,16 @@ export default function HomeScene({ weather, forceScene, mood }) {
       ) : null}
       <button type="button" className="scene__monster" onClick={poke} aria-label="戳一下小怪獸">
         <span key={hop} className={hop ? "scene__hop" : ""}>
-          <img className="scene__img" src={`/mascot/${scene}.png`} alt="" draggable="false" />
+          <div className="scene__body">
+            <img className="scene__img" src={`/mascot/${scene}.png`} alt="" draggable="false" />
+            {(EYES[scene] || []).map((e, i) => (
+              <i
+                key={i}
+                className="scene__lid"
+                style={{ left: `${e.x - e.w / 2}%`, top: `${e.y - e.h / 2}%`, width: `${e.w}%`, height: `${e.h}%`, background: e.c }}
+              />
+            ))}
+          </div>
         </span>
         {prop === "zzz" ? (
           <div className="scene__zzz" aria-hidden="true">

@@ -276,10 +276,10 @@
   30% { opacity: 1; }
   100% { transform: translate(18px, -26px); opacity: 0; }
 }
-.scene.has-zzz .scene__img { animation: sceneSleep 4s ease-in-out infinite; transform-origin: 50% 90%; }
+.scene.has-zzz .scene__body { animation: sceneSleep 4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes sceneSleep { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(-5deg) scale(0.98, 1.02); } }
 
-.scene.has-stretch .scene__img { animation: sceneStretch 3.2s ease-in-out 1s 2; transform-origin: 50% 100%; }
+.scene.has-stretch .scene__body { animation: sceneStretch 3.2s ease-in-out 1s 2; transform-origin: 50% 100%; }
 @keyframes sceneStretch {
   0%, 100% { transform: scale(1, 1); }
   30% { transform: scale(0.94, 1.1); }
@@ -295,10 +295,25 @@
 }
 @keyframes sceneSign { 0%, 100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-4px); } }
 
-.scene.has-party .scene__img { animation: sceneParty 0.9s ease-in-out 3; transform-origin: 50% 100%; }
+.scene.has-party .scene__body { animation: sceneParty 0.9s ease-in-out 3; transform-origin: 50% 100%; }
 @keyframes sceneParty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px) rotate(4deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene__zzz i, .scene__sign, .scene.has-zzz .scene__img, .scene.has-stretch .scene__img, .scene.has-party .scene__img { animation: none !important; }
+  .scene__zzz i, .scene__sign, .scene.has-zzz .scene__img, .scene.has-stretch .scene__img, .scene.has-party .scene__body { animation: none !important; }
 }
 .scene__monster { box-shadow: none !important; background: transparent !important; }
+
+/* 眨眼：在圖上的眼睛蓋一片同色眼皮，由上往下闔起來再打開 */
+.scene__body { position: relative; height: 100%; aspect-ratio: 453 / 480; margin: 0 auto; }
+.scene__body .scene__img { width: 100%; height: 100%; }
+.scene__lid {
+  position: absolute; border-radius: 50%; transform: scaleY(0); transform-origin: 50% 0;
+  box-shadow: inset 0 -3px 4px rgba(40, 80, 120, 0.18);
+  animation: sceneLid 4.6s ease-in-out infinite;
+}
+@keyframes sceneLid {
+  0%, 91%, 100% { transform: scaleY(0); }
+  94% { transform: scaleY(1); }
+  97% { transform: scaleY(0); }
+}
+.scene.has-zzz .scene__lid { animation: none; transform: scaleY(1); }
