@@ -178,16 +178,16 @@ export default function HomeScene({ weather, forceScene, mood }) {
           <img className="scene__img" src={`/mascot/${scene}.png`} alt="" draggable="false" />
         </span>
         {prop === "zzz" ? (
-          <span className="scene__zzz" aria-hidden="true">
+          <div className="scene__zzz" aria-hidden="true">
             <i>z</i>
             <i>z</i>
             <i>Z</i>
-          </span>
+          </div>
         ) : null}
         {prop === "sign" ? (
-          <span className="scene__sign" aria-hidden="true">
+          <div className="scene__sign" aria-hidden="true">
             逾期!
-          </span>
+          </div>
         ) : null}
       </button>
     </div>

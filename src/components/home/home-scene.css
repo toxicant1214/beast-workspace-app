@@ -301,3 +301,4 @@
 @media (prefers-reduced-motion: reduce) {
   .scene__zzz i, .scene__sign, .scene.has-zzz .scene__img, .scene.has-stretch .scene__img, .scene.has-party .scene__img { animation: none !important; }
 }
+.scene__monster { box-shadow: none !important; background: transparent !important; }
