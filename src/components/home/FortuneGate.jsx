@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { hasDrawnRemote } from "../../services/fortuneService";
 import { fortuneEnabledFor, hasDrawnToday } from "../../data/fortunes";
 import { localDateKey } from "../../services/homeService";
 import FortuneCard from "./FortuneCard";
@@ -19,8 +20,23 @@ export default function FortuneGate({ teacher }) {
   // 主管測試用：網址加 ?fortunetest 就會再跳一次（不會記錄）
   const test = teacher?.role === "admin" && new URLSearchParams(window.location.search).has("fortunetest");
   const [open, setOpen] = useState(() => enabled && (test || !hasDrawnToday(teacher.id, dateKey)));
+  // 這台裝置沒抽過，但另一台裝置今天抽過了：就不用再抽（查到之前先不跳出來，避免閃一下）
+  const [checked, setChecked] = useState(() => test || !open);
+  useEffect(() => {
+    if (checked) return undefined;
+    let alive = true;
+    hasDrawnRemote(teacher.id, dateKey).then((done) => {
+      if (!alive) return;
+      if (done) setOpen(false);
+      setChecked(true);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [drawn, setDrawn] = useState(false);
-  if (!enabled || !open) return null;
+  if (!enabled || !open || !checked) return null;
   const name = teacher.display_name || teacher.chinese_name || "";
 
   return (

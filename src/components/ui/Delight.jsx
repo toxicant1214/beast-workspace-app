@@ -187,3 +187,74 @@ export function startDayTint() {
   apply();
   setInterval(apply, 5 * 60 * 1000);
 }
+
+/* ---------- 電腦：卡片傾斜反光、主要按鈕果凍、小怪獸看游標 ---------- */
+const TILT_SEL = ".homeStat, .campFolderCard, .courseHub__tab, .campStatCard";
+const JELLY_SEL = 'button[class*="rimary"], .cas-btn.is-pri, .campPrimaryButton, .homeHeader .scene__monster, .gsearch__open, [class*="__add"], [class*="AddButton"]';
+
+export function startMotion() {
+  if (typeof document === "undefined" || window.__delightMotion || reducedMotion()) return;
+  window.__delightMotion = true;
+  const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+
+  if (finePointer) {
+    let current = null;
+    const leave = (el) => {
+      el.classList.add("is-leaving");
+      el.style.transform = "";
+      el.querySelector(":scope > .delight-shine")?.remove();
+      setTimeout(() => el.classList.remove("is-leaving"), 450);
+    };
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        const el = e.target.closest?.(TILT_SEL);
+        if (current && current !== el) {
+          leave(current);
+          current = null;
+        }
+        if (!el) return;
+        current = el;
+        el.classList.add("delight-tilt");
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(700px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
+        let shine = el.querySelector(":scope > .delight-shine");
+        if (!shine) {
+          shine = document.createElement("span");
+          shine.className = "delight-shine";
+          el.appendChild(shine);
+        }
+        shine.style.background = `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgba(255,255,255,0.7), transparent 55%)`;
+      },
+      { passive: true }
+    );
+
+    // 小怪獸：頭輕輕往游標那邊歪
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        const m = document.querySelector(".scene__monster .scene__img");
+        if (!m) return;
+        const r = m.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const tilt = Math.max(-8, Math.min(8, dx / 40));
+        const lift = Math.max(-4, Math.min(4, dy / 80));
+        m.style.transform = `rotate(${tilt}deg) translate(${tilt * 0.4}px, ${lift}px)`;
+        m.style.transition = "transform 0.4s ease";
+      },
+      { passive: true }
+    );
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(JELLY_SEL);
+    if (!b) return;
+    b.classList.remove("delight-jelly");
+    void b.offsetWidth;
+    b.classList.add("delight-jelly");
+    b.addEventListener("animationend", () => b.classList.remove("delight-jelly"), { once: true });
+  });
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./ui/ui";
 
@@ -154,6 +154,19 @@ function MobileTabBar({ sections, activePage, setActivePage }) {
     if (tabs.length < 4 && !tabs.includes(page)) tabs.push(page);
   });
   const inMore = !tabs.includes(activePage);
+  const barRef = useRef(null);
+  const [ind, setInd] = useState(null);
+
+  // 選中的底色滑到目前這一格
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = barRef.current?.querySelector(".ui-tabbar__item.is-active");
+      if (el) setInd({ left: el.offsetLeft, width: el.offsetWidth });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [activePage, moreOpen, tabs.length]);
 
   function go(page) {
     setActivePage(page);
@@ -164,7 +177,8 @@ function MobileTabBar({ sections, activePage, setActivePage }) {
 
   return createPortal(
     <>
-      <div className="ui-tabbar" role="navigation" aria-label="主選單">
+      <div className="ui-tabbar" role="navigation" aria-label="主選單" ref={barRef}>
+        {ind ? <span className="ui-tabbar__ind" style={{ left: ind.left, width: ind.width }} aria-hidden="true" /> : null}
         {tabs.map((page) => (
           <button
             key={page}

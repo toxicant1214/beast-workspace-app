@@ -518,3 +518,20 @@ button[class$="-card"] {
     font-size: 12px;
   }
 }
+
+/* 手機底部選單：一整條，選中的底色滑過去（2026-12-14） */
+@media (max-width: 760px) {
+  .ui-tabbar__item { position: relative; z-index: 1; box-shadow: none !important; }
+  .ui-tabbar__ind {
+    position: absolute; top: 6px; bottom: 6px; z-index: 0; border-radius: 19px;
+    background: rgba(255, 226, 190, 0.92);
+    box-shadow: inset -2px -2px 5px rgba(150, 90, 30, 0.12), inset 2px 2px 4px rgba(255, 255, 255, 0.8), 0 4px 10px rgba(150, 100, 50, 0.16);
+    transition: left 0.38s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.38s cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .ui-tabbar__item .ui-tabbar__pill.clayIcon { background: transparent !important; box-shadow: none !important; }
+  .ui-tabbar__item.is-active .ui-tabbar__pill.clayIcon {
+    background: transparent !important; box-shadow: none !important; color: #7a3c12 !important; transform: translateY(-1px) scale(1.08);
+  }
+  .ui-tabbar__item.is-active { color: #7a3c12 !important; font-weight: 700; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-tabbar__ind { transition: none; } }

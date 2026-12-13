@@ -81,3 +81,33 @@ body.tod-night::before {
   body::after { animation: none !important; }
   .delight-loading::before { animation: none; }
 }
+
+/* ---------- 換頁：卡片一張張浮上來 ---------- */
+@keyframes delightRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.main > :not(header):not(.ui-tabbar) > * { animation: delightRise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+.main > :not(header):not(.ui-tabbar) > *:nth-child(2) { animation-delay: 0.06s; }
+.main > :not(header):not(.ui-tabbar) > *:nth-child(3) { animation-delay: 0.12s; }
+.main > :not(header):not(.ui-tabbar) > *:nth-child(4) { animation-delay: 0.18s; }
+.main > :not(header):not(.ui-tabbar) > *:nth-child(5) { animation-delay: 0.24s; }
+.main > :not(header):not(.ui-tabbar) > *:nth-child(6) { animation-delay: 0.3s; }
+.main > :not(header):not(.ui-tabbar) > *:nth-child(n + 7) { animation-delay: 0.34s; }
+
+/* ---------- 電腦：卡片滑過微微傾斜＋反光 ---------- */
+.delight-tilt { transition: transform 0.15s ease; will-change: transform; position: relative; }
+.delight-tilt.is-leaving { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.delight-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; mix-blend-mode: soft-light; }
+
+/* ---------- 主要按鈕：像果凍壓一下彈回來 ---------- */
+@keyframes delightJelly {
+  0% { transform: scale(1); }
+  25% { transform: scale(0.9, 1.08); }
+  45% { transform: scale(1.06, 0.94); }
+  65% { transform: scale(0.98, 1.02); }
+  100% { transform: scale(1); }
+}
+.delight-jelly { animation: delightJelly 0.5s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .main > :not(header):not(.ui-tabbar) > * { animation: none !important; }
+  .delight-jelly { animation: none; }
+}
