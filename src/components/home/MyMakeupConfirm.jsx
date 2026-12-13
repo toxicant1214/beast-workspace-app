@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { toast } from "../ui/ui";
 import "./my-makeup.css";
+import { celebrate } from "../ui/Delight";
 
 const WD = "日一二三四五六";
 const dayLabel = (key) => {
@@ -55,6 +56,7 @@ export default function MyMakeupConfirm({ teacherId }) {
       const { error } = await supabase.rpc("confirm_my_makeups", { p_ids: pending.map((r) => r.id), p_status: "OK", p_note: null });
       if (error) throw error;
       toast("已回覆：皆可補課");
+      celebrate();
       await load();
     } catch (e) {
       toast(`送出失敗：${e.message}`, "error");

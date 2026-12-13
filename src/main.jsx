@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { startDayTint, startLoadingWatcher } from './components/ui/Delight'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -8,3 +9,6 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+startDayTint()
+startLoadingWatcher()

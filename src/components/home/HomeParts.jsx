@@ -2,6 +2,7 @@ import { Skeleton, EmptyState } from "../ui/ui";
 import { useEffect, useState } from "react";
 import { getWeather } from "../../services/weatherService";
 import HomeScene from "./HomeScene";
+import { CountUp } from "../ui/Delight";
 
 const WEEKDAY_TEXT = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -31,7 +32,7 @@ function weatherEmoji(condition) {
   return "🌤️";
 }
 
-export function HomeHeader({ name, scene = false }) {
+export function HomeHeader({ name, scene = false, mood }) {
   const [weather, setWeather] = useState(null);
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export function HomeHeader({ name, scene = false }) {
           ) : null}
         </p>
       </div>
-      {scene ? <HomeScene weather={weather} /> : null}
+      {scene ? <HomeScene weather={weather} mood={mood} /> : null}
     </header>
   );
 }
@@ -86,7 +87,7 @@ export function StatTile({ label, value, tone = "normal", onClick }) {
       className={`homeStat homeStat--${value > 0 ? tone : "zero"}`}
       onClick={onClick}
     >
-      <strong>{value ?? "—"}</strong>
+      <strong>{value === null || value === undefined ? "—" : <CountUp value={value} />}</strong>
       <span>{label}</span>
     </button>
   );

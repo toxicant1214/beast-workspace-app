@@ -252,3 +252,22 @@ export async function loadSemesterMovement(todayKey) {
 
   return { semester, joined, left };
 }
+
+/** 今天的補課（主管看全部；老師只看自己負責的） */
+export async function loadTodayMakeups(todayKey, teacherId = null) {
+  let query = supabase
+    .from("makeup_classes")
+    .select("id, start_time, status, students ( chinese_name ), teachers ( chinese_name )")
+    .eq("makeup_date", todayKey)
+    .neq("status", "CANCELLED")
+    .order("start_time", { ascending: true });
+  if (teacherId) query = query.eq("notify_teacher_id", teacherId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data || []).map((row) => ({
+    id: row.id,
+    time: String(row.start_time || "").slice(0, 5),
+    student: row.students?.chinese_name || "學生",
+    teacher: row.teachers?.chinese_name || "",
+  }));
+}

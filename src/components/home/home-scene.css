@@ -261,3 +261,43 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+
+/* ---------- 心情：依時間與今天狀況（2026-12） ---------- */
+.scene__zzz { position: absolute; right: 8px; top: 4px; pointer-events: none; }
+.scene__zzz i {
+  position: absolute; font-style: normal; font-weight: 900; color: #9b8fd6; opacity: 0;
+  animation: sceneZzz 3s ease-in-out infinite;
+}
+.scene__zzz i:nth-child(1) { font-size: 13px; animation-delay: 0s; }
+.scene__zzz i:nth-child(2) { font-size: 17px; animation-delay: 1s; }
+.scene__zzz i:nth-child(3) { font-size: 22px; animation-delay: 2s; }
+@keyframes sceneZzz {
+  0% { transform: translate(0, 10px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(18px, -26px); opacity: 0; }
+}
+.scene.has-zzz .scene__img { animation: sceneSleep 4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes sceneSleep { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(-5deg) scale(0.98, 1.02); } }
+
+.scene.has-stretch .scene__img { animation: sceneStretch 3.2s ease-in-out 1s 2; transform-origin: 50% 100%; }
+@keyframes sceneStretch {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(0.94, 1.1); }
+  45% { transform: scale(1.04, 0.95); }
+  60% { transform: scale(1, 1); }
+}
+
+.scene__sign {
+  position: absolute; left: -6px; bottom: 26px; padding: 3px 8px; border-radius: 10px;
+  background: #fff; color: #c0392b; font-size: 12px; font-weight: 900; transform: rotate(-10deg);
+  box-shadow: 0 3px 8px rgba(150, 60, 40, 0.25), inset 0 -2px 3px rgba(150, 60, 40, 0.12);
+  animation: sceneSign 1.4s ease-in-out infinite;
+}
+@keyframes sceneSign { 0%, 100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-4px); } }
+
+.scene.has-party .scene__img { animation: sceneParty 0.9s ease-in-out 3; transform-origin: 50% 100%; }
+@keyframes sceneParty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px) rotate(4deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__zzz i, .scene__sign, .scene.has-zzz .scene__img, .scene.has-stretch .scene__img, .scene.has-party .scene__img { animation: none !important; }
+}

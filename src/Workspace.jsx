@@ -1,3 +1,4 @@
+import GlobalSearch from "./components/GlobalSearch";
 import FortuneGate from "./components/home/FortuneGate";
 import {
   useEffect,
@@ -1538,6 +1539,11 @@ function Workspace() {
             <span>倍思學院</span>
           </div>
           <div className="workspace-user">
+            <GlobalSearch
+              pages={pageGroups.flatMap((group) => group.pages)}
+              isAdmin={currentTeacher?.role === "admin"}
+              onGo={setActivePage}
+            />
             <div className="workspace-user__text">
               <span className="workspace-user__name">
                 {

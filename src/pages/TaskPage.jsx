@@ -1,3 +1,4 @@
+import { celebrate } from "../components/ui/Delight";
 import TaskDrawer from "../components/TaskDrawer";
 import { useEffect, useState } from "react";
 import {
@@ -27,6 +28,7 @@ function TaskPage() {
 
   async function handleCompleteTask(id) {
     await completeTodo(id);
+    celebrate();
     await loadTasks();
   }
 

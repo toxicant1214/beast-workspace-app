@@ -19,6 +19,17 @@ function StudentPage({ currentTeacher }) {
 
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [profileStudent, setProfileStudent] = useState(null);
+
+  // 從全站搜尋點進來：直接打開那位學生的資料
+  useEffect(() => {
+    const wanted = sessionStorage.getItem("openStudentId");
+    if (!wanted || !students.length) return;
+    const hit = students.find((student) => String(student.id) === wanted);
+    if (hit) {
+      sessionStorage.removeItem("openStudentId");
+      setProfileStudent(hit);
+    }
+  }, [students]);
   const [isSaving, setIsSaving] = useState(false);
 
   const canEdit = canEditPage(

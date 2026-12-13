@@ -1,3 +1,4 @@
+import { celebrate } from "../components/ui/Delight";
 import { confirmDialog, Skeleton } from "../components/ui/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getActiveTeachers } from "../services/teacherService";
@@ -677,6 +678,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
         await undoTeacherAssignmentCompleted(member.id);
       } else {
         await markTeacherAssignmentCompleted(member.id);
+        celebrate();
       }
 
       await loadPageData();
@@ -707,6 +709,7 @@ function TeacherAssignmentPage({ currentTeacher }) {
         await undoConfirmTeacherAssignment(member.id);
       } else {
         await confirmTeacherAssignment(member.id);
+        celebrate();
       }
 
       await loadPageData();

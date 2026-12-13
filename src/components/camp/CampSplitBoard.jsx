@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { confirmDialog, toast } from "../ui/ui";
 import "./camp-auto-split.css";
+import { celebrate } from "../ui/Delight";
 
 /* =========================================================
    營隊編班看板（安親分班／美語分班）
@@ -505,6 +506,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         }
       }
       toast("已儲存分班", "success");
+      celebrate();
       setReloadKey((k) => k + 1);
     } catch (e) {
       toast(`儲存失敗：${e.message}`, "error");

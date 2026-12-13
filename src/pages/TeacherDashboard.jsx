@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import MyCleaningCard from "../components/cleaning/MyCleaningCard";
 import FortuneCard from "../components/home/FortuneCard";
 import MyMakeupConfirm from "../components/home/MyMakeupConfirm";
+import TodayTimeline from "../components/home/TodayTimeline";
 import { fortuneEnabledFor } from "../data/fortunes";
 import {
   loadMySubstitutes,
   loadMyTasks,
+  loadTodayMakeups,
   loadUpcoming,
   localDateKey,
 } from "../services/homeService";
@@ -31,6 +33,7 @@ function TeacherDashboard({ currentTeacher, onNavigate }) {
   const [tasks, setTasks] = useState(null);
   const [subs, setSubs] = useState(null);
   const [upcoming, setUpcoming] = useState(null);
+  const [makeups, setMakeups] = useState(null);
 
   const name = currentTeacher?.chinese_name || currentTeacher?.english_name || "老師";
   const shortName = getShortName(currentTeacher?.chinese_name);
@@ -49,6 +52,10 @@ function TeacherDashboard({ currentTeacher, onNavigate }) {
         console.error("首頁接車：", e);
         setPickup({ groups: [], offReason: "" });
       });
+    loadTodayMakeups(todayKey, currentTeacher.id).then(setMakeups).catch((e) => {
+      console.error("首頁補課：", e);
+      setMakeups([]);
+    });
     loadMyTasks(currentTeacher.id).then(setTasks).catch((e) => {
       console.error("首頁任務：", e);
       setTasks([]);
@@ -61,13 +68,50 @@ function TeacherDashboard({ currentTeacher, onNavigate }) {
   }, [currentTeacher?.id, todayKey, shortName]);
 
   const go = (page) => () => onNavigate?.(page);
+
+  const timelineItems = [
+    ...(pickup?.groups || []).map((g) => ({ time: g.pickupTime, title: `接 ${g.school}`, sub: `${g.count} 人`, kind: "pickup" })),
+    ...(subs || []).map((s) => ({ time: (s.time || "").slice(0, 5), title: `代班：${s.title}`, sub: s.forName ? `代 ${s.forName}` : "", kind: "sub" })),
+    ...(makeups || []).map((m) => ({ time: m.time, title: `${m.student} 補課`, kind: "makeup" })),
+    ...(tasks || [])
+      .filter((t) => t.deadline && localDateKey(new Date(t.deadline)) === todayKey)
+      .map((t) => {
+        const d = new Date(t.deadline);
+        return { time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, title: `截止：${t.title}`, kind: "task" };
+      }),
+  ];
+  const timelineAllDay = (upcoming || []).filter((u) => u.date === todayKey).map((u) => ({ title: u.title, kind: u.isOff ? "off" : "event" }));
   const nowIso = new Date().toISOString();
 
   return (
     <div className="homePage">
-      <HomeHeader name={name} scene />
+      <HomeHeader
+        name={name}
+        scene
+        mood={{
+          role: "teacher",
+          ready: !!tasks && !!pickup && !!makeups,
+          overdue: (tasks || []).filter((t) => t.deadline && t.deadline < nowIso).length,
+          nextPickup: (() => {
+            const d = new Date();
+            const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+            const g = (pickup?.groups || []).find((x) => x.pickupTime >= hm);
+            return g ? { time: g.pickupTime, school: g.school } : null;
+          })(),
+          makeups: makeups?.length || 0,
+          allClear: !!tasks && tasks.length === 0,
+        }}
+      />
       {fortuneEnabledFor(currentTeacher) ? <FortuneCard personId={currentTeacher.id} dateKey={todayKey} /> : null}
       {currentTeacher?.id ? <MyMakeupConfirm teacherId={currentTeacher.id} /> : null}
+
+      <TodayTimeline
+        title="我的今天"
+        items={timelineItems}
+        allDay={timelineAllDay}
+        loading={!pickup || !makeups || !tasks}
+        emptyText="今天沒有排定時間的事"
+      />
 
       <div className="homeGrid">
         <div className="homeCol">

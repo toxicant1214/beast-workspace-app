@@ -1,0 +1,83 @@
+/* 完成回饋：彩球 */
+.delight-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.delight-ball {
+  position: absolute; border-radius: 50%;
+  box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.14), inset 2px 2px 3px rgba(255, 255, 255, 0.6);
+}
+
+/* 進度環 */
+.delight-ring { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.delight-ring__track { fill: none; stroke: rgba(214, 190, 160, 0.4); }
+.delight-ring__bar { fill: none; stroke: #f0a060; stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.3, .9, .4, 1); }
+.delight-ring.is-full .delight-ring__bar { stroke: #5cb88a; }
+.delight-ring b { font-size: 13px; color: #7a4a1a; font-weight: 800; }
+.delight-ring.is-full b { color: #2f6b45; }
+
+/* 讀取中：三顆黏土小球跳動 */
+.delight-loading {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  min-height: 64px; color: #a8916f !important; font-size: 13px !important;
+}
+.delight-loading::before {
+  content: ""; width: 12px; height: 12px; border-radius: 50%;
+  background: #ffb067;
+  box-shadow: 20px 0 0 #f6a5c8, -20px 0 0 #7fd3b5;
+  animation: delightBounce 0.9s ease-in-out infinite;
+}
+@keyframes delightBounce {
+  0%, 100% { transform: translateY(0); box-shadow: 20px 0 0 #f6a5c8, -20px 0 0 #7fd3b5; }
+  25% { transform: translateY(-7px); box-shadow: 20px 7px 0 #f6a5c8, -20px 4px 0 #7fd3b5; }
+  50% { transform: translateY(0); box-shadow: 20px -7px 0 #f6a5c8, -20px 0 0 #7fd3b5; }
+  75% { transform: translateY(0); box-shadow: 20px 0 0 #f6a5c8, -20px -7px 0 #7fd3b5; }
+}
+
+/* 骨架條改成黏土色，輕輕發亮 */
+.ui-skeleton__line {
+  background: linear-gradient(90deg, #f6e9d8 0%, #fff6ea 50%, #f6e9d8 100%) !important;
+  background-size: 200% 100% !important;
+  box-shadow: inset 0 1px 2px rgba(150, 105, 50, 0.08);
+  border-radius: 999px !important;
+}
+
+/* 背景隨時間變色（早上淡黃、白天暖、傍晚橘粉、晚上薰衣草夜色） */
+body.tod-morning::before {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 228, 140, 0.6), transparent 36%),
+    radial-gradient(circle at 90% 20%, rgba(190, 228, 255, 0.5), transparent 36%),
+    radial-gradient(circle at 25% 88%, rgba(255, 210, 180, 0.45), transparent 38%),
+    radial-gradient(circle at 85% 82%, rgba(200, 236, 210, 0.55), transparent 36%),
+    #fdf8ee !important;
+}
+body.tod-noon::before {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 184, 201, 0.55), transparent 34%),
+    radial-gradient(circle at 92% 22%, rgba(169, 210, 255, 0.55), transparent 36%),
+    radial-gradient(circle at 22% 88%, rgba(255, 224, 138, 0.5), transparent 38%),
+    radial-gradient(circle at 85% 82%, rgba(191, 227, 210, 0.55), transparent 36%),
+    #fbf5ec !important;
+}
+body.tod-dusk::before {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 170, 140, 0.6), transparent 36%),
+    radial-gradient(circle at 92% 22%, rgba(255, 196, 120, 0.5), transparent 36%),
+    radial-gradient(circle at 22% 88%, rgba(246, 165, 200, 0.5), transparent 38%),
+    radial-gradient(circle at 85% 82%, rgba(255, 214, 160, 0.5), transparent 36%),
+    #fbf0e6 !important;
+}
+body.tod-night::before {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(190, 170, 240, 0.5), transparent 36%),
+    radial-gradient(circle at 92% 22%, rgba(150, 175, 235, 0.45), transparent 36%),
+    radial-gradient(circle at 22% 88%, rgba(240, 180, 210, 0.42), transparent 38%),
+    radial-gradient(circle at 85% 82%, rgba(255, 210, 150, 0.35), transparent 36%),
+    #f2ebe6 !important;
+}
+
+/* 手機：背景飄動放慢、省電 */
+@media (max-width: 650px) {
+  body::after { animation-duration: 45s !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none !important; }
+  .delight-loading::before { animation: none; }
+}

@@ -4,6 +4,7 @@ import {
   loadAdminPending,
   loadSemesterMovement,
   loadTodayLeaves,
+  loadTodayMakeups,
   loadUpcoming,
   localDateKey,
 } from "../services/homeService";
@@ -20,6 +21,7 @@ import {
 import FortuneCard from "../components/home/FortuneCard";
 import MakeupImportStatus from "../components/MakeupImportStatus";
 import BackupCard from "../components/home/BackupCard";
+import TodayTimeline from "../components/home/TodayTimeline";
 import { fortuneEnabledFor } from "../data/fortunes";
 
 // 主管首頁：今天要做什麼
@@ -32,6 +34,7 @@ function DashboardPage({ currentTeacher, onNavigate }) {
   const [stats, setStats] = useState(null);
   const [snack, setSnack] = useState(null);
   const [movement, setMovement] = useState(null);
+  const [makeups, setMakeups] = useState(null);
 
   const name =
     currentTeacher?.display_name ||
@@ -58,6 +61,10 @@ function DashboardPage({ currentTeacher, onNavigate }) {
       console.error("首頁進退班：", e);
       setMovement({ semester: null, joined: [], left: [] });
     });
+    loadTodayMakeups(todayKey).then(setMakeups).catch((e) => {
+      console.error("首頁補課：", e);
+      setMakeups([]);
+    });
     loadSnackDayTotal(todayKey).then(setSnack).catch((e) => {
       console.error("首頁點心：", e);
       setSnack({ total: null, offReason: "讀取失敗" });
@@ -66,12 +73,37 @@ function DashboardPage({ currentTeacher, onNavigate }) {
 
   const go = (page) => () => onNavigate?.(page);
 
+  const timelineItems = [
+    ...(pickup?.groups || []).map((g) => ({
+      time: g.pickupTime,
+      title: g.school,
+      sub: `${g.count} 人・${g.teacherNames.join("、") || "未指派"}`,
+      kind: "pickup",
+    })),
+    ...(makeups || []).map((m) => ({ time: m.time, title: `${m.student} 補課`, sub: m.teacher, kind: "makeup" })),
+  ];
+  const timelineAllDay = [
+    ...(leaves || []).map((l) => ({ title: `${l.teacherName} ${l.leaveType || "請假"}`, kind: "leave" })),
+    ...(upcoming || []).filter((u) => u.date === todayKey).map((u) => ({ title: u.title, kind: u.isOff ? "off" : "event" })),
+  ];
+
   const pickupStudents = pickup?.groups?.reduce((sum, g) => sum + g.count, 0) || 0;
 
   return (
     <div className="homePage">
       {/* 小怪獸：先只給主管看，確認後再開給老師 */}
-      <HomeHeader name={name} scene />
+      <HomeHeader
+        name={name}
+        scene
+        mood={{
+          role: "admin",
+          ready: !!pending && !!makeups,
+          overdue: pending?.overdue || 0,
+          waiting: (pending?.waitingConfirm || 0) + (pending?.leaveToApprove || 0),
+          makeups: makeups?.length || 0,
+          allClear: !!pending && !pending.overdue && !pending.waitingConfirm && !pending.leaveToApprove && !pending.todos,
+        }}
+      />
 
       {/* 今日運勢：先只給主管看，確認後再開給老師 */}
       {fortuneEnabledFor(currentTeacher) ? (
@@ -86,6 +118,14 @@ function DashboardPage({ currentTeacher, onNavigate }) {
         <StatTile label="逾期任務" value={pending?.overdue} tone="alert" onClick={go("老師任務")} />
         <StatTile label="我的待辦" value={pending?.todos} onClick={go("任務中心")} />
       </div>
+
+      <TodayTimeline
+        title="今天全校時間軸"
+        items={timelineItems}
+        allDay={timelineAllDay}
+        loading={!pickup || !makeups}
+        emptyText="今天沒有接車和補課"
+      />
 
       <div className="homeGrid">
         <div className="homeCol">

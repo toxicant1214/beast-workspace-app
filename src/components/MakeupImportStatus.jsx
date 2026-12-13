@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadRecentBatches } from "../services/makeupImportService";
 import "./MakeupImportDrawer.css";
+import { ProgressRing } from "./ui/Delight";
 
 const AUTO_NOTE = "逾時未回覆，自動視同可以補課";
 
@@ -38,10 +39,13 @@ export default function MakeupImportStatus({ reloadKey, limit = 2, onOpen, upcom
           byTeacher.get(name).push(r);
         });
         const created = new Date(b.createdAt);
+        const teacherTotal = byTeacher.size;
+        const teacherDone = [...byTeacher.values()].filter((rows) => rows.every((r) => r.confirm_status)).length;
         return (
           <div key={b.id} className="mkStatus__batch">
             <h3>
               📚 {created.getMonth() + 1}/{created.getDate()} 匯入的美語補課・老師回覆
+              <ProgressRing done={teacherDone} total={teacherTotal} size={36} label="已回覆的老師" />
               {onOpen ? (
                 <button type="button" className="mkStatus__open" onClick={onOpen}>
                   補課系統 ›

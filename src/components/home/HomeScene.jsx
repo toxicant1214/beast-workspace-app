@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./home-scene.css";
 
 // 首頁小驚喜：依「節日 → 天氣」換小怪獸的打扮和背景特效
@@ -59,16 +59,58 @@ export function pickScene(date, weather) {
 }
 
 const LINES = {
-  default: ["今天也要加油喔！", "我是倍思小怪獸，請多指教", "你今天看起來很棒", "戳我幹嘛啦～"],
-  rain: ["下雨了，記得帶傘！", "接車小心路滑喔", "雨天適合喝熱的", "我的傘比你的可愛"],
-  hot: ["好熱…我要融化了", "記得多喝水！", "冰淇淋分你一口？才不要", "冷氣開好開滿"],
-  cold: ["好冷好冷，圍巾借你", "寒流來了，多穿一件", "今天適合喝熱可可", "我的鼻子凍紅了"],
-  xmas: ["Merry Christmas！", "聖誕老人有收到你的願望", "今天可以多吃一塊蛋糕", "叮叮噹～"],
-  cny: ["新年快樂！紅包拿來", "恭喜發財！", "過年不要吃太多喔（不可能）", "紅包可以分我一半嗎"],
-  halloween: ["不給糖就搗蛋！", "我才不是在扮鬼，我本來就長這樣", "南瓜是我的，不給", "Boo！嚇到了嗎"],
-  moon: ["中秋節快樂！", "月餅我先吃一半", "今晚的月亮很圓喔", "烤肉不要烤焦"],
-  kids: ["兒童節快樂！", "我永遠是小朋友", "氣球給你一顆", "今天可以不寫功課嗎（不行）"],
+  default: [
+    "今天也要加油喔！", "我是倍思小怪獸，請多指教", "你今天看起來很棒", "戳我幹嘛啦～",
+    "喝水了沒？", "深呼吸，一件一件來", "我幫你顧著系統", "今天的你超有效率",
+    "小朋友今天乖嗎？", "我偷吃了一塊點心（噓）", "累了就伸個懶腰", "你今天也辛苦了",
+  ],
+  rain: ["下雨了，記得帶傘！", "接車小心路滑喔", "雨天適合喝熱的", "我的傘比你的可愛", "鞋子濕了嗎？", "下雨天小朋友特別吵", "雨聲好好睡…不行要上班"],
+  hot: ["好熱…我要融化了", "記得多喝水！", "冰淇淋分你一口？才不要", "冷氣開好開滿", "防曬擦了沒？", "接車記得戴帽子", "我想住在冰箱裡"],
+  cold: ["好冷好冷，圍巾借你", "寒流來了，多穿一件", "今天適合喝熱可可", "我的鼻子凍紅了", "暖暖包分你一個", "被窩好難離開", "小朋友記得穿外套"],
+  xmas: ["Merry Christmas！", "聖誕老人有收到你的願望", "今天可以多吃一塊蛋糕", "叮叮噹～", "禮物我先拆了", "Beastmas 要到囉", "我是最可愛的麋鹿"],
+  cny: ["新年快樂！紅包拿來", "恭喜發財！", "過年不要吃太多喔（不可能）", "紅包可以分我一半嗎", "大掃除了沒？", "新的一年也要一起努力", "我想放年假"],
+  halloween: ["不給糖就搗蛋！", "我才不是在扮鬼，我本來就長這樣", "南瓜是我的，不給", "Boo！嚇到了嗎", "糖果交出來", "HallowBeast 衝啊", "今天可以穿睡衣上班嗎"],
+  moon: ["中秋節快樂！", "月餅我先吃一半", "今晚的月亮很圓喔", "烤肉不要烤焦", "柚子帽戴起來", "嫦娥有沒有在看我"],
+  kids: ["兒童節快樂！", "我永遠是小朋友", "氣球給你一顆", "今天可以不寫功課嗎（不行）", "我要玩溜滑梯", "大人也可以當一天小孩"],
 };
+
+// 依時間的台詞與動作
+const TIME_LINES = {
+  morning: ["早安！今天也一起加油", "我還沒睡飽…", "伸個懶腰～", "早餐吃了沒？"],
+  noon: ["肚子好餓，午餐吃什麼？", "吃飽才有力氣接小朋友", "午休一下下就好"],
+  afternoon: ["下午茶時間到了嗎", "小朋友快放學了", "再撐一下就下班了"],
+  evening: ["辛苦了，今天也很棒", "晚餐訂好了嗎？", "快下班了，衝"],
+  late: ["這麼晚還在忙…", "Zzz…（假裝在睡）", "早點休息啦（我不是在叫你睡，是我想睡）"],
+};
+
+function timeOfDay(h) {
+  if (h >= 5 && h < 11) return "morning";
+  if (h >= 11 && h < 14) return "noon";
+  if (h >= 14 && h < 18) return "afternoon";
+  if (h >= 18 && h < 22) return "evening";
+  return "late";
+}
+
+// 依今天的狀況，打開首頁時先說一句
+function statusLine(mood, tod) {
+  if (!mood) return "";
+  const admin = mood.role === "admin";
+  if (mood.overdue > 0) return admin ? `有 ${mood.overdue} 件任務逾期了，要不要催一下？` : `你有 ${mood.overdue} 件任務逾期了！`;
+  if (admin && mood.waiting > 0) return `有 ${mood.waiting} 件等你確認喔`;
+  if (!admin && mood.nextPickup) return `${mood.nextPickup.time} 要去接${mood.nextPickup.school}喔`;
+  if (mood.makeups > 0) return admin ? `今天全校有 ${mood.makeups} 筆補課` : `今天你有 ${mood.makeups} 位學生補課`;
+  if (mood.allClear) return "今天的事都清空了！太厲害了";
+  if (new Date().getDay() === 5 && tod !== "late") return "今天星期五！再撐一下就週末";
+  return TIME_LINES[tod][0];
+}
+
+function moodProp(mood, tod) {
+  if (mood?.overdue > 0) return "sign";
+  if (mood?.allClear) return "party";
+  if (tod === "late") return "zzz";
+  if (tod === "morning") return "stretch";
+  return "";
+}
 
 function Particles({ scene }) {
   const kind = { rain: "drop", xmas: "snow", cold: "snow", cny: "envelope", halloween: "pumpkin", kids: "balloon", moon: "star" }[scene];
@@ -92,23 +134,40 @@ function Particles({ scene }) {
   );
 }
 
-export default function HomeScene({ weather, forceScene }) {
+export default function HomeScene({ weather, forceScene, mood }) {
   const scene = useMemo(() => forceScene || pickScene(new Date(), weather), [forceScene, weather]);
+  const tod = timeOfDay(new Date().getHours());
   const [line, setLine] = useState("");
   const [hop, setHop] = useState(0);
+  const said = useRef(false);
+  const prop = moodProp(mood, tod);
+
+  // 打開首頁時主動說一句跟今天有關的話（資料讀到才說，只說一次）
+  useEffect(() => {
+    if (said.current || !mood?.ready) return undefined;
+    said.current = true;
+    const id = setTimeout(() => {
+      setLine(statusLine(mood, tod));
+      setHop((h) => h + 1);
+    }, 700);
+    return () => clearTimeout(id);
+  }, [mood, tod]);
 
   function poke() {
-    const lines = LINES[scene] || LINES.default;
+    const pool = [...(LINES[scene] || LINES.default), ...TIME_LINES[tod]];
+    const status = statusLine(mood, tod);
+    if (status) pool.push(status);
     setLine((prev) => {
-      const others = lines.filter((l) => l !== prev);
+      const others = pool.filter((l) => l !== prev);
       return others[Math.floor(Math.random() * others.length)];
     });
     setHop((h) => h + 1);
   }
 
   return (
-    <div className={`scene is-${scene}`}>
+    <div className={`scene is-${scene} tod-${tod}${prop ? ` has-${prop}` : ""}`}>
       <Particles scene={scene} />
+      {prop === "party" ? <Particles scene="kids" /> : null}
       {line ? (
         <div className="scene__bubble" key={`b${hop}`}>
           {line}
@@ -118,6 +177,18 @@ export default function HomeScene({ weather, forceScene }) {
         <span key={hop} className={hop ? "scene__hop" : ""}>
           <img className="scene__img" src={`/mascot/${scene}.png`} alt="" draggable="false" />
         </span>
+        {prop === "zzz" ? (
+          <span className="scene__zzz" aria-hidden="true">
+            <i>z</i>
+            <i>z</i>
+            <i>Z</i>
+          </span>
+        ) : null}
+        {prop === "sign" ? (
+          <span className="scene__sign" aria-hidden="true">
+            逾期!
+          </span>
+        ) : null}
       </button>
     </div>
   );
