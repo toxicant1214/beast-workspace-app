@@ -211,9 +211,12 @@ function helpers(b) {
     }
     return null;
   }
+  // 整個營隊都沒排過老師的班（例如白天班由別人帶）不提醒
+  const staffedClassIds = new Set(Object.values(b.days || {}).map((d) => d.class_id).filter(Boolean));
+  const checkedClasses = (b.classes || []).filter((c) => staffedClassIds.has(c.id));
   function problems(date) {
     const out = [];
-    for (const c of b.classes || []) {
+    for (const c of checkedClasses) {
       if (!(b.staff || []).some((x) => !offAll(x.id, date) && day(x.id, date)?.class_id === c.id)) out.push(`${c.name}沒人`);
     }
     if (DAY_TYPE[b.dayType?.[date]]) {
@@ -226,7 +229,7 @@ function helpers(b) {
     }
     return out;
   }
-  return { className, staffName, shortName, dutyPeople, day, offAll, label, working, usual, problems };
+  return { className, staffName, shortName, dutyPeople, day, offAll, label, working, usual, problems, checkedClasses };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1123,7 +1126,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
           </div>
         </header>
         <div className="cb-cards">
-          {b.classes.map((c) => {
+          {h.checkedClasses.map((c) => {
             const who = b.staff.filter((x) => !h.offAll(x.id, date) && h.day(x.id, date)?.class_id === c.id);
             return (
               <div key={c.id} className={`cb-ccard${who.length ? "" : " is-miss"}`}>
