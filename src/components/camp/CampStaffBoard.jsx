@@ -58,7 +58,7 @@ function useBoard(camp) {
       supabase.from("camp_periods").select("id, name, start_date, end_date, sort_order").eq("camp_id", id).order("sort_order").order("start_date"),
       supabase.from("camp_period_dates").select("id, period_id, camp_date, day_type, note").eq("camp_id", id).order("camp_date"),
       supabase.from("teachers").select("id, chinese_name").eq("status", "active").order("chinese_name"),
-      supabase.from("camps").select("staff_tasks, staff_min_rules").eq("id", id).maybeSingle(),
+      supabase.from("camps").select("staff_tasks, staff_min_rules, staff_time_rules").eq("id", id).maybeSingle(),
     ]);
     const bad = r.slice(0, 7).find((x) => x.error);
     if (bad) {
@@ -69,6 +69,7 @@ function useBoard(camp) {
     const [staff, classes, duties, days, dutyDays, periods, pdates, teachers] = r.slice(0, 8).map((x) => x.data || []);
     const tasks = r[8]?.data?.staff_tasks?.length ? r[8].data.staff_tasks : TASKS;
     const minRules = Array.isArray(r[8]?.data?.staff_min_rules) ? r[8].data.staff_min_rules : [];
+    const timeRules = r[8]?.data?.staff_time_rules && typeof r[8].data.staff_time_rules === "object" ? r[8].data.staff_time_rules : {};
     const dayType = {};
     const dayNote = {};
     const dayRows = {};
@@ -101,6 +102,7 @@ function useBoard(camp) {
       teachers,
       tasks,
       minRules,
+      timeRules,
     });
   }
 
@@ -124,14 +126,36 @@ function useBoard(camp) {
     setS((p) => ({ ...p, minRules: list }));
     return true;
   }
-  return { ...s, reload: load, set, saveTasks, saveMinRules };
+  async function saveTimeRules(rules) {
+    const { error } = await supabase.from("camps").update({ staff_time_rules: rules }).eq("id", camp.id);
+    if (error) return toast(error.message, "error"), false;
+    setS((p) => ({ ...p, timeRules: rules }));
+    return true;
+  }
+  return { ...s, reload: load, set, saveTasks, saveMinRules, saveTimeRules };
 }
 
 /** 寫入老師某天的格子；value 為 null 代表清空 */
+/** 時間規則：工作的 key（任務名稱，或班級 c:id） */
+const jobKey = (v) => (v?.class_id ? `c:${v.class_id}` : v?.task || "");
+/** 依時間規則找某人做某工作的時間；回傳 ["07:30","15:30"] 或 null */
+function ruleTime(rules, staffId, v) {
+  const r = rules?.[jobKey(v)];
+  if (!r) return null;
+  const t = r.people?.[staffId] || r.default;
+  if (!t || !t.includes("–")) return null;
+  return t.split("–");
+}
+
 async function saveDays(camp, b, entries) {
   const upserts = [];
   const deletes = [];
-  for (const { staffId, date, value } of entries) {
+  for (const { staffId, date, value: raw } of entries) {
+    let value = raw;
+    if (value && !value.off && !value.start_time && !value.end_time) {
+      const rt = ruleTime(b.timeRules, staffId, value);
+      if (rt) value = { ...value, start_time: rt[0], end_time: rt[1] };
+    }
     if (!value) deletes.push({ staffId, date });
     else
       upserts.push({
@@ -260,6 +284,13 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
   const [adding, setAdding] = useState(false);
   const [newTask, setNewTask] = useState("");
   const tasks = b.tasks || TASKS;
+  function applyRule(v) {
+    const rt = ruleTime(b.timeRules, staff.id, v);
+    if (rt) {
+      setStart(rt[0]);
+      setEnd(rt[1]);
+    }
+  }
   async function addTask() {
     const t = newTask.trim();
     if (!t) return setAdding(false);
@@ -321,7 +352,7 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
       </div>
       <div className="cb-opts">
         {b.classes.map((c) => (
-          <button key={c.id} type="button" className={`cb-opt${!offAll && what === `c:${c.id}` ? " is-on" : ""}`} onClick={() => { setWhat(`c:${c.id}`); setOffAll(false); }}>{c.name}</button>
+          <button key={c.id} type="button" className={`cb-opt${!offAll && what === `c:${c.id}` ? " is-on" : ""}`} onClick={() => { setWhat(`c:${c.id}`); setOffAll(false); applyRule({ class_id: c.id }); }}>{c.name}</button>
         ))}
         {tasks.map((t, i) =>
           editTasks ? (
@@ -332,7 +363,7 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
               <button type="button" className="cb-rm" onClick={() => removeTask(t)} title="刪掉">×</button>
             </span>
           ) : (
-            <button key={t} type="button" className={`cb-opt is-task${!offAll && what === `t:${t}` ? " is-on" : ""}`} onClick={() => { setWhat(`t:${t}`); setOffAll(false); }}>{t}</button>
+            <button key={t} type="button" className={`cb-opt is-task${!offAll && what === `t:${t}` ? " is-on" : ""}`} onClick={() => { setWhat(`t:${t}`); setOffAll(false); applyRule({ task: t }); }}>{t}</button>
           )
         )}
         {!editTasks && <button type="button" className={`cb-opt is-off${offAll ? " is-on" : ""}`} onClick={() => setOffAll(!offAll)}>休假</button>}
@@ -828,6 +859,7 @@ function HoursSection({ camp, b, h, tab, setTab }) {
   const [drag, setDrag] = useState(null); // { staffId, mode, s, e, x0, w }
   const [hover, setHover] = useState(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [timeOpen, setTimeOpen] = useState(false);
   const laneRef = useRef(null);
   useEffect(() => {
     if (!tab.dates.includes(date)) setDate(tab.dates[0]);
@@ -944,6 +976,7 @@ function HoursSection({ camp, b, h, tab, setTab }) {
             ))}
           </div>
         )}
+        <button type="button" className="cb-pri" onClick={() => setTimeOpen(true)}>⏱ 時間規則</button>
         <button type="button" className="cb-sec" onClick={() => setRulesOpen(true)}>⚙️ 每個時段至少幾人{rules.length ? `（${rules.length}）` : ""}</button>
       </div>
       <div className="cb-days">
@@ -1033,7 +1066,160 @@ function HoursSection({ camp, b, h, tab, setTab }) {
         </div>
       </div>
       {rulesOpen && <MinRulesSheet b={b} onClose={() => setRulesOpen(false)} />}
+      {timeOpen && <TimeRulesSheet camp={camp} b={b} h={h} onClose={() => setTimeOpen(false)} />}
     </div>
+  );
+}
+
+const TIME_CHOICES = ["07:30–15:30", "08:00–16:00", "09:00–17:00", "10:30–19:00", "11:00–19:00"];
+
+function TimePick({ value, onChange, allowInherit, inheritLabel }) {
+  const known = TIME_CHOICES.includes(value);
+  const [custom, setCustom] = useState(Boolean(value) && !known);
+  const [a, z] = value && value.includes("–") ? value.split("–") : ["", ""];
+  const sel = custom ? "__c" : value || "";
+  return (
+    <span className="tr-pick">
+      <select
+        value={sel}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === "__c") {
+            setCustom(true);
+            return;
+          }
+          setCustom(false);
+          onChange(v);
+        }}
+      >
+        <option value="">{allowInherit ? inheritLabel : "不設"}</option>
+        {TIME_CHOICES.map((t) => <option key={t} value={t}>{t}</option>)}
+        <option value="__c">自訂…</option>
+      </select>
+      {custom && (
+        <>
+          <input type="time" value={a} onChange={(e) => onChange(e.target.value && z ? `${e.target.value}–${z}` : `${e.target.value}–${z}`)} />
+          到
+          <input type="time" value={z} onChange={(e) => onChange(`${a}–${e.target.value}`)} />
+        </>
+      )}
+    </span>
+  );
+}
+
+function TimeRulesSheet({ camp, b, h, onClose }) {
+  // 列出這個營隊所有排過的工作，以及每個工作排過哪些人
+  const jobs = useMemo(() => {
+    const map = new Map();
+    const order = [...(b.classes || []).map((c) => `c:${c.id}`), ...(b.tasks || [])];
+    for (const k of order) map.set(k, new Set());
+    for (const d of Object.values(b.days || {})) {
+      if (d.off === "全天") continue;
+      const k = jobKey(d);
+      if (!k) continue;
+      if (!map.has(k)) map.set(k, new Set());
+      map.get(k).add(d.staff_id);
+    }
+    return [...map.entries()]
+      .filter(([, ppl]) => ppl.size > 0)
+      .map(([k, ppl]) => ({
+        key: k,
+        name: k.startsWith("c:") ? `${h.className[k.slice(2)] || "（已刪除的班）"} 班` : k,
+        people: (b.staff || []).filter((x) => ppl.has(x.id)),
+        cells: Object.values(b.days || {}).filter((d) => d.off !== "全天" && jobKey(d) === k).length,
+      }));
+  }, [b.days, b.classes, b.tasks, b.staff, h.className]);
+  const [draft, setDraft] = useState(() => JSON.parse(JSON.stringify(b.timeRules || {})));
+  const [overwrite, setOverwrite] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const setDefault = (k, v) => setDraft((d) => ({ ...d, [k]: { ...(d[k] || {}), default: v || null } }));
+  const setPerson = (k, id, v) =>
+    setDraft((d) => {
+      const people = { ...(d[k]?.people || {}) };
+      if (v) people[id] = v;
+      else delete people[id];
+      return { ...d, [k]: { ...(d[k] || {}), people } };
+    });
+
+  const valid = (t) => t && /^\d\d:\d\d–\d\d:\d\d$/.test(t) && toNum(t.split("–")[1]) > toNum(t.split("–")[0]);
+  function clean(rules) {
+    const out = {};
+    for (const [k, r] of Object.entries(rules)) {
+      const people = Object.fromEntries(Object.entries(r.people || {}).filter(([, t]) => valid(t)));
+      const def = valid(r.default) ? r.default : null;
+      if (def || Object.keys(people).length) out[k] = { default: def, people };
+    }
+    return out;
+  }
+  const preview = useMemo(() => {
+    const rules = clean(draft);
+    let n = 0;
+    for (const d of Object.values(b.days || {})) {
+      if (d.off) continue;
+      if (!overwrite && (d.start_time || d.end_time)) continue;
+      const rt = ruleTime(rules, d.staff_id, d);
+      if (rt && (hm(d.start_time) !== rt[0] || hm(d.end_time) !== rt[1])) n++;
+    }
+    return n;
+  }, [draft, overwrite, b.days]);
+
+  async function save() {
+    const rules = clean(draft);
+    setBusy(true);
+    try {
+      if (!(await b.saveTimeRules(rules))) return;
+      const entries = [];
+      for (const d of Object.values(b.days || {})) {
+        if (d.off) continue;
+        if (!overwrite && (d.start_time || d.end_time)) continue;
+        const rt = ruleTime(rules, d.staff_id, d);
+        if (!rt || (hm(d.start_time) === rt[0] && hm(d.end_time) === rt[1])) continue;
+        entries.push({ staffId: d.staff_id, date: d.camp_date, value: { class_id: d.class_id, task: d.task, off: d.off, note: d.note, start_time: rt[0], end_time: rt[1] } });
+      }
+      if (entries.length) await saveDays(camp, { ...b, timeRules: rules }, entries);
+      toast(entries.length ? `已補好 ${entries.length} 格的時間` : "規則已儲存");
+      onClose();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Sheet title="時間規則" sub="時間跟著「工作」走；同一個工作有人時間不同，就在他旁邊另外選。以後排班選了工作，時間會自動帶好。" onClose={onClose}>
+      <div className="tr-list">
+        {jobs.length === 0 && <p className="cb-mute">還沒有排任何工作。</p>}
+        {jobs.map((j) => (
+          <div key={j.key} className="tr-job">
+            <div className="tr-head">
+              <b>{j.name}</b>
+              <small>{j.people.length} 人・{j.cells} 格</small>
+              <span className="tr-def">
+                大家都是
+                <TimePick value={draft[j.key]?.default || ""} onChange={(v) => setDefault(j.key, v)} />
+              </span>
+            </div>
+            <div className="tr-people">
+              {j.people.map((x) => (
+                <span key={x.id} className={`tr-p${draft[j.key]?.people?.[x.id] ? " is-own" : ""}`}>
+                  <b>{h.shortName(x.name)}</b>
+                  <TimePick
+                    value={draft[j.key]?.people?.[x.id] || ""}
+                    onChange={(v) => setPerson(j.key, x.id, v)}
+                    allowInherit
+                    inheritLabel={draft[j.key]?.default ? `跟大家（${draft[j.key].default}）` : "跟大家（未設）"}
+                  />
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <label className="cb-chk"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} /> 已經填好時間的格子也照規則重算（不勾＝只補空白的）</label>
+      <div className="cb-acts">
+        <button type="button" className="cb-sec" onClick={onClose}>取消</button>
+        <button type="button" className="cb-pri" disabled={busy} onClick={save}>{busy ? "處理中…" : `儲存並套用${preview ? `（${preview} 格）` : ""}`}</button>
+      </div>
+    </Sheet>
   );
 }
 

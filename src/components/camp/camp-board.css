@@ -328,3 +328,17 @@
 .hs-rule { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .hs-rule input[type="number"] { width: 60px; }
 .cb-rmRule { border: 0; background: #f6e1d8; color: #c2410c; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; }
+
+/* 時間規則 */
+.tr-list { display: grid; gap: 10px; max-height: 60vh; overflow: auto; margin: 6px 0 8px; padding-right: 4px; }
+.tr-job { background: #fffaf3; border-radius: 16px; padding: 10px 12px; box-shadow: inset 0 0 0 1px #f1e4d2; }
+.tr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tr-head b { font-size: 16px; }
+.tr-head small { color: #9a8b7d; font-size: 12px; }
+.tr-def { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #847567; }
+.tr-people { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+.tr-p { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: #fff; border-radius: 12px; padding: 4px 6px 4px 10px; box-shadow: 0 1px 3px rgba(150,110,70,.12); }
+.tr-p.is-own { background: #fff0dc; }
+.tr-pick { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.tr-pick select { font-size: 13px; padding: 4px 8px; border-radius: 10px; max-width: 190px; }
+.tr-pick input[type="time"] { font-size: 13px; padding: 3px 6px; border-radius: 8px; width: 98px; }
