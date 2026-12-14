@@ -2,6 +2,7 @@ import { confirmDialog, Skeleton } from "../components/ui/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
+import "./monthly-star-preview.css";
 import {
   deleteEntry,
   loadClassStudents,
@@ -55,6 +56,80 @@ const btn = {
 };
 
 const primaryBtn = { ...btn, border: "1px solid #956032", background: "#956032", color: "#fff" };
+
+// ---------------------------------------------------------
+// 獎狀縮圖／放大（跟下載的同一套畫法）
+// ---------------------------------------------------------
+
+const photoCache = new Map();
+function loadPhoto(path) {
+  if (!path) return Promise.resolve(null);
+  if (!photoCache.has(path)) {
+    photoCache.set(path, signedUrl(path).then(loadImage).catch(() => { photoCache.delete(path); return null; }));
+  }
+  return photoCache.get(path);
+}
+
+function CertImage({ entry, background, layout, dateText, onClick, className }) {
+  const ref = useRef(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setReady(false);
+    (async () => {
+      await prepareFonts([entry.student_name + (entry.comment || ""), dateText]).catch(() => {});
+      const photo = await loadPhoto(entry.photo_path);
+      if (!alive || !ref.current) return;
+      drawCertificate(ref.current, { background, photo, layout, entry, dateText });
+      setReady(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [entry.id, entry.updated_at, entry.photo_path, entry.comment, entry.student_name, background, layout, dateText]);
+  return (
+    <div className={`msCert${ready ? " is-ready" : ""}${onClick ? " is-click" : ""} ${className || ""}`} onClick={onClick}>
+      <canvas ref={ref} />
+      {!ready ? <span className="msCert__load">獎狀產生中…</span> : null}
+      {onClick && ready ? <span className="msCert__zoom">🔍 點開放大</span> : null}
+    </div>
+  );
+}
+
+function CertLightbox({ items, index, setIndex, background, layout, dateText, isAdmin, onEdit, onDownload, onRevise, onClose }) {
+  const cur = items[index];
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") setIndex((i) => Math.max(0, i - 1));
+      if (e.key === "ArrowRight") setIndex((i) => Math.min(items.length - 1, i + 1));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [items.length, onClose, setIndex]);
+  if (!cur) return null;
+  return (
+    <div className="msBox" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <button type="button" className="msBox__arr" disabled={index === 0} onClick={() => setIndex(index - 1)} aria-label="上一張">‹</button>
+      <div className="msBox__panel">
+        <div className="msBox__bar">
+          <b>{cur.className}・{cur.entry.student_name}</b>
+          <span>{index + 1} / {items.length}<em>　← → 也能翻</em></span>
+        </div>
+        <CertImage key={cur.entry.id} entry={cur.entry} background={background} layout={layout} dateText={dateText} className="is-big" />
+        <div className="msBox__acts">
+          <button type="button" style={btn} onClick={() => onEdit(cur)}>修改</button>
+          {isAdmin ? <button type="button" style={btn} onClick={() => onDownload(cur.entry)}>下載這張</button> : null}
+          {isAdmin && cur.entry.review_status !== "needs_revision" ? (
+            <button type="button" style={{ ...btn, color: "#c2410c" }} onClick={() => onRevise(cur)}>請老師修改</button>
+          ) : null}
+          <button type="button" style={{ ...btn, marginLeft: "auto" }} onClick={onClose}>關閉</button>
+        </div>
+      </div>
+      <button type="button" className="msBox__arr" disabled={index === items.length - 1} onClick={() => setIndex(index + 1)} aria-label="下一張">›</button>
+    </div>
+  );
+}
 
 // ---------------------------------------------------------
 // 獎狀預覽（可拖拉照片）
@@ -528,6 +603,7 @@ function MonthlyStarPage({ currentTeacher }) {
   const [tab, setTab] = useState("month");
   const [editing, setEditing] = useState(null);
   const [revising, setRevising] = useState(null); // { entry, className, note }
+  const [viewing, setViewing] = useState(null); // 放大看第幾張
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -572,6 +648,11 @@ function MonthlyStarPage({ currentTeacher }) {
   );
 
   const submittedCount = visibleClasses.filter((c) => entryByClass[c.id]).length;
+  const viewItems = visibleClasses.filter((c) => entryByClass[c.id]).map((c) => ({ classItem: c, className: c.class_name, entry: entryByClass[c.id] }));
+  function teacherIdFor(c) {
+    const list = ctx?.teachersByClass?.[c.id] || [];
+    return list.find((t) => t.id === currentTeacher?.id)?.id || list.find((t) => t.isPrimary)?.id || list[0]?.id || null;
+  }
 
   async function sendRevision() {
     if (!revising?.note?.trim()) {
@@ -798,11 +879,16 @@ function MonthlyStarPage({ currentTeacher }) {
                     </div>
                     <span style={{ fontSize: "13px", color: "#807164" }}>{teachers || "未設定老師"}</span>
                     {entry ? (
-                      <div style={{ fontSize: "14px", lineHeight: 1.6 }}>
-                        <b>{entry.student_name}</b>
-                        <div style={{ color: "#6c6055", whiteSpace: "pre-wrap" }}>{entry.comment}</div>
-                      </div>
-                    ) : null}
+                      <CertImage
+                        entry={entry}
+                        background={background}
+                        layout={ctx.template?.layout}
+                        dateText={certificateDateText(month)}
+                        onClick={() => setViewing(viewItems.findIndex((x) => x.entry.id === entry.id))}
+                      />
+                    ) : (
+                      <div className="msCert__empty">還沒交</div>
+                    )}
                     {needsRevision ? (
                       <div style={{ fontSize: "13px", color: "#8a5a12", background: "#fff", borderRadius: "10px", padding: "6px 10px" }}>
                         修改說明：{entry.review_note}
@@ -822,9 +908,6 @@ function MonthlyStarPage({ currentTeacher }) {
                       )}
                       {entry && isAdmin ? (
                         <>
-                          <button type="button" style={btn} onClick={() => downloadOne(entry)}>
-                            下載這張
-                          </button>
                           {!needsRevision ? (
                             <button
                               type="button"
@@ -883,6 +966,28 @@ function MonthlyStarPage({ currentTeacher }) {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {viewing !== null && viewItems[viewing] ? (
+        <CertLightbox
+          items={viewItems}
+          index={viewing}
+          setIndex={setViewing}
+          background={background}
+          layout={ctx?.template?.layout}
+          dateText={certificateDateText(month)}
+          isAdmin={isAdmin}
+          onClose={() => setViewing(null)}
+          onEdit={(it) => {
+            setViewing(null);
+            setEditing({ classItem: it.classItem, entry: it.entry, teacherId: teacherIdFor(it.classItem) });
+          }}
+          onDownload={downloadOne}
+          onRevise={(it) => {
+            setViewing(null);
+            setRevising({ entry: it.entry, className: it.className, note: "" });
+          }}
+        />
       ) : null}
 
       {editing ? (
