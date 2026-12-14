@@ -38,6 +38,7 @@ from services import evaluation_service
 from services import snack_notify_service
 from services import monthly_star_notify_service
 from services import dinner_service
+from services import camp_notify_service
 from services.auth_service import require_login
 
 
@@ -1195,6 +1196,23 @@ def line_webhook():
 
     return "OK"
 
+
+
+@app.route("/api/camp/send-schedule", methods=["POST"])
+@require_login(admin=True)
+def camp_send_schedule():
+    """主管按「LINE 發送班表」：每位系統老師收到自己的營隊班表。preview=true 只回傳會收到的人。"""
+    payload = request.get_json(silent=True) or {}
+    camp_id = str(payload.get("camp_id") or "")
+    if not camp_id:
+        return {"success": False, "message": "缺少營隊"}, 400
+    me = request.workspace_user.get("id")
+    if payload.get("test"):
+        return camp_notify_service.send_test(camp_id, me, str(payload.get("staff_id") or "") or None)
+    if payload.get("preview"):
+        people = camp_notify_service.recipients_preview(camp_id, exclude_teacher_id=me)
+        return {"success": True, "people": people, "names": [p["name"] for p in people]}
+    return camp_notify_service.send_full_schedule(camp_id, exclude_teacher_id=me)
 
 
 @app.route("/api/dinner/boss-access", methods=["GET", "POST"])

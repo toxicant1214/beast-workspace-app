@@ -29,6 +29,10 @@ from services.leave_workflow_service import (
 )
 from services.makeup_import_notify_service import process_makeup_import_notifications
 from services.security_service import process_security
+from services.camp_notify_service import (
+    camp_teacher_ids_on,
+    send_tomorrow_if_due as send_camp_tomorrow_if_due,
+)
 from services.dinner_service import (
     send_daily_summary_if_due as send_dinner_summary_if_due,
 )
@@ -819,6 +823,15 @@ def send_teacher_reports_if_due(
         get_active_line_teachers()
     )
 
+    # 營隊日：排在營隊名單裡的老師改收前一晚的營隊工作，不發一般每日摘要
+    try:
+        camp_teacher_ids = camp_teacher_ids_on(today_date)
+    except Exception as error:  # noqa: BLE001
+        camp_teacher_ids = set()
+        print("營隊名單讀取失敗，照常發每日摘要：", error)
+
+    teachers = [t for t in teachers if t["id"] not in camp_teacher_ids]
+
     sent_count = 0
     skipped_count = 0
     failed_count = 0
@@ -1034,6 +1047,12 @@ def main():
     except Exception as error:  # noqa: BLE001
         makeup_import_result = {"error": str(error)}
 
+    # 營隊：每天 19:00 發隔天的營隊工作（休假不發）
+    try:
+        camp_result = send_camp_tomorrow_if_due(now)
+    except Exception as error:  # noqa: BLE001
+        camp_result = {"error": str(error)}
+
     # 晚餐訂餐：平日 17:00 彙整推給主管
     try:
         dinner_result = send_dinner_summary_if_due(now)
@@ -1062,6 +1081,10 @@ def main():
     )
     print(
         "BEAST Workspace 雲端排程完成"
+    )
+    print(
+        "營隊隔天工作通知結果：",
+        camp_result,
     )
     print(
         "每月一星通知結果：",

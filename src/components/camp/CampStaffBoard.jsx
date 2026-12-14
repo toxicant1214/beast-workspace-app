@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toPng } from "html-to-image";
+import { jsPDF } from "jspdf";
 
 import { supabase } from "../../lib/supabase";
 import { EmptyState, Skeleton, confirmDialog, toast } from "../ui/ui";
@@ -707,9 +708,148 @@ function SetupSection({ camp, b }) {
 /* 排班大表                                                              */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* 整份班表 PDF ＋ LINE 發送班表                                          */
+/* ------------------------------------------------------------------ */
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function jobColor(v) {
+  const all = [v?.task, ...extrasOf(v)];
+  if (all.some((t) => /^早班/.test(t || ""))) return "#fff6c8";
+  if (all.some((t) => /^晚班/.test(t || ""))) return "#e6e8ff";
+  if (all.includes("美語部")) return "#e3f4ea";
+  if (all.includes("跟團")) return "#ffe1ea";
+  if (v?.class_id) return "#e6eeff";
+  return "#ffeedd";
+}
+
+async function exportSchedulePdf(camp, b, h) {
+  const dates = [...new Set((b.tabs || []).flatMap((t) => t.dates))].sort();
+  if (!dates.length) return toast("還沒有營隊日期", "error");
+  const head = dates
+    .map((d) => `<th>${md(d)}<small>${wd(d)}${DAY_TYPE[b.dayType?.[d]] ? `・${DAY_TYPE[b.dayType[d]]}` : ""}</small></th>`)
+    .join("");
+  const body = (b.staff || [])
+    .map((x) => {
+      const tds = dates
+        .map((d) => {
+          const v = h.day(x.id, d);
+          if (!v || v.off === "全天") return `<td class="off">${v ? "休" : ""}</td>`;
+          const lab = h.label(v);
+          if (!lab) return "<td></td>";
+          const time = v.start_time && v.end_time ? `${hm(v.start_time)}-${hm(v.end_time)}` : "";
+          return `<td style="background:${jobColor(v)}"><b>${esc(lab)}</b><small>${esc(time)}${v.off ? `（${esc(v.off)}休）` : ""}</small></td>`;
+        })
+        .join("");
+      return `<tr><th class="nm">${esc(h.shortName(x.name))}</th>${tds}</tr>`;
+    })
+    .join("");
+  const now = new Date();
+  const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const node = document.createElement("div");
+  node.style.cssText = "position:fixed;left:-20000px;top:0;width:1122px;padding:18px;box-sizing:border-box;background:#fff;color:#3b2f26;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+  node.innerHTML = `
+    <style>
+      .sp-t{width:100%;border-collapse:collapse;table-layout:fixed}
+      .sp-t th,.sp-t td{border:1px solid #eadfcf;text-align:center;padding:3px 2px;font-size:12px;line-height:1.15}
+      .sp-t thead th{background:#fbf1e3;font-size:13px}
+      .sp-t thead th small{display:block;font-weight:400;color:#847567;font-size:10px}
+      .sp-t .nm{width:64px;background:#fdf8f1;font-size:13px}
+      .sp-t td b{display:block;font-size:12px}
+      .sp-t td small{display:block;font-size:10px;color:#6b5a4a}
+      .sp-t td.off{color:#b9ab9b;background:#f6f3ef}
+    </style>
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:8px">
+      <b style="font-size:22px">${esc(camp.name)} 工作班表</b>
+      <span style="font-size:14px">${md(dates[0])}–${md(dates[dates.length - 1])}</span>
+      <span style="margin-left:auto;color:#847567;font-size:12px">列印時間 ${stamp}</span>
+    </div>
+    <table class="sp-t"><thead><tr><th class="nm">姓名</th>${head}</tr></thead><tbody>${body}</tbody></table>
+    <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:#847567">
+      <span>■ <span style="color:#d8b400">早班</span></span><span>■ <span style="color:#6c74d8">晚班</span></span>
+      <span>■ <span style="color:#e0965a">行政／教案日</span></span><span>■ <span style="color:#3f9b6b">美語部</span></span>
+      <span>■ <span style="color:#d86a8a">跟團</span></span><span>＋＝兼任</span>
+    </div>`;
+  document.body.appendChild(node);
+  try {
+    const url = await toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true });
+    const img = new Image();
+    await new Promise((ok, bad) => {
+      img.onload = ok;
+      img.onerror = bad;
+      img.src = url;
+    });
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const r = Math.min((pw - 10) / img.width, (ph - 10) / img.height);
+    pdf.addImage(url, "PNG", (pw - img.width * r) / 2, 5, img.width * r, img.height * r);
+    pdf.save(`${camp.name}-工作班表.pdf`);
+  } catch (err) {
+    toast(`班表產生失敗：${err.message}`, "error");
+  } finally {
+    node.remove();
+  }
+}
+
+async function callSendSchedule(campId, preview, test = false, staffId = null) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址，無法傳送 LINE。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const res = await fetch(`${base}/api/camp/send-schedule`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({ camp_id: campId, preview, test, staff_id: staffId }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new Error(data.message || "傳送失敗");
+  return data;
+}
+
 function BoardSection({ camp, b, h, tab, setTab }) {
   const [leaveMode, setLeaveMode] = useState(false);
   const [sheet, setSheet] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [testPick, setTestPick] = useState(null); // 會收到 LINE 的老師清單
+  async function sendTest() {
+    try {
+      setBusy("test");
+      const { people = [] } = await callSendSchedule(camp.id, true);
+      if (!people.length) return toast("沒有會收到 LINE 的老師可以當範例", "error");
+      setTestPick(people);
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      setBusy("");
+    }
+  }
+  async function sendTestAs(p) {
+    try {
+      setTestPick(null);
+      setBusy("test");
+      await callSendSchedule(camp.id, false, true, p.id);
+      toast(`已把 ${p.name} 會收到的內容傳到你的 LINE`, "success");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      setBusy("");
+    }
+  }
+  async function sendSchedule() {
+    try {
+      setBusy("line");
+      const { names = [] } = await callSendSchedule(camp.id, true);
+      if (!names.length) return toast("沒有可以收 LINE 的老師（要先在「人員與設定」對應到系統老師，而且老師有綁 LINE）", "error");
+      if (!(await confirmDialog(`會用 LINE 發各自的整份班表給這 ${names.length} 位：\n${names.join("、")}\n\n之後改了班表，可以再按一次重發。`, { okText: "發送" }))) return;
+      const r = await callSendSchedule(camp.id, false);
+      toast(r.failed?.length ? `已發 ${r.sent.length} 位；${r.failed.join("、")} 發送失敗` : `已發送給 ${r.sent.length} 位老師`, r.failed?.length ? "error" : "success");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      setBusy("");
+    }
+  }
   const press = useRef(null);
   const dates = tab.dates;
 
@@ -777,6 +917,17 @@ function BoardSection({ camp, b, h, tab, setTab }) {
         )}
         <button type="button" className={`cb-toggle${leaveMode ? " is-on" : ""}`} onClick={() => setLeaveMode(!leaveMode)}><i />請假模式</button>
         <span className="cb-mute">{leaveMode ? "點格子＝整天休假，再點一次取消；按右鍵或長按可選上午／下午" : "點老師的格子安排工作；點下面清潔的格子選人"}</span>
+        <span className="cb-barRight">
+          <button type="button" className="cb-sec" disabled={busy === "pdf"} onClick={async () => { setBusy("pdf"); await exportSchedulePdf(camp, b, h); setBusy(""); }}>
+            {busy === "pdf" ? "產生中…" : "⬇ 下載整份班表"}
+          </button>
+          <button type="button" className="cb-sec" disabled={busy === "test"} onClick={sendTest}>
+            {busy === "test" ? "傳送中…" : "傳給我測試"}
+          </button>
+          <button type="button" className="cb-pri" disabled={busy === "line"} onClick={sendSchedule}>
+            {busy === "line" ? "傳送中…" : "LINE 發送班表"}
+          </button>
+        </span>
       </div>
 
       <div className="cb-sheetWrap is-fit" ref={wrapRef} style={rowH ? { "--cb-row": `${rowH}px` } : undefined}>
@@ -902,6 +1053,18 @@ function BoardSection({ camp, b, h, tab, setTab }) {
         </table>
       </div>
 
+      {testPick && (
+        <Sheet title="傳給我測試" sub="選一位老師，把他會收到的班表和前一晚提醒傳到你的 LINE（不會發給他）" onClose={() => setTestPick(null)}>
+          <div className="cb-opts">
+            {testPick.map((p) => (
+              <button key={p.id} type="button" className="cb-opt" onClick={() => sendTestAs(p)}>{h.shortName(p.name)}</button>
+            ))}
+          </div>
+          <div className="cb-acts">
+            <button type="button" className="cb-sec" onClick={() => setTestPick(null)}>取消</button>
+          </div>
+        </Sheet>
+      )}
       {sheet?.type === "work" && (
         <WorkSheet b={b} h={h} staff={sheet.staff} date={sheet.date} dates={dates} onClose={() => setSheet(null)}
           onSave={async (entries) => { await saveDays(camp, b, entries); setSheet(null); }} />

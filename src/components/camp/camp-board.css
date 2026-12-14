@@ -360,3 +360,4 @@
 .hs-bar.is-short .hs-h { width: 9px; }
 .hs-bar.is-short .hs-h::after { left: 3px; width: 3px; }
 .hs-out { position: absolute; right: calc(100% + 6px); font-style: normal; color: #a0571f; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.cb-barRight { margin-left: auto; display: inline-flex; gap: 8px; flex-wrap: wrap; }
