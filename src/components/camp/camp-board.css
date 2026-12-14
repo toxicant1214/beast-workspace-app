@@ -342,3 +342,15 @@
 .tr-pick { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .tr-pick select { font-size: 13px; padding: 4px 8px; border-radius: 10px; max-width: 190px; }
 .tr-pick input[type="time"] { font-size: 13px; padding: 3px 6px; border-radius: 8px; width: 98px; }
+
+/* 早晚班 */
+.cb-cell.is-early .cb-chip { background: #fff1a8 !important; color: #7a5a00 !important; }
+.cb-cell.is-late .cb-chip { background: #d9dcff !important; color: #2f3a8f !important; }
+.cb-shTag { display: inline-block; border-radius: 99px; padding: 1px 10px; font-weight: 700; font-size: 13px; }
+.cb-shTag.is-early { background: #fff1a8; color: #7a5a00; }
+.cb-shTag.is-late { background: #d9dcff; color: #2f3a8f; }
+.cb-shiftRow .cb-cell.is-earlyWho { background: #fff7cc; color: #6b4f00; font-weight: 700; }
+.cb-shiftRow .cb-cell.is-lateWho { background: #e8eaff; color: #2f3a8f; font-weight: 700; }
+.cb-shiftRow .cb-cell.is-miss { background: #fde0da !important; color: #c2410c !important; font-weight: 700; }
+.cb-shiftRow .cb-cell.is-trip { color: #b5a796; }
+.cb-optSub { font-size: 11px; color: #9a8b7d; margin-left: 2px; }

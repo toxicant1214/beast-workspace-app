@@ -136,6 +136,10 @@ function useBoard(camp) {
 }
 
 /** 寫入老師某天的格子；value 為 null 代表清空 */
+/** 早班／晚班：每天每班都要有人 */
+const isShift = (t) => /^(早班|晚班)/.test(t || "");
+const shiftKind = (t) => (/^早班/.test(t || "") ? "early" : /^晚班/.test(t || "") ? "late" : "");
+
 /** 時間規則：工作的 key（任務名稱，或班級 c:id） */
 const jobKey = (v) => (v?.class_id ? `c:${v.class_id}` : v?.task || "");
 /** 依時間規則找某人做某工作的時間；回傳 ["07:30","15:30"] 或 null */
@@ -242,6 +246,11 @@ function helpers(b) {
     const out = [];
     for (const c of checkedClasses) {
       if (!(b.staff || []).some((x) => !offAll(x.id, date) && day(x.id, date)?.class_id === c.id)) out.push(`${c.name}沒人`);
+    }
+    if (!DAY_TYPE[b.dayType?.[date]]) {
+      for (const t of (b.tasks || []).filter(isShift)) {
+        if (!(b.staff || []).some((x) => !offAll(x.id, date) && day(x.id, date)?.task === t)) out.push(`${t}沒人`);
+      }
     }
     if (DAY_TYPE[b.dayType?.[date]]) {
       for (const t of ["跟團", "留守"]) if (!(b.staff || []).some((x) => day(x.id, date)?.task === t)) out.push(`沒排${t}`);
@@ -424,6 +433,31 @@ function PickSheet({ title, list, onPick, onClose }) {
       </div>
       <div className="cb-acts">
         <button type="button" className="cb-dan" onClick={() => onPick(null)}>清空</button>
+        <button type="button" className="cb-sec" onClick={onClose}>取消</button>
+      </div>
+    </Sheet>
+  );
+}
+
+function ShiftPickSheet({ b, h, task, date, onPick, onClose }) {
+  const list = (b.staff || []).filter((x) => !h.offAll(x.id, date));
+  return (
+    <Sheet title={`${task}・${md(date)}（${wd(date)}）`} sub="選一位老師；括號是他這天原本排的工作" onClose={onClose}>
+      <div className="cb-opts">
+        {list.map((x) => {
+          const v = h.day(x.id, date);
+          const lab = h.label(v);
+          const on = v?.task === task;
+          return (
+            <button key={x.id} type="button" className={`cb-opt${on ? " is-on" : ""}`} onClick={() => onPick(x.id)}>
+              {h.shortName(x.name)}
+              {lab && !on ? <small className="cb-optSub">（{lab}）</small> : null}
+            </button>
+          );
+        })}
+      </div>
+      <div className="cb-acts">
+        <button type="button" className="cb-dan" onClick={() => onPick(null)}>清空這班</button>
         <button type="button" className="cb-sec" onClick={onClose}>取消</button>
       </div>
     </Sheet>
@@ -756,7 +790,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                       <td key={d} className={colType(d)}>
                         <button
                           type="button"
-                          className={`cb-cell${v.task ? " is-task" : ""}${v.off ? " is-half" : ""}`}
+                          className={`cb-cell${v.task ? " is-task" : ""}${shiftKind(v.task) ? ` is-${shiftKind(v.task)}` : ""}${v.off ? " is-half" : ""}`}
                           title={[text, timeText, v.off ? `${v.off}休` : "", myDuty.length ? `清潔：${myDuty.join("、")}` : "", v.note ? `📝 ${v.note}` : ""].filter(Boolean).join("\n")}
                           {...handlers}
                         >
@@ -774,6 +808,31 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                 </tr>
               );
             })}
+            {(b.tasks || []).some(isShift) && (
+              <tr className="cb-sep"><th className="cb-name" colSpan={dates.length + 1}>早晚班</th></tr>
+            )}
+            {(b.tasks || []).filter(isShift).map((t) => (
+              <tr key={`sh-${t}`} className="cb-dutyRow cb-shiftRow">
+                <th className="cb-name"><span className={`cb-shTag is-${shiftKind(t)}`}>{t}</span></th>
+                {dates.map((d) => {
+                  const ps = b.staff.filter((x) => !h.offAll(x.id, d) && h.day(x.id, d)?.task === t);
+                  const trip = Boolean(DAY_TYPE[b.dayType[d]]);
+                  const names = ps.map((x) => h.shortName(x.name));
+                  return (
+                    <td key={d} className={colType(d)}>
+                      <button
+                        type="button"
+                        title={names.join("、")}
+                        className={`cb-cell${ps.length ? ` is-${shiftKind(t)}Who` : trip ? " is-trip" : " is-miss"}`}
+                        onClick={() => setSheet({ type: "shift", task: t, date: d })}
+                      >
+                        {ps.length ? (names.length > 2 ? `${names[0]}＋${names.length - 1}` : names.join("、")) : trip ? "—" : "缺"}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
             {b.duties.length > 0 && (
               <tr className="cb-sep"><th className="cb-name" colSpan={dates.length + 1}>清潔項目</th></tr>
             )}
@@ -824,6 +883,30 @@ function BoardSection({ camp, b, h, tab, setTab }) {
           onClose={() => setSheet(null)}
           onSave={async (ids, laterDates) => {
             await saveDuty(camp, b, [sheet.date, ...laterDates].map((d) => ({ dutyId: sheet.duty.id, date: d, staffIds: ids })));
+            setSheet(null);
+          }}
+        />
+      )}
+      {sheet?.type === "shift" && (
+        <ShiftPickSheet
+          b={b}
+          h={h}
+          task={sheet.task}
+          date={sheet.date}
+          onClose={() => setSheet(null)}
+          onPick={async (staffId) => {
+            const t = sheet.task;
+            const d = sheet.date;
+            const holders = b.staff.filter((x) => h.day(x.id, d)?.task === t && x.id !== staffId);
+            const target = staffId ? b.staff.find((x) => x.id === staffId) : null;
+            const cur = target ? h.day(target.id, d) : null;
+            const lines = [];
+            if (target && cur && h.label(cur) && cur.off !== "全天") lines.push(`${target.name} 原本是「${h.label(cur)}」，會改成「${t}」`);
+            if (holders.length) lines.push(`${holders.map((x) => x.name).join("、")} 的「${t}」會清空`);
+            if (lines.length && !(await confirmDialog(lines.join("\n"), { okText: "確定" }))) return;
+            const entries = holders.map((x) => ({ staffId: x.id, date: d, value: null }));
+            if (target) entries.push({ staffId: target.id, date: d, value: { task: t, off: cur?.off && cur.off !== "全天" ? cur.off : null } });
+            await saveDays(camp, b, entries);
             setSheet(null);
           }}
         />
