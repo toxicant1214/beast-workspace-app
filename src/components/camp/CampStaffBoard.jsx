@@ -1068,7 +1068,10 @@ function HoursSection({ camp, b, h, tab, setTab }) {
     setDrag(st);
     const perPx = (H_END - H_START) / w;
     const snap = (n) => Math.round(n * 4) / 4;
+    let ended = false;
     function move(ev) {
+      // 放開滑鼠後沒收到 pointerup（例如在視窗外放開、觸控板被系統攔走）就立刻結束，避免長條一直跟著游標跑
+      if (ev.pointerType === "mouse" && ev.buttons === 0) return up();
       const d = (ev.clientX - st.x0) * perPx;
       let s0 = st.s1;
       let e0 = st.e1;
@@ -1079,21 +1082,49 @@ function HoursSection({ camp, b, h, tab, setTab }) {
         s0 = snap(st.s1 + d);
         e0 = s0 + len;
       }
-      s0 = Math.max(H_START - 2, s0);
-      e0 = Math.min(H_END + 3, e0);
+      // 不能拖出 7:30–19:00 的範圍，至少保留半小時
+      if (mode === "m") {
+        const len = e0 - s0;
+        if (s0 < H_START) { s0 = H_START; e0 = s0 + len; }
+        if (e0 > H_END) { e0 = H_END; s0 = e0 - len; }
+      } else {
+        s0 = Math.max(H_START, Math.min(s0, H_END - 0.5));
+        e0 = Math.min(H_END, Math.max(e0, H_START + 0.5));
+      }
       st.s = s0;
       st.e = e0;
       setDrag({ ...st });
     }
-    async function up() {
+    function cleanup() {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("keydown", onKey);
+    }
+    async function up() {
+      if (ended) return;
+      ended = true;
+      cleanup();
       const changed = st.s !== st.s1 || st.e !== st.e1;
       if (changed) await saveTime(r, st.s, st.e);
       setDrag(null);
     }
+    // 被系統中斷或按 Esc：不存，回到原本的時間
+    function cancel() {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      setDrag(null);
+    }
+    function onKey(ev) {
+      if (ev.key === "Escape") cancel();
+    }
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", cancel);
+    window.addEventListener("keydown", onKey);
   }
 
   const hours = [];
@@ -1171,12 +1202,13 @@ function HoursSection({ camp, b, h, tab, setTab }) {
                     </div>
                   ) : (
                     <div
-                      className={`hs-bar${r.v.task ? " is-task" : ""}${drag?.staffId === r.x.id ? " is-drag" : ""}`}
+                      className={`hs-bar${r.v.task || extrasOf(r.v).length ? " is-task" : ""}${drag?.staffId === r.x.id ? " is-drag" : ""}${r.e - r.s < 2 ? " is-short" : ""}`}
+                      title={`${toTime(r.s)}–${toTime(r.e)}`}
                       style={{ left: `${pct(r.s)}%`, width: `${pct(r.e) - pct(r.s)}%` }}
                       onPointerDown={(e) => startDrag(e, r, "m")}
                     >
                       <span className="hs-h" onPointerDown={(e) => startDrag(e, r, "s")} />
-                      {toTime(r.s)}–{toTime(r.e)}
+                      {r.e - r.s < 2 ? <em className="hs-out">{toTime(r.s)}–{toTime(r.e)}</em> : `${toTime(r.s)}–${toTime(r.e)}`}
                       <span className="hs-h is-r" onPointerDown={(e) => startDrag(e, r, "e")} />
                     </div>
                   )}

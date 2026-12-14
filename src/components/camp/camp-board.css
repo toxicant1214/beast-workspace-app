@@ -355,3 +355,8 @@
 .cb-shiftRow .cb-cell.is-trip { color: #b5a796; }
 .cb-optSub { font-size: 11px; color: #9a8b7d; margin-left: 2px; }
 .cb-hint { font-size: 12px; color: #a8957f; font-weight: 400; margin-left: 4px; }
+/* 很短的長條：字放外面，把手變窄，才抓得到 */
+.hs-bar.is-short { overflow: visible; min-width: 34px; }
+.hs-bar.is-short .hs-h { width: 9px; }
+.hs-bar.is-short .hs-h::after { left: 3px; width: 3px; }
+.hs-out { position: absolute; right: calc(100% + 6px); font-style: normal; color: #a0571f; font-size: 12px; white-space: nowrap; pointer-events: none; }
