@@ -724,72 +724,119 @@ function jobColor(v) {
   return "#ffeedd";
 }
 
-async function exportSchedulePdf(camp, b, h) {
-  const dates = [...new Set((b.tabs || []).flatMap((t) => t.dates))].sort();
-  if (!dates.length) return toast("還沒有營隊日期", "error");
-  const head = dates
-    .map((d) => `<th>${md(d)}<small>${wd(d)}${DAY_TYPE[b.dayType?.[d]] ? `・${DAY_TYPE[b.dayType[d]]}` : ""}</small></th>`)
+/** 一個人的班表卡片（直式，適合手機傳給老師）；只有他自己的資料 */
+function personCardHtml(camp, b, h, x, dates) {
+  const rows = dates.map((d) => {
+    const v = h.day(x.id, d);
+    const off = !v || v.off === "全天" || !h.label(v);
+    return {
+      d,
+      job: off ? "" : h.label(v),
+      time: !off && v.start_time && v.end_time ? `${hm(v.start_time)}–${hm(v.end_time)}` : "",
+      half: !off && v.off ? `${v.off}休` : "",
+      note: !off && v.note ? v.note : "",
+      color: off ? "#f3efe9" : jobColor(v),
+    };
+  });
+  const groups = new Map();
+  for (const r of rows) if (r.job) groups.set(`${r.job}|${r.time}`, { ...r, n: (groups.get(`${r.job}|${r.time}`)?.n || 0) + 1 });
+  const offN = rows.filter((r) => !r.job).length;
+  const sum = [...groups.values()]
+    .map((g) => `<div class="pc-g" style="background:${g.color}"><b>${esc(g.job)}</b><span>${esc(g.time || "時間未定")}</span><em>${g.n} 天</em></div>`)
+    .join("") + (offN ? `<div class="pc-g" style="background:#f3efe9"><b>休假</b><span></span><em>${offN} 天</em></div>` : "");
+  const list = rows
+    .map(
+      (r) => `<tr class="${r.job ? "" : "is-off"}">
+        <td class="pc-d">${md(r.d)}<small>週${wd(r.d)}</small></td>
+        <td><span class="pc-j" style="background:${r.color}">${esc(r.job || "休")}</span>${r.half ? `<i>${esc(r.half)}</i>` : ""}${r.note ? `<div class="pc-n">📝 ${esc(r.note)}</div>` : ""}</td>
+        <td class="pc-t">${esc(r.time)}</td>
+      </tr>`
+    )
     .join("");
-  const body = (b.staff || [])
-    .map((x) => {
-      const tds = dates
-        .map((d) => {
-          const v = h.day(x.id, d);
-          if (!v || v.off === "全天") return `<td class="off">${v ? "休" : ""}</td>`;
-          const lab = h.label(v);
-          if (!lab) return "<td></td>";
-          const time = v.start_time && v.end_time ? `${hm(v.start_time)}-${hm(v.end_time)}` : "";
-          return `<td style="background:${jobColor(v)}"><b>${esc(lab)}</b><small>${esc(time)}${v.off ? `（${esc(v.off)}休）` : ""}</small></td>`;
-        })
-        .join("");
-      return `<tr><th class="nm">${esc(h.shortName(x.name))}</th>${tds}</tr>`;
-    })
-    .join("");
-  const now = new Date();
-  const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const node = document.createElement("div");
-  node.style.cssText = "position:fixed;left:-20000px;top:0;width:1122px;padding:18px;box-sizing:border-box;background:#fff;color:#3b2f26;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
-  node.innerHTML = `
+  return `
     <style>
-      .sp-t{width:100%;border-collapse:collapse;table-layout:fixed}
-      .sp-t th,.sp-t td{border:1px solid #eadfcf;text-align:center;padding:3px 2px;font-size:12px;line-height:1.15}
-      .sp-t thead th{background:#fbf1e3;font-size:13px}
-      .sp-t thead th small{display:block;font-weight:400;color:#847567;font-size:10px}
-      .sp-t .nm{width:64px;background:#fdf8f1;font-size:13px}
-      .sp-t td b{display:block;font-size:12px}
-      .sp-t td small{display:block;font-size:10px;color:#6b5a4a}
-      .sp-t td.off{color:#b9ab9b;background:#f6f3ef}
+      .pc{width:640px;padding:28px 30px 24px;box-sizing:border-box;background:linear-gradient(160deg,#fff8ef,#fdf1e6);color:#3b2f26;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+      .pc h1{margin:0;font-size:30px}.pc .pc-sub{color:#8a7a6c;font-size:16px;margin:4px 0 16px}
+      .pc-sum{display:grid;gap:8px;margin-bottom:16px}
+      .pc-g{display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 14px;font-size:18px}
+      .pc-g b{min-width:110px}.pc-g span{flex:1;color:#5a4a3c}.pc-g em{font-style:normal;color:#8a7a6c;font-size:15px}
+      .pc table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+      .pc td{padding:9px 12px;border-bottom:1px solid #f1e6d8;font-size:18px;vertical-align:middle}
+      .pc tr:last-child td{border-bottom:0}
+      .pc-d{width:92px;font-weight:700}.pc-d small{display:block;font-weight:400;color:#9a8b7d;font-size:13px}
+      .pc-j{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:700}
+      .pc i{font-style:normal;color:#c2410c;font-size:14px;margin-left:6px}
+      .pc-n{font-size:14px;color:#6e5440;margin-top:4px}
+      .pc-t{width:130px;text-align:right;color:#5a4a3c;white-space:nowrap}
+      .is-off td{color:#b5a796}.is-off .pc-j{color:#9a8b7d}
+      .pc-f{margin-top:12px;color:#9a8b7d;font-size:13px;text-align:right}
     </style>
-    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:8px">
-      <b style="font-size:22px">${esc(camp.name)} 工作班表</b>
-      <span style="font-size:14px">${md(dates[0])}–${md(dates[dates.length - 1])}</span>
-      <span style="margin-left:auto;color:#847567;font-size:12px">列印時間 ${stamp}</span>
-    </div>
-    <table class="sp-t"><thead><tr><th class="nm">姓名</th>${head}</tr></thead><tbody>${body}</tbody></table>
-    <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:#847567">
-      <span>■ <span style="color:#d8b400">早班</span></span><span>■ <span style="color:#6c74d8">晚班</span></span>
-      <span>■ <span style="color:#e0965a">行政／教案日</span></span><span>■ <span style="color:#3f9b6b">美語部</span></span>
-      <span>■ <span style="color:#d86a8a">跟團</span></span><span>＋＝兼任</span>
+    <div class="pc">
+      <h1>${esc(h.shortName(x.name))}老師的班表</h1>
+      <div class="pc-sub">${esc(camp.name)}・${md(dates[0])}–${md(dates[dates.length - 1])}</div>
+      <div class="pc-sum">${sum}</div>
+      <table>${list}</table>
+      <div class="pc-f">倍思學院</div>
     </div>`;
-  document.body.appendChild(node);
+}
+
+/** 把一段 HTML 畫成圖片（放在畫面外，不會閃） */
+async function renderHtml(html) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:fixed;left:-30000px;top:0;pointer-events:none";
+  const node = document.createElement("div");
+  node.style.cssText = "display:inline-block";
+  node.innerHTML = html;
+  wrap.appendChild(node);
+  document.body.appendChild(wrap);
   try {
-    const url = await toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true });
+    await (document.fonts?.ready || Promise.resolve());
+    const target = node.firstElementChild?.tagName === "STYLE" ? node.querySelector(".pc") : node;
+    const url = await toPng(target, { pixelRatio: 2, backgroundColor: "#fff8ef", cacheBust: true });
     const img = new Image();
     await new Promise((ok, bad) => {
       img.onload = ok;
       img.onerror = bad;
       img.src = url;
     });
-    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-    const pw = pdf.internal.pageSize.getWidth();
-    const ph = pdf.internal.pageSize.getHeight();
-    const r = Math.min((pw - 10) / img.width, (ph - 10) / img.height);
-    pdf.addImage(url, "PNG", (pw - img.width * r) / 2, 5, img.width * r, img.height * r);
-    pdf.save(`${camp.name}-工作班表.pdf`);
+    return { url, w: img.width, h: img.height };
+  } finally {
+    wrap.remove();
+  }
+}
+
+async function downloadPersonCard(camp, b, h, x) {
+  const dates = [...new Set((b.tabs || []).flatMap((t) => t.dates))].sort();
+  if (!dates.length) return toast("還沒有營隊日期", "error");
+  try {
+    const { url } = await renderHtml(personCardHtml(camp, b, h, x, dates));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${camp.name}-${h.shortName(x.name)}班表.png`;
+    a.click();
   } catch (err) {
     toast(`班表產生失敗：${err.message}`, "error");
-  } finally {
-    node.remove();
+  }
+}
+
+async function downloadAllCardsPdf(camp, b, h) {
+  const dates = [...new Set((b.tabs || []).flatMap((t) => t.dates))].sort();
+  if (!dates.length) return toast("還沒有營隊日期", "error");
+  try {
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    let first = true;
+    for (const x of b.staff || []) {
+      const { url, w, h: ih } = await renderHtml(personCardHtml(camp, b, h, x, dates));
+      if (!first) pdf.addPage("a4", "portrait");
+      first = false;
+      const r = Math.min((pw - 16) / w, (ph - 16) / ih);
+      pdf.addImage(url, "PNG", (pw - w * r) / 2, 8, w * r, ih * r);
+    }
+    pdf.save(`${camp.name}-個人班表（一人一頁）.pdf`);
+  } catch (err) {
+    toast(`班表產生失敗：${err.message}`, "error");
   }
 }
 
@@ -812,6 +859,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
   const [sheet, setSheet] = useState(null);
   const [busy, setBusy] = useState("");
   const [testPick, setTestPick] = useState(null); // 會收到 LINE 的老師清單
+  const [cardPick, setCardPick] = useState(false);
   async function sendTest() {
     try {
       setBusy("test");
@@ -918,8 +966,8 @@ function BoardSection({ camp, b, h, tab, setTab }) {
         <button type="button" className={`cb-toggle${leaveMode ? " is-on" : ""}`} onClick={() => setLeaveMode(!leaveMode)}><i />請假模式</button>
         <span className="cb-mute">{leaveMode ? "點格子＝整天休假，再點一次取消；按右鍵或長按可選上午／下午" : "點老師的格子安排工作；點下面清潔的格子選人"}</span>
         <span className="cb-barRight">
-          <button type="button" className="cb-sec" disabled={busy === "pdf"} onClick={async () => { setBusy("pdf"); await exportSchedulePdf(camp, b, h); setBusy(""); }}>
-            {busy === "pdf" ? "產生中…" : "⬇ 下載整份班表"}
+          <button type="button" className="cb-sec" disabled={busy === "pdf"} onClick={() => setCardPick(true)}>
+            {busy === "pdf" ? "產生中…" : "⬇ 個人班表"}
           </button>
           <button type="button" className="cb-sec" disabled={busy === "test"} onClick={sendTest}>
             {busy === "test" ? "傳送中…" : "傳給我測試"}
@@ -1053,6 +1101,29 @@ function BoardSection({ camp, b, h, tab, setTab }) {
         </table>
       </div>
 
+      {cardPick && (
+        <Sheet title="個人班表" sub="點名字下載他自己的班表圖片，私訊傳給他；圖片裡只有他一個人的班" onClose={() => setCardPick(false)}>
+          <div className="cb-opts">
+            {b.staff.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                className="cb-opt"
+                disabled={busy === "pdf"}
+                onClick={async () => { setBusy("pdf"); await downloadPersonCard(camp, b, h, x); setBusy(""); }}
+              >
+                {h.shortName(x.name)}
+              </button>
+            ))}
+          </div>
+          <div className="cb-acts">
+            <button type="button" className="cb-sec" disabled={busy === "pdf"} onClick={async () => { setBusy("pdf"); await downloadAllCardsPdf(camp, b, h); setBusy(""); }}>
+              {busy === "pdf" ? "產生中…" : "全部下載（PDF，一人一頁，列印用）"}
+            </button>
+            <button type="button" className="cb-sec" onClick={() => setCardPick(false)}>關閉</button>
+          </div>
+        </Sheet>
+      )}
       {testPick && (
         <Sheet title="傳給我測試" sub="選一位老師，把他會收到的班表和前一晚提醒傳到你的 LINE（不會發給他）" onClose={() => setTestPick(null)}>
           <div className="cb-opts">
