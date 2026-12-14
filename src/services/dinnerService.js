@@ -528,6 +528,40 @@ export async function setTeacherMealPaid(month, teacherId, paid) {
   if (error) throw error;
 }
 
+/** 老師分次付給主管的每一筆 */
+export async function loadTeacherMealReceipts(month) {
+  const { data, error } = await supabase.from("dinner_teacher_meal_receipts").select("*").eq("month", month).order("received_on").order("created_at");
+  if (error) throw error;
+  return data || [];
+}
+
+export async function addTeacherMealReceipt(month, teacherId, amount) {
+  const { error } = await supabase.from("dinner_teacher_meal_receipts").insert({ month, teacher_id: teacherId, amount, received_on: localDay() });
+  if (error) throw error;
+}
+
+export async function deleteTeacherMealReceipt(id) {
+  const { error } = await supabase.from("dinner_teacher_meal_receipts").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/** 主管把合作店家的老師餐錢交給公司（可分次） */
+export async function loadCompanyHandovers(month) {
+  const { data, error } = await supabase.from("dinner_company_handovers").select("*").eq("month", month).order("handed_on").order("created_at");
+  if (error) throw error;
+  return data || [];
+}
+
+export async function addCompanyHandover(month, amount) {
+  const { error } = await supabase.from("dinner_company_handovers").insert({ month, amount, handed_on: localDay() });
+  if (error) throw error;
+}
+
+export async function deleteCompanyHandover(id) {
+  const { error } = await supabase.from("dinner_company_handovers").delete().eq("id", id);
+  if (error) throw error;
+}
+
 /** 月結一鍵推送給主管和總校主管 */
 export async function uploadBillingExcel(month, buffer) {
   const path = `${month}/billing-${Date.now()}.xlsx`;

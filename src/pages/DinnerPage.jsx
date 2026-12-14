@@ -1,6 +1,7 @@
 import { confirmDialog, Skeleton, Chip, toast } from "../components/ui/ui";
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
+import "./dinner-teacher-meals.css";
 import {
   addOrder,
   billingRange,
@@ -9,8 +10,12 @@ import {
   uploadBillingExcel,
   reportPayment,
   bossAccess,
-  loadTeacherMealPayments,
-  setTeacherMealPaid,
+  loadTeacherMealReceipts,
+  addTeacherMealReceipt,
+  deleteTeacherMealReceipt,
+  loadCompanyHandovers,
+  addCompanyHandover,
+  deleteCompanyHandover,
   loadVendorLinks,
   ensureVendorLink,
   setVendorLinkActive,
@@ -870,7 +875,8 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
   const [data, setData] = useState(null);
   const [lock, setLock] = useState(null);
   const [payments, setPayments] = useState(new Map());
-  const [teacherPaid, setTeacherPaid] = useState(new Map());
+  const [receipts, setReceipts] = useState([]);
+  const [handovers, setHandovers] = useState([]);
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
   const range = billingRange(month);
@@ -884,14 +890,16 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
       loadDinnerMonth(month),
       loadBillingLock(month),
       loadPayments(month).catch(() => new Map()),
-      loadTeacherMealPayments(month).catch(() => new Map()),
+      loadTeacherMealReceipts(month).catch(() => []),
+      loadCompanyHandovers(month).catch(() => []),
     ])
-      .then(([d, l, pm, tp]) => {
+      .then(([d, l, pm, rc, ho]) => {
         if (!alive) return;
         setData(d);
         setLock(l);
         setPayments(pm);
-        setTeacherPaid(tp);
+        setReceipts(rc);
+        setHandovers(ho);
       })
       .catch((e) => alive && setError(e.message));
     return () => {
@@ -1055,19 +1063,79 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
         return { ...r, selfAmount };
       });
   }, [table, directNames]);
-  const paidTeacherMeals = teacherMeals.filter((r) => teacherPaid.get(r.key.slice(2))?.paid_on);
-  const teacherPaidSum = paidTeacherMeals.reduce((sum, r) => sum + r.selfAmount, 0);
-  // 合作店家的老師餐：老師的錢先給你，月底交給公司
-  const toCompanySum = paidTeacherMeals.reduce((sum, r) => sum + (r.total - r.selfAmount), 0);
-  const unpaidTeacherSum = teacherMeals.filter((r) => !teacherPaid.get(r.key.slice(2))?.paid_on).reduce((sum, r) => sum + r.total, 0);
+  // 老師可以分很多次給：收到的錢先抵你墊的（非合作），多的才是要交公司的（合作店家）
+  const teacherLedger = useMemo(
+    () =>
+      teacherMeals.map((r) => {
+        const id = r.key.slice(2);
+        const list = receipts.filter((x) => x.teacher_id === id);
+        const received = list.reduce((sum, x) => sum + Number(x.amount), 0);
+        const coAmount = r.total - r.selfAmount;
+        const selfGot = Math.min(received, r.selfAmount);
+        const coGot = Math.max(0, Math.min(received - r.selfAmount, coAmount));
+        return { ...r, id, list, received, coAmount, selfGot, coGot, owe: Math.max(0, r.total - received), extra: Math.max(0, received - r.total) };
+      }),
+    [teacherMeals, receipts]
+  );
+  const teacherPaidSum = teacherLedger.reduce((sum, r) => sum + r.selfGot, 0);
+  const selfTotal = teacherLedger.reduce((sum, r) => sum + r.selfAmount, 0);
+  const coTotal = teacherLedger.reduce((sum, r) => sum + r.coAmount, 0);
+  const coCollected = teacherLedger.reduce((sum, r) => sum + r.coGot, 0);
+  const handedSum = handovers.reduce((sum, x) => sum + Number(x.amount), 0);
+  const onHand = coCollected - handedSum;
   const selfNet = payouts ? payouts.self.amount - teacherPaidSum : 0;
+  const [receiveFor, setReceiveFor] = useState(null);
+  const [receiveAmt, setReceiveAmt] = useState("");
+  const [handOpen, setHandOpen] = useState(false);
+  const [handAmt, setHandAmt] = useState("");
 
-  async function toggleTeacherPaid(row) {
-    const id = row.key.slice(2);
-    const paid = !teacherPaid.get(id)?.paid_on;
+  async function refreshLedger() {
+    const [rc, ho] = await Promise.all([loadTeacherMealReceipts(month), loadCompanyHandovers(month)]);
+    setReceipts(rc);
+    setHandovers(ho);
+  }
+
+  async function saveReceipt(row) {
+    const amt = Math.round(Number(receiveAmt));
+    if (!(amt > 0)) return toast("請輸入金額", "error");
     try {
-      await setTeacherMealPaid(month, id, paid);
-      setTeacherPaid(await loadTeacherMealPayments(month));
+      await addTeacherMealReceipt(month, row.id, amt);
+      setReceiveFor(null);
+      await refreshLedger();
+      toast(`已記 ${row.name} ${amt} 元`);
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  async function removeReceipt(row, x) {
+    if (!(await confirmDialog(`刪掉 ${row.name} ${x.received_on.slice(5).replace("-", "/")} 收的 ${Number(x.amount)} 元？`))) return;
+    try {
+      await deleteTeacherMealReceipt(x.id);
+      await refreshLedger();
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  async function saveHandover() {
+    const amt = Math.round(Number(handAmt));
+    if (!(amt > 0)) return toast("請輸入金額", "error");
+    try {
+      await addCompanyHandover(month, amt);
+      setHandOpen(false);
+      await refreshLedger();
+      toast(`已記交公司 ${amt} 元`);
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  async function removeHandover(x) {
+    if (!(await confirmDialog(`刪掉 ${x.handed_on.slice(5).replace("-", "/")} 交公司的 ${Number(x.amount)} 元？`))) return;
+    try {
+      await deleteCompanyHandover(x.id);
+      await refreshLedger();
     } catch (e) {
       toast(e.message, "error");
     }
@@ -1200,37 +1268,117 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
       {teacherMeals.length ? (
         <div style={{ background: "rgba(255,255,255,0.66)", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8 }}>
           <strong style={{ fontSize: 16 }}>🧑‍🏫 老師自己訂的餐</strong>
-          <span style={{ fontSize: 13, color: C.muted }}>老師把錢給你之後勾「已收」。非合作店家（你先付的）從秋萍老師的款項扣掉；合作店家的店家照付，老師給你的錢月底交給公司。</span>
-          {teacherMeals.map((r) => {
-            const paid = teacherPaid.get(r.key.slice(2))?.paid_on;
+          <span style={{ fontSize: 13, color: C.muted }}>
+            老師每給一次錢就按「＋收錢」記一筆，一次給或分很多次都可以。收到的錢先抵你墊的（非合作店家），多的就是要交公司的（合作店家）。
+          </span>
+          {teacherLedger.map((r) => {
+            const pct = r.total ? Math.min(100, (r.received / r.total) * 100) : 100;
+            const open = receiveFor === r.id;
             return (
-              <div key={r.key} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", borderTop: "1px solid #f6f0e8", paddingTop: 8 }}>
-                <b style={{ minWidth: 120 }}>{r.name}</b>
-                <span style={{ color: C.muted }}>{Object.keys(r.cells).length} 份</span>
-                <b style={{ color: C.green }}>{r.total.toLocaleString()} 元</b>
-                <span style={{ fontSize: 13, color: C.muted }}>
-                  {[
-                    r.selfAmount ? `非合作 ${r.selfAmount.toLocaleString()}（扣你）` : "",
-                    r.total - r.selfAmount ? `合作店家 ${(r.total - r.selfAmount).toLocaleString()}（交公司）` : "",
-                  ]
-                    .filter(Boolean)
-                    .join("｜")}
-                </span>
-                {viewer ? (
-                  paid ? <Chip tone="green" icon="check">已收</Chip> : <Chip tone="amber">未收</Chip>
-                ) : (
-                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-                    <input type="checkbox" checked={Boolean(paid)} onChange={() => toggleTeacherPaid(r)} />
-                    {paid ? <Chip tone="green" icon="check">已收 {paid.slice(5).replace("-", "/")}</Chip> : <Chip tone="amber">未收</Chip>}
-                  </label>
-                )}
+              <div key={r.key} className="tmeal">
+                <div className="tmeal__row">
+                  <b className="tmeal__name">{r.name}</b>
+                  <span className="tmeal__total">
+                    <b>{r.total.toLocaleString()} 元</b>
+                    <small>{Object.keys(r.cells).length} 份</small>
+                  </span>
+                  <div className="tmeal__mid">
+                    <div className="tmeal__bar"><i style={{ width: `${pct}%` }} /></div>
+                    <div className="tmeal__chips">
+                      {r.selfAmount ? <span className="tmeal__pill is-me">還你 {r.selfAmount.toLocaleString()}</span> : null}
+                      {r.coAmount ? <span className="tmeal__pill is-co">交公司 {r.coAmount.toLocaleString()}</span> : null}
+                      {r.list.map((x) => (
+                        <span key={x.id} className="tmeal__log">
+                          {x.received_on.slice(5).replace("-", "/")} 收 {Number(x.amount).toLocaleString()}
+                          {viewer ? null : (
+                            <button type="button" className="tmeal__x" title="刪掉這筆" onClick={() => removeReceipt(r, x)}>×</button>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <span className="tmeal__st">
+                    {r.owe === 0 ? (
+                      <Chip tone="green" icon="check">付清{r.extra ? `（多收 ${r.extra}）` : ""}</Chip>
+                    ) : (
+                      <>
+                        <span className="tmeal__owe">還差 {r.owe.toLocaleString()}</span>
+                        {viewer ? null : (
+                          <button
+                            type="button"
+                            className="tmeal__add"
+                            onClick={() => {
+                              setReceiveFor(open ? null : r.id);
+                              setReceiveAmt(String(r.owe));
+                            }}
+                          >
+                            ＋收錢
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </span>
+                </div>
+                {open ? (
+                  <div className="tmeal__pop">
+                    <b>{r.name} 收多少？</b>
+                    <input type="number" inputMode="numeric" min="1" value={receiveAmt} autoFocus onChange={(e) => setReceiveAmt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveReceipt(r)} />
+                    <button type="button" className="tmeal__quick" onClick={() => setReceiveAmt(String(r.owe))}>全部 {r.owe}</button>
+                    <button type="button" className="tmeal__save" onClick={() => saveReceipt(r)}>記下來（今天 {localDay().slice(5).replace("-", "/")}）</button>
+                    <button type="button" className="tmeal__cancel" onClick={() => setReceiveFor(null)}>取消</button>
+                  </div>
+                ) : null}
               </div>
             );
           })}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", justifyContent: "flex-end", fontSize: 14, borderTop: "1px solid #f6f0e8", paddingTop: 8 }}>
-            <span>從你這筆扣除 <b>{teacherPaidSum.toLocaleString()}</b> 元</span>
-            <span style={{ color: "#a8205f" }}>月底要交給公司 <b>{toCompanySum.toLocaleString()}</b> 元</span>
-            {unpaidTeacherSum ? <span style={{ color: C.late }}>老師還沒給 {unpaidTeacherSum.toLocaleString()} 元</span> : null}
+          <div className="tmeal__sum">
+            <div className="tmeal__box is-me">
+              <span className="tmeal__lbl">① 給你的（你先墊的）</span>
+              <div>
+                <b>已收 {teacherPaidSum.toLocaleString()}</b>
+                <small>／共 {selfTotal.toLocaleString()}{selfTotal - teacherPaidSum ? `，還差 ${(selfTotal - teacherPaidSum).toLocaleString()}` : " ✓"}</small>
+              </div>
+              <small>收到的會自動從秋萍老師的晚餐款扣掉，不用另外處理</small>
+            </div>
+            <div className="tmeal__box is-co">
+              <span className="tmeal__lbl">② 給公司的（合作店家）</span>
+              <div>
+                <b>手上 {onHand.toLocaleString()}</b>
+                <small>
+                  ／共 {coTotal.toLocaleString()}
+                  {handedSum ? `，已交 ${handedSum.toLocaleString()}` : ""}
+                  {coTotal - coCollected ? `，老師還差 ${(coTotal - coCollected).toLocaleString()}` : ""}
+                </small>
+              </div>
+              {handovers.length ? (
+                <div className="tmeal__chips">
+                  {handovers.map((x) => (
+                    <span key={x.id} className="tmeal__log">
+                      {x.handed_on.slice(5).replace("-", "/")} 已交 {Number(x.amount).toLocaleString()}
+                      {viewer ? null : <button type="button" className="tmeal__x" title="刪掉這筆" onClick={() => removeHandover(x)}>×</button>}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              {viewer ? null : handOpen ? (
+                <div className="tmeal__pop is-inline">
+                  <input type="number" inputMode="numeric" min="1" value={handAmt} autoFocus onChange={(e) => setHandAmt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveHandover()} />
+                  <button type="button" className="tmeal__save is-co" onClick={saveHandover}>記下來（今天）</button>
+                  <button type="button" className="tmeal__cancel" onClick={() => setHandOpen(false)}>取消</button>
+                </div>
+              ) : onHand > 0 ? (
+                <button
+                  type="button"
+                  className="tmeal__hand"
+                  onClick={() => {
+                    setHandAmt(String(onHand));
+                    setHandOpen(true);
+                  }}
+                >
+                  我已交給公司
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}
