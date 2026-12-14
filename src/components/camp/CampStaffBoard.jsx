@@ -142,13 +142,24 @@ const shiftKind = (t) => (/^早班/.test(t || "") ? "early" : /^晚班/.test(t |
 
 /** 時間規則：工作的 key（任務名稱，或班級 c:id） */
 const jobKey = (v) => (v?.class_id ? `c:${v.class_id}` : v?.task || "");
-/** 依時間規則找某人做某工作的時間；回傳 ["07:30","15:30"] 或 null */
+const extrasOf = (v) => (Array.isArray(v?.extra_tasks) ? v.extra_tasks.filter(Boolean) : []);
+/** 這格有沒有某個任務（主要工作或兼任） */
+const hasTask = (v, t) => Boolean(v) && (v.task === t || extrasOf(v).includes(t));
+/** 這格所有工作的 key（主要＋兼任） */
+const jobKeys = (v) => [jobKey(v), ...extrasOf(v)].filter(Boolean);
+/** 依時間規則找某人做某工作的時間；兼任時取最早上班、最晚下班；回傳 ["07:30","15:30"] 或 null */
 function ruleTime(rules, staffId, v) {
-  const r = rules?.[jobKey(v)];
-  if (!r) return null;
-  const t = r.people?.[staffId] || r.default;
-  if (!t || !t.includes("–")) return null;
-  return t.split("–");
+  let a = null;
+  let z = null;
+  for (const k of jobKeys(v)) {
+    const r = rules?.[k];
+    const t = r?.people?.[staffId] || r?.default;
+    if (!t || !t.includes("–")) continue;
+    const [x, y] = t.split("–");
+    if (!a || x < a) a = x;
+    if (!z || y > z) z = y;
+  }
+  return a && z ? [a, z] : null;
 }
 
 async function saveDays(camp, b, entries) {
@@ -168,6 +179,7 @@ async function saveDays(camp, b, entries) {
         camp_date: date,
         class_id: value.class_id || null,
         task: value.task || null,
+        extra_tasks: value.off === "全天" ? [] : extrasOf(value).filter((t) => t !== value.task),
         start_time: value.off === "全天" ? null : value.start_time || null,
         end_time: value.off === "全天" ? null : value.end_time || null,
         off: value.off || null,
@@ -229,13 +241,13 @@ function helpers(b) {
   const dutyPeople = (dutyId, date) => b.dutyDays?.[key(dutyId, date)] || [];
   const day = (staffId, date) => b.days?.[key(staffId, date)] || null;
   const offAll = (staffId, date) => day(staffId, date)?.off === "全天";
-  const label = (d) => (d?.class_id ? className[d.class_id] || "（已刪除的班）" : d?.task || "");
+  const label = (d) => [d?.class_id ? className[d.class_id] || "（已刪除的班）" : d?.task || "", ...extrasOf(d)].filter(Boolean).join("＋");
   const working = (date) => (b.staff || []).filter((x) => !offAll(x.id, date) && label(day(x.id, date)));
   /** 某人最常排的工作（取消請假時用來還原） */
   function usual(staffId, dates) {
     for (const d of dates) {
       const v = day(staffId, d);
-      if (v && v.off !== "全天" && (v.class_id || v.task)) return { class_id: v.class_id, task: v.task, start_time: hm(v.start_time), end_time: hm(v.end_time), note: v.note };
+      if (v && v.off !== "全天" && (v.class_id || v.task)) return { class_id: v.class_id, task: v.task, extra_tasks: extrasOf(v), start_time: hm(v.start_time), end_time: hm(v.end_time), note: v.note };
     }
     return null;
   }
@@ -249,11 +261,11 @@ function helpers(b) {
     }
     if (!DAY_TYPE[b.dayType?.[date]]) {
       for (const t of (b.tasks || []).filter(isShift)) {
-        if (!(b.staff || []).some((x) => !offAll(x.id, date) && day(x.id, date)?.task === t)) out.push(`${t}沒人`);
+        if (!(b.staff || []).some((x) => !offAll(x.id, date) && hasTask(day(x.id, date), t))) out.push(`${t}沒人`);
       }
     }
     if (DAY_TYPE[b.dayType?.[date]]) {
-      for (const t of ["跟團", "留守"]) if (!(b.staff || []).some((x) => day(x.id, date)?.task === t)) out.push(`沒排${t}`);
+      for (const t of ["跟團", "留守"]) if (!(b.staff || []).some((x) => hasTask(day(x.id, date), t))) out.push(`沒排${t}`);
     }
     for (const du of b.duties || []) {
       const ps = dutyPeople(du.id, date);
@@ -283,7 +295,26 @@ function Sheet({ title, sub, children, onClose }) {
 
 function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
   const cur = h.day(staff.id, date);
-  const [what, setWhat] = useState(cur?.class_id ? `c:${cur.class_id}` : cur?.task ? `t:${cur.task}` : "");
+  // 可以兼任：sel 是選到的工作，最多一個班＋多個任務
+  const [sel, setSel] = useState(() => [cur?.class_id ? `c:${cur.class_id}` : cur?.task ? `t:${cur.task}` : "", ...extrasOf(cur).map((t) => `t:${t}`)].filter(Boolean));
+  const what = sel[0] || "";
+  const setWhat = (k) => setSel(k ? [k] : []);
+  function toggle(k) {
+    setOffAll(false);
+    setSel((prev) => {
+      let next;
+      if (prev.includes(k)) next = prev.filter((x) => x !== k);
+      else if (k.startsWith("c:")) next = [k, ...prev.filter((x) => !x.startsWith("c:"))];
+      else next = [...prev, k];
+      applyRule(selToValue(next));
+      return next;
+    });
+  }
+  function selToValue(list) {
+    const cls = list.find((x) => x.startsWith("c:"));
+    const ts = list.filter((x) => x.startsWith("t:")).map((x) => x.slice(2));
+    return cls ? { class_id: cls.slice(2), task: null, extra_tasks: ts } : { class_id: null, task: ts[0] || null, extra_tasks: ts.slice(1) };
+  }
   const [offAll, setOffAll] = useState(cur?.off === "全天");
   const [half, setHalf] = useState(cur?.off && cur.off !== "全天" ? cur.off : "");
   const [start, setStart] = useState(hm(cur?.start_time));
@@ -305,7 +336,7 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
     if (!t) return setAdding(false);
     if (tasks.includes(t)) return toast("已經有這個項目了", "error");
     if (await b.saveTasks([...tasks, t])) {
-      setWhat(`t:${t}`);
+      setSel((prev) => [...prev, `t:${t}`]);
       setOffAll(false);
       setNewTask("");
       setAdding(false);
@@ -314,7 +345,7 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
   async function removeTask(t) {
     if (!(await confirmDialog(`刪掉「${t}」這個項目？\n已經排了「${t}」的格子不會被改掉。`, { okText: "刪掉" }))) return;
     await b.saveTasks(tasks.filter((x) => x !== t));
-    if (what === `t:${t}`) setWhat("");
+    setSel((prev) => prev.filter((x) => x !== `t:${t}`));
   }
   async function moveTask(t, dir) {
     const i = tasks.indexOf(t);
@@ -339,10 +370,9 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
     let value;
     if (offAll) value = { off: "全天" };
     else {
-      if (!what) return toast("請選擇做什麼", "error");
+      if (!sel.length) return toast("請選擇做什麼", "error");
       value = {
-        class_id: what.startsWith("c:") ? what.slice(2) : null,
-        task: what.startsWith("t:") ? what.slice(2) : null,
+        ...selToValue(sel),
         start_time: start || null,
         end_time: end || null,
         off: half || null,
@@ -356,12 +386,12 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
   return (
     <Sheet title={`${staff.name}・${md(date)}（${wd(date)}）`} sub={DAY_TYPE[b.dayType[date]] || "一般營隊日"} onClose={onClose}>
       <div className="cb-lab cb-labRow">
-        做什麼
+        <span>做什麼 <small className="cb-hint">可以點好幾個＝兼任{sel.length > 1 ? `（已選 ${sel.length} 個）` : ""}</small></span>
         <button type="button" className="cb-link" onClick={() => setEditTasks(!editTasks)}>{editTasks ? "完成" : "編輯項目"}</button>
       </div>
       <div className="cb-opts">
         {b.classes.map((c) => (
-          <button key={c.id} type="button" className={`cb-opt${!offAll && what === `c:${c.id}` ? " is-on" : ""}`} onClick={() => { setWhat(`c:${c.id}`); setOffAll(false); applyRule({ class_id: c.id }); }}>{c.name}</button>
+          <button key={c.id} type="button" className={`cb-opt${!offAll && sel.includes(`c:${c.id}`) ? " is-on" : ""}`} onClick={() => toggle(`c:${c.id}`)}>{c.name}</button>
         ))}
         {tasks.map((t, i) =>
           editTasks ? (
@@ -372,7 +402,7 @@ function WorkSheet({ b, h, staff, date, dates, onSave, onClose }) {
               <button type="button" className="cb-rm" onClick={() => removeTask(t)} title="刪掉">×</button>
             </span>
           ) : (
-            <button key={t} type="button" className={`cb-opt is-task${!offAll && what === `t:${t}` ? " is-on" : ""}`} onClick={() => { setWhat(`t:${t}`); setOffAll(false); applyRule({ task: t }); }}>{t}</button>
+            <button key={t} type="button" className={`cb-opt is-task${!offAll && sel.includes(`t:${t}`) ? " is-on" : ""}`} onClick={() => toggle(`t:${t}`)}>{t}</button>
           )
         )}
         {!editTasks && <button type="button" className={`cb-opt is-off${offAll ? " is-on" : ""}`} onClick={() => setOffAll(!offAll)}>休假</button>}
@@ -442,12 +472,12 @@ function PickSheet({ title, list, onPick, onClose }) {
 function ShiftPickSheet({ b, h, task, date, onPick, onClose }) {
   const list = (b.staff || []).filter((x) => !h.offAll(x.id, date));
   return (
-    <Sheet title={`${task}・${md(date)}（${wd(date)}）`} sub="選一位老師；括號是他這天原本排的工作" onClose={onClose}>
+    <Sheet title={`${task}・${md(date)}（${wd(date)}）`} sub="選一位老師；他原本有工作的話就變成兼任（括號是原本的工作）" onClose={onClose}>
       <div className="cb-opts">
         {list.map((x) => {
           const v = h.day(x.id, date);
           const lab = h.label(v);
-          const on = v?.task === task;
+          const on = hasTask(v, task);
           return (
             <button key={x.id} type="button" className={`cb-opt${on ? " is-on" : ""}`} onClick={() => onPick(x.id)}>
               {h.shortName(x.name)}
@@ -691,7 +721,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
   }
   async function setHalf(staff, date, kind) {
     const cur = h.day(staff.id, date);
-    const base = cur && cur.off !== "全天" && (cur.class_id || cur.task) ? { class_id: cur.class_id, task: cur.task, start_time: hm(cur.start_time), end_time: hm(cur.end_time), note: cur.note } : h.usual(staff.id, dates);
+    const base = cur && cur.off !== "全天" && (cur.class_id || cur.task) ? { class_id: cur.class_id, task: cur.task, extra_tasks: extrasOf(cur), start_time: hm(cur.start_time), end_time: hm(cur.end_time), note: cur.note } : h.usual(staff.id, dates);
     let value;
     if (!kind) value = base;
     else if (kind === "全天") value = { off: "全天" };
@@ -790,7 +820,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
                       <td key={d} className={colType(d)}>
                         <button
                           type="button"
-                          className={`cb-cell${v.task ? " is-task" : ""}${shiftKind(v.task) ? ` is-${shiftKind(v.task)}` : ""}${v.off ? " is-half" : ""}`}
+                          className={`cb-cell${v.task || extrasOf(v).length ? " is-task" : ""}${(() => { const k = [v.task, ...extrasOf(v)].map(shiftKind).find(Boolean); return k ? ` is-${k}` : ""; })()}${v.off ? " is-half" : ""}`}
                           title={[text, timeText, v.off ? `${v.off}休` : "", myDuty.length ? `清潔：${myDuty.join("、")}` : "", v.note ? `📝 ${v.note}` : ""].filter(Boolean).join("\n")}
                           {...handlers}
                         >
@@ -815,7 +845,7 @@ function BoardSection({ camp, b, h, tab, setTab }) {
               <tr key={`sh-${t}`} className="cb-dutyRow cb-shiftRow">
                 <th className="cb-name"><span className={`cb-shTag is-${shiftKind(t)}`}>{t}</span></th>
                 {dates.map((d) => {
-                  const ps = b.staff.filter((x) => !h.offAll(x.id, d) && h.day(x.id, d)?.task === t);
+                  const ps = b.staff.filter((x) => !h.offAll(x.id, d) && hasTask(h.day(x.id, d), t));
                   const trip = Boolean(DAY_TYPE[b.dayType[d]]);
                   const names = ps.map((x) => h.shortName(x.name));
                   return (
@@ -897,15 +927,32 @@ function BoardSection({ camp, b, h, tab, setTab }) {
           onPick={async (staffId) => {
             const t = sheet.task;
             const d = sheet.date;
-            const holders = b.staff.filter((x) => h.day(x.id, d)?.task === t && x.id !== staffId);
+            const holders = b.staff.filter((x) => hasTask(h.day(x.id, d), t) && x.id !== staffId);
             const target = staffId ? b.staff.find((x) => x.id === staffId) : null;
             const cur = target ? h.day(target.id, d) : null;
+            if (target && hasTask(cur, t) && !holders.length) return setSheet(null);
             const lines = [];
-            if (target && cur && h.label(cur) && cur.off !== "全天") lines.push(`${target.name} 原本是「${h.label(cur)}」，會改成「${t}」`);
-            if (holders.length) lines.push(`${holders.map((x) => x.name).join("、")} 的「${t}」會清空`);
+            const curJob = cur && cur.off !== "全天" ? h.label(cur) : "";
+            if (target && curJob) lines.push(`${target.name} 會兼任：${curJob}＋${t}`);
+            if (holders.length) lines.push(`${holders.map((x) => x.name).join("、")} 會拿掉「${t}」`);
             if (lines.length && !(await confirmDialog(lines.join("\n"), { okText: "確定" }))) return;
-            const entries = holders.map((x) => ({ staffId: x.id, date: d, value: null }));
-            if (target) entries.push({ staffId: target.id, date: d, value: { task: t, off: cur?.off && cur.off !== "全天" ? cur.off : null } });
+            // 從原本的人身上拿掉這個班（主要工作是它就換成兼任的第一個）
+            const entries = holders.map((x) => {
+              const v = h.day(x.id, d);
+              const rest = extrasOf(v).filter((e) => e !== t);
+              if (v.task === t && !v.class_id) {
+                if (!rest.length) return { staffId: x.id, date: d, value: null };
+                return { staffId: x.id, date: d, value: { ...v, task: rest[0], extra_tasks: rest.slice(1), start_time: null, end_time: null } };
+              }
+              return { staffId: x.id, date: d, value: { ...v, extra_tasks: rest, start_time: hm(v.start_time), end_time: hm(v.end_time) } };
+            });
+            if (target) {
+              if (curJob) {
+                const v = { ...cur, extra_tasks: [...extrasOf(cur), t], start_time: null, end_time: null };
+                const rt = ruleTime(b.timeRules, target.id, v);
+                entries.push({ staffId: target.id, date: d, value: rt ? v : { ...v, start_time: hm(cur.start_time), end_time: hm(cur.end_time) } });
+              } else entries.push({ staffId: target.id, date: d, value: { task: t, off: cur?.off && cur.off !== "全天" ? cur.off : null } });
+            }
             await saveDays(camp, b, entries);
             setSheet(null);
           }}
@@ -1005,7 +1052,7 @@ function HoursSection({ camp, b, h, tab, setTab }) {
   async function saveTime(r, s0, e0) {
     const v = r.v;
     await saveDays(camp, b, [
-      { staffId: r.x.id, date, value: { class_id: v.class_id, task: v.task, off: v.off, note: v.note, start_time: toTime(s0), end_time: toTime(e0) } },
+      { staffId: r.x.id, date, value: { class_id: v.class_id, task: v.task, extra_tasks: extrasOf(v), off: v.off, note: v.note, start_time: toTime(s0), end_time: toTime(e0) } },
     ]);
   }
 
@@ -1106,7 +1153,7 @@ function HoursSection({ camp, b, h, tab, setTab }) {
               <div key={r.x.id} className="hs-row">
                 <div className="hs-nm">
                   <b>{h.shortName(r.x.name)}</b>
-                  <span className={r.v.task ? "is-task" : "is-class"}>{h.label(r.v)}</span>
+                  <span className={r.v.task || extrasOf(r.v).length ? "is-task" : "is-class"}>{h.label(r.v)}</span>
                   {r.v.off && <span className="is-half">{r.v.off}休</span>}
                 </div>
                 <div className="hs-lane" ref={laneRef}>
@@ -1198,10 +1245,10 @@ function TimeRulesSheet({ camp, b, h, onClose }) {
     for (const k of order) map.set(k, new Set());
     for (const d of Object.values(b.days || {})) {
       if (d.off === "全天") continue;
-      const k = jobKey(d);
-      if (!k) continue;
-      if (!map.has(k)) map.set(k, new Set());
-      map.get(k).add(d.staff_id);
+      for (const k of jobKeys(d)) {
+        if (!map.has(k)) map.set(k, new Set());
+        map.get(k).add(d.staff_id);
+      }
     }
     return [...map.entries()]
       .filter(([, ppl]) => ppl.size > 0)
@@ -1209,7 +1256,7 @@ function TimeRulesSheet({ camp, b, h, onClose }) {
         key: k,
         name: k.startsWith("c:") ? `${h.className[k.slice(2)] || "（已刪除的班）"} 班` : k,
         people: (b.staff || []).filter((x) => ppl.has(x.id)),
-        cells: Object.values(b.days || {}).filter((d) => d.off !== "全天" && jobKey(d) === k).length,
+        cells: Object.values(b.days || {}).filter((d) => d.off !== "全天" && jobKeys(d).includes(k)).length,
       }));
   }, [b.days, b.classes, b.tasks, b.staff, h.className]);
   const [draft, setDraft] = useState(() => JSON.parse(JSON.stringify(b.timeRules || {})));
@@ -1257,7 +1304,7 @@ function TimeRulesSheet({ camp, b, h, onClose }) {
         if (!overwrite && (d.start_time || d.end_time)) continue;
         const rt = ruleTime(rules, d.staff_id, d);
         if (!rt || (hm(d.start_time) === rt[0] && hm(d.end_time) === rt[1])) continue;
-        entries.push({ staffId: d.staff_id, date: d.camp_date, value: { class_id: d.class_id, task: d.task, off: d.off, note: d.note, start_time: rt[0], end_time: rt[1] } });
+        entries.push({ staffId: d.staff_id, date: d.camp_date, value: { class_id: d.class_id, task: d.task, extra_tasks: extrasOf(d), off: d.off, note: d.note, start_time: rt[0], end_time: rt[1] } });
       }
       if (entries.length) await saveDays(camp, { ...b, timeRules: rules }, entries);
       toast(entries.length ? `已補好 ${entries.length} 格的時間` : "規則已儲存");
@@ -1349,8 +1396,8 @@ function CheckSection({ camp, b, h, tab, setTab }) {
   if (!date) return null;
 
   const offList = b.staff.filter((x) => h.day(x.id, date)?.off);
-  const tasks = b.staff.filter((x) => !h.offAll(x.id, date) && h.day(x.id, date)?.task);
-  const needT = DAY_TYPE[b.dayType[date]] ? ["跟團", "留守"].filter((t) => !tasks.some((x) => h.day(x.id, date).task === t)) : [];
+  const tasks = b.staff.filter((x) => !h.offAll(x.id, date) && (h.day(x.id, date)?.task || extrasOf(h.day(x.id, date)).length));
+  const needT = DAY_TYPE[b.dayType[date]] ? ["跟團", "留守"].filter((t) => !tasks.some((x) => hasTask(h.day(x.id, date), t))) : [];
 
   async function download() {
     try {
@@ -1422,7 +1469,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
                 const v = h.day(x.id, date);
                 return (
                   <p key={x.id}>
-                    <b>{v.task}</b>
+                    <b>{[v.task, ...extrasOf(v)].filter(Boolean).join("＋")}</b>
                     <span>{x.name}</span>
                     {v.note && <em className="cb-noteTxt">{v.note}</em>}
                   </p>
@@ -1455,7 +1502,7 @@ function CheckSection({ camp, b, h, tab, setTab }) {
           onPick={async (id) => {
             if (id) {
               const cur = h.day(id, date);
-              await saveDays(camp, b, [{ staffId: id, date, value: { class_id: pick.id, task: null, start_time: hm(cur?.start_time) || null, end_time: hm(cur?.end_time) || null, off: cur?.off || null } }]);
+              await saveDays(camp, b, [{ staffId: id, date, value: { class_id: pick.id, task: null, extra_tasks: extrasOf(cur), start_time: hm(cur?.start_time) || null, end_time: hm(cur?.end_time) || null, off: cur?.off || null } }]);
             }
             setPick(null);
           }}
