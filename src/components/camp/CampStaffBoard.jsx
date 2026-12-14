@@ -792,7 +792,15 @@ async function renderHtml(html) {
   try {
     await (document.fonts?.ready || Promise.resolve());
     const target = node.firstElementChild?.tagName === "STYLE" ? node.querySelector(".pc") : node;
-    const url = await toPng(target, { pixelRatio: 2, backgroundColor: "#fff8ef", cacheBust: true });
+    // 不嵌入網頁字型（Safari 常在這步失敗），失敗再試一次
+    const opts = { pixelRatio: 2, backgroundColor: "#fff8ef", cacheBust: true, skipFonts: true };
+    let url;
+    try {
+      url = await toPng(target, opts);
+    } catch {
+      await new Promise((r) => setTimeout(r, 300));
+      url = await toPng(target, opts);
+    }
     const img = new Image();
     await new Promise((ok, bad) => {
       img.onload = ok;
@@ -815,7 +823,7 @@ async function downloadPersonCard(camp, b, h, x) {
     a.download = `${camp.name}-${h.shortName(x.name)}班表.png`;
     a.click();
   } catch (err) {
-    toast(`班表產生失敗：${err.message}`, "error");
+    toast(`班表產生失敗：${err?.message || err?.type || "請換 Chrome 再試一次"}`, "error");
   }
 }
 
@@ -836,7 +844,7 @@ async function downloadAllCardsPdf(camp, b, h) {
     }
     pdf.save(`${camp.name}-個人班表（一人一頁）.pdf`);
   } catch (err) {
-    toast(`班表產生失敗：${err.message}`, "error");
+    toast(`班表產生失敗：${err?.message || err?.type || "請換 Chrome 再試一次"}`, "error");
   }
 }
 
