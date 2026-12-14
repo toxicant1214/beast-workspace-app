@@ -265,7 +265,10 @@ function helpers(b) {
       }
     }
     if (DAY_TYPE[b.dayType?.[date]]) {
-      for (const t of ["跟團", "留守"]) if (!(b.staff || []).some((x) => hasTask(day(x.id, date), t))) out.push(`沒排${t}`);
+      // 沒跟團、有上班的人就算留守
+      const working = (b.staff || []).filter((x) => !offAll(x.id, date) && label(day(x.id, date)));
+      if (!working.some((x) => hasTask(day(x.id, date), "跟團"))) out.push("沒排跟團");
+      if (!working.some((x) => !hasTask(day(x.id, date), "跟團"))) out.push("沒人留守");
     }
     for (const du of b.duties || []) {
       const ps = dutyPeople(du.id, date);
@@ -1397,7 +1400,12 @@ function CheckSection({ camp, b, h, tab, setTab }) {
 
   const offList = b.staff.filter((x) => h.day(x.id, date)?.off);
   const tasks = b.staff.filter((x) => !h.offAll(x.id, date) && (h.day(x.id, date)?.task || extrasOf(h.day(x.id, date)).length));
-  const needT = DAY_TYPE[b.dayType[date]] ? ["跟團", "留守"].filter((t) => !tasks.some((x) => hasTask(h.day(x.id, date), t))) : [];
+  const needT = DAY_TYPE[b.dayType[date]]
+    ? [
+        ...(tasks.some((x) => hasTask(h.day(x.id, date), "跟團")) ? [] : ["跟團"]),
+        ...(h.working(date).some((x) => !hasTask(h.day(x.id, date), "跟團")) ? [] : ["留守"]),
+      ]
+    : [];
 
   async function download() {
     try {
