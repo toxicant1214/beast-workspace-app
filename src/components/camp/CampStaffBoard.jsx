@@ -1206,8 +1206,8 @@ function HoursSection({ camp, b, h, tab, setTab }) {
 
 const TIME_CHOICES = ["07:30–15:30", "08:00–16:00", "09:00–17:00", "10:30–19:00", "11:00–19:00"];
 
-function TimePick({ value, onChange, allowInherit, inheritLabel }) {
-  const known = TIME_CHOICES.includes(value);
+function TimePick({ value, onChange, allowInherit, inheritLabel, choices = TIME_CHOICES }) {
+  const known = choices.includes(value);
   const [custom, setCustom] = useState(Boolean(value) && !known);
   const [a, z] = value && value.includes("–") ? value.split("–") : ["", ""];
   const sel = custom ? "__c" : value || "";
@@ -1226,7 +1226,7 @@ function TimePick({ value, onChange, allowInherit, inheritLabel }) {
         }}
       >
         <option value="">{allowInherit ? inheritLabel : "不設"}</option>
-        {TIME_CHOICES.map((t) => <option key={t} value={t}>{t}</option>)}
+        {choices.map((t) => <option key={t} value={t}>{t}</option>)}
         <option value="__c">自訂…</option>
       </select>
       {custom && (
@@ -1263,6 +1263,18 @@ function TimeRulesSheet({ camp, b, h, onClose }) {
       }));
   }, [b.days, b.classes, b.tasks, b.staff, h.className]);
   const [draft, setDraft] = useState(() => JSON.parse(JSON.stringify(b.timeRules || {})));
+  // 下拉選單：常用時段＋規則裡用過的＋排班常見的
+  const choices = useMemo(() => {
+    const set = new Set(TIME_CHOICES);
+    for (const r of Object.values(b.timeRules || {})) {
+      if (r?.default) set.add(r.default);
+      for (const t of Object.values(r?.people || {})) set.add(t);
+    }
+    for (const d of Object.values(b.days || {})) {
+      if (d.start_time && d.end_time && toNum(d.end_time) > toNum(d.start_time)) set.add(`${hm(d.start_time)}–${hm(d.end_time)}`);
+    }
+    return [...set].filter((t) => /^\d\d:\d\d–\d\d:\d\d$/.test(t)).sort();
+  }, [b.timeRules, b.days]);
   const [overwrite, setOverwrite] = useState(false);
   const [busy, setBusy] = useState(false);
   const setDefault = (k, v) => setDraft((d) => ({ ...d, [k]: { ...(d[k] || {}), default: v || null } }));
@@ -1328,7 +1340,7 @@ function TimeRulesSheet({ camp, b, h, onClose }) {
               <small>{j.people.length} 人・{j.cells} 格</small>
               <span className="tr-def">
                 大家都是
-                <TimePick value={draft[j.key]?.default || ""} onChange={(v) => setDefault(j.key, v)} />
+                <TimePick value={draft[j.key]?.default || ""} onChange={(v) => setDefault(j.key, v)} choices={choices} />
               </span>
             </div>
             <div className="tr-people">
@@ -1339,6 +1351,7 @@ function TimeRulesSheet({ camp, b, h, onClose }) {
                     value={draft[j.key]?.people?.[x.id] || ""}
                     onChange={(v) => setPerson(j.key, x.id, v)}
                     allowInherit
+                    choices={choices}
                     inheritLabel={draft[j.key]?.default ? `跟大家（${draft[j.key].default}）` : "跟大家（未設）"}
                   />
                 </span>
