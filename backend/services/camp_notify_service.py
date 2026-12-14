@@ -6,6 +6,7 @@
 3. 營隊日不發一般的老師每日工作摘要（寒暑假沒有任務、補課）。
 """
 
+import os
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -182,9 +183,12 @@ def send_test(camp_id, me_id, staff_id=None):
     data = _load(camp_id)
     if not data:
         return {"success": False, "message": "找不到這個營隊"}
-    me = (supabase.table("teachers").select("id, line_user_id").eq("id", me_id).limit(1).execute().data or [None])[0]
-    if not me or not me.get("line_user_id"):
-        return {"success": False, "message": "你的帳號還沒綁 LINE，收不到測試訊息"}
+    me = (supabase.table("teachers").select("id, role, line_user_id").eq("id", me_id).limit(1).execute().data or [None])[0]
+    # 測試一律發到主管的 LINE（跟主管晨報同一個），這個 API 只有主管能用
+    my_line = os.getenv("ADMIN_LINE_USER_ID") or (me or {}).get("line_user_id")
+    if not my_line:
+        return {"success": False, "message": "後端沒有設定主管的 LINE，收不到測試訊息"}
+    me = {**me, "line_user_id": my_line}
     rec = [s for s, _ in _recipients(data, exclude_teacher_id=me_id)]
     sample = next((s for s in data["staff"] if s["id"] == staff_id), None) if staff_id else None
     if not sample:
