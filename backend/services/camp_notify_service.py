@@ -129,16 +129,74 @@ def _job_line(data, d):
     return text
 
 
+def _short_time(d):
+    if not (d and d.get("start_time") and d.get("end_time")):
+        return ""
+    return f"{_hm(d['start_time']).lstrip('0')}-{_hm(d['end_time']).lstrip('0')}"
+
+
+def _jobs_text(data, d):
+    if not d or d.get("off") == "全天":
+        return ""
+    main = data["classes"].get(d.get("class_id"), "") if d.get("class_id") else (d.get("task") or "")
+    return "＋".join(j for j in [main, *(d.get("extra_tasks") or [])] if j)
+
+
 def build_schedule_message(data, staff):
+    """上面是重點（每種班幾點、幾天），下面是每天的班別；手機一行放得下。"""
     camp = data["camp"]
     dates = data["dates"]
-    lines = [f"📋 {_given(staff['name'])}老師，{camp['name']}班表"]
-    if dates:
-        lines.append(f"（{_label(dates[0]).split('（')[0]}–{_label(dates[-1]).split('（')[0]}）")
-    lines.append("")
+    rows = []
     for day in dates:
-        job = _job_line(data, data["days"].get((staff["id"], day)))
-        lines.append(f"{_label(day)}　{job or '休'}")
+        d = data["days"].get((staff["id"], day))
+        job = _jobs_text(data, d)
+        rows.append({"day": day, "job": job, "time": _short_time(d) if job else "", "half": (d or {}).get("off") if job else None})
+
+    # 重點：同一種班＋同一個時間算一組
+    groups = {}
+    for r in rows:
+        if r["job"]:
+            groups.setdefault((r["job"], r["time"]), 0)
+            groups[(r["job"], r["time"])] += 1
+    times_by_job = {}
+    for job, t in groups:
+        times_by_job.setdefault(job, set()).add(t)
+    off_count = sum(1 for r in rows if not r["job"])
+
+    def short_day(day):
+        x = _d(day)
+        return f"{x.month}/{x.day}"
+
+    lines = [f"📋 {_given(staff['name'])}老師，{camp['name']}班表", ""]
+    first_seen = {}
+    for job, _t in groups:
+        first_seen.setdefault(job, len(first_seen))
+    for (job, t), n in sorted(groups.items(), key=lambda kv: (first_seen[kv[0][0]], -kv[1])):
+        lines.append(f"{job}　{t or '時間未定'}（{n} 天）")
+    if off_count:
+        lines.append(f"休 {off_count} 天")
+    lines.append("")
+    lines.append("📅 每天")
+    i = 0
+    while i < len(rows):
+        r = rows[i]
+        if not r["job"]:
+            j = i
+            while j + 1 < len(rows) and not rows[j + 1]["job"]:
+                j += 1
+            if j > i:
+                lines.append(f"{short_day(rows[i]['day'])}～{short_day(rows[j]['day'])}　休")
+            else:
+                lines.append(f"{short_day(r['day'])}{WEEK[_d(r['day']).weekday()]}　休")
+            i = j + 1
+            continue
+        text = r["job"]
+        if len(times_by_job.get(r["job"], ())) > 1 and r["time"]:
+            text += f" {r['time']}"
+        if r["half"]:
+            text += f"（{r['half']}休）"
+        lines.append(f"{short_day(r['day'])}{WEEK[_d(r['day']).weekday()]}　{text}")
+        i += 1
     lines.append("")
     lines.append("前一天晚上 7 點會再提醒你隔天的工作。")
     return "\n".join(lines)
