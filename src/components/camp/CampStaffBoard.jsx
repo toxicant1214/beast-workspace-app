@@ -58,7 +58,7 @@ function useBoard(camp) {
       supabase.from("camp_periods").select("id, name, start_date, end_date, sort_order").eq("camp_id", id).order("sort_order").order("start_date"),
       supabase.from("camp_period_dates").select("id, period_id, camp_date, day_type, note").eq("camp_id", id).order("camp_date"),
       supabase.from("teachers").select("id, chinese_name").eq("status", "active").order("chinese_name"),
-      supabase.from("camps").select("staff_tasks").eq("id", id).maybeSingle(),
+      supabase.from("camps").select("staff_tasks, staff_min_rules").eq("id", id).maybeSingle(),
     ]);
     const bad = r.slice(0, 7).find((x) => x.error);
     if (bad) {
@@ -68,6 +68,7 @@ function useBoard(camp) {
     }
     const [staff, classes, duties, days, dutyDays, periods, pdates, teachers] = r.slice(0, 8).map((x) => x.data || []);
     const tasks = r[8]?.data?.staff_tasks?.length ? r[8].data.staff_tasks : TASKS;
+    const minRules = Array.isArray(r[8]?.data?.staff_min_rules) ? r[8].data.staff_min_rules : [];
     const dayType = {};
     const dayNote = {};
     const dayRows = {};
@@ -99,6 +100,7 @@ function useBoard(camp) {
       dayRows,
       teachers,
       tasks,
+      minRules,
     });
   }
 
@@ -116,7 +118,13 @@ function useBoard(camp) {
     setS((p) => ({ ...p, tasks: clean }));
     return true;
   }
-  return { ...s, reload: load, set, saveTasks };
+  async function saveMinRules(list) {
+    const { error } = await supabase.from("camps").update({ staff_min_rules: list }).eq("id", camp.id);
+    if (error) return toast(error.message, "error"), false;
+    setS((p) => ({ ...p, minRules: list }));
+    return true;
+  }
+  return { ...s, reload: load, set, saveTasks, saveMinRules };
 }
 
 /** 寫入老師某天的格子；value 為 null 代表清空 */
@@ -798,6 +806,267 @@ function BoardSection({ camp, b, h, tab, setTab }) {
 /* 每日檢查                                                              */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* 上班時間：一天一張，看每半小時有幾位老師在                              */
+/* ------------------------------------------------------------------ */
+
+const H_START = 7.5;
+const H_END = 19;
+const toNum = (t) => {
+  if (!t) return null;
+  const [a, b2] = String(t).split(":").map(Number);
+  return a + (b2 || 0) / 60;
+};
+const toTime = (n) => `${String(Math.floor(n)).padStart(2, "0")}:${String(Math.round((n % 1) * 60)).padStart(2, "0")}`;
+const pct = (n) => ((Math.min(Math.max(n, H_START), H_END) - H_START) / (H_END - H_START)) * 100;
+
+function HoursSection({ camp, b, h, tab, setTab }) {
+  const [date, setDate] = useState(() => (tab.dates.includes(todayKey()) ? todayKey() : tab.dates[0]));
+  const [drag, setDrag] = useState(null); // { staffId, mode, s, e, x0, w }
+  const [hover, setHover] = useState(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const laneRef = useRef(null);
+  useEffect(() => {
+    if (!tab.dates.includes(date)) setDate(tab.dates[0]);
+  }, [tab, date]);
+
+  const presets = useMemo(() => {
+    const count = {};
+    for (const d of Object.values(b.days || {})) {
+      const a = toNum(d.start_time);
+      const z = toNum(d.end_time);
+      if (a === null || z === null || z <= a) continue;
+      const k = `${hm(d.start_time)}–${hm(d.end_time)}`;
+      count[k] = (count[k] || 0) + 1;
+    }
+    const list = Object.entries(count).sort((x, y) => y[1] - x[1]).map(([k]) => k);
+    for (const k of ["07:30–15:30", "09:00–17:00", "11:00–19:00"]) if (!list.includes(k)) list.push(k);
+    return list.slice(0, 4);
+  }, [b.days]);
+
+  if (!date) return null;
+  const slots = [];
+  for (let t = H_START; t < H_END; t += 0.5) slots.push(t);
+
+  const rows = (b.staff || [])
+    .map((x) => {
+      const v = h.day(x.id, date);
+      if (!v || v.off === "全天" || !h.label(v)) return null;
+      let s0 = toNum(v.start_time);
+      let e0 = toNum(v.end_time);
+      if (drag?.staffId === x.id) {
+        s0 = drag.s;
+        e0 = drag.e;
+      }
+      return { x, v, s: s0, e: e0, bad: s0 !== null && e0 !== null && e0 <= s0 };
+    })
+    .filter(Boolean)
+    .sort((a, z) => (toNum(a.v.start_time) ?? 99) - (toNum(z.v.start_time) ?? 99) || (a.v.task ? 1 : 0) - (z.v.task ? 1 : 0));
+  const offList = (b.staff || []).filter((x) => h.offAll(x.id, date));
+
+  const rules = b.minRules || [];
+  const needAt = (t) => {
+    let n = null;
+    for (const r of rules) {
+      const a = toNum(r.from);
+      const z = toNum(r.to);
+      if (a !== null && z !== null && t >= a && t < z) n = Math.max(n ?? 0, Number(r.min) || 0);
+    }
+    return n;
+  };
+  const cover = slots.map((t) => {
+    const who = rows.filter((r) => r.s !== null && r.e !== null && !r.bad && r.s <= t && t < r.e).map((r) => r.x.name);
+    const need = needAt(t);
+    const lvl = need === null ? (who.length === 0 ? "bad" : "plain") : who.length < need ? "bad" : who.length === need ? "ok" : "good";
+    return { t, who, need, lvl };
+  });
+  const short = cover.filter((c) => c.lvl === "bad");
+  const missing = rows.filter((r) => r.s === null || r.e === null);
+  const wrong = rows.filter((r) => r.bad);
+
+  async function saveTime(r, s0, e0) {
+    const v = r.v;
+    await saveDays(camp, b, [
+      { staffId: r.x.id, date, value: { class_id: v.class_id, task: v.task, off: v.off, note: v.note, start_time: toTime(s0), end_time: toTime(e0) } },
+    ]);
+  }
+
+  function startDrag(e, r, mode) {
+    if (r.s === null || r.e === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const w = laneRef.current?.getBoundingClientRect().width || 1;
+    const st = { staffId: r.x.id, mode, s: r.s, e: r.e, s1: r.s, e1: r.e, x0: e.clientX, w };
+    setDrag(st);
+    const perPx = (H_END - H_START) / w;
+    const snap = (n) => Math.round(n * 4) / 4;
+    function move(ev) {
+      const d = (ev.clientX - st.x0) * perPx;
+      let s0 = st.s1;
+      let e0 = st.e1;
+      if (mode === "s") s0 = Math.min(snap(st.s1 + d), e0 - 0.5);
+      else if (mode === "e") e0 = Math.max(snap(st.e1 + d), s0 + 0.5);
+      else {
+        const len = st.e1 - st.s1;
+        s0 = snap(st.s1 + d);
+        e0 = s0 + len;
+      }
+      s0 = Math.max(H_START - 2, s0);
+      e0 = Math.min(H_END + 3, e0);
+      st.s = s0;
+      st.e = e0;
+      setDrag({ ...st });
+    }
+    async function up() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      const changed = st.s !== st.s1 || st.e !== st.e1;
+      if (changed) await saveTime(r, st.s, st.e);
+      setDrag(null);
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
+
+  const hours = [];
+  for (let t = 8; t <= H_END; t++) hours.push(t);
+
+  return (
+    <div className="cb-stack">
+      <div className="cb-bar">
+        {b.tabs.length > 1 && (
+          <div className="cb-seg">
+            {b.tabs.map((t) => (
+              <button key={t.id} type="button" className={t.id === tab.id ? "is-on" : ""} onClick={() => setTab(t.id)}>{t.name}</button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="cb-sec" onClick={() => setRulesOpen(true)}>⚙️ 每個時段至少幾人{rules.length ? `（${rules.length}）` : ""}</button>
+      </div>
+      <div className="cb-days">
+        {tab.dates.map((d) => (
+          <button key={d} type="button" className={`cb-day${d === date ? " is-on" : ""}`} onClick={() => setDate(d)}>
+            <strong>{md(d)}</strong>
+            <small>週{wd(d)}{b.dayNote?.[d] || DAY_TYPE[b.dayType[d]] ? `・${b.dayNote?.[d] || DAY_TYPE[b.dayType[d]]}` : ""}</small>
+          </button>
+        ))}
+      </div>
+
+      <div className="hs">
+        <div className="hs-head">
+          <h3>{md(date)}（{wd(date)}）上班時間</h3>
+          <div className="hs-lg">
+            <span><i className="is-bad" />{rules.length ? "人不夠" : "沒人"}</span>
+            {rules.length > 0 && <span><i className="is-ok" />剛好</span>}
+            <span><i className={rules.length ? "is-good" : "is-plain"} />{rules.length ? "充足" : "有人"}</span>
+            <span className="hs-tip">拖長條兩端改上下班，拖中間整段移動</span>
+          </div>
+        </div>
+        <div className="hs-scroll">
+          <div className="hs-grid">
+            <div />
+            <div className="hs-axis">
+              {hours.map((t) => <span key={t} style={{ left: `${pct(t)}%` }}>{t}</span>)}
+            </div>
+            <div className="hs-covL">每半小時<br />在場人數</div>
+            <div className="hs-cov" onMouseLeave={() => setHover(null)}>
+              {cover.map((c, i) => (
+                <div key={c.t} className={`hs-c is-${c.lvl}`} onMouseEnter={() => setHover(i)} onClick={() => setHover(hover === i ? null : i)}>
+                  <b>{c.who.length}</b>
+                </div>
+              ))}
+              {hover !== null && cover[hover] && (
+                <div className="hs-pop" style={{ left: `${Math.min(pct(cover[hover].t), 72)}%` }}>
+                  <b>{toTime(cover[hover].t)}–{toTime(cover[hover].t + 0.5)}　{cover[hover].who.length} 人</b>
+                  <div>{cover[hover].who.length ? cover[hover].who.map(h.shortName).join("、") : "沒有人"}</div>
+                  {cover[hover].need !== null && <div>至少要 {cover[hover].need} 人 {cover[hover].who.length >= cover[hover].need ? "✓" : "✗"}</div>}
+                </div>
+              )}
+            </div>
+            {rows.map((r) => (
+              <div key={r.x.id} className="hs-row">
+                <div className="hs-nm">
+                  <b>{h.shortName(r.x.name)}</b>
+                  <span className={r.v.task ? "is-task" : "is-class"}>{h.label(r.v)}</span>
+                  {r.v.off && <span className="is-half">{r.v.off}休</span>}
+                </div>
+                <div className="hs-lane" ref={laneRef}>
+                  {hours.map((t) => <i key={t} style={{ left: `${pct(t)}%` }} />)}
+                  {r.s === null || r.e === null || r.bad ? (
+                    <div className="hs-miss">
+                      <em>{r.bad ? `時間有誤（${hm(r.v.start_time)}–${hm(r.v.end_time)}）` : "時間未填"}</em>
+                      {presets.map((p) => {
+                        const [ps, pe] = p.split("–");
+                        return <button key={p} type="button" onClick={() => saveTime(r, toNum(ps), toNum(pe))}>{p}</button>;
+                      })}
+                    </div>
+                  ) : (
+                    <div
+                      className={`hs-bar${r.v.task ? " is-task" : ""}${drag?.staffId === r.x.id ? " is-drag" : ""}`}
+                      style={{ left: `${pct(r.s)}%`, width: `${pct(r.e) - pct(r.s)}%` }}
+                      onPointerDown={(e) => startDrag(e, r, "m")}
+                    >
+                      <span className="hs-h" onPointerDown={(e) => startDrag(e, r, "s")} />
+                      {toTime(r.s)}–{toTime(r.e)}
+                      <span className="hs-h is-r" onPointerDown={(e) => startDrag(e, r, "e")} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {rows.length === 0 && <p className="cb-mute">這天還沒有排工作，先到「排班大表」安排。</p>}
+        <div className="hs-notes">
+          {short.length > 0 && (
+            <div className="is-bad">
+              🔴 {rules.length ? "人不夠" : "沒人"}的時段：
+              {short.map((c) => `${toTime(c.t)}（${c.who.length}${c.need !== null ? `/${c.need}` : ""}）`).join("、")}
+            </div>
+          )}
+          {missing.length > 0 && <div>⚠️ 還沒填時間：{missing.map((r) => h.shortName(r.x.name)).join("、")}（點時段就填好）</div>}
+          {wrong.length > 0 && <div className="is-bad">⚠️ 時間有誤（下班比上班早）：{wrong.map((r) => h.shortName(r.x.name)).join("、")}</div>}
+          {offList.length > 0 && <div>休假：{offList.map((x) => h.shortName(x.name)).join("、")}</div>}
+        </div>
+      </div>
+      {rulesOpen && <MinRulesSheet b={b} onClose={() => setRulesOpen(false)} />}
+    </div>
+  );
+}
+
+function MinRulesSheet({ b, onClose }) {
+  const [list, setList] = useState(() => (b.minRules?.length ? b.minRules.map((r) => ({ ...r })) : [{ from: "07:30", to: "09:00", min: 3 }]));
+  const set = (i, k, v) => setList((l) => l.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  async function save() {
+    const clean = list
+      .filter((r) => r.from && r.to && toNum(r.to) > toNum(r.from) && Number(r.min) > 0)
+      .map((r) => ({ from: r.from, to: r.to, min: Number(r.min) }));
+    if (await b.saveMinRules(clean)) onClose();
+  }
+  return (
+    <Sheet title="每個時段至少幾人" sub="人數少於這個數字的時段會標紅色；不設就只看有沒有人" onClose={onClose}>
+      <div className="hs-rules">
+        {list.map((r, i) => (
+          <div key={i} className="hs-rule">
+            <input type="time" value={r.from} onChange={(e) => set(i, "from", e.target.value)} />
+            到
+            <input type="time" value={r.to} onChange={(e) => set(i, "to", e.target.value)} />
+            至少
+            <input type="number" min="1" value={r.min} onChange={(e) => set(i, "min", e.target.value)} />
+            人
+            <button type="button" className="cb-rmRule" onClick={() => setList((l) => l.filter((_, j) => j !== i))}>×</button>
+          </div>
+        ))}
+        <button type="button" className="cb-opt is-new" onClick={() => setList((l) => [...l, { from: "", to: "", min: 2 }])}>＋ 加一個時段</button>
+      </div>
+      <div className="cb-acts">
+        <button type="button" className="cb-sec" onClick={onClose}>取消</button>
+        <button type="button" className="cb-pri" onClick={save}>儲存</button>
+      </div>
+    </Sheet>
+  );
+}
+
 function CheckSection({ camp, b, h, tab, setTab }) {
   const [date, setDate] = useState(tab.dates[0]);
   const [pick, setPick] = useState(null);
@@ -938,6 +1207,7 @@ export default function CampStaffBoard({ camp, section }) {
   if (!tab?.dates?.length) return <EmptyState>這個營隊還沒有日期，先到「學生作業 → 活動梯次」設定</EmptyState>;
   if (section === "board") return <BoardSection camp={camp} b={b} h={h} tab={tab} setTab={setTabId} />;
   if (section === "check") return <CheckSection camp={camp} b={b} h={h} tab={tab} setTab={setTabId} />;
+  if (section === "hours") return <HoursSection camp={camp} b={b} h={h} tab={tab} setTab={setTabId} />;
   return null;
 }
 

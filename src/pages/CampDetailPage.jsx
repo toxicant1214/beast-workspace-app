@@ -27,6 +27,7 @@ const STUDENT_ITEMS = [
 
 const TEACHER_ITEMS = [
   ["board", "排班大表", true],
+  ["hours", "上班時間", true],
   ["check", "每日檢查", true],
   ["setup", "人員與設定", true],
 ];
