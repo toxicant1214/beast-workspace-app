@@ -142,7 +142,8 @@ export default function CampHomeworkPanel({ camp }) {
     const all = l.changes || [];
     const ch = all.filter((c) => "from" in c);
     const flags = [];
-    if (!all.length) flags.push(["none", "沒有進度"]);
+    if (all.some((c) => c.nohw)) flags.push(["none", "沒帶作業"]);
+    else if (!all.length || (ch.length && ch.every((c) => c.to === c.from) && !all.some((c) => c.returned))) flags.push(["none", "沒有進度"]);
     if (ch.some((c) => c.to < c.from)) flags.push(["back", "倒退"]);
     // 第一次填進度（剛建清單時）不算「一次很多」
     if (ch.filter((c) => !c.first).reduce((sum, c) => sum + Math.max(0, c.to - c.from), 0) > 20) flags.push(["big", "一次很多"]);
@@ -150,7 +151,7 @@ export default function CampHomeworkPanel({ camp }) {
   };
   const logRows = s.logs
     .filter((l) => (range === "day" ? l.camp_date === date : true) && (!who || l.staff_id === who))
-    .sort((a, b) => (a.camp_date === b.camp_date ? ((a.updated_at || "") < (b.updated_at || "") ? 1 : -1) : a.camp_date < b.camp_date ? 1 : -1));
+    .sort((a, b) => ((a.created_at || "") < (b.created_at || "") ? 1 : -1));
   const teacherStats = Object.entries(
     s.logs.reduce((acc, l) => {
       const k = l.staff_id || "";
@@ -263,16 +264,18 @@ export default function CampHomeworkPanel({ camp }) {
               <div key={l.id} className="chw-log">
                 <div className="chw-logH">
                   <b>{s.names[l.student_id] || "（已刪除）"}</b>
-                  <span>{md(l.camp_date)}（{wd(l.camp_date)}）・{s.staffName[l.staff_id] || "（已刪除）"}</span>
+                  <span>{md(l.camp_date)}（{wd(l.camp_date)}）{l.created_at ? ` ${new Date(l.created_at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })}` : ""}・{s.staffName[l.staff_id] || "（已刪除）"}</span>
                   {flagOf(l).map(([k, t]) => <em key={k} className={`is-${k}`}>{t}</em>)}
                 </div>
                 {(l.changes || []).length > 0 && (
                   <div className="chw-ch">
                     {l.changes.map((c, i) =>
-                      "returned" in c ? (
+                      c.nohw ? (
+                        <span key={i} className="is-none">沒帶作業</span>
+                      ) : "returned" in c ? (
                         <span key={i} className="is-ret">{c.item} {c.returned ? "🎒 發回" : "取消發回"}</span>
                       ) : (
-                        <span key={i}>{c.item} {c.from}→{c.to}{c.to > c.from ? `（+${c.to - c.from}）` : c.to < c.from ? `（${c.to - c.from}）` : ""}</span>
+                        <span key={i}>{c.item} {c.unit === "page" ? "p." : ""}{c.from}→{c.unit === "page" ? "p." : ""}{c.to}{c.to > c.from ? `（+${c.to - c.from}）` : c.to < c.from ? `（${c.to - c.from}）` : ""}</span>
                       )
                     )}
                   </div>

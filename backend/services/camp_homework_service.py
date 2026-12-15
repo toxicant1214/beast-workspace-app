@@ -201,20 +201,24 @@ def page_data(link, wanted_date=None):
                 "returned_by_id": it.get("returned_by"),
             }
         )
-    logs = supabase.table("camp_hw_logs").select("student_id, camp_date, note, staff_id, changes, updated_at").eq("camp_id", camp_id).lte("camp_date", day).execute().data or []
+    logs = supabase.table("camp_hw_logs").select("student_id, camp_date, note, staff_id, changes, created_at").eq("camp_id", camp_id).lte("camp_date", day).execute().data or []
     staff_names = {s["id"]: s["name"] for s in (supabase.table("camp_staff").select("id, name").eq("camp_id", camp_id).execute().data or [])}
     for its in by_student.values():
         for it in its:
             it["returned_by"] = staff_names.get(it.pop("returned_by_id"), "")
-    notes, logged_by, my_note = {}, {}, {}
-    for lg in sorted(logs, key=lambda x: (x["camp_date"], x.get("updated_at") or "")):
+    records, logged_by = {}, {}
+    for lg in sorted(logs, key=lambda x: (x["camp_date"], x.get("created_at") or ""), reverse=True):
         by = staff_names.get(lg.get("staff_id"), "")
-        if lg["camp_date"] == day:
-            logged_by.setdefault(lg["student_id"], []).append(by)
-            if lg.get("staff_id") == link["staff_id"]:
-                my_note[lg["student_id"]] = lg.get("note") or ""
-        if lg.get("note"):
-            notes.setdefault(lg["student_id"], []).append({"date": lg["camp_date"], "by": by, "note": lg["note"]})
+        if lg["camp_date"] == day and by not in logged_by.setdefault(lg["student_id"], []):
+            logged_by[lg["student_id"]].append(by)
+        t = ""
+        try:
+            t = datetime.fromisoformat(str(lg.get("created_at")).replace("Z", "+00:00")).astimezone(TAIPEI_TZ).strftime("%H:%M")
+        except Exception:  # noqa: BLE001
+            pass
+        lst = records.setdefault(lg["student_id"], [])
+        if len(lst) < 30:
+            lst.append({"date": lg["camp_date"], "time": t, "by": by, "changes": lg.get("changes") or [], "note": lg.get("note") or ""})
     later_days = [d["camp_date"] for d in days if d["camp_date"] > day]
     rows = []
     for sid, name in students.items():
@@ -228,9 +232,7 @@ def page_data(link, wanted_date=None):
                 "items": its,
                 "logged": bool(logged_by.get(sid)),
                 "logged_by": logged_by.get(sid, []),
-                "mine": sid in my_note,
-                "my_note": my_note.get(sid, ""),
-                "notes": (notes.get(sid) or [])[-3:],
+                "records": records.get(sid, []),
                 "left": left,
                 "final": left == 0,
             }
@@ -310,17 +312,39 @@ def save(link, payload):
             supabase.table("camp_hw_items").insert({**row, "camp_id": camp_id, "student_id": sid}).execute()
             if done:
                 changes.append({"item": name, "from": 0, "to": done, "first": True})
-    if payload.get("log"):
-        note = str(payload.get("note") or "").strip()[:500] or None
-        prev = (
-            supabase.table("camp_hw_logs").select("id, changes").eq("camp_id", camp_id).eq("student_id", sid).eq("camp_date", day).eq("staff_id", link["staff_id"]).limit(1).execute().data
-            or [None]
-        )[0]
-        row = {"staff_id": link["staff_id"], "note": note, "updated_at": _now().isoformat()}
-        if prev:
-            supabase.table("camp_hw_logs").update({**row, "changes": (prev.get("changes") or []) + changes}).eq("id", prev["id"]).execute()
-        else:
-            supabase.table("camp_hw_logs").insert({**row, "camp_id": camp_id, "student_id": sid, "camp_date": day, "changes": changes}).execute()
+    return {"success": True}
+
+
+def add_record(link, payload):
+    """登記一筆：{date, student_id, item_id 或 "nohw", to, returned, note}"""
+    camp_id = link["camp_id"]
+    day = str(payload.get("date") or "")
+    if day != _today() or day not in [d["camp_date"] for d in _camp_days(camp_id)]:
+        return {"success": False, "message": "只能在營隊當天登記"}
+    sid = str(payload.get("student_id") or "")
+    if not _check_student(link, sid, day):
+        return {"success": False, "message": "這個孩子今天沒有來"}
+    note = str(payload.get("note") or "").strip()[:500] or None
+    iid = str(payload.get("item_id") or "")
+    if iid == "nohw":
+        changes = [{"item": "沒帶作業", "nohw": True}]
+    else:
+        it = (supabase.table("camp_hw_items").select("*").eq("id", iid).eq("camp_id", camp_id).eq("student_id", sid).limit(1).execute().data or [None])[0]
+        if not it:
+            return {"success": False, "message": "找不到這項作業"}
+        total = it["total"] or 999
+        to = _clean_int(payload.get("to"), 0, total)
+        if to is None:
+            return {"success": False, "message": "請填寫完成到哪裡"}
+        upd = {"done": to, "updated_at": _now().isoformat()}
+        changes = [{"item": it["name"], "unit": it["unit"], "from": it["done"], "to": to, "total": it["total"], "first": not it["done"] and not it.get("returned_at")}]
+        if payload.get("returned") and not it.get("returned_at"):
+            upd.update({"returned_at": _now().isoformat(), "returned_by": link["staff_id"]})
+            changes.append({"item": it["name"], "returned": True})
+        supabase.table("camp_hw_items").update(upd).eq("id", iid).execute()
+    supabase.table("camp_hw_logs").insert(
+        {"camp_id": camp_id, "student_id": sid, "camp_date": day, "staff_id": link["staff_id"], "note": note, "changes": changes}
+    ).execute()
     return {"success": True}
 
 
