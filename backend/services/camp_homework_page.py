@@ -123,7 +123,7 @@ function renderKid(a){var d=S.data;var k=d.students.find(function(s){return s.id
   card.appendChild(row)});
  if(D.editing){var nm=el("input",{placeholder:"作業名稱：例如 數學習作",maxlength:"40"});var unit=el("select",{},[el("option",{value:"page",text:"頁"}),el("option",{value:"count",text:"篇／張"}),el("option",{value:"check",text:"打勾"})]);
   var tot=el("input",{type:"number",inputmode:"numeric",placeholder:"總共幾頁／幾篇",min:"1"});unit.addEventListener("change",function(){tot.style.display=unit.value==="check"?"none":""});
-  card.appendChild(el("div",{cls:"add"},[nm,unit,tot,el("button",{cls:"soft",text:"＋ 加入這項",onclick:function(){var n=nm.value.trim();if(!n)return toast("請輸入作業名稱");if(unit.value!=="check"&&!(parseInt(tot.value,10)>0))return toast("請輸入總共幾頁／幾篇");D.items.push({name:n,unit:unit.value,total:unit.value==="check"?1:parseInt(tot.value,10),done:0});render()}})]));
+  card.appendChild(el("div",{cls:"add"},[nm,unit,tot,el("button",{cls:"soft",text:"＋ 加入這項",onclick:function(){var n=nm.value.trim();if(!n)return toast("請輸入作業名稱");if(D.items.some(function(x){return !x.delete&&x.name===n}))return toast("已經有「"+n+"」了");if(unit.value!=="check"&&!(parseInt(tot.value,10)>0))return toast("請輸入總共幾頁／幾篇");D.items.push({name:n,unit:unit.value,total:unit.value==="check"?1:parseInt(tot.value,10),done:0});render()}})]));
   if(D.copy&&D.copy.length){var c=el("div",{cls:"copy"},[el("span",{cls:"lbl",text:"從同校同年級複製清單："})]);D.copy.forEach(function(m){c.appendChild(el("button",{text:m.name,onclick:function(){api("/copy",{method:"POST",body:JSON.stringify({from_id:m.id,to_id:k.id,date:d.date})}).then(function(j){toast("已複製 "+j.added+" 項");return load(d.date)}).then(function(){openKid(k.id)}).catch(function(e){toast(e.message)})}}))});card.appendChild(c)}
   card.appendChild(el("button",{cls:"soft2",text:"儲存清單",onclick:function(){saveList(k)}}))}
  else if(!D.items.length){}
@@ -131,8 +131,8 @@ function renderKid(a){var d=S.data;var k=d.students.find(function(s){return s.id
  a.appendChild(card);
  // ② 登記
  var f=el("div",{cls:"card"});f.appendChild(el("div",{cls:"ct"},[el("b",{text:"✏️ 登記（"+d.me+"）"})]));
- if(!d.is_today){f.appendChild(el("div",{cls:"lbl",text:"營隊當天才能登記。現在可以先把作業清單建好。"}))}
- else if(!k.items.length){f.appendChild(el("div",{cls:"lbl",text:"先建作業清單才能登記；孩子沒帶作業可以直接按下面。"}));
+ if(!d.is_today)f.appendChild(el("div",{cls:"warn",style:"margin:4px 0 0",text:"現在先看看怎麼登記；營隊當天（"+md(d.date)+"）才能真的送出。"}));
+ if(!k.items.length){f.appendChild(el("div",{cls:"lbl",text:"先建作業清單才能登記；孩子沒帶作業可以直接按下面。"}));
   f.appendChild(el("div",{cls:"chips"},[el("button",{cls:D.pick==="nohw"?"on":"",text:"沒帶作業",onclick:function(){D.pick="nohw";render()}})]))}
  else{f.appendChild(el("div",{cls:"lbl",text:"① 選作業"}));var ch=el("div",{cls:"chips"});
   k.items.filter(function(i){return !i.returned}).forEach(function(i){ch.appendChild(el("button",{cls:D.pick===i.id?"on":"",text:i.name,onclick:function(){D.pick=i.id;D.to=String(i.done||0);D.ret=false;render()}}))});
@@ -145,7 +145,7 @@ function renderKid(a){var d=S.data;var k=d.students.find(function(s){return s.id
   var full=(parseInt(D.to,10)||0)>=(it.unit==="check"?1:(it.total||999));
   if(full||k.final)f.appendChild(el("label",{cls:"retChk"},[(function(){var c=el("input",{type:"checkbox"});c.checked=D.ret;c.addEventListener("change",function(){D.ret=c.checked});return c})(),el("span",{text:full?" 寫完了，同時發回給孩子":" 今天最後一天，同時發回給孩子"})]))}
  if(D.pick){f.appendChild(el("div",{cls:"lbl",text:(it?"③":"②")+" 備註（可不寫）"}));var nt=el("textarea",{placeholder:"例如 p.20 應用題不會，要再教",maxlength:"500"});nt.value=D.note;nt.addEventListener("input",function(){D.note=nt.value});f.appendChild(nt);
-  f.appendChild(el("button",{cls:"btnMain",text:"登記這一筆",onclick:function(e){addRecord(k,e.target)}}))}
+  f.appendChild(d.is_today?el("button",{cls:"btnMain",text:"登記這一筆",onclick:function(e){addRecord(k,e.target)}}):el("button",{cls:"btnMain",disabled:"disabled",style:"opacity:.45",text:"營隊當天（"+md(d.date)+"）才能登記"}))}
  a.appendChild(f);
  // ③ 紀錄
  var r=el("div",{cls:"card"});r.appendChild(el("div",{cls:"ct"},[el("b",{text:"📋 登記紀錄"})]));

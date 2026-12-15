@@ -279,6 +279,7 @@ def save(link, payload):
         return {"success": False, "message": "這個孩子這天沒有來"}
     existing = {it["id"]: it for it in (supabase.table("camp_hw_items").select("*").eq("camp_id", camp_id).eq("student_id", sid).execute().data or [])}
     changes = []
+    seen_names = set()
     for order, raw in enumerate((payload.get("items") or [])[:40]):
         iid = str(raw.get("id") or "")
         if iid and iid not in existing:
@@ -288,8 +289,9 @@ def save(link, payload):
                 supabase.table("camp_hw_items").delete().eq("id", iid).execute()
             continue
         name = str(raw.get("name") or "").strip()[:40]
-        if not name:
+        if not name or (not iid and (name in seen_names or any(e["name"] == name for e in existing.values()))):
             continue
+        seen_names.add(name)
         unit = raw.get("unit") if raw.get("unit") in UNITS else "page"
         total = _clean_int(raw.get("total"), 1, 999) if unit != "check" else 1
         done = _clean_int(raw.get("done"), 0, 999) or 0
