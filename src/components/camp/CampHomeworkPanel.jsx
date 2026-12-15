@@ -201,6 +201,26 @@ export default function CampHomeworkPanel({ camp }) {
       toast(e.message, "error");
     }
   }
+  // 刪一筆登記，並把那筆造成的進度改回去
+  async function deleteLog(l) {
+    if (!(await confirmDialog(`刪掉 ${s.names[l.student_id] || ""} 這筆登記？這筆造成的進度會改回去。`, { okText: "刪除", danger: true }))) return;
+    const items = Object.fromEntries((s.itemsOf[l.student_id] || []).map((i) => [i.name, { ...i }]));
+    for (const c of [...(l.changes || [])].reverse()) {
+      const it = items[c.item];
+      if (!it) continue;
+      if (c.returned === true && it.returned_at) {
+        await supabase.from("camp_hw_items").update({ returned_at: null, returned_by: null }).eq("id", it.id);
+        it.returned_at = null;
+      } else if ("from" in c && it.done === c.to) {
+        await supabase.from("camp_hw_items").update({ done: c.from || 0 }).eq("id", it.id);
+        it.done = c.from || 0;
+      }
+    }
+    const { error } = await supabase.from("camp_hw_logs").delete().eq("id", l.id);
+    if (error) return toast(error.message, "error");
+    toast("已刪除");
+    load();
+  }
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -266,6 +286,7 @@ export default function CampHomeworkPanel({ camp }) {
                   <b>{s.names[l.student_id] || "（已刪除）"}</b>
                   <span>{md(l.camp_date)}（{wd(l.camp_date)}）{l.created_at ? ` ${new Date(l.created_at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })}` : ""}・{s.staffName[l.staff_id] || "（已刪除）"}</span>
                   {flagOf(l).map(([k, t]) => <em key={k} className={`is-${k}`}>{t}</em>)}
+                  <button type="button" className="chw-del" title="刪掉這筆" onClick={() => deleteLog(l)}>×</button>
                 </div>
                 {(l.changes || []).length > 0 && (
                   <div className="chw-ch">

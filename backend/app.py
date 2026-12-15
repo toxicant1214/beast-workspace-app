@@ -1269,6 +1269,15 @@ def camp_hw_record(token):
     return _hw_resp(jsonify(result), 200 if result.get("success") else 400)
 
 
+@app.route("/camp/hw/<token>/record/delete", methods=["POST"])
+def camp_hw_record_delete(token):
+    link = camp_homework_service.get_link(token)
+    if not link:
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    result = camp_homework_service.delete_record(link, str((request.get_json(silent=True) or {}).get("id") or ""))
+    return _hw_resp(jsonify(result), 200 if result.get("success") else 400)
+
+
 @app.route("/camp/hw/<token>/copy-from", methods=["GET"])
 def camp_hw_copy_from(token):
     link = camp_homework_service.get_link(token)

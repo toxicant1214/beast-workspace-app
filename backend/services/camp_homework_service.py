@@ -107,6 +107,14 @@ def get_link(token):
     return link
 
 
+def _is_admin_link(link):
+    staff = (supabase.table("camp_staff").select("teacher_id").eq("id", link["staff_id"]).limit(1).execute().data or [{}])[0]
+    if not staff.get("teacher_id"):
+        return False
+    t = (supabase.table("teachers").select("role, status").eq("id", staff["teacher_id"]).limit(1).execute().data or [{}])[0]
+    return t.get("role") == "admin" and t.get("status") == "active"
+
+
 # ---------------------------------------------------------------- 資料
 
 
@@ -201,7 +209,7 @@ def page_data(link, wanted_date=None):
                 "returned_by_id": it.get("returned_by"),
             }
         )
-    logs = supabase.table("camp_hw_logs").select("student_id, camp_date, note, staff_id, changes, created_at").eq("camp_id", camp_id).lte("camp_date", day).execute().data or []
+    logs = supabase.table("camp_hw_logs").select("id, student_id, camp_date, note, staff_id, changes, created_at").eq("camp_id", camp_id).lte("camp_date", day).execute().data or []
     staff_names = {s["id"]: s["name"] for s in (supabase.table("camp_staff").select("id, name").eq("camp_id", camp_id).execute().data or [])}
     for its in by_student.values():
         for it in its:
@@ -218,7 +226,17 @@ def page_data(link, wanted_date=None):
             pass
         lst = records.setdefault(lg["student_id"], [])
         if len(lst) < 30:
-            lst.append({"date": lg["camp_date"], "time": t, "by": by, "changes": lg.get("changes") or [], "note": lg.get("note") or ""})
+            lst.append(
+                {
+                    "id": lg["id"],
+                    "date": lg["camp_date"],
+                    "time": t,
+                    "by": by,
+                    "mine": lg.get("staff_id") == link["staff_id"],
+                    "changes": lg.get("changes") or [],
+                    "note": lg.get("note") or "",
+                }
+            )
     later_days = [d["camp_date"] for d in days if d["camp_date"] > day]
     rows = []
     for sid, name in students.items():
@@ -243,6 +261,7 @@ def page_data(link, wanted_date=None):
         "me": link["staff"]["name"],
         "date": day,
         "is_today": day == _today(),
+        "is_admin": _is_admin_link(link),
         "days": [day],
         "my_class": _my_class_letter(link, day),
         "classes": sorted({r["cls"] for r in rows if r["cls"]}),
@@ -321,7 +340,8 @@ def add_record(link, payload):
     """登記一筆：{date, student_id, item_id 或 "nohw", to, returned, note}"""
     camp_id = link["camp_id"]
     day = str(payload.get("date") or "")
-    if day != _today() or day not in [d["camp_date"] for d in _camp_days(camp_id)]:
+    # 主管可以在營隊開始前先試走流程（記在第一天，試完可以刪）
+    if day != _pick_date(_camp_days(camp_id)) or (day != _today() and not _is_admin_link(link)):
         return {"success": False, "message": "只能在營隊當天登記"}
     sid = str(payload.get("student_id") or "")
     if not _check_student(link, sid, day):
@@ -450,3 +470,26 @@ def admin_evening_summary_if_due(now):
         except Exception as error:  # noqa: BLE001
             mark_notification_delivery_failed(delivery["id"], error)
     return {"due": True, "sent": sent}
+
+
+def delete_record(link, record_id):
+    """刪掉一筆登記，並把那筆造成的進度改回去。自己的紀錄可以刪；主管可以刪任何人的。"""
+    camp_id = link["camp_id"]
+    lg = (supabase.table("camp_hw_logs").select("*").eq("id", record_id).eq("camp_id", camp_id).limit(1).execute().data or [None])[0]
+    if not lg:
+        return {"success": False, "message": "找不到這筆紀錄"}
+    if lg.get("staff_id") != link["staff_id"] and not _is_admin_link(link):
+        return {"success": False, "message": "只能刪自己登記的"}
+    items = {it["name"]: it for it in (supabase.table("camp_hw_items").select("*").eq("camp_id", camp_id).eq("student_id", lg["student_id"]).execute().data or [])}
+    for c in reversed(lg.get("changes") or []):
+        it = items.get(c.get("item"))
+        if not it:
+            continue
+        if c.get("returned") is True and it.get("returned_at"):
+            supabase.table("camp_hw_items").update({"returned_at": None, "returned_by": None}).eq("id", it["id"]).execute()
+            it["returned_at"] = None
+        elif "from" in c and it.get("done") == c.get("to"):
+            supabase.table("camp_hw_items").update({"done": c.get("from") or 0}).eq("id", it["id"]).execute()
+            it["done"] = c.get("from") or 0
+    supabase.table("camp_hw_logs").delete().eq("id", record_id).execute()
+    return {"success": True}

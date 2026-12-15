@@ -131,7 +131,8 @@ function renderKid(a){var d=S.data;var k=d.students.find(function(s){return s.id
  a.appendChild(card);
  // ② 登記
  var f=el("div",{cls:"card"});f.appendChild(el("div",{cls:"ct"},[el("b",{text:"✏️ 登記（"+d.me+"）"})]));
- if(!d.is_today)f.appendChild(el("div",{cls:"warn",style:"margin:4px 0 0",text:"現在先看看怎麼登記；營隊當天（"+md(d.date)+"）才能真的送出。"}));
+ var canGo=d.is_today||d.is_admin;
+ if(!d.is_today)f.appendChild(el("div",{cls:"warn",style:"margin:4px 0 0",text:d.is_admin?"測試中：你是主管，可以先走一次流程，紀錄會記在 "+md(d.date)+"，試完記得在下面刪掉。":"現在先看看怎麼登記；營隊當天（"+md(d.date)+"）才能真的送出。"}));
  if(!k.items.length){f.appendChild(el("div",{cls:"lbl",text:"先建作業清單才能登記；孩子沒帶作業可以直接按下面。"}));
   f.appendChild(el("div",{cls:"chips"},[el("button",{cls:D.pick==="nohw"?"on":"",text:"沒帶作業",onclick:function(){D.pick="nohw";render()}})]))}
  else{f.appendChild(el("div",{cls:"lbl",text:"① 選作業"}));var ch=el("div",{cls:"chips"});
@@ -145,13 +146,15 @@ function renderKid(a){var d=S.data;var k=d.students.find(function(s){return s.id
   var full=(parseInt(D.to,10)||0)>=(it.unit==="check"?1:(it.total||999));
   if(full||k.final)f.appendChild(el("label",{cls:"retChk"},[(function(){var c=el("input",{type:"checkbox"});c.checked=D.ret;c.addEventListener("change",function(){D.ret=c.checked});return c})(),el("span",{text:full?" 寫完了，同時發回給孩子":" 今天最後一天，同時發回給孩子"})]))}
  if(D.pick){f.appendChild(el("div",{cls:"lbl",text:(it?"③":"②")+" 備註（可不寫）"}));var nt=el("textarea",{placeholder:"例如 p.20 應用題不會，要再教",maxlength:"500"});nt.value=D.note;nt.addEventListener("input",function(){D.note=nt.value});f.appendChild(nt);
-  f.appendChild(d.is_today?el("button",{cls:"btnMain",text:"登記這一筆",onclick:function(e){addRecord(k,e.target)}}):el("button",{cls:"btnMain",disabled:"disabled",style:"opacity:.45",text:"營隊當天（"+md(d.date)+"）才能登記"}))}
+  f.appendChild(canGo?el("button",{cls:"btnMain",text:d.is_today?"登記這一筆":"登記這一筆（測試）",onclick:function(e){addRecord(k,e.target)}}):el("button",{cls:"btnMain",disabled:"disabled",style:"opacity:.45",text:"營隊當天（"+md(d.date)+"）才能登記"}))}
  a.appendChild(f);
  // ③ 紀錄
  var r=el("div",{cls:"card"});r.appendChild(el("div",{cls:"ct"},[el("b",{text:"📋 登記紀錄"})]));
  if(!k.records.length)r.appendChild(el("div",{cls:"lbl",text:"還沒有紀錄"}));
  k.records.forEach(function(x){var txt=x.changes.map(function(c,j){var p=x.changes[j-1];if("returned" in c&&p&&p.item===c.item)return c.returned?"🎒 發回":"取消發回";return recText(c)}).join("・")||"（沒有變化）";
-  r.appendChild(el("div",{cls:"rec"+(x.date===d.date?" today":"")},[el("div",{cls:"rd",text:md(x.date)+"\n"+(x.time||"")}),el("div",{},[el("b",{text:txt}),el("small",{text:x.by+(x.note?"・"+x.note:"")})])]))});
+  var row=el("div",{cls:"rec"+(x.date===d.date?" today":"")},[el("div",{cls:"rd",text:md(x.date)+"\n"+(x.time||"")}),el("div",{style:"flex:1"},[el("b",{text:txt}),el("small",{text:x.by+(x.note?"・"+x.note:"")})])]);
+  if(x.mine||d.is_admin)row.appendChild(el("button",{cls:"del",title:"刪掉這筆",text:"×",onclick:function(){if(!confirm("刪掉這筆登記？這筆造成的進度會改回去。"))return;api("/record/delete",{method:"POST",body:JSON.stringify({id:x.id})}).then(function(){toast("已刪除");return load(S.date)}).then(function(){openKid(k.id)}).catch(function(e){toast(e.message)})}}));
+  r.appendChild(row)});
  a.appendChild(r);
 }
 function saveList(k){var D=S.draft;api("/save",{method:"POST",body:JSON.stringify({date:S.date,student_id:k.id,items:D.items,log:false})}).then(function(){toast("清單已儲存");return load(S.date)}).then(function(){openKid(k.id);S.draft.editing=false;render()}).catch(function(e){toast(e.message)})}
