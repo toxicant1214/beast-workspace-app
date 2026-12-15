@@ -143,12 +143,19 @@ def _pick_date(days, wanted=None):
     return all_days[-1] if all_days else today
 
 
-def _care_class_of(camp_id):
+def _care_class_of(camp_id, day=None):
+    """孩子在「那一天所屬梯次」的安親班級；營隊編班改了，這裡跟著變。"""
     classes = {c["id"]: c["name"] for c in (supabase.table("camp_classes").select("id, name, track").eq("camp_id", camp_id).eq("track", "CARE").execute().data or [])}
+    periods = None
+    if day:
+        periods = {r["period_id"] for r in (supabase.table("camp_period_dates").select("period_id").eq("camp_id", camp_id).eq("camp_date", day).execute().data or [])}
     out = {}
-    for r in supabase.table("camp_class_students").select("student_id, class_id").eq("camp_id", camp_id).execute().data or []:
-        if r["class_id"] in classes:
-            out[r["student_id"]] = classes[r["class_id"]]
+    for r in supabase.table("camp_class_students").select("student_id, class_id, period_id").eq("camp_id", camp_id).execute().data or []:
+        if r["class_id"] not in classes:
+            continue
+        if periods and r.get("period_id") not in periods:
+            continue
+        out[r["student_id"]] = classes[r["class_id"]]
     return out
 
 
@@ -177,7 +184,7 @@ def page_data(link, wanted_date=None):
     if today_ids:
         for s in supabase.table("camp_students").select("id, chinese_name").eq("camp_id", camp_id).in_("id", list(today_ids)).execute().data or []:
             students[s["id"]] = s["chinese_name"]
-    cls = _care_class_of(camp_id)
+    cls = _care_class_of(camp_id, day)
     items = supabase.table("camp_hw_items").select("*").eq("camp_id", camp_id).execute().data or []
     by_student = {}
     for it in sorted(items, key=lambda x: (x["sort_order"], x["created_at"])):
@@ -380,7 +387,7 @@ def admin_evening_summary_if_due(now):
             continue
         logged = {l["student_id"] for l in (supabase.table("camp_hw_logs").select("student_id").eq("camp_id", camp["id"]).eq("camp_date", day).execute().data or [])}
         missing = [sid for sid in today if sid not in logged]
-        cls = _care_class_of(camp["id"])
+        cls = _care_class_of(camp["id"], day)
         by_cls = {}
         for sid in missing:
             by_cls[cls.get(sid, "未分班")] = by_cls.get(cls.get(sid, "未分班"), 0) + 1

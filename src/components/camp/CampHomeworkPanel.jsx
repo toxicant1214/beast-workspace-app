@@ -46,10 +46,11 @@ export default function CampHomeworkPanel({ camp }) {
   const [view, setView] = useState("kids"); // kids | logs
   const [who, setWho] = useState("");
   const [range, setRange] = useState("day"); // day | all
+  const [clsF, setClsF] = useState("");
 
   async function load() {
     const id = camp.id;
-    const [days, recs, studs, items, logs, staff, cls, ccs] = await Promise.all([
+    const [days, recs, studs, items, logs, staff, cls, ccs, pdates] = await Promise.all([
       supabase.from("camp_dates").select("id, camp_date, day_type").eq("camp_id", id).order("camp_date"),
       supabase.from("camp_student_daily_records").select("camp_date_id, student_id, attendance_status, morning, afternoon").eq("camp_id", id),
       supabase.from("camp_students").select("id, chinese_name").eq("camp_id", id),
@@ -57,9 +58,10 @@ export default function CampHomeworkPanel({ camp }) {
       supabase.from("camp_hw_logs").select("*").eq("camp_id", id),
       supabase.from("camp_staff").select("id, name").eq("camp_id", id),
       supabase.from("camp_classes").select("id, name").eq("camp_id", id).eq("track", "CARE"),
-      supabase.from("camp_class_students").select("student_id, class_id").eq("camp_id", id),
+      supabase.from("camp_class_students").select("student_id, class_id, period_id").eq("camp_id", id),
+      supabase.from("camp_period_dates").select("period_id, camp_date").eq("camp_id", id),
     ]);
-    const err = [days, recs, studs, items, logs, staff, cls, ccs].find((r) => r.error);
+    const err = [days, recs, studs, items, logs, staff, cls, ccs, pdates].find((r) => r.error);
     if (err) return toast(err.error.message, "error");
     const dayList = (days.data || []).filter((d) => d.day_type !== "CLOSED");
     const dayById = Object.fromEntries(dayList.map((d) => [d.id, d.camp_date]));
@@ -70,15 +72,23 @@ export default function CampHomeworkPanel({ camp }) {
       (att[d] ||= new Set()).add(r.student_id);
     }
     const clsName = Object.fromEntries((cls.data || []).map((c) => [c.id, c.name]));
-    const clsOf = {};
-    for (const r of ccs.data || []) if (clsName[r.class_id]) clsOf[r.student_id] = clsName[r.class_id];
+    // 安親班級跟著「那天的梯次」走；營隊編班改了，這裡重新整理就跟著變
+    const periodsOn = {};
+    for (const r of pdates.data || []) (periodsOn[r.camp_date] ||= new Set()).add(r.period_id);
+    const classRows = (ccs.data || []).filter((r) => clsName[r.class_id]);
+    const clsOn = (day) => {
+      const ps = periodsOn[day];
+      const out = {};
+      for (const r of classRows) if (!ps || ps.has(r.period_id)) out[r.student_id] = clsName[r.class_id];
+      return out;
+    };
     const itemsOf = {};
     for (const it of items.data || []) (itemsOf[it.student_id] ||= []).push(it);
     setS({
       days: dayList.map((d) => d.camp_date),
       att,
       names: Object.fromEntries((studs.data || []).map((x) => [x.id, x.chinese_name])),
-      clsOf,
+      clsOn,
       itemsOf,
       logs: logs.data || [],
       staffName: Object.fromEntries((staff.data || []).map((x) => [x.id, x.name])),
@@ -98,6 +108,7 @@ export default function CampHomeworkPanel({ camp }) {
   const rows = useMemo(() => {
     if (!s || !date) return [];
     const ids = [...(s.att[date] || [])];
+    const clsOf = s.clsOn(date);
     const later = s.days.filter((d) => d > date);
     return ids
       .map((id) => {
@@ -111,7 +122,7 @@ export default function CampHomeworkPanel({ camp }) {
         return {
           id,
           name: s.names[id] || "（已刪除）",
-          cls: s.clsOf[id] || "",
+          cls: clsOf[id] || "",
           items,
           p,
           left,
@@ -121,7 +132,7 @@ export default function CampHomeworkPanel({ camp }) {
           final: left === 0,
         };
       })
-      .sort((a, b) => (a.today ? 1 : 0) - (b.today ? 1 : 0) || (b.late ? 1 : 0) - (a.late ? 1 : 0) || (a.p ?? -1) - (b.p ?? -1));
+      .sort((a, b) => (a.cls || "Z").localeCompare(b.cls || "Z") || (a.today ? 1 : 0) - (b.today ? 1 : 0) || (b.late ? 1 : 0) - (a.late ? 1 : 0) || a.name.localeCompare(b.name, "zh-Hant"));
   }, [s, date]);
 
   if (!s) return <div className="chw"><p className="chw-mute">讀取中…</p></div>;
@@ -157,7 +168,8 @@ export default function CampHomeworkPanel({ camp }) {
   const noList = rows.filter((r) => !r.items.length);
   const finals = rows.filter((r) => r.final);
   const notBack = finals.filter((r) => r.items.some((i) => !i.returned_at));
-  const shown = filter === "todo" ? todo : filter === "late" ? late : filter === "nolist" ? noList : rows;
+  const classes = [...new Set(rows.map((r) => r.cls).filter(Boolean))].sort();
+  const shown = (filter === "todo" ? todo : filter === "late" ? late : filter === "nolist" ? noList : rows).filter((r) => !clsF || r.cls === clsF);
 
   async function showLinks(resetId) {
     try {
@@ -261,10 +273,24 @@ export default function CampHomeworkPanel({ camp }) {
         <button type="button" className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}><b>{rows.length}</b>今天來</button>
       </div>}
 
+      {view === "kids" && classes.length > 0 && (
+        <div className="chw-cls">
+          <button type="button" className={!clsF ? "is-on" : ""} onClick={() => setClsF("")}>全部班</button>
+          {classes.map((c) => (
+            <button key={c} type="button" className={clsF === c ? "is-on" : ""} onClick={() => setClsF(clsF === c ? "" : c)}>
+              {c} 班<small>{rows.filter((r) => r.cls === c && !r.today).length} 沒登記</small>
+            </button>
+          ))}
+        </div>
+      )}
+
       {view === "kids" && <div className="chw-table">
         {shown.length === 0 && <p className="chw-mute">{rows.length ? "這一類沒有孩子 🎉" : "這天沒有孩子報名"}</p>}
-        {shown.map((r) => (
+        {shown.map((r, idx) => (
           <div key={r.id} className="chw-row">
+            {(idx === 0 || shown[idx - 1].cls !== r.cls) && (
+              <div className="chw-grp">{r.cls ? `${r.cls} 班` : "未分班"}・{shown.filter((x) => x.cls === r.cls).length} 人</div>
+            )}
             <button type="button" className="chw-main" onClick={() => setOpen(open === r.id ? null : r.id)}>
               <span className="chw-ring" style={{ background: `conic-gradient(#e48b4a ${r.p ?? 0}%, #f1e6d8 0)` }}>
                 <i>{r.p === null ? "—" : r.p === 100 ? "✓" : `${r.p}%`}</i>

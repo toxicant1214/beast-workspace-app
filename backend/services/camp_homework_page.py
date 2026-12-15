@@ -50,6 +50,7 @@ textarea{height:70px;padding:8px 10px;resize:vertical;font-family:inherit}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#433426;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9;display:none}
 .empty{text-align:center;color:#8a7a6c;padding:30px 10px;font-size:14px}
 .lbl{font-size:12px;color:#8a7a6c;margin:4px 0 6px}
+.grp{font-size:13px;font-weight:800;color:#93592f;margin:14px 4px 6px}
 </style></head><body><div class="wrap" id="app"><div class="empty">讀取中…</div></div><div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -79,7 +80,9 @@ function render(){var a=document.getElementById("app");a.innerHTML="";var d=S.da
  a.appendChild(chips);
  var list=S.filter==="todo"?todo:S.filter.slice(0,2)==="c:"?d.students.filter(function(s){return s.cls===S.filter.slice(2)}):d.students;
  if(!list.length)a.appendChild(el("div",{cls:"empty",text:d.students.length?"都登記好了 🎉":"這天沒有孩子報名"}));
- list.forEach(function(k){var p=pct(k.items);var ring=el("div",{cls:"ring",style:"background:conic-gradient(#e48b4a "+p+"%,#f1e6d8 0)"},[el("span",{text:k.items.length?(p===100?"✓":p+"%"):"—"})]);
+ var lastCls=null;
+ list.forEach(function(k){if(k.cls!==lastCls){lastCls=k.cls;var n=list.filter(function(x){return x.cls===k.cls}).length;a.appendChild(el("div",{cls:"grp",text:(k.cls?k.cls+" 班":"未分班")+"・"+n+" 人"}))}
+  var p=pct(k.items);var ring=el("div",{cls:"ring",style:"background:conic-gradient(#e48b4a "+p+"%,#f1e6d8 0)"},[el("span",{text:k.items.length?(p===100?"✓":p+"%"):"—"})]);
   var info=el("div",{},[el("b",{text:k.name+(k.cls?"　"+k.cls+"班":"")}),el("small",{text:k.items.length?("剩 "+k.left+" 次來班"):"還沒建作業清單"})]);
   if(late(k))info.lastChild.appendChild(el("span",{cls:"late",text:"落後"}));
   if(k.final)info.lastChild.appendChild(el("span",{cls:"late",style:"background:#fff3d6;color:#7a5200",text:"最後一天"}));

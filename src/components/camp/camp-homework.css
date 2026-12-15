@@ -64,3 +64,9 @@
 .chw-ch { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; }
 .chw-ch span { background: #fff4e6; border-radius: 8px; padding: 2px 8px; }
 .chw-ch span.is-ret { background: #e8f4e5; color: #2f6a33; }
+.chw-cls { display: flex; gap: 6px; flex-wrap: wrap; }
+.chw-cls button { border: 0; cursor: pointer; background: rgba(255,255,255,.85); border-radius: 12px; padding: 6px 12px; font-weight: 700; color: #6b5a4a; box-shadow: 0 2px 6px rgba(150,110,70,.1); }
+.chw-cls button small { margin-left: 6px; font-weight: 400; font-size: 11px; color: #c2410c; }
+.chw-cls button.is-on { background: #93592f; color: #fff; }
+.chw-cls button.is-on small { color: #ffe0cc; }
+.chw-grp { font-size: 13px; font-weight: 800; color: #93592f; padding: 12px 2px 2px; }
