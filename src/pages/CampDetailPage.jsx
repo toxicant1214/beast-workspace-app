@@ -7,6 +7,7 @@ import CampClassesPanel from "../components/camp/CampClassesPanel";
 import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
 import CampStaffBoard, { CampTodayMobile } from "../components/camp/CampStaffBoard";
+import CampHomeworkPanel from "../components/camp/CampHomeworkPanel";
 import { supabase } from "../lib/supabase";
 import { confirmDialog, toast } from "../components/ui/ui";
 import "./CampDetailPage.css";
@@ -28,6 +29,7 @@ const STUDENT_ITEMS = [
 const TEACHER_ITEMS = [
   ["board", "排班大表", true],
   ["hours", "上班時間", true],
+  ["homework", "寒假作業", true],
   ["check", "每日檢查", true],
   ["setup", "人員與設定", true],
 ];
@@ -115,6 +117,7 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
     }
 
     if (workspace === "teacher") {
+      if (activeSection === "homework") return <CampHomeworkPanel camp={camp} />;
       return <CampStaffBoard camp={camp} section={activeSection} />;
     }
 

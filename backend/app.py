@@ -39,6 +39,7 @@ from services import snack_notify_service
 from services import monthly_star_notify_service
 from services import dinner_service
 from services import camp_notify_service
+from services import camp_homework_service
 from services.auth_service import require_login
 
 
@@ -1213,6 +1214,84 @@ def camp_send_schedule():
         people = camp_notify_service.recipients_preview(camp_id, exclude_teacher_id=me)
         return {"success": True, "people": people, "names": [p["name"] for p in people]}
     return camp_notify_service.send_full_schedule(camp_id, exclude_teacher_id=me)
+
+
+# ---------------------------------------------------------
+# 寒假作業登記（老師專屬連結，不用登入）
+# ---------------------------------------------------------
+def _hw_public_base():
+    return os.getenv("API_PUBLIC_URL", "https://beast-workspace-api.onrender.com").rstrip("/")
+
+
+def _hw_resp(resp, status=200):
+    from flask import make_response
+
+    r = make_response(resp, status)
+    r.headers["Cache-Control"] = "no-store"
+    r.headers["X-Robots-Tag"] = "noindex"
+    r.headers["Referrer-Policy"] = "no-referrer"
+    return r
+
+
+@app.route("/camp/hw/<token>", methods=["GET"])
+def camp_hw_page(token):
+    from flask import Response
+    from services.camp_homework_page import PAGE
+
+    if not camp_homework_service.get_link(token):
+        return _hw_resp(Response("<!doctype html><meta charset=utf-8><meta name=robots content=noindex><meta name=viewport content='width=device-width,initial-scale=1'><p style='font-family:sans-serif;padding:24px'>這個連結已經失效，請跟秋萍老師拿新的連結。</p>", mimetype="text/html"), 404)
+    return _hw_resp(Response(PAGE, mimetype="text/html"))
+
+
+@app.route("/camp/hw/<token>/data", methods=["GET"])
+def camp_hw_data(token):
+    link = camp_homework_service.get_link(token)
+    if not link:
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    return _hw_resp(jsonify({"success": True, **camp_homework_service.page_data(link, request.args.get("date"))}))
+
+
+@app.route("/camp/hw/<token>/save", methods=["POST"])
+def camp_hw_save(token):
+    link = camp_homework_service.get_link(token)
+    if not link:
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    result = camp_homework_service.save(link, request.get_json(silent=True) or {})
+    return _hw_resp(jsonify(result), 200 if result.get("success") else 400)
+
+
+@app.route("/camp/hw/<token>/copy-from", methods=["GET"])
+def camp_hw_copy_from(token):
+    link = camp_homework_service.get_link(token)
+    if not link:
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    return _hw_resp(jsonify({"success": True, "list": camp_homework_service.copy_candidates(link, str(request.args.get("student_id") or ""))}))
+
+
+@app.route("/camp/hw/<token>/copy", methods=["POST"])
+def camp_hw_copy(token):
+    link = camp_homework_service.get_link(token)
+    if not link:
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    p = request.get_json(silent=True) or {}
+    result = camp_homework_service.copy_items(link, str(p.get("from_id") or ""), str(p.get("to_id") or ""), str(p.get("date") or ""))
+    return _hw_resp(jsonify(result), 200 if result.get("success") else 400)
+
+
+@app.route("/api/camp/hw-links", methods=["POST"])
+@require_login(admin=True)
+def camp_hw_links():
+    """主管：取得（沒有就產生）每位工作人員的作業登記連結；reset_staff_id 會停用舊的再產生新的。"""
+    p = request.get_json(silent=True) or {}
+    camp_id = str(p.get("camp_id") or "")
+    if not camp_id:
+        return {"success": False, "message": "缺少營隊"}, 400
+    if p.get("reset_staff_id"):
+        camp_homework_service.reset_link(camp_id, str(p["reset_staff_id"]))
+    links = camp_homework_service.ensure_links(camp_id, _hw_public_base())
+    if links is None:
+        return {"success": False, "message": "找不到這個營隊"}, 404
+    return {"success": True, "links": links}
 
 
 @app.route("/api/dinner/boss-access", methods=["GET", "POST"])

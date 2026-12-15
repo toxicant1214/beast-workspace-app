@@ -202,7 +202,7 @@ def build_schedule_message(data, staff):
     return "\n".join(lines)
 
 
-def build_day_message(data, staff, day):
+def build_day_message(data, staff, day, hw_url=None, finals=0):
     d = data["days"].get((staff["id"], day))
     job = _job_line(data, d)
     if not job:
@@ -218,6 +218,11 @@ def build_day_message(data, staff, day):
         lines.append(f"🧹 清潔：{'、'.join(duty_names)}")
     if d.get("note"):
         lines.append(f"📝 {d['note']}")
+    if finals:
+        lines.append(f"🎒 明天有 {finals} 位孩子最後一天來，記得提醒把寒假作業帶回家（名單在作業登記頁）")
+    if hw_url:
+        lines.append("")
+        lines.append(f"📚 寒假作業登記：{hw_url}")
     return "\n".join(lines)
 
 
@@ -304,8 +309,19 @@ def send_tomorrow_if_due(now):
         data = _load(camp["id"])
         if not data or tomorrow not in data["dates"]:
             continue
+        try:
+            from services.camp_homework_service import ensure_links
+
+            base = os.getenv("API_PUBLIC_URL", "https://beast-workspace-api.onrender.com").rstrip("/")
+            hw_urls = {l["staff_id"]: l["url"] for l in (ensure_links(camp["id"], base) or [])}
+            from services.camp_homework_service import final_day_count
+
+            finals = final_day_count(camp["id"], tomorrow)
+        except Exception as error:  # noqa: BLE001
+            hw_urls, finals = {}, 0
+            print("作業登記連結產生失敗：", error)
         for staff, teacher in _recipients(data):
-            message = build_day_message(data, staff, tomorrow)
+            message = build_day_message(data, staff, tomorrow, hw_urls.get(staff["id"]), finals)
             if not message:
                 skipped += 1
                 continue

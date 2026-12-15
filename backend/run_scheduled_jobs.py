@@ -1047,6 +1047,15 @@ def main():
     except Exception as error:  # noqa: BLE001
         makeup_import_result = {"error": str(error)}
 
+    # 營隊：每天 18:30 告訴主管今天寒假作業還有誰沒登記
+    try:
+        from services.camp_homework_service import admin_evening_summary_if_due
+
+        hw_admin_result = admin_evening_summary_if_due(now)
+    except Exception as error:  # noqa: BLE001
+        hw_admin_result = {"error": str(error)}
+    print("寒假作業主管提醒結果：", hw_admin_result)
+
     # 營隊：每天 19:00 發隔天的營隊工作（休假不發）
     try:
         camp_result = send_camp_tomorrow_if_due(now)
