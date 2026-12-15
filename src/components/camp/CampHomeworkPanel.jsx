@@ -168,6 +168,7 @@ export default function CampHomeworkPanel({ camp }) {
   const noList = rows.filter((r) => !r.items.length);
   const finals = rows.filter((r) => r.final);
   const notBack = finals.filter((r) => r.items.some((i) => !i.returned_at));
+  const finalsNoList = finals.filter((r) => !r.items.length);
   const classes = [...new Set(rows.map((r) => r.cls).filter(Boolean))].sort();
   const shown = (filter === "todo" ? todo : filter === "late" ? late : filter === "nolist" ? noList : rows).filter((r) => !clsF || r.cls === clsF);
 
@@ -175,6 +176,27 @@ export default function CampHomeworkPanel({ camp }) {
     try {
       setLinks(await callLinks(camp.id, resetId));
     } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+  async function openMine() {
+    // 先開空白分頁（手機瀏覽器才不會擋），拿到連結再導過去
+    const win = window.open("", "_blank");
+    try {
+      const base = import.meta.env.VITE_API_BASE_URL;
+      const { data: { session } = {} } = await supabase.auth.getSession();
+      const res = await fetch(`${base}/api/camp/hw-links`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+        body: JSON.stringify({ camp_id: camp.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || "讀取連結失敗");
+      if (!data.mine) throw new Error("營隊工作人員裡沒有對應到你的帳號，請到「人員與設定」把自己對應到系統帳號");
+      if (win) win.location.href = data.mine;
+      else window.location.href = data.mine;
+    } catch (e) {
+      if (win) win.close();
       toast(e.message, "error");
     }
   }
@@ -194,7 +216,10 @@ export default function CampHomeworkPanel({ camp }) {
           <h3>寒假作業</h3>
           <p className="chw-mute">老師用自己的專屬連結登記；這裡看誰還沒登記、誰落後。</p>
         </div>
-        <button type="button" className="chw-pri" onClick={() => showLinks()}>🔗 老師的登記連結</button>
+        <span className="chw-headBtns">
+          <button type="button" className="chw-sec" onClick={openMine}>✏️ 開我的登記頁</button>
+          <button type="button" className="chw-pri" onClick={() => showLinks()}>🔗 老師的登記連結</button>
+        </span>
       </div>
 
       <div className="chw-tabs">
@@ -262,7 +287,9 @@ export default function CampHomeworkPanel({ camp }) {
       {view === "kids" && finals.length > 0 && (
         <div className="chw-final">
           🎒 這天最後一天來、要把寒假作業帶回家：{finals.map((r) => r.name).join("、")}
-          {notBack.length > 0 ? <><br />還有作業沒標「發回」：{notBack.map((r) => r.name).join("、")}</> : <><br />作業都發回了 ✓</>}
+          {notBack.length > 0 && <><br />還有作業沒標「發回」：{notBack.map((r) => r.name).join("、")}</>}
+          {finalsNoList.length > 0 && <><br />還沒建作業清單，無法確認：{finalsNoList.map((r) => r.name).join("、")}</>}
+          {notBack.length === 0 && finalsNoList.length === 0 && <><br />作業都發回了 ✓</>}
         </div>
       )}
 

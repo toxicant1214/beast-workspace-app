@@ -1291,7 +1291,9 @@ def camp_hw_links():
     links = camp_homework_service.ensure_links(camp_id, _hw_public_base())
     if links is None:
         return {"success": False, "message": "找不到這個營隊"}, 404
-    return {"success": True, "links": links}
+    me = request.workspace_user.get("id")
+    mine = next((l["url"] for l in links if l.get("teacher_id") and l["teacher_id"] == me), None)
+    return {"success": True, "links": links, "mine": mine}
 
 
 @app.route("/api/dinner/boss-access", methods=["GET", "POST"])

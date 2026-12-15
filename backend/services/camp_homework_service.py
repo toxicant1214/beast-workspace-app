@@ -62,6 +62,7 @@ def ensure_links(camp_id, base_url):
                     "staff_id": s["id"],
                     "name": s["name"],
                     "system": bool(s.get("teacher_id")),
+                    "teacher_id": s.get("teacher_id"),
                     "url": f"{base_url}/camp/hw/{l['token']}",
                     "last_used_at": l.get("last_used_at"),
                 }

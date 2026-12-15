@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import CampHomeworkPanel from "./CampHomeworkPanel";
 
 import { supabase } from "../../lib/supabase";
 import { EmptyState, Skeleton, confirmDialog, toast } from "../ui/ui";
@@ -1894,6 +1895,7 @@ function useCampStudents(camp, date, periodId) {
 }
 
 export function CampTodayMobile({ camp, onBack }) {
+  const [hwOpen, setHwOpen] = useState(false);
   const b = useBoard(camp);
   const h = useMemo(() => helpers(b), [b]);
   const allDates = useMemo(() => [...new Set((b.tabs || []).flatMap((t) => t.dates))].sort(), [b.tabs]);
@@ -1938,6 +1940,21 @@ export function CampTodayMobile({ camp, onBack }) {
   const tag = b.dayNote?.[date] || DAY_TYPE[b.dayType?.[date]];
   const isToday = date === todayKey();
 
+  if (hwOpen) {
+    return (
+      <div className="ct">
+        <header className="ct-head">
+          <button type="button" className="ct-back" onClick={() => setHwOpen(false)}>‹</button>
+          <div>
+            <h1>{camp.name}</h1>
+            <small>寒假作業</small>
+          </div>
+        </header>
+        <CampHomeworkPanel camp={camp} />
+      </div>
+    );
+  }
+
   return (
     <div className="ct">
       <header className="ct-head">
@@ -1946,6 +1963,7 @@ export function CampTodayMobile({ camp, onBack }) {
           <h1>{camp.name}</h1>
           <small>{isToday ? "今天 " : ""}{date && `${md(date)}（${wd(date)}）`}{tag ? `・${tag}` : ""}</small>
         </div>
+        <button type="button" className="ct-hw" onClick={() => setHwOpen(true)}>📚 寒假作業</button>
       </header>
 
       <div className="ct-days" ref={stripRef}>

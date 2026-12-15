@@ -70,3 +70,6 @@
 .chw-cls button.is-on { background: #93592f; color: #fff; }
 .chw-cls button.is-on small { color: #ffe0cc; }
 .chw-grp { font-size: 13px; font-weight: 800; color: #93592f; padding: 12px 2px 2px; }
+.chw-headBtns { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.chw-sec { border: 0; cursor: pointer; background: rgba(255,255,255,.9); color: #93592f; font-weight: 800; border-radius: 14px; padding: 10px 14px; box-shadow: 0 4px 10px rgba(150,110,70,.15), inset 0 -2px 0 #f0e0cc; }
+.ct-hw { margin-left: auto; border: 0; cursor: pointer; background: #fff; color: #93592f; font-weight: 800; border-radius: 14px; padding: 8px 12px; box-shadow: 0 4px 10px rgba(150,110,70,.18), inset 0 -2px 0 #f0e0cc; white-space: nowrap; }
