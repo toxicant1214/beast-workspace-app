@@ -24,12 +24,12 @@ const STUDENT_ITEMS = [
   ["daily", "每日報名", true],
   ["classes", "營隊編班", true],
   ["rollcall", "點名表", true],
+  ["homework", "寒假作業", true],
 ];
 
 const TEACHER_ITEMS = [
   ["board", "排班大表", true],
   ["hours", "上班時間", true],
-  ["homework", "寒假作業", true],
   ["check", "每日檢查", true],
   ["setup", "人員與設定", true],
 ];
@@ -114,10 +114,13 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
       if (activeSection === "rollcall") {
         return <CampRollCallPanel camp={camp} onBack={() => {}} />;
       }
+
+      if (activeSection === "homework") {
+        return <CampHomeworkPanel camp={camp} />;
+      }
     }
 
     if (workspace === "teacher") {
-      if (activeSection === "homework") return <CampHomeworkPanel camp={camp} />;
       return <CampStaffBoard camp={camp} section={activeSection} />;
     }
 
