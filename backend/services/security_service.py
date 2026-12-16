@@ -25,6 +25,8 @@ KEEP_DAYS = 30
 AUDIT_KEEP_DAYS = 90
 MASS_DELETE = 30
 WINDOW_MINUTES = 10
+# 儲存時會「整份刪掉再寫回」的表，刪除不算大量刪除（例：營隊分班按儲存）
+REWRITE_ON_SAVE_TABLES = {"camp_class_students"}
 
 
 def _notify(text):
@@ -105,7 +107,7 @@ def check_security_alerts(now):
     grants = [r for r in rows if r["op"] == "GRANT_ADMIN"]
     deletes = defaultdict(list)
     for r in rows:
-        if r["op"] == "DELETE" and r.get("actor"):
+        if r["op"] == "DELETE" and r.get("actor") and r.get("table_name") not in REWRITE_ON_SAVE_TABLES:
             deletes[r["actor"]].append(r)
 
     names = _actor_names(list({r.get("actor") for r in rows}))
