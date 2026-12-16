@@ -8,7 +8,7 @@ import { celebrate } from "../ui/Delight";
    營隊編班看板（安親分班／美語分班）
    - 以年級為主，一班最多兩個相鄰年級（最高年級那班可放三個年級）
    - 讓每一天、每一班的「座位數」盡量一樣
-     座位 = max(上午在班, 下午在班) + 只上美語
+     座位 = max(上午在班, 下午在班)（只上美語的不排安親）
      （只上上午、只上下午的孩子同一班可共用座位）
    - 戶外教學、兩天一夜的日子大家一起出門，不拿來平衡
    ========================================================= */
@@ -287,7 +287,8 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         if (idx[d] == null) continue;
         (codes[r.student_id] ||= Array(days.length).fill("."))[idx[d]] = codeOf(r);
       }
-      const want = isEn ? (c) => c === "F" || c === "P" || c === "E" : (c) => c !== ".";
+      // 美語：下午有來的（全天、下午、只上美語）；安親：上午或下午有來的，每天都只上美語的不排
+      const want = isEn ? (c) => c === "F" || c === "P" || c === "E" : (c) => c === "F" || c === "A" || c === "P";
       const students = (stu.data || [])
         .filter((s) => codes[s.id] && codes[s.id].some(want))
         .map((s) => ({
@@ -632,7 +633,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
               </tr>
               {(isEn
                 ? [["下午合計", "seat"]]
-                : [["上午人數", "am"], ["下午人數", "pm"], ["只上美語", "en"], ["座位合計", "seat"]]
+                : [["上午人數", "am"], ["下午人數", "pm"], ["座位合計", "seat"]]
               ).map(([label, key], i, arr) => (
                 <tr key={key} className={`cas-total${i === 0 ? " is-first" : ""}${i === arr.length - 1 ? " is-seat" : ""}`}>
                   <th>{label}</th>
@@ -685,7 +686,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       <p className="cas-note">
         標記：<em className="t-am">上</em>半天都是上午　<em className="t-pm">下</em>半天都是下午　<em className="t-ap">上下</em>有上午也有下午　<em className="t-en">英</em>只上美語。
         點學生名字可以看每天明細、換班；電腦也可以直接拖曳。
-        {isEn ? "美語只排下午有來的孩子，只上上午的不排。" : "座位＝上午、下午人數取多的那個，再加只上美語的人；同一班半天的孩子可以共用座位。"}
+        {isEn ? "美語只排下午有來的孩子，只上上午的不排。" : "座位＝上午、下午人數取多的那個；同一班半天的孩子可以共用座位。只上美語的孩子不排安親，請到美語分班排。"}
       </p>
     </div>
   );
