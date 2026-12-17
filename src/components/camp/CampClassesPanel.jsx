@@ -12,7 +12,7 @@ function formatDate(dateString) {
 
 const TRACKS = [
   { key: "CARE", label: "安親分班", hint: "年級為主、可以混隔壁年級；讓每天每班的座位數盡量一樣。拖曳或點學生換班，數字即時更新。" },
-  { key: "ENGLISH", label: "美語分班", hint: "第一次打開會照安親分班帶入；只排下午有來的孩子（全天、下午、只上美語），只上上午的不排。" },
+  { key: "ENGLISH", label: "美語分班", hint: "第一次打開會照安親分班帶入，之後可按「復原成安親編班」；只排下午有來的孩子（全天、下午、只上美語），只上上午、只來戶外教學的不排。" },
 ];
 
 function CampClassesPanel({ camp }) {

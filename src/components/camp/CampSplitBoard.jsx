@@ -184,6 +184,7 @@ function makeSolver(students, nDays, balanceDays, K, allowThreeTop, seatFn = sea
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const CODE_TEXT = { F: "全天", A: "上午", P: "下午", E: "英文", ".": "—" };
 const TAG_CLASS = { 上: "t-am", 下: "t-pm", 上下: "t-ap", 英: "t-en" };
+const SLOTS = { 1: { label: "第一節", time: "13:30–15:00" }, 2: { label: "第二節", time: "15:10–16:40" } };
 
 function halfTag(codes) {
   const a = codes.includes("A");
@@ -217,6 +218,8 @@ function nextName(track, classes) {
 
 export default function CampSplitBoard({ camp, periodId, track, onDirtyChange }) {
   const isEn = track === "ENGLISH";
+  const otherTrack = isEn ? "CARE" : "ENGLISH";
+  const [dragCls, setDragCls] = useState(null);
   const [data, setData] = useState(null);
   const [st, setSt] = useState(null); // { classes:[{key,id,name}], assign:{sid:key|null} }
   const [saved, setSaved] = useState(null); // 已存版本（比對有沒有變更）
@@ -231,7 +234,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
   const [editKey, setEditKey] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const snap = (s) => (s ? JSON.stringify({ c: s.classes.map((c) => [c.id, c.name]), a: s.assign }) : "");
+  const snap = (s) => (s ? JSON.stringify({ c: s.classes.map((c) => [c.id, c.name, c.slot ?? null]), a: s.assign }) : "");
   const dirty = !!st && snap(st) !== saved;
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -263,14 +266,11 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
           .from("camp_student_daily_records")
           .select("student_id, attendance_status, morning, afternoon, camp_dates ( camp_date )")
           .eq("camp_id", camp.id),
-        supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track).order("sort_order").order("name"),
+        supabase.from("camp_classes").select("id, name, sort_order, slot").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track).order("sort_order").order("name"),
         supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track),
-        isEn
-          ? supabase.from("camp_classes").select("id, name, sort_order").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", "CARE").order("sort_order").order("name")
-          : Promise.resolve({ data: [] }),
-        isEn
-          ? supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", "CARE")
-          : Promise.resolve({ data: [] }),
+        // 另一邊（美語看安親、安親看美語）：用來比對時段打結、復原成安親編班
+        supabase.from("camp_classes").select("id, name, sort_order, slot").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", otherTrack).order("sort_order").order("name"),
+        supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", otherTrack),
       ]);
       if (!alive) return;
       const bad = [stu, dates, recs, cls, asg, careCls, careAsg].find((x) => x.error);
@@ -285,6 +285,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       for (const r of recs.data || []) {
         const d = r.camp_dates?.camp_date;
         if (idx[d] == null) continue;
+        if (isEn && outing.has(d)) continue; // 戶外教學那天不上美語
         (codes[r.student_id] ||= Array(days.length).fill("."))[idx[d]] = codeOf(r);
       }
       // 美語：下午有來的（全天、下午、只上美語）；安親：上午或下午有來的，每天都只上美語的不排
@@ -303,7 +304,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         .sort((a, b) => (a.g ?? 99) - (b.g ?? 99) || a.name.localeCompare(b.name, "zh-Hant"));
       const ids = new Set(students.map((s) => s.id));
 
-      let classes = (cls.data || []).map((c) => ({ key: c.id, id: c.id, name: c.name }));
+      let classes = (cls.data || []).map((c) => ({ key: c.id, id: c.id, name: c.name, slot: c.slot ?? null }));
       const assign = Object.fromEntries(students.map((s) => [s.id, null]));
       for (const a of asg.data || []) if (ids.has(a.student_id) && classes.some((c) => c.key === a.class_id)) assign[a.student_id] = a.class_id;
       const savedState = { classes, assign: { ...assign } };
@@ -325,7 +326,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       }
       setSaved(snap(savedState));
       setSavedIds(savedState.classes.map((c) => c.id));
-      setData({ days, outing, students });
+      setData({ days, outing, students, other: { classes: careCls.data || [], asg: careAsg.data || [] } });
       setSt(start);
       if (needAuto && students.length) setTimeout(() => autoArrange(start, 0, { days, outing, students }, true), 0);
     })();
@@ -399,6 +400,39 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
     for (const k of Object.keys(assign)) if (assign[k] === last.key) assign[k] = null;
     commit({ classes: st.classes.slice(0, -1), assign });
   }
+  function setSlot(key, slot) {
+    const cur = st.classes.find((c) => c.key === key);
+    if (!cur) return;
+    commit({ ...st, classes: st.classes.map((c) => (c.key === key ? { ...c, slot: c.slot === slot ? null : slot } : c)) });
+  }
+  function moveClass(fromKey, toKey) {
+    if (!fromKey || fromKey === toKey) return;
+    const list = [...st.classes];
+    const from = list.findIndex((c) => c.key === fromKey);
+    const to = list.findIndex((c) => c.key === toKey);
+    if (from < 0 || to < 0) return;
+    const [c] = list.splice(from, 1);
+    list.splice(to, 0, c);
+    commit({ ...st, classes: list });
+  }
+  async function restoreFromCare() {
+    const care = data.other.classes;
+    if (!care.length) return toast("安親還沒分班", "error");
+    const ok = await confirmDialog(
+      `美語分班會變回跟安親一樣：${care.length} 個班，名單照安親（只來戶外教學、只上上午的不排）。\n按完還沒存，看過再按「儲存」。`,
+      { okText: "復原", title: "復原成安親編班" }
+    );
+    if (!ok) return;
+    const classes = care.map((c, i) => {
+      const old = st.classes[i];
+      return { key: old?.key || newKey(), id: old?.id || null, name: `美語 ${c.name}`, slot: c.slot ? 3 - c.slot : old?.slot ?? null };
+    });
+    const map = Object.fromEntries(care.map((c, i) => [c.id, classes[i].key]));
+    const ids = new Set(data.students.map((x) => x.id));
+    const assign = Object.fromEntries(data.students.map((x) => [x.id, null]));
+    for (const a of data.other.asg) if (ids.has(a.student_id) && map[a.class_id]) assign[a.student_id] = map[a.class_id];
+    commit({ classes, assign });
+  }
   function rename(key, name) {
     setEditKey(null);
     const n = name.trim();
@@ -441,7 +475,25 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       en: all.map((c) => c.E),
       seat: data.days.map((_, d) => seats.reduce((a, r) => a + r[d], 0)),
     };
-    return { members, unassigned, seats, spread, avg, totals };
+    // 時段打結：孩子的安親班和美語班排在同一節
+    const otherSlot = Object.fromEntries(data.other.classes.map((c) => [c.id, c]));
+    const otherOf = {};
+    for (const a of data.other.asg) otherOf[a.student_id] = otherSlot[a.class_id];
+    const clash = {};
+    const clashBy = Array(K).fill(0);
+    for (const s of data.students) {
+      const k = pos[st.assign[s.id]];
+      if (k == null) continue;
+      const mine = st.classes[k];
+      const o = otherOf[s.id];
+      if (mine.slot && o?.slot && mine.slot === o.slot) {
+        clash[s.id] = { mine, other: o };
+        clashBy[k]++;
+      }
+    }
+    const info = {};
+    for (const s of data.students) if (otherOf[s.id]) info[s.id] = otherOf[s.id];
+    return { members, unassigned, seats, spread, avg, totals, clash, clashBy, otherOf: info };
   }, [data, st, isEn]);
 
   /* ---------- 儲存 ---------- */
@@ -470,13 +522,13 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       for (let i = 0; i < st.classes.length; i++) {
         const c = st.classes[i];
         if (c.id) {
-          const r = await supabase.from("camp_classes").update({ name: c.name, sort_order: i }).eq("id", c.id);
+          const r = await supabase.from("camp_classes").update({ name: c.name, sort_order: i, slot: c.slot ?? null }).eq("id", c.id);
           if (r.error) throw r.error;
           keyToId[c.key] = c.id;
         } else {
           const r = await supabase
             .from("camp_classes")
-            .insert({ camp_id: camp.id, period_id: periodId, class_period_id: null, name: c.name, sort_order: i, track })
+            .insert({ camp_id: camp.id, period_id: periodId, class_period_id: null, name: c.name, sort_order: i, track, slot: c.slot ?? null })
             .select("id")
             .single();
           if (r.error) throw r.error;
@@ -538,12 +590,13 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         }}
         onDragEnd={() => setDragId(null)}
         onClick={() => setOpenId(openId === s.id ? null : s.id)}
-        className={`cas-chip g-${s.grade}${openId === s.id ? " is-moving" : ""}`}
+        className={`cas-chip g-${s.grade}${openId === s.id ? " is-moving" : ""}${grid.clash[s.id] ? " is-clash" : ""}`}
         title={`${s.name}${s.en ? ` ${s.en}` : ""}`}
       >
         <i>{GRADE_LABEL[s.grade] || "？"}</i>
         {s.name}
         {s.tag && <em className={TAG_CLASS[s.tag]}>{s.tag}</em>}
+        {grid.clash[s.id] && <b className="cas-clashIc">⚠</b>}
       </button>
       {openId === s.id && (
         <div className="cas-pop">
@@ -552,6 +605,28 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
             {s.en && <span>{s.en}</span>}
             <button type="button" onClick={() => setOpenId(null)}>×</button>
           </div>
+          {(() => {
+            const mine = st.classes.find((c) => c.key === st.assign[s.id]);
+            const o = grid.otherOf[s.id];
+            if (!mine && !o) return null;
+            const line = (lab, c, prefix) =>
+              c ? (
+                <span>
+                  {lab}：<b>{prefix && !String(c.name).startsWith("美語") ? `${prefix}${c.name}` : c.name}</b>　{c.slot ? `${SLOTS[c.slot].label} ${SLOTS[c.slot].time}` : "還沒選節次"}
+                </span>
+              ) : (
+                <span>{lab}：未分班</span>
+              );
+            const care = isEn ? o : mine;
+            const en = isEn ? mine : o;
+            return (
+              <div className={`cas-popSlot${grid.clash[s.id] ? " is-clash" : ""}`}>
+                {line("安親", care, "")}
+                {line("美語", en, "")}
+                {grid.clash[s.id] && <strong>⚠ 兩邊都在{SLOTS[grid.clash[s.id].mine.slot].label}，時段打結</strong>}
+              </div>
+            );
+          })()}
           <div className="cas-popGrid">
             {data.days.map((d, i) => (
               <span key={d} className={s.codes[i] === "." ? "is-none" : ""}>
@@ -578,6 +653,11 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => {
       e.preventDefault();
+      if (dragCls) {
+        if (key) moveClass(dragCls, key);
+        setDragCls(null);
+        return;
+      }
       if (dragId) moveTo(dragId, key);
       setDragId(null);
     },
@@ -595,6 +675,9 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         </button>
         <button type="button" className="cas-btn is-ghost" disabled={!hist.length || busy} onClick={undo} title="Ctrl＋Z">↶ 上一步</button>
         <button type="button" className="cas-btn is-ghost" disabled={!fut.length || busy} onClick={redo} title="Ctrl＋Shift＋Z">↷ 下一步</button>
+        {isEn && (
+          <button type="button" className="cas-btn is-restore" disabled={busy} onClick={restoreFromCare}>↺ 復原成安親編班</button>
+        )}
         <button type="button" className="cas-btn is-ghost" disabled={busy} onClick={addClass}>＋ 加一班</button>
         <button type="button" className="cas-btn is-ghost" disabled={busy || st.classes.length <= 1} onClick={removeClass}>－ 減一班</button>
         {dirty && <span className="cas-dirty">● 有變更未儲存</span>}
@@ -647,6 +730,13 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         </div>
       )}
 
+      {Object.keys(grid.clash).length > 0 && (
+        <div className="cas-clashBar">
+          <strong>⚠ {Object.keys(grid.clash).length} 位孩子時段打結</strong>
+          <span>安親班和美語班排在同一節，兩邊同時要他。點名字可以看是哪兩班。</span>
+        </div>
+      )}
+
       <div className={`cas-cols${grid.unassigned.length ? "" : " is-unEmpty"}`} style={{ "--k": st.classes.length }}>
         <section className={`cas-col is-un${dragId ? " is-drop" : ""}`} {...dropProps(null)}>
           <header>
@@ -657,8 +747,24 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
           <div className="cas-chips">{grid.unassigned.map(renderChip)}</div>
         </section>
         {st.classes.map((c, k) => (
-          <section key={c.key} className={`cas-col${dragId ? " is-drop" : ""}`} {...dropProps(c.key)}>
+          <section
+            key={c.key}
+            className={`cas-col${dragId ? " is-drop" : ""}${dragCls && dragCls !== c.key ? " is-clsDrop" : ""}${dragCls === c.key ? " is-clsDrag" : ""}`}
+            {...dropProps(c.key)}
+          >
             <header>
+              <span
+                className="cas-grip"
+                draggable
+                title="按住拖到其他位置"
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move";
+                  setDragCls(c.key);
+                }}
+                onDragEnd={() => setDragCls(null)}
+              >
+                ⠿
+              </span>
               {editKey === c.key ? (
                 <input
                   className="cas-rename"
@@ -675,8 +781,18 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
                   {classLabel(c.name)}<i>✎</i>
                 </strong>
               )}
-              <span>{grid.members[k].length} 人</span>
+              <span>
+                {grid.members[k].length} 人{grid.clashBy[k] ? <b className="cas-clashN"> ⚠ {grid.clashBy[k]}</b> : null}
+              </span>
             </header>
+            <div className="cas-slot">
+              {[1, 2].map((n) => (
+                <button key={n} type="button" className={c.slot === n ? "is-on" : ""} onClick={() => setSlot(c.key, n)}>
+                  {SLOTS[n].label}
+                  <small>{SLOTS[n].time}</small>
+                </button>
+              ))}
+            </div>
             <small className="cas-mix">{gradeMix(grid.members[k])}</small>
             <div className="cas-chips">{grid.members[k].map(renderChip)}</div>
           </section>
@@ -686,7 +802,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       <p className="cas-note">
         標記：<em className="t-am">上</em>半天都是上午　<em className="t-pm">下</em>半天都是下午　<em className="t-ap">上下</em>有上午也有下午　<em className="t-en">英</em>只上美語。
         點學生名字可以看每天明細、換班；電腦也可以直接拖曳。
-        {isEn ? "美語只排下午有來的孩子，只上上午的不排。" : "座位＝上午、下午人數取多的那個；同一班半天的孩子可以共用座位。只上美語的孩子不排安親，請到美語分班排。"}
+        {isEn ? "美語只排下午有來的孩子，只上上午、只來戶外教學的不排。每班選第一節或第二節，跟安親排在同一節的孩子會標 ⚠。" : "座位＝上午、下午人數取多的那個；同一班半天的孩子可以共用座位。只上美語的孩子不排安親，請到美語分班排。"}
       </p>
     </div>
   );

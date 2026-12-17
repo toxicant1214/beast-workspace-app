@@ -118,3 +118,23 @@
 .cas-cols.is-unEmpty .cas-col.is-un header { flex-direction: column; align-items: flex-start; gap: 2px; }
 .cas-cols.is-unEmpty .cas-col.is-un header strong { white-space: nowrap; font-size: 15px; }
 .cas-cols.is-unEmpty .cas-col.is-un header span { font-size: 12px; }
+
+/* 節次、時段打結、班級拖移 */
+.cas-col header { align-items: center; gap: 4px; }
+.cas-grip { color: #c4ad8c; cursor: grab; font-size: 16px; line-height: 1; padding: 2px 2px 2px 0; user-select: none; }
+.cas-grip:active { cursor: grabbing; }
+.cas-col.is-clsDrag { opacity: .5; }
+.cas-col.is-clsDrop { outline: 2px dashed #f0a050; outline-offset: -2px; }
+.cas-slot { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.cas-slot button { border: 0; border-radius: 10px; padding: 4px 2px; font: inherit; font-size: 12px; font-weight: 700; background: #f4ede3; color: #9a8468; cursor: pointer; line-height: 1.25; }
+.cas-slot button small { display: block; font-size: 10px; font-weight: 400; }
+.cas-slot button.is-on { background: #ffe2c4; color: #7a3c12; box-shadow: inset 0 2px 1px #fff, 0 2px 6px rgba(150,110,60,.15); }
+.cas-clashN { color: #c0392b; }
+.cas-chip.is-clash { background: #ffe4e4; outline: 1.5px solid #f08a8a; }
+.cas-clashIc { color: #c0392b; font-size: 12px; margin-left: 2px; }
+.cas-clashBar { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; background: #fff0f0; border: 1.5px solid #f3b4b4; border-radius: 16px; padding: 10px 14px; font-size: 14px; color: #9a2f2f; }
+.cas-clashBar strong { font-size: 15.5px; }
+.cas-btn.is-restore { background: #e6f0ff; color: #2c3f8f; }
+.cas-popSlot { display: grid; gap: 2px; font-size: 13px; background: #faf5ee; border-radius: 10px; padding: 6px 10px; margin: 4px 0; color: #5b4630; }
+.cas-popSlot.is-clash { background: #fff0f0; }
+.cas-popSlot strong { color: #c0392b; }
