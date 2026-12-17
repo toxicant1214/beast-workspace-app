@@ -3,6 +3,7 @@ import FortuneGate from "./components/home/FortuneGate";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -937,9 +938,11 @@ function Workspace() {
   ]);
 
 
-  // 從 LINE 點「打開查看」進來（網址帶 ?leave=請假id）：直接打開請假頁
+  // 從 LINE 點「打開查看」進來（網址帶 ?leave=請假id）：直接打開請假頁（只跳一次）
+  const leaveJumpedRef = useRef(false);
   useEffect(() => {
     if (!currentTeacher || !pages.length) return;
+    if (leaveJumpedRef.current) return;
 
     let leaveId = null;
     try {
@@ -949,8 +952,22 @@ function Workspace() {
     }
     if (!leaveId) return;
 
+    leaveJumpedRef.current = true;
     if (pages.includes("休假管理")) setActivePage("休假管理");
   }, [currentTeacher, pages]);
+
+  // 跳過請假頁之後切到別頁 → 把網址上的 ?leave= 拿掉，閒置或重新整理才不會又跳回請假
+  useEffect(() => {
+    if (!leaveJumpedRef.current || activePage === "休假管理") return;
+    try {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has("leave")) return;
+      url.searchParams.delete("leave");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch {
+      // 無法改網址就算了
+    }
+  }, [activePage]);
 
 
   // 從點心通知連結進來（網址帶 ?page=snack）：直接打開點心頁
