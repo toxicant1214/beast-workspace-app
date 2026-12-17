@@ -11,7 +11,7 @@ function formatDate(dateString) {
 }
 
 
-function CampClassesPanel({ camp }) {
+function CampClassesPanel({ camp, englishOnly = false }) {
   const [periods, setPeriods] = useState([]);
   const [periodId, setPeriodId] = useState("");
   const [dirtyMap, setDirtyMap] = useState({ CARE: false, ENGLISH: false });
@@ -173,6 +173,7 @@ function CampClassesPanel({ camp }) {
                 periodId={periodId}
                 track="CARE"
                 hideSave
+                readOnly={englishOnly}
                 onDirtyChange={onCareDirty}
                 onStateChange={onState}
                 otherLive={live.ENGLISH}

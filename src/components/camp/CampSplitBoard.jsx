@@ -219,7 +219,7 @@ function nextName(track, classes) {
 // 同一頁有安親、美語兩塊：Ctrl+Z 只作用在最後點過的那塊
 let lastBoard = null;
 
-const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, hideSave }, ref) {
+const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, hideSave, readOnly }, ref) {
   const isEn = track === "ENGLISH";
   const otherTrack = isEn ? "CARE" : "ENGLISH";
   const [dragCls, setDragCls] = useState(null);
@@ -267,12 +267,9 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     setOpenId(null);
     (async () => {
       const [stu, dates, recs, cls, asg, careCls, careAsg] = await Promise.all([
-        supabase.from("camp_students").select("id, chinese_name, english_name, grade").eq("camp_id", camp.id),
+        supabase.rpc("camp_split_students", { p_camp_id: camp.id }),
         supabase.from("camp_period_dates").select("camp_date, day_type").eq("camp_id", camp.id).eq("period_id", periodId).order("camp_date"),
-        supabase
-          .from("camp_student_daily_records")
-          .select("student_id, attendance_status, morning, afternoon, camp_dates ( camp_date )")
-          .eq("camp_id", camp.id),
+        supabase.rpc("camp_split_attendance", { p_camp_id: camp.id }),
         supabase.from("camp_classes").select("id, name, sort_order, slot").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track).order("sort_order").order("name"),
         supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track),
         // 另一邊（美語看安親、安親看美語）：用來比對時段打結、復原成安親編班
@@ -290,7 +287,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       const idx = Object.fromEntries(days.map((d, i) => [d, i]));
       const codes = {};
       for (const r of recs.data || []) {
-        const d = r.camp_dates?.camp_date;
+        const d = r.camp_date;
         if (idx[d] == null) continue;
         if (isEn && outing.has(d)) continue; // 戶外教學那天不上美語
         (codes[r.student_id] ||= Array(days.length).fill("."))[idx[d]] = codeOf(r);
@@ -335,7 +332,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       setSavedIds(savedState.classes.map((c) => c.id));
       setData({ days, outing, students, other: { classes: careCls.data || [], asg: careAsg.data || [] } });
       setSt(start);
-      if (needAuto && !isEn && students.length) setTimeout(() => autoArrange(start, 0, { days, outing, students }, true), 0);
+      if (needAuto && !isEn && !readOnly && students.length) setTimeout(() => autoArrange(start, 0, { days, outing, students }, true), 0);
     })();
     return () => {
       alive = false;
@@ -613,7 +610,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     <Fragment key={s.id}>
       <button
         type="button"
-        draggable
+        draggable={!readOnly}
         onDragStart={(e) => {
           e.dataTransfer.effectAllowed = "move";
           setDragId(s.id);
@@ -665,7 +662,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
               </span>
             ))}
           </div>
-          <div className="cas-popMove">
+          {!readOnly && <div className="cas-popMove">
             移到
             {st.classes.map((c) => (
               <button key={c.key} type="button" disabled={st.assign[s.id] === c.key} onClick={() => moveTo(s.id, c.key)}>
@@ -673,13 +670,13 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
               </button>
             ))}
             <button type="button" disabled={!st.assign[s.id]} onClick={() => moveTo(s.id, null)}>未分班</button>
-          </div>
+          </div>}
         </div>
       )}
     </Fragment>
   );
 
-  const dropProps = (key) => ({
+  const dropProps = (key) => readOnly ? {} : ({
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => {
       e.preventDefault();
@@ -695,6 +692,16 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
 
   return (
     <div className="cas-board" onMouseDown={() => (lastBoard = track)}>
+      {readOnly ? (
+        <div className="cas-tools">
+          <span className="cas-chk is-ro">只能看，不能修改</span>
+          {st.classes.length > 0 && (
+            <button type="button" className="cas-btn is-ghost" onClick={() => setShowTable((v) => !v)}>
+              📊 {isEn ? "每天下午人數" : "每天座位"} {showTable ? "▾" : "▸"}
+            </button>
+          )}
+        </div>
+      ) : (
       <div className="cas-tools">
         {isEn ? (
           <span className="cas-chk" />
@@ -724,6 +731,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
           </button>
         )}
       </div>
+      )}
 
       {showTable && st.classes.length > 0 && (
         <div className="cas-tableWrap">
@@ -794,7 +802,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
             {...dropProps(c.key)}
           >
             <header>
-              <span
+              {!readOnly && <span
                 className="cas-grip"
                 draggable
                 title="按住拖到其他位置"
@@ -805,7 +813,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
                 onDragEnd={() => setDragCls(null)}
               >
                 ⠿
-              </span>
+              </span>}
               {editKey === c.key ? (
                 <input
                   className="cas-rename"
@@ -818,8 +826,8 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
                   }}
                 />
               ) : (
-                <strong className="cas-name" onClick={() => setEditKey(c.key)} title="點一下改班名">
-                  {classLabel(c.name)}<i>✎</i>
+                <strong className="cas-name" onClick={() => !readOnly && setEditKey(c.key)} title={readOnly ? undefined : "點一下改班名"}>
+                  {classLabel(c.name)}{!readOnly && <i>✎</i>}
                 </strong>
               )}
               <span>
@@ -828,7 +836,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
             </header>
             <div className="cas-slot">
               {[1, 2].map((n) => (
-                <button key={n} type="button" className={c.slot === n ? "is-on" : ""} onClick={() => setSlot(c.key, n)}>
+                <button key={n} type="button" disabled={readOnly} className={c.slot === n ? "is-on" : ""} onClick={() => setSlot(c.key, n)}>
                   {SLOTS[n].label}
                   <small>{SLOTS[n].time}</small>
                 </button>

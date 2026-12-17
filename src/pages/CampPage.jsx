@@ -10,7 +10,8 @@ import CampFormModal from "../components/camp/CampFormModal";
 import CampDetailPage from "./CampDetailPage";
 import "../components/camp/camp.css";
 
-function CampPage() {
+function CampPage({ currentTeacher }) {
+  const englishOnly = currentTeacher?.role === "viewer" && Boolean(currentTeacher?.permissions?.camps?.englishOnly);
   const [camps, setCamps] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -160,6 +161,7 @@ function CampPage() {
   if (selectedCamp) {
     return (
       <CampDetailPage
+        englishOnly={englishOnly}
         camp={selectedCamp}
         onBack={() => setSelectedCamp(null)}
         onUpdateCamp={handleUpdateCamp}
@@ -187,13 +189,13 @@ function CampPage() {
           </p>
         </div>
 
-        <button
+{!englishOnly && (        <button
           type="button"
           className="campPrimaryButton"
           onClick={() => setIsFormOpen(true)}
         >
           ＋ 建立新營隊
-        </button>
+        </button>)}
       </header>
 
       <section className="campPage__stats">

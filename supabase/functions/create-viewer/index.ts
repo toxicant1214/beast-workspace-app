@@ -13,6 +13,7 @@ const ALLOWED_VIEWER_MODULES = new Set([
   "calendar",
   "pickup",
   "snack_management",
+  "camp_english",
 ]);
 
 function jsonResponse(

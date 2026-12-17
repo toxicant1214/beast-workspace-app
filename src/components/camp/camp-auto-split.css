@@ -143,3 +143,5 @@
 .cas-trackTitle.is-en { background: #cfe9da; color: #245c3a; }
 .cas-otherBd { font-size: 10.5px; background: #eef3ff; color: #2c3f8f; border-radius: 6px; padding: 0 4px; margin-left: 2px; font-weight: 700; }
 .cas-otherBd.is-clash { background: #ffd6d6; color: #b02a2a; }
+.cas-chk.is-ro { color: #9a8468; font-size: 13px; }
+.cas-slot button:disabled { cursor: default; }

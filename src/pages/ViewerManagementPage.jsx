@@ -29,6 +29,11 @@ const VIEWER_PAGE_OPTIONS = [
     description: "可查看明細、統計與 PDF；不顯示任何設定或編輯入口。",
   },
   {
+    key: "camp_english",
+    label: "營隊美語分班",
+    description: "只看得到營隊編班：電腦可以編輯美語分班，安親分班只能看；手機只能看。",
+  },
+  {
     key: "dinner",
     label: "晚餐月結",
     description: "可查看每月金額、廠商戶名與匯款帳號，並填匯款日期（會通知主管）；不能改訂單或價錢。",

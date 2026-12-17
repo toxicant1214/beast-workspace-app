@@ -8,6 +8,7 @@ import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
 import CampStaffBoard, { CampTodayMobile } from "../components/camp/CampStaffBoard";
 import CampHomeworkPanel from "../components/camp/CampHomeworkPanel";
+import CampSplitMobile from "../components/camp/CampSplitMobile";
 import { supabase } from "../lib/supabase";
 import { confirmDialog, toast } from "../components/ui/ui";
 import "./CampDetailPage.css";
@@ -52,7 +53,7 @@ function useIsPhone() {
   return v;
 }
 
-function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
+function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted, englishOnly = false }) {
   const [deleting, setDeleting] = useState(false);
   const isPhone = useIsPhone();
 
@@ -147,6 +148,27 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted }) {
             這個功能下一步建立。
           </p>
         </div>
+      </div>
+    );
+  }
+
+  // 美語分班帳號：只看營隊編班（電腦可改美語分班，手機只能看）
+  if (englishOnly) {
+    if (isPhone) return <CampSplitMobile camp={camp} onBack={onBack} />;
+    return (
+      <div className="cdp">
+        <header className="cdp-top">
+          <button type="button" className="cdp-back" onClick={onBack} title="返回營隊列表">‹</button>
+          <div className="cdp-title">
+            <strong>{camp.name}</strong>
+            <small>
+              {formatDate(camp.start_date)} — {formatDate(camp.end_date)}
+            </small>
+          </div>
+        </header>
+        <main className="cdp-main">
+          <CampClassesPanel camp={camp} englishOnly />
+        </main>
       </div>
     );
   }

@@ -314,6 +314,10 @@ function buildViewerPermissionObject(
       delete: false,
       data_scope: "all",
     };
+    // 營隊美語分班：只開營隊管理的「營隊編班」，只能改美語分班
+    if (row.module_key === "camp_english") {
+      result.camps = { ...result[row.module_key], englishOnly: true };
+    }
   }
 
   return result;
