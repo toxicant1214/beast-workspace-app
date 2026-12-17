@@ -10,8 +10,6 @@ function formatDate(dateString) {
   return `${year}/${month}/${day}`;
 }
 
-const HINT =
-  "安親在上、美語在下。每班選第一節或第二節，孩子的安親班和美語班排在同一節會標 ⚠。名字旁的小字是他另一邊的班。美語只排下午有來的孩子（只上上午、只來戶外教學的不排）。";
 
 function CampClassesPanel({ camp }) {
   const [periods, setPeriods] = useState([]);
@@ -120,7 +118,6 @@ function CampClassesPanel({ camp }) {
         <div>
           <p className="campEyebrow">CAMP CLASSES</p>
           <h1>營隊編班</h1>
-          <p className="campPage__summary">{HINT}</p>
         </div>
       </header>
 

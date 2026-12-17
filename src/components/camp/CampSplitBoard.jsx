@@ -626,11 +626,6 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
         <i>{GRADE_LABEL[s.grade] || "？"}</i>
         {s.name}
         {s.tag && <em className={TAG_CLASS[s.tag]}>{s.tag}</em>}
-        {grid.otherOf[s.id] && (
-          <span className={`cas-otherBd${grid.clash[s.id] ? " is-clash" : ""}`}>
-            {isEn ? `安${grid.otherOf[s.id].name}` : `美${String(grid.otherOf[s.id].name).replace(/^美語\s*/, "")}`}
-          </span>
-        )}
         {grid.clash[s.id] && <b className="cas-clashIc">⚠</b>}
       </button>
       {openId === s.id && (
