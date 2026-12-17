@@ -335,7 +335,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       setSavedIds(savedState.classes.map((c) => c.id));
       setData({ days, outing, students, other: { classes: careCls.data || [], asg: careAsg.data || [] } });
       setSt(start);
-      if (needAuto && students.length) setTimeout(() => autoArrange(start, 0, { days, outing, students }, true), 0);
+      if (needAuto && !isEn && students.length) setTimeout(() => autoArrange(start, 0, { days, outing, students }, true), 0);
     })();
     return () => {
       alive = false;
@@ -701,13 +701,19 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
   return (
     <div className="cas-board" onMouseDown={() => (lastBoard = track)}>
       <div className="cas-tools">
-        <label className="cas-chk">
-          <input type="checkbox" checked={allowThree} onChange={(e) => setAllowThree(e.target.checked)} />
-          最高年級那班可以三個年級
-        </label>
-        <button type="button" className="cas-btn" disabled={busy} onClick={() => { const s = seed + 1; setSeed(s); autoArrange(st, s); }}>
-          {busy ? "排班中…" : "✨ 自動排"}
-        </button>
+        {isEn ? (
+          <span className="cas-chk" />
+        ) : (
+          <>
+            <label className="cas-chk">
+              <input type="checkbox" checked={allowThree} onChange={(e) => setAllowThree(e.target.checked)} />
+              最高年級那班可以三個年級
+            </label>
+            <button type="button" className="cas-btn" disabled={busy} onClick={() => { const s = seed + 1; setSeed(s); autoArrange(st, s); }}>
+              {busy ? "排班中…" : "✨ 自動排"}
+            </button>
+          </>
+        )}
         <button type="button" className="cas-btn is-ghost" disabled={!hist.length || busy} onClick={undo} title="Ctrl＋Z">↶ 上一步</button>
         <button type="button" className="cas-btn is-ghost" disabled={!fut.length || busy} onClick={redo} title="Ctrl＋Shift＋Z">↷ 下一步</button>
         {isEn && (
