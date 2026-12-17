@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, forwardRef, useEffect, useImperativeHandle, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { confirmDialog, toast } from "../ui/ui";
 import "./camp-auto-split.css";
@@ -216,10 +216,14 @@ function nextName(track, classes) {
   return `新班 ${classes.length + 1}`;
 }
 
-export default function CampSplitBoard({ camp, periodId, track, onDirtyChange }) {
+// 同一頁有安親、美語兩塊：Ctrl+Z 只作用在最後點過的那塊
+let lastBoard = null;
+
+const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, hideSave }, ref) {
   const isEn = track === "ENGLISH";
   const otherTrack = isEn ? "CARE" : "ENGLISH";
   const [dragCls, setDragCls] = useState(null);
+  const [showTable, setShowTable] = useState(false);
   const [data, setData] = useState(null);
   const [st, setSt] = useState(null); // { classes:[{key,id,name}], assign:{sid:key|null} }
   const [saved, setSaved] = useState(null); // 已存版本（比對有沒有變更）
@@ -239,6 +243,9 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    if (st) onStateChange?.(track, st);
+  }, [st, track, onStateChange]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -357,6 +364,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
   useEffect(() => {
     const h = (e) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
+      if (lastBoard && lastBoard !== track) return;
       if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
       e.preventDefault();
       if (e.shiftKey) redo();
@@ -416,7 +424,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
     commit({ ...st, classes: list });
   }
   async function restoreFromCare() {
-    const care = data.other.classes;
+    const care = other.classes;
     if (!care.length) return toast("安親還沒分班", "error");
     const ok = await confirmDialog(
       `美語分班會變回跟安親一樣：${care.length} 個班，名單照安親（只來戶外教學、只上上午的不排）。\n按完還沒存，看過再按「儲存」。`,
@@ -430,7 +438,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
     const map = Object.fromEntries(care.map((c, i) => [c.id, classes[i].key]));
     const ids = new Set(data.students.map((x) => x.id));
     const assign = Object.fromEntries(data.students.map((x) => [x.id, null]));
-    for (const a of data.other.asg) if (ids.has(a.student_id) && map[a.class_id]) assign[a.student_id] = map[a.class_id];
+    for (const a of other.asg) if (ids.has(a.student_id) && map[a.class_id]) assign[a.student_id] = map[a.class_id];
     commit({ classes, assign });
   }
   function rename(key, name) {
@@ -443,6 +451,18 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
   }
 
   /* ---------- 統計 ---------- */
+  // 另一邊：同一頁正在編的版本優先，沒有就用已儲存的
+  const other = useMemo(() => {
+    if (otherLive)
+      return {
+        classes: otherLive.classes.map((c) => ({ id: c.key, name: c.name, slot: c.slot ?? null })),
+        asg: Object.entries(otherLive.assign)
+          .filter(([, k]) => k)
+          .map(([sid, k]) => ({ student_id: sid, class_id: k })),
+      };
+    return data?.other || { classes: [], asg: [] };
+  }, [otherLive, data]);
+
   const grid = useMemo(() => {
     if (!data || !st) return null;
     const K = st.classes.length;
@@ -476,9 +496,9 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       seat: data.days.map((_, d) => seats.reduce((a, r) => a + r[d], 0)),
     };
     // 時段打結：孩子的安親班和美語班排在同一節
-    const otherSlot = Object.fromEntries(data.other.classes.map((c) => [c.id, c]));
+    const otherSlot = Object.fromEntries(other.classes.map((c) => [c.id, c]));
     const otherOf = {};
-    for (const a of data.other.asg) otherOf[a.student_id] = otherSlot[a.class_id];
+    for (const a of other.asg) otherOf[a.student_id] = otherSlot[a.class_id];
     const clash = {};
     const clashBy = Array(K).fill(0);
     for (const s of data.students) {
@@ -494,18 +514,18 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
     const info = {};
     for (const s of data.students) if (otherOf[s.id]) info[s.id] = otherOf[s.id];
     return { members, unassigned, seats, spread, avg, totals, clash, clashBy, otherOf: info };
-  }, [data, st, isEn]);
+  }, [data, st, isEn, other]);
 
   /* ---------- 儲存 ---------- */
-  async function save() {
-    if (!grid) return;
+  async function save(opts = {}) {
+    if (!grid) return false;
     const keep = new Set(st.classes.map((c) => c.id).filter(Boolean));
     const removed = savedIds.filter((id) => id && !keep.has(id));
     const n = data.students.length - grid.unassigned.length;
     let msg = `儲存${isEn ? "美語" : "安親"}分班？共 ${n} 位學生${grid.unassigned.length ? `，還有 ${grid.unassigned.length} 位未分班` : ""}。`;
     if (removed.length) msg += `\n有 ${removed.length} 個班被減掉，${isEn ? "" : "排班大表上這些班的老師安排也會一起刪除，"}確定嗎？`;
-    const ok = await confirmDialog(msg, { okText: "儲存", title: "儲存分班" });
-    if (!ok) return;
+    const ok = opts.noConfirm || (await confirmDialog(msg, { okText: "儲存", title: "儲存分班" }));
+    if (!ok) return false;
     setBusy(true);
     try {
       if (removed.length) {
@@ -558,15 +578,25 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
           throw ins.error;
         }
       }
-      toast("已儲存分班", "success");
-      celebrate();
+      if (!opts.quiet) {
+        toast("已儲存分班", "success");
+        celebrate();
+      }
       setReloadKey((k) => k + 1);
+      return true;
     } catch (e) {
-      toast(`儲存失敗：${e.message}`, "error");
+      toast(`${isEn ? "美語" : "安親"}分班儲存失敗：${e.message}`, "error");
+      return false;
     } finally {
       setBusy(false);
     }
   }
+
+  useImperativeHandle(ref, () => ({
+    isDirty: () => dirty,
+    summary: () => (grid ? { n: data.students.length - grid.unassigned.length, un: grid.unassigned.length, removed: savedIds.filter((id) => id && !st.classes.some((c) => c.id === id)).length } : null),
+    save,
+  }));
 
   const gradeMix = (list) => {
     const m = {};
@@ -596,6 +626,11 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         <i>{GRADE_LABEL[s.grade] || "？"}</i>
         {s.name}
         {s.tag && <em className={TAG_CLASS[s.tag]}>{s.tag}</em>}
+        {grid.otherOf[s.id] && (
+          <span className={`cas-otherBd${grid.clash[s.id] ? " is-clash" : ""}`}>
+            {isEn ? `安${grid.otherOf[s.id].name}` : `美${String(grid.otherOf[s.id].name).replace(/^美語\s*/, "")}`}
+          </span>
+        )}
         {grid.clash[s.id] && <b className="cas-clashIc">⚠</b>}
       </button>
       {openId === s.id && (
@@ -664,7 +699,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
   });
 
   return (
-    <div className="cas-board">
+    <div className="cas-board" onMouseDown={() => (lastBoard = track)}>
       <div className="cas-tools">
         <label className="cas-chk">
           <input type="checkbox" checked={allowThree} onChange={(e) => setAllowThree(e.target.checked)} />
@@ -681,10 +716,15 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         <button type="button" className="cas-btn is-ghost" disabled={busy} onClick={addClass}>＋ 加一班</button>
         <button type="button" className="cas-btn is-ghost" disabled={busy || st.classes.length <= 1} onClick={removeClass}>－ 減一班</button>
         {dirty && <span className="cas-dirty">● 有變更未儲存</span>}
-        <button type="button" className="cas-btn is-pri" disabled={busy || !dirty} onClick={save}>儲存</button>
+        {!hideSave && <button type="button" className="cas-btn is-pri" disabled={busy || !dirty} onClick={() => save()}>儲存</button>}
+        {st.classes.length > 0 && (
+          <button type="button" className="cas-btn is-ghost" onClick={() => setShowTable((v) => !v)}>
+            📊 {isEn ? "每天下午人數" : "每天座位"} {showTable ? "▾" : "▸"}
+          </button>
+        )}
       </div>
 
-      {st.classes.length > 0 && (
+      {showTable && st.classes.length > 0 && (
         <div className="cas-tableWrap">
           <table className="cas-table">
             <thead>
@@ -730,7 +770,7 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
         </div>
       )}
 
-      {Object.keys(grid.clash).length > 0 && (
+      {Object.keys(grid.clash).length > 0 && !(isEn && otherLive) && (
         <div className="cas-clashBar">
           <strong>⚠ {Object.keys(grid.clash).length} 位孩子時段打結</strong>
           <span>安親班和美語班排在同一節，兩邊同時要他。點名字可以看是哪兩班。</span>
@@ -806,4 +846,6 @@ export default function CampSplitBoard({ camp, periodId, track, onDirtyChange })
       </p>
     </div>
   );
-}
+});
+
+export default CampSplitBoard;
