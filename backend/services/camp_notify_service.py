@@ -345,3 +345,36 @@ def send_tomorrow_if_due(now):
                 failed += 1
                 print("營隊隔天工作發送失敗：", staff["name"], type(error).__name__, error)
     return {"due": True, "sent": sent, "skipped": skipped, "failed": failed}
+
+
+def send_hw_links(camp_id, base_url, preview=False, exclude_teacher_id=None):
+    """主管按「現在發送登記連結」：把每位老師自己的寒假作業登記連結用 LINE 傳過去（營隊開始前先建作業清單）。"""
+    from services.camp_homework_service import ensure_links
+
+    data = _load(camp_id)
+    if not data:
+        return {"success": False, "message": "找不到這個營隊"}
+    rec = _recipients(data, exclude_teacher_id)
+    if preview:
+        return {"success": True, "names": [s["name"] for s, _ in rec]}
+    links = {l["staff_id"]: l["url"] for l in (ensure_links(camp_id, base_url) or [])}
+    sent, failed = [], []
+    for staff, teacher in rec:
+        url = links.get(staff["id"])
+        if not url:
+            failed.append(staff["name"])
+            continue
+        msg = (
+            f"📚 {data['camp']['name']} 寒假作業登記\n"
+            f"{_given(staff['name'])}老師好，孩子拿到寒假作業後，請先幫他們建好作業清單（有哪些作業、各幾頁）。\n"
+            "營隊開始後，每天也是用這個連結登記進度。\n"
+            "這是你專屬的連結，請不要轉給別人：\n"
+            f"{url}"
+        )
+        try:
+            send_line_message_to_user(teacher["line_user_id"], msg)
+            sent.append(staff["name"])
+        except Exception as error:  # noqa: BLE001
+            failed.append(staff["name"])
+            print("作業登記連結發送失敗：", staff["name"], type(error).__name__, error)
+    return {"success": True, "sent": sent, "failed": failed}

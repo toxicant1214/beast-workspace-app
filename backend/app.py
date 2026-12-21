@@ -1314,6 +1314,20 @@ def camp_hw_links():
     return {"success": True, "links": links, "mine": mine}
 
 
+@app.route("/api/camp/hw-links/send", methods=["POST"])
+@require_login(admin=True)
+def camp_hw_links_send():
+    """主管：現在用 LINE 把登記連結傳給系統裡的老師（preview=True 只回傳會收到的人）。"""
+    from services import camp_notify_service
+
+    p = request.get_json(silent=True) or {}
+    camp_id = str(p.get("camp_id") or "")
+    if not camp_id:
+        return {"success": False, "message": "缺少營隊"}, 400
+    result = camp_notify_service.send_hw_links(camp_id, _hw_public_base(), preview=bool(p.get("preview")), exclude_teacher_id=request.workspace_user.get("id"))
+    return result, 200 if result.get("success") else 400
+
+
 @app.route("/api/dinner/boss-access", methods=["GET", "POST"])
 @require_login(admin=True)
 def dinner_boss_access():

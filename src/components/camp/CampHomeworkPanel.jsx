@@ -37,6 +37,20 @@ async function callLinks(campId, resetStaffId) {
   return data.links || [];
 }
 
+async function callSendLinks(campId, preview) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const res = await fetch(`${base}/api/camp/hw-links/send`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({ camp_id: campId, preview: Boolean(preview) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new Error(data.message || "發送失敗");
+  return data;
+}
+
 export default function CampHomeworkPanel({ camp }) {
   const [s, setS] = useState(null);
   const [date, setDate] = useState("");
@@ -139,6 +153,7 @@ export default function CampHomeworkPanel({ camp }) {
 
   // 每筆登記：看出哪裡不對勁（沒進度、倒退、一次寫太多）
   const flagOf = (l) => {
+    if (l.kind === "list") return [];
     const all = l.changes || [];
     const ch = all.filter((c) => "from" in c);
     const flags = [];
@@ -235,7 +250,7 @@ export default function CampHomeworkPanel({ camp }) {
       <div className="chw-head">
         <div>
           <h3>寒假作業</h3>
-          <p className="chw-mute">老師用自己的專屬連結登記；這裡看誰還沒登記、誰落後。</p>
+          <p className="chw-mute">老師用自己的專屬連結登記；營隊開始前可以先建作業清單，每一筆都記得是誰做的。</p>
         </div>
         <span className="chw-headBtns">
           <button type="button" className="chw-sec" onClick={openMine}>✏️ 開我的登記頁</button>
@@ -286,12 +301,14 @@ export default function CampHomeworkPanel({ camp }) {
                   <b>{s.names[l.student_id] || "（已刪除）"}</b>
                   <span>{md(l.camp_date)}（{wd(l.camp_date)}）{l.created_at ? ` ${new Date(l.created_at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })}` : ""}・{s.staffName[l.staff_id] || "（已刪除）"}</span>
                   {flagOf(l).map(([k, t]) => <em key={k} className={`is-${k}`}>{t}</em>)}
-                  <button type="button" className="chw-del" title="刪掉這筆" onClick={() => deleteLog(l)}>×</button>
+                  {l.kind !== "list" && <button type="button" className="chw-del" title="刪掉這筆" onClick={() => deleteLog(l)}>×</button>}
                 </div>
                 {(l.changes || []).length > 0 && (
                   <div className="chw-ch">
                     {l.changes.map((c, i) =>
-                      c.nohw ? (
+                      c.list ? (
+                        <span key={i} className="is-list">📝 {c.item}：{c.list}</span>
+                      ) : c.nohw ? (
                         <span key={i} className="is-none">沒帶作業</span>
                       ) : "returned" in c ? (
                         <span key={i} className="is-ret">{c.item} {c.returned ? "🎒 發回" : "取消發回"}</span>
@@ -319,7 +336,6 @@ export default function CampHomeworkPanel({ camp }) {
 
       {view === "kids" && <div className="chw-stats">
         <button type="button" className={filter === "todo" ? "is-on" : ""} onClick={() => setFilter("todo")}><b>{todo.length}</b>還沒登記</button>
-        <button type="button" className={filter === "late" ? "is-on is-bad" : "is-bad"} onClick={() => setFilter("late")}><b>{late.length}</b>落後</button>
         <button type="button" className={filter === "nolist" ? "is-on" : ""} onClick={() => setFilter("nolist")}><b>{noList.length}</b>沒有作業清單</button>
         <button type="button" className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}><b>{rows.length}</b>今天來</button>
       </div>}
@@ -348,7 +364,7 @@ export default function CampHomeworkPanel({ camp }) {
               </span>
               <span className="chw-nm">
                 <b>{r.name}</b>
-                <small>{r.cls ? `${r.cls} 班・` : ""}{r.items.length ? `之後還來 ${r.left} 次` : "還沒建清單"}{r.late && <em>落後</em>}{r.final && <em className="is-final">最後一天・作業帶回</em>}</small>
+                <small>{r.cls ? `${r.cls} 班・` : ""}{r.items.length ? `之後還來 ${r.left} 次` : "還沒建清單"}{r.final && <em className="is-final">最後一天・作業帶回</em>}</small>
               </span>
               <span className={`chw-st${r.today ? " is-ok" : ""}`}>{r.today ? `✓ ${r.today.map((l) => s.staffName[l.staff_id] || "").join("、")}` : "還沒登記"}</span>
             </button>
@@ -375,9 +391,27 @@ export default function CampHomeworkPanel({ camp }) {
           <div className="chw-sheet">
             <h3>老師的登記連結</h3>
             <p className="chw-mute">
-              每人一條，私訊給他本人就好（點一次、加到主畫面）。連結只看得到當天有來的孩子名字和作業進度，營隊結束隔天自動失效。
+              每人一條，私訊給他本人就好（點一次、加到主畫面）。營隊開始前看得到所有報名的孩子，可以先建作業清單；營隊期間只看得到當天有來的孩子。營隊結束隔天自動失效。
               有系統帳號的老師，前一晚的 LINE 提醒裡也會附上。傳錯人或外流，按「重發」舊的就失效。
             </p>
+            <button
+              type="button"
+              className="chw-pri"
+              style={{ marginBottom: 10 }}
+              onClick={async () => {
+                try {
+                  const pv = await callSendLinks(camp.id, true);
+                  if (!pv.names?.length) return toast("沒有會收到 LINE 的老師", "error");
+                  if (!(await confirmDialog(`現在用 LINE 把各自的登記連結傳給：${pv.names.join("、")}（${pv.names.length} 位）？\n系統外的老師請用下面的「複製」自己傳。`, { okText: "發送" }))) return;
+                  const r = await callSendLinks(camp.id, false);
+                  toast(r.failed?.length ? `已發送 ${r.sent.length} 位，${r.failed.join("、")} 失敗` : `已發送給 ${r.sent.length} 位老師`, r.failed?.length ? "error" : "success");
+                } catch (e) {
+                  toast(e.message, "error");
+                }
+              }}
+            >
+              📨 現在用 LINE 發送登記連結
+            </button>
             <div className="chw-links">
               {links.map((l) => (
                 <div key={l.staff_id} className="chw-link">
