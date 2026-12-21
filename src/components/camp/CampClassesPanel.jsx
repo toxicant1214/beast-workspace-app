@@ -186,6 +186,7 @@ function CampClassesPanel({ camp, englishOnly = false }) {
                 periodId={periodId}
                 track="ENGLISH"
                 hideSave
+                canSkip={!englishOnly}
                 onDirtyChange={onEnDirty}
                 onStateChange={onState}
                 otherLive={live.CARE}

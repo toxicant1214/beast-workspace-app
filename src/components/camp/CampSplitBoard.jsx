@@ -219,7 +219,7 @@ function nextName(track, classes) {
 // 同一頁有安親、美語兩塊：Ctrl+Z 只作用在最後點過的那塊
 let lastBoard = null;
 
-const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, hideSave, readOnly }, ref) {
+const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, hideSave, readOnly, canSkip }, ref) {
   const isEn = track === "ENGLISH";
   const otherTrack = isEn ? "CARE" : "ENGLISH";
   const [dragCls, setDragCls] = useState(null);
@@ -294,9 +294,10 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       }
       // 美語：下午有來的（全天、下午、只上美語）；安親：上午或下午有來的，每天都只上美語的不排
       const want = isEn ? (c) => c === "F" || c === "P" || c === "E" : (c) => c === "F" || c === "A" || c === "P";
-      const students = (stu.data || [])
+      const all = (stu.data || [])
         .filter((s) => codes[s.id] && codes[s.id].some(want))
         .map((s) => ({
+          skip: isEn && Boolean(s.skip_english),
           id: s.id,
           name: s.chinese_name,
           en: s.english_name,
@@ -306,6 +307,9 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
           tag: halfTag(codes[s.id]),
         }))
         .sort((a, b) => (a.g ?? 99) - (b.g ?? 99) || a.name.localeCompare(b.name, "zh-Hant"));
+      // 不上美語的孩子：美語分班不排
+      const students = all.filter((s) => !s.skip);
+      const skipped = all.filter((s) => s.skip);
       const ids = new Set(students.map((s) => s.id));
 
       let classes = (cls.data || []).map((c) => ({ key: c.id, id: c.id, name: c.name, slot: c.slot ?? null }));
@@ -330,7 +334,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       }
       setSaved(snap(savedState));
       setSavedIds(savedState.classes.map((c) => c.id));
-      setData({ days, outing, students, other: { classes: careCls.data || [], asg: careAsg.data || [] } });
+      setData({ days, outing, students, skipped, other: { classes: careCls.data || [], asg: careAsg.data || [] } });
       setSt(start);
       if (needAuto && !isEn && !readOnly && students.length) setTimeout(() => autoArrange(start, 0, { days, outing, students }, true), 0);
     })();
@@ -405,6 +409,33 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     for (const k of Object.keys(assign)) if (assign[k] === last.key) assign[k] = null;
     commit({ classes: st.classes.slice(0, -1), assign });
   }
+  async function setSkip(stu, on) {
+    const ok = await confirmDialog(
+      on ? `${stu.name} 不上美語？美語分班、美語點名都不會再排他。` : `${stu.name} 改回要上美語？他會先放在「未分班」。`,
+      { okText: on ? "不上美語" : "改回來", title: "美語" }
+    );
+    if (!ok) return;
+    const wasClean = !dirty;
+    const r = await supabase.from("camp_students").update({ skip_english: on }).eq("id", stu.id);
+    if (r.error) return toast(`改不了：${r.error.message}`, "error");
+    if (on) {
+      const d = await supabase.from("camp_class_students").delete().eq("student_id", stu.id).eq("track", "ENGLISH").eq("period_id", periodId);
+      if (d.error) return toast(`改不了：${d.error.message}`, "error");
+      setOpenId(null);
+      setData((x) => ({ ...x, students: x.students.filter((y) => y.id !== stu.id), skipped: [...x.skipped, { ...stu, skip: true }] }));
+      const { [stu.id]: _drop, ...rest } = st.assign;
+      const next = { ...st, assign: rest };
+      setSt(next);
+      if (wasClean) setSaved(snap(next));
+    } else {
+      setData((x) => ({ ...x, skipped: x.skipped.filter((y) => y.id !== stu.id), students: [...x.students, { ...stu, skip: false }] }));
+      const next = { ...st, assign: { ...st.assign, [stu.id]: null } };
+      setSt(next);
+      if (wasClean) setSaved(snap(next));
+    }
+    toast(on ? `${stu.name} 不上美語` : `${stu.name} 改回要上美語`, "success");
+  }
+
   function setSlot(key, slot) {
     const cur = st.classes.find((c) => c.key === key);
     if (!cur) return;
@@ -662,6 +693,9 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
               </span>
             ))}
           </div>
+          {isEn && canSkip && !readOnly && (
+            <button type="button" className="cas-skipBtn" onClick={() => setSkip(s, true)}>🚫 不上美語</button>
+          )}
           {!readOnly && <div className="cas-popMove">
             移到
             {st.classes.map((c) => (
@@ -731,6 +765,20 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
           </button>
         )}
       </div>
+      )}
+
+      {isEn && data.skipped?.length > 0 && (
+        <div className="cas-skipList">
+          <b>不上美語 {data.skipped.length} 位：</b>
+          {data.skipped.map((x) => (
+            <span key={x.id}>
+              {x.name}
+              {canSkip && !readOnly && (
+                <button type="button" onClick={() => setSkip(x, false)}>改回來</button>
+              )}
+            </span>
+          ))}
+        </div>
       )}
 
       {showTable && st.classes.length > 0 && (

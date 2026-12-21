@@ -145,3 +145,7 @@
 .cas-otherBd.is-clash { background: #ffd6d6; color: #b02a2a; }
 .cas-chk.is-ro { color: #9a8468; font-size: 13px; }
 .cas-slot button:disabled { cursor: default; }
+.cas-skipBtn { margin: 6px 0 2px; border: 0; border-radius: 10px; padding: 6px 10px; background: #fde0da; color: #b02a2a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cas-skipList { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: #7a5a3a; background: #fff6ee; border: 1px dashed #e3c9a8; border-radius: 12px; padding: 8px 12px; }
+.cas-skipList span { display: inline-flex; gap: 4px; align-items: center; }
+.cas-skipList button { border: 0; background: none; color: #a0571f; text-decoration: underline; font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
