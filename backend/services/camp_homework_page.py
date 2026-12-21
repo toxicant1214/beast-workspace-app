@@ -8,7 +8,7 @@ PAGE = r"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="apple-mobile-web-app-title" content="寒假作業">
 <title>寒假作業登記</title>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box}button,select,.kid{cursor:pointer}button:disabled{cursor:default}button:active{transform:scale(.97)}
 body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:linear-gradient(160deg,#fbe9e4,#fdf3e4 45%,#f3efe8);color:#433426;-webkit-text-size-adjust:100%;min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:18px 14px calc(120px + env(safe-area-inset-bottom))}
 h1{font-size:21px;margin:0}.sub{font-size:13px;color:#8a7a6c;margin-top:3px}
@@ -93,7 +93,7 @@ function toast(t){var x=document.getElementById("toast");x.textContent=t;x.style
 function md(d){var p=d.split("-");return (+p[1])+"/"+(+p[2])}
 function wd(d){var p=d.split("-");return "日一二三四五六"[new Date(+p[0],+p[1]-1,+p[2]).getDay()]}
 function pct(items){if(!items.length)return 0;var s=0;items.forEach(function(i){var t=i.unit==="check"?1:(i.total||0);s+=t?Math.min(1,(i.done||0)/t):0});return Math.round(s/items.length*100)}
-function api(path,opt){return fetch(BASE+path,Object.assign({headers:{"Content-Type":"application/json"},cache:"no-store"},opt||{})).then(function(r){return r.json().then(function(j){if(!r.ok||j.success===false)throw new Error(j.message||"出錯了");return j})})}
+function api(path,opt){return fetch(BASE+path,Object.assign({headers:{"Content-Type":"application/json"},cache:"no-store"},opt||{})).catch(function(){throw new Error("網路不穩，請再按一次")}).then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error(r.status>=500?"伺服器忙碌中，請等幾秒再按一次":"讀取失敗，請重新整理")}if(!r.ok||j.success===false)throw new Error(j.message||"出錯了");return j})})}
 function load(date){return api("/data"+(date?"?date="+encodeURIComponent(date):"")).then(function(j){S.data=j;S.date=j.date;if(S.open){var k=j.students.find(function(s){return s.id===S.open});if(!k)S.open=null}render()}).catch(function(e){document.getElementById("app").innerHTML="";document.getElementById("app").appendChild(el("div",{cls:"empty",text:e.message}))})}
 var UL={page:"頁",piece:"篇",sheet:"張",q:"題",count:"篇",check:""};
 function tot(i){return i.unit==="check"?1:(i.total||0)}

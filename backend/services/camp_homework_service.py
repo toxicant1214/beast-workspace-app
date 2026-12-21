@@ -197,19 +197,24 @@ def _mode(days):
 
 
 def _class_for_all(camp_id, days, att):
-    """每個孩子的安親班：用他「第一次來」那天的梯次編班。"""
+    """每個孩子的安親班：用他「第一次來」那天的梯次編班（一次撈完，不要每天查一次）。"""
+    classes = {c["id"]: c["name"] for c in (supabase.table("camp_classes").select("id, name").eq("camp_id", camp_id).eq("track", "CARE").execute().data or [])}
+    day_periods = {}
+    for r in supabase.table("camp_period_dates").select("camp_date, period_id").eq("camp_id", camp_id).execute().data or []:
+        day_periods.setdefault(str(r["camp_date"]), set()).add(r["period_id"])
+    by_period = {}
+    for r in supabase.table("camp_class_students").select("student_id, class_id, period_id").eq("camp_id", camp_id).execute().data or []:
+        if r["class_id"] in classes:
+            by_period.setdefault(r.get("period_id"), {})[r["student_id"]] = classes[r["class_id"]]
     out = {}
-    cache = {}
     for d in [x["camp_date"] for x in days]:
-        ids = att.get(d, set())
-        need = [sid for sid in ids if sid not in out]
-        if not need:
-            continue
-        if d not in cache:
-            cache[d] = _care_class_of(camp_id, d)
-        for sid in need:
-            if sid in cache[d]:
-                out[sid] = cache[d][sid]
+        for sid in att.get(d, set()):
+            if sid in out:
+                continue
+            for pid in day_periods.get(d, set()):
+                if sid in by_period.get(pid, {}):
+                    out[sid] = by_period[pid][sid]
+                    break
     return out
 
 
