@@ -1,5 +1,4 @@
 // 遊覽車費用（車行請款）：每週固定車趟 × 車型價格，放假自動不算；某天有增減就另外記
-import * as XLSX from "xlsx";
 import { supabase } from "../lib/supabase";
 
 export const VEHICLES_DEFAULT = ["九座", "中巴", "小可", "大巴"];
@@ -136,46 +135,34 @@ export async function deleteTaxi(id) {
   if (error) throw error;
 }
 
-/** 下載 Excel：照原本手打的月表格式 */
-export function downloadExcel(data, built) {
+/** 下載 Excel：後端照原本手打的月表格式產生（有框線、自動換行） */
+export async function downloadExcel(data, built) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const r = await fetch(`${base}/api/bus-fee/xlsx`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({
+      month: data.month,
+      prices: data.prices,
+      days: built.days.map((d) => ({ key: d.key, off: d.off, trips: d.trips, amount: d.amount, note: d.note })),
+      taxis: data.taxis.map((t) => ({ day: t.day, reason: t.reason, amount: t.amount })),
+    }),
+  });
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    throw new Error(j.message || "伺服器忙碌中，請等幾秒再試一次");
+  }
+  const blob = await r.blob();
   const [y, m] = data.month.split("-").map(Number);
   const roc = (m >= 8 ? y : y - 1) - 1911;
-  const priceNote = `安親-a校-b校-安親\n\n${Object.entries(data.prices)
-    .map(([k, v]) => `${k}：${v}`)
-    .join("\n")}`;
-  const aoa = [[`倍思   ${roc}學年度 ${m}月請款`, "", "", "", "", "", "", priceNote], ["週一", "週二", "週三", "週四", "週五"]];
-  // 依週排：每週三列（日期、車趟、金額）
-  const weeks = [];
-  built.days.forEach((d) => {
-    const dt = new Date(`${d.key}T12:00:00`);
-    const monday = new Date(dt);
-    monday.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
-    const wk = keyOf(monday);
-    let w = weeks.find((x) => x.wk === wk);
-    if (!w) weeks.push((w = { wk, cells: [null, null, null, null, null] }));
-    const col = Math.min(4, Math.max(0, (dt.getDay() + 6) % 7));
-    w.cells[col] = d;
-  });
-  const sumRows = [];
-  weeks.forEach((w) => {
-    aoa.push(w.cells.map((d) => (d ? mdOf(d.key) + (d.extra && d.note ? `（${d.note}）` : "") : "")));
-    aoa.push(w.cells.map((d) => (d ? (d.off ? d.off : tripsText(d.trips)) : "")));
-    const r = aoa.length + 1;
-    aoa.push([...w.cells.map((d) => (d && !d.off && d.amount ? d.amount : "")), { f: `SUM(A${r}:E${r})` }]);
-    sumRows.push(`F${r}`);
-  });
-  while (aoa.length < 22) aoa.push([]);
-  const totalRow = aoa.length + 1;
-  aoa.push(["", "", " ", "", `${y}/${pad(m)}總額`, { f: sumRows.join("+") || "0" }]);
-  data.taxis.forEach((t, i) => {
-    const prev = i === 0 ? `F${totalRow}` : `F${totalRow + i}`;
-    aoa.push(["", "", "", "", `${mdOf(t.day)} ${t.reason || "計程車"}＄${t.amount}`, { f: `${prev}-${Number(t.amount) || 0}` }]);
-  });
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"] = [{ wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 12 }, { wch: 4 }, { wch: 22 }];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, `${roc}學年度`);
-  XLSX.writeFile(wb, `${roc}學年度${m}月_遊覽車請款.xlsx`);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${roc}學年度${m}月_遊覽車請款.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
 // ── 車行連結：每月確認後存一份定稿，車行只看得到定稿 ──

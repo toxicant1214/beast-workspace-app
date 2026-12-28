@@ -98,7 +98,6 @@ tr.off td{color:#b0a08a}.tag{font-size:11px;background:#ffe3bd;color:#c96a10;pad
 <button class="btn" id="dl" hidden>⬇ 下載 Excel</button></div>
 <div class="months" id="months"></div><div id="body"><div class="empty">讀取中…</div></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 var D=null,cur=null,WD="日一二三四五六";
 function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
@@ -121,19 +120,7 @@ function show(m){
     tb.appendChild(tr)});
   card.appendChild(tb);b.appendChild(card);document.getElementById("dl").hidden=false;
 }
-function excel(){
-  var m=cur;if(!m||!window.XLSX)return;var y=+m.month.slice(0,4),mo=+m.month.slice(5),roc=(mo>=8?y:y-1)-1911;
-  var note="安親-a校-b校-安親\n\n"+Object.keys(m.prices).map(function(k){return k+"："+m.prices[k]}).join("\n");
-  var aoa=[["倍思   "+roc+"學年度 "+mo+"月請款","","","","","","",note],["週一","週二","週三","週四","週五"]],weeks=[],sums=[];
-  m.days.forEach(function(d){var dt=new Date(d.key+"T12:00:00"),mon=new Date(dt);mon.setDate(dt.getDate()-((dt.getDay()+6)%7));var k=mon.toDateString(),w=weeks.find(function(x){return x.k===k});if(!w){w={k:k,c:[null,null,null,null,null]};weeks.push(w)}w.c[Math.min(4,(dt.getDay()+6)%7)]=d});
-  weeks.forEach(function(w){aoa.push(w.c.map(function(d){return d?md(d.key)+(d.extra&&d.note?"（"+d.note+"）":""):""}));
-    aoa.push(w.c.map(function(d){if(!d)return "";if(d.off)return d.off;var a=per(d,"中午"),p=per(d,"下午");return [a.join("\n"),p.join("\n")].filter(Boolean).join("\n－\n")}));
-    var r=aoa.length+1;aoa.push(w.c.map(function(d){return d&&!d.off&&d.amount?d.amount:""}).concat([{f:"SUM(A"+r+":E"+r+")"}]));sums.push("F"+r)});
-  while(aoa.length<22)aoa.push([]);var tr=aoa.length+1;aoa.push(["","","","",y+"/"+String(mo).padStart(2,"0")+"總額",{f:sums.join("+")||"0"}]);
-  m.taxis.forEach(function(t,i){aoa.push(["","","","",md(t.day)+" "+(t.reason||"計程車")+"＄"+t.amount,{f:"F"+(tr+i)+"-"+(Number(t.amount)||0)}])});
-  var ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:22},{wch:22},{wch:22},{wch:22},{wch:22},{wch:12},{wch:4},{wch:22}];
-  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,roc+"學年度");XLSX.writeFile(wb,roc+"學年度"+mo+"月_遊覽車請款.xlsx");
-}
+function excel(){if(!cur)return;location.href=location.pathname.replace(/\/$/,"")+"/xlsx?month="+encodeURIComponent(cur.month)}
 document.getElementById("dl").onclick=excel;
 fetch(location.pathname.replace(/\/$/,"")+"/data",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
   D=j;var box=document.getElementById("months");

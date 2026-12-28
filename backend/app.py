@@ -1273,6 +1273,52 @@ def bus_fee_payment():
     return body, status
 
 
+def _xlsx_response(data, filename):
+    from urllib.parse import quote
+
+    from flask import Response
+
+    r = Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    r.headers["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(filename)}"
+    r.headers["Cache-Control"] = "no-store"
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
+@app.route("/api/bus-fee/xlsx", methods=["POST"])
+def bus_fee_xlsx():
+    """主管或有權限的總校主管：用畫面上算好的資料產生 Excel。"""
+    from services import bus_fee_excel, bus_fee_service
+    from services.auth_service import get_request_user
+
+    user = get_request_user()
+    if not (user and user.get("role") == "admin"):
+        header = request.headers.get("Authorization", "")
+        token = header.split(" ", 1)[1].strip() if header.startswith("Bearer ") else ""
+        if not token or not bus_fee_service.viewer_from_token(token):
+            return {"success": False, "message": "沒有權限"}, 403
+    p = request.get_json(silent=True) or {}
+    month = str(p.get("month") or "")
+    if len(month) != 7:
+        return {"success": False, "message": "月份不正確"}, 400
+    data, name = bus_fee_excel.build(month, p.get("days") or [], p.get("taxis") or [], p.get("prices") or {})
+    return _xlsx_response(data, name)
+
+
+@app.route("/bus/<token>/xlsx", methods=["GET"])
+def bus_vendor_xlsx(token):
+    from services import bus_fee_excel, bus_fee_service
+
+    if not bus_fee_service.get_link(token):
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    month = request.args.get("month") or ""
+    m = next((x for x in bus_fee_service.vendor_data()["months"] if x["month"] == month), None)
+    if not m:
+        return _hw_resp(jsonify({"success": False, "message": "找不到這個月"}), 404)
+    data, name = bus_fee_excel.build(month, m["days"], m["taxis"], m["prices"])
+    return _xlsx_response(data, name)
+
+
 @app.route("/bus/<token>", methods=["GET"])
 def bus_vendor_page(token):
     from flask import Response

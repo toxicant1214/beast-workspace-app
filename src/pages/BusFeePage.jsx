@@ -373,7 +373,7 @@ export default function BusFeePage({ viewer = false }) {
         </div>}
         {!viewer && <button className="bf-btn bf-btn--ghost bf-linkbtn" onClick={() => setShowLink(true)}>🔗 車行連結</button>}
         {built && tab === "month" && (
-          <button className="bf-btn" onClick={() => downloadExcel({ ...data, taxis }, built)}>⬇ 下載 Excel</button>
+          <button className="bf-btn" onClick={() => downloadExcel({ ...data, taxis }, built).catch((e) => toast(`下載失敗：${e.message}`, "error"))}>⬇ 下載 Excel</button>
         )}
       </div>
 
