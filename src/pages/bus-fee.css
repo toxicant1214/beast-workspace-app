@@ -1,5 +1,5 @@
 /* 遊覽車費用：黏土＋玻璃 */
-.bf-page { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; color: #3b2f22; }
+.bf-page { display: flex; flex-direction: column; gap: 16px; padding-bottom: 320px; color: #3b2f22; }
 .bf-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .bf-monthnav { display: flex; align-items: center; gap: 10px; font-size: 20px; }
 .bf-monthnav button { width: 36px; height: 36px; border-radius: 12px; border: none; cursor: pointer; font-size: 20px;

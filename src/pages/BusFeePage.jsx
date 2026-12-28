@@ -256,6 +256,24 @@ export default function BusFeePage() {
             <div className="bf-sum__bill"><small>本月請款</small><b>{money(built.bill)}</b></div>
           </div>
 
+          <div className="bf-card">
+            <h3>計程車費（車行負擔，從請款扣掉）</h3>
+            {data.taxis.length === 0 && <p className="bf-hint">這個月沒有</p>}
+            {data.taxis.map((t) => (
+              <div className="bf-taxi" key={t.id}>
+                <span>{mdOf(t.day)}</span>
+                <span className="bf-taxi__r">{t.reason}</span>
+                <b>{money(t.amount)}</b>
+                <button className="bf-x" onClick={() => removeTaxi(t)}>✕</button>
+              </div>
+            ))}
+            <div className="bf-taxi bf-taxi--new">
+              <input type="date" value={taxi.day} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setTaxi({ ...taxi, day: e.target.value })} />
+              <input value={taxi.reason} placeholder="原因，例如 自行前往學校" onChange={(e) => setTaxi({ ...taxi, reason: e.target.value })} />
+              <input type="number" value={taxi.amount} placeholder="金額" onChange={(e) => setTaxi({ ...taxi, amount: e.target.value })} />
+              <button className="bf-btn" onClick={submitTaxi}>新增</button>
+            </div>
+          </div>
           <div className="bf-cal">
             <div className="bf-cal__head">{["一", "二", "三", "四", "五"].map((w) => <span key={w}>週{w}</span>)}</div>
             {weeks.map((w, i) => (
@@ -305,24 +323,6 @@ export default function BusFeePage() {
             </div>
           </div>
 
-          <div className="bf-card">
-            <h3>計程車費（車行負擔，從請款扣掉）</h3>
-            {data.taxis.length === 0 && <p className="bf-hint">這個月沒有</p>}
-            {data.taxis.map((t) => (
-              <div className="bf-taxi" key={t.id}>
-                <span>{mdOf(t.day)}</span>
-                <span className="bf-taxi__r">{t.reason}</span>
-                <b>{money(t.amount)}</b>
-                <button className="bf-x" onClick={() => removeTaxi(t)}>✕</button>
-              </div>
-            ))}
-            <div className="bf-taxi bf-taxi--new">
-              <input type="date" value={taxi.day} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setTaxi({ ...taxi, day: e.target.value })} />
-              <input value={taxi.reason} placeholder="原因，例如 自行前往學校" onChange={(e) => setTaxi({ ...taxi, reason: e.target.value })} />
-              <input type="number" value={taxi.amount} placeholder="金額" onChange={(e) => setTaxi({ ...taxi, amount: e.target.value })} />
-              <button className="bf-btn" onClick={submitTaxi}>新增</button>
-            </div>
-          </div>
         </>
       )}
 
