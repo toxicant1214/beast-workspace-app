@@ -1062,13 +1062,13 @@ def main():
     except Exception as error:  # noqa: BLE001
         camp_result = {"error": str(error)}
 
-    # 遊覽車費用：鎖單滿 10 天還沒填匯款日期 → 提醒總校主管
+    # 遊覽車費用：每月 15 日起自動記上個月匯款日（固定 15 日）
     try:
-        from services.bus_fee_service import remind_unpaid_if_due as bus_remind
+        from services.bus_fee_service import autofill_payment_if_due as bus_autofill
 
-        print("遊覽車匯款提醒結果：", bus_remind(now))
+        print("遊覽車匯款日自動填寫結果：", bus_autofill(now))
     except Exception as error:  # noqa: BLE001
-        print("遊覽車匯款提醒失敗：", error)
+        print("遊覽車匯款日自動填寫失敗：", error)
 
     # 晚餐訂餐：平日 17:00 彙整推給主管
     try:

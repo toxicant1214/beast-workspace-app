@@ -241,7 +241,7 @@ def push_month(month):
         f"計程車費 −${int(s.get('taxi') or 0):,}",
         f"本月請款 ${int(s.get('bill') or 0):,}",
         "",
-        "匯款後請點下方按鈕回填匯款日期",
+        "匯款日固定為下個月 15 日",
     ]
     url = f"{WEB_APP_URL}/?page=bus&month={month}"
     admin = os.getenv("ADMIN_LINE_USER_ID")
@@ -262,69 +262,57 @@ def push_month(month):
             failed.append(name)
     if not sent:
         return {"success": False, "message": "LINE 傳送失敗"}, 500
-    # 重新鎖單＝重新算 10 天
-    supabase.table("bus_fee_months").update({"reminded_at": None}).eq("month", month).execute()
     return {"success": True, "sent": sent, "failed": failed, "boss_bound": bool(boss_id)}, 200
 
 
-REMIND_DAYS = 10
-
-
-def remind_unpaid_if_due(now):
-    """鎖單滿 10 天還沒填匯款日期 → LINE 提醒總校主管（之後每 10 天一次，直到填好），並告訴主管。
-    只在平日 10:00–17:00 跑。"""
+def autofill_payment_if_due(now):
+    """匯款日固定是下個月 15 日：每月 15 日起，已鎖單、還沒有人填過的月份自動記成 15 日匯款，
+    LINE 告訴主管和總校主管。總校主管先填了別天、或按過「改回未匯款」的就不動。"""
     import os
-    from datetime import datetime, timedelta, timezone
+    from datetime import date
 
     from services.leave_workflow_service import push_link_card, WEB_APP_URL
     from services.line_service import send_line_message_to_user
 
-    if now.weekday() >= 5 or not (10 <= now.hour < 17):
-        return {"skipped": "not in window"}
-    utc_now = datetime.now(timezone.utc)
-    cutoff = utc_now - timedelta(days=REMIND_DAYS)
-    rows = (
-        supabase.table("bus_fee_months").select("month, snapshot, confirmed_at, reminded_at")
-        .eq("locked", True).lte("confirmed_at", cutoff.isoformat()).execute().data or []
-    )
+    if now.hour < 9:
+        return {"skipped": "too early"}
+    today = now.date() if hasattr(now, "date") else date.today()
+    rows = supabase.table("bus_fee_months").select("month, snapshot").eq("locked", True).execute().data or []
     if not rows:
-        return {"reminded": []}
-    paid = {
+        return {"filled": []}
+    has_row = {
         r["month"] for r in (
-            supabase.table("bus_fee_payments").select("month, paid_on")
-            .in_("month", [r["month"] for r in rows]).execute().data or []
-        ) if r.get("paid_on")
+            supabase.table("bus_fee_payments").select("month").in_("month", [r["month"] for r in rows]).execute().data or []
+        )
     }
     boss = supabase.table("line_recipients").select("line_user_id").eq("key", "boss").limit(1).execute().data or []
     boss_id = boss[0].get("line_user_id") if boss else None
     admin = os.getenv("ADMIN_LINE_USER_ID")
-    done = []
+    filled = []
     for r in rows:
-        if r["month"] in paid:
+        if r["month"] in has_row:
             continue
-        last = r.get("reminded_at")
-        if last:
+        y, m = int(r["month"][:4]), int(r["month"][5:])
+        pay_day = date(y + (m == 12), 1 if m == 12 else m + 1, 15)
+        if today < pay_day:
+            continue
+        supabase.table("bus_fee_payments").upsert(
+            {"month": r["month"], "paid_on": pay_day.isoformat(), "reported_by": "系統（固定 15 日）",
+             "updated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
+        ).execute()
+        filled.append(r["month"])
+        bill = int((r.get("snapshot") or {}).get("bill") or 0)
+        title = f"{m} 月遊覽車費用已記為 {pay_day.month}/{pay_day.day} 匯款"
+        lines = [f"本月請款 ${bill:,}", "", "日期不對請點下方按鈕修改"]
+        url = f"{WEB_APP_URL}/?page=bus&month={r['month']}"
+        if boss_id:
             try:
-                if datetime.fromisoformat(str(last).replace("Z", "+00:00")) > cutoff:
-                    continue
-            except ValueError:
-                pass
-        if not boss_id:
-            continue
-        s = r.get("snapshot") or {}
-        m = int(r["month"][5:])
-        title = f"【提醒】{m} 月遊覽車費用還沒回填匯款日期"
-        lines = [f"本月請款 ${int(s.get('bill') or 0):,}", "", "匯款後請點下方按鈕回填匯款日期"]
-        try:
-            push_link_card(boss_id, title, title, lines, "回填匯款日期", f"{WEB_APP_URL}/?page=bus&month={r['month']}")
-        except Exception as e:  # noqa: BLE001
-            print("[BUS] 提醒總校主管失敗：", e)
-            continue
-        supabase.table("bus_fee_months").update({"reminded_at": utc_now.isoformat()}).eq("month", r["month"]).execute()
-        done.append(r["month"])
+                push_link_card(boss_id, title, title, lines, "打開遊覽車費用", url)
+            except Exception as e:  # noqa: BLE001
+                print("[BUS] 通知總校主管失敗：", e)
         if admin and admin != boss_id:
             try:
-                send_line_message_to_user(admin, f"🚌 {m} 月遊覽車費用鎖單滿 {REMIND_DAYS} 天還沒回填匯款日期，已提醒總校主管。")
+                send_line_message_to_user(admin, f"🚌 {title}（本月請款 ${bill:,}），已通知總校主管。")
             except Exception as e:  # noqa: BLE001
                 print("[BUS] 通知主管失敗：", e)
-    return {"reminded": done}
+    return {"filled": filled}
