@@ -148,8 +148,20 @@ export async function loadMatchData(dates) {
   for (const res of [classes, ecs, aliases, asc, teachers]) if (res.error) throw res.error;
 
   let existing = [];
+  const closedDays = {};
   if (dates.length) {
     const sorted = [...dates].sort();
+    // 公司行事曆上放假、教室不開的日子：課表上的補課不建立
+    const off = await supabase
+      .from("calendar_day_overrides")
+      .select("override_date, override_type, title")
+      .in("override_type", ["HOLIDAY", "CLASSROOM_CLOSED"])
+      .gte("override_date", sorted[0])
+      .lte("override_date", sorted[sorted.length - 1]);
+    if (off.error) throw off.error;
+    (off.data || []).forEach((o) => {
+      closedDays[o.override_date] = o.title || "放假";
+    });
     const ex = await supabase
       .from("makeup_classes")
       .select("student_id, makeup_date, start_time")
@@ -194,7 +206,7 @@ export async function loadMatchData(dates) {
 
   const existingKeys = new Set(existing.map((m) => `${m.student_id}|${m.makeup_date}|${String(m.start_time || "").slice(0, 5)}`));
 
-  return { classByCode, studentsByClass, afterSchool, teacherName, aliasMap, existingKeys };
+  return { classByCode, studentsByClass, afterSchool, teacherName, aliasMap, existingKeys, closedDays };
 }
 
 function lc(s) {
@@ -208,6 +220,11 @@ export function matchEntries(entries, data) {
   const skipped = [];
 
   entries.forEach((e) => {
+    const off = data.closedDays?.[e.date];
+    if (off) {
+      skipped.push({ ...e, reason: `${off}，不建立` });
+      return;
+    }
     const cls = data.classByCode[e.classCode];
     if (!cls) {
       skipped.push({ ...e, reason: e.classCode ? `不是本分校的班（${e.classLabel}）` : "看不出是哪一班" });
@@ -266,7 +283,9 @@ export function matchEntries(entries, data) {
 /** 確認清單裡手動選了學生 → 重新判斷這一筆 */
 export function resolveReview(item, student, data) {
   const out = matchEntries([], data);
-  out.finish(item, student);
+  // 「請確認是誰」的說明不能帶過去，不然選完會被當成略過
+  const { reason: _r, candidates: _c, ...base } = item;
+  out.finish(base, student);
   return out.ready[0] || out.skipped[0];
 }
 

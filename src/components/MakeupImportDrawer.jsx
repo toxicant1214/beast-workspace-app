@@ -54,10 +54,21 @@ export default function MakeupImportDrawer({ onClose, onDone }) {
     const student = item.pool.find((s) => s.id === studentId);
     if (!student) return;
     saveAlias(item, student.id);
-    const out = resolveReview(item, student, data);
+    let out;
+    try {
+      out = resolveReview(item, student, data);
+    } catch (err) {
+      console.error("配對失敗：", err);
+      toast(`選了但加不進去：${err.message}`, "error");
+      return;
+    }
+    if (!out) return toast("選了但加不進去，請再選一次", "error");
+    const who = `${student.english_name || ""} ${student.chinese_name}`.trim();
+    if (out.reason) toast(`${who}：${out.reason}，不會建立`, "error");
+    else toast(`已加入要建立：${who}`, "success");
     setResult((r) => {
       const review = r.review.filter((x) => x.key !== item.key);
-      if (out?.reason) return { ...r, review, skipped: [...r.skipped, out] };
+      if (out.reason) return { ...r, review, skipped: [...r.skipped, out] };
       return { ...r, review, ready: [...r.ready, out] };
     });
   }
@@ -179,7 +190,7 @@ export default function MakeupImportDrawer({ onClose, onDone }) {
             {result.skipped.length ? (
               <section>
                 <button type="button" className="mkImport__toggle" onClick={() => setShowSkipped((v) => !v)}>
-                  🔽 已略過 {result.skipped.length} 筆（別的分校、只上美語、已建過）{showSkipped ? "收起" : "看一下"}
+                  🔽 已略過 {result.skipped.length} 筆（放假、別的分校、只上美語、已建過）{showSkipped ? "收起" : "看一下"}
                 </button>
                 {showSkipped ? (
                   <div className="mkImport__skipped">
