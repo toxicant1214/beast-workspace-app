@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { getStudentPickupDecision } from "./pickupStudentSchedule";
+import { breakName, loadSemesterRanges } from "./pickupBreaks";
 
 const WEEKDAYS = [
   { value: 1, label: "星期一", column: "monday_time" },
@@ -146,6 +147,7 @@ function TodayPickupPanel({
   const [staffRules, setStaffRules] = useState([]);
   const [closures, setClosures] = useState([]);
   const [dayOverrides, setDayOverrides] = useState([]);
+  const [semesterRanges, setSemesterRanges] = useState([]);
   const [studentWeeklyRules, setStudentWeeklyRules] = useState([]);
   const [studentDateExceptions, setStudentDateExceptions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -303,20 +305,23 @@ function TodayPickupPanel({
     setStaffRules(staffResult.data ?? []);
     setClosures(closuresResult.data ?? []);
     setDayOverrides(overridesResult.data ?? []);
+    loadSemesterRanges().then(setSemesterRanges).catch(() => setSemesterRanges([]));
     setStudentWeeklyRules(studentWeeklyResult.data ?? []);
     setStudentDateExceptions(studentExceptionsResult.data ?? []);
     setIsLoading(false);
   }
 
 
-  const sharedDayOff = dayOverrides.find(
-    (item) =>
-      item.override_date === effectiveSelectedDate &&
-      (
-        item.override_type === "HOLIDAY" ||
-        item.override_type === "CLASSROOM_CLOSED"
-      )
-  );
+  const breakTitle = breakName(effectiveSelectedDate, semesterRanges);
+  const sharedDayOff =
+    dayOverrides.find(
+      (item) =>
+        item.override_date === effectiveSelectedDate &&
+        (
+          item.override_type === "HOLIDAY" ||
+          item.override_type === "CLASSROOM_CLOSED"
+        )
+    ) || (breakTitle ? { title: breakTitle, override_type: "HOLIDAY" } : null);
 
   const allClosure = closures.find(
     (closure) =>

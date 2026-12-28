@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import { supabase } from "../../lib/supabase";
 import { getStudentPickupDecision } from "./pickupStudentSchedule";
+import { breakName, loadSemesterRanges } from "./pickupBreaks";
 
 const WEEKDAYS = [
   { value: 1, label: "一", column: "monday_time" },
@@ -140,6 +141,7 @@ function MonthlyPickupPanel() {
   const [students, setStudents] = useState([]);
   const [rules, setRules] = useState([]);
   const [closures, setClosures] = useState([]);
+  const [semesterRanges, setSemesterRanges] = useState([]);
   const [dayOverrides, setDayOverrides] = useState([]);
   const [studentWeeklyRules, setStudentWeeklyRules] = useState([]);
   const [studentDateExceptions, setStudentDateExceptions] = useState([]);
@@ -282,6 +284,7 @@ function MonthlyPickupPanel() {
     setStudents(studentsResult.data ?? []);
     setRules(rulesResult.data ?? []);
     setClosures(closuresResult.data ?? []);
+    loadSemesterRanges().then(setSemesterRanges).catch(() => setSemesterRanges([]));
     setDayOverrides(overridesResult.data ?? []);
     setStudentWeeklyRules(studentWeeklyResult.data ?? []);
     setStudentDateExceptions(studentExceptionsResult.data ?? []);
@@ -356,6 +359,7 @@ function MonthlyPickupPanel() {
     rules,
     closures,
     dayOverrides,
+    semesterRanges,
     studentWeeklyRules,
     studentDateExceptions,
   ]);
@@ -413,6 +417,9 @@ function MonthlyPickupPanel() {
         source: "CALENDAR",
       };
     }
+
+    const brk = breakName(dateString, semesterRanges);
+    if (brk) return { reason: brk, source: "CALENDAR" };
 
     return closures.find((closure) => {
       if (closure.closure_date !== dateString) return false;

@@ -1,6 +1,7 @@
 // 首頁用：算出某一天的接車趟次（邏輯同 TodayPickupPanel）
 import { supabase } from "../../lib/supabase";
 import { getStudentPickupDecision } from "./pickupStudentSchedule";
+import { breakName, loadSemesterRanges } from "./pickupBreaks";
 
 const WEEKDAY_COLUMNS = {
   1: "monday_time",
@@ -91,9 +92,11 @@ export async function loadPickupDay(dateKey) {
     if (result.error) throw result.error;
   }
 
-  const dayOff = (overridesResult.data || []).find(
-    (item) => item.override_type === "HOLIDAY" || item.override_type === "CLASSROOM_CLOSED"
-  );
+  const brk = breakName(dateKey, await loadSemesterRanges().catch(() => []));
+  const dayOff =
+    (overridesResult.data || []).find(
+      (item) => item.override_type === "HOLIDAY" || item.override_type === "CLASSROOM_CLOSED"
+    ) || (brk ? { title: brk, override_type: "HOLIDAY" } : null);
   const closures = closuresResult.data || [];
   const allClosure = closures.find((closure) => closure.closure_scope === "ALL");
 
