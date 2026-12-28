@@ -1233,6 +1233,46 @@ def _hw_resp(resp, status=200):
     return r
 
 
+@app.route("/api/bus-fee/boss-access", methods=["GET", "POST"])
+@require_login(admin=True)
+def bus_fee_boss_access():
+    """主管開關：總校主管（檢視帳號）能不能看遊覽車費用。"""
+    from services import bus_fee_service
+
+    enabled = None
+    if request.method == "POST":
+        enabled = bool((request.get_json(silent=True) or {}).get("enabled"))
+    body, status = bus_fee_service.boss_access(enabled)
+    return body, status
+
+
+@app.route("/api/bus-fee/push", methods=["POST"])
+@require_login(admin=True)
+def bus_fee_push():
+    """鎖單後推 LINE 給主管和總校主管。"""
+    from services import bus_fee_service
+
+    body, status = bus_fee_service.push_month(str((request.get_json(silent=True) or {}).get("month") or ""))
+    return body, status
+
+
+@app.route("/api/bus-fee/payment", methods=["POST"])
+def bus_fee_payment():
+    """填遊覽車費用的匯款日期：主管或有權限的總校主管。"""
+    from services import bus_fee_service
+
+    header = request.headers.get("Authorization", "")
+    token = header.split(" ", 1)[1].strip() if header.startswith("Bearer ") else ""
+    if not token:
+        return {"success": False, "message": "請先登入"}, 401
+    viewer = bus_fee_service.viewer_from_token(token)
+    if not viewer:
+        return {"success": False, "message": "沒有遊覽車費用權限"}, 403
+    payload = request.get_json(silent=True) or {}
+    body, status = bus_fee_service.report_payment(str(payload.get("month") or ""), payload.get("paid_on") or "", "總校主管")
+    return body, status
+
+
 @app.route("/bus/<token>", methods=["GET"])
 def bus_vendor_page(token):
     from flask import Response

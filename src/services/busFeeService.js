@@ -15,7 +15,7 @@ export async function loadBusMonth(month) {
   const [y, m] = month.split("-").map(Number);
   const first = `${month}-01`;
   const last = keyOf(new Date(y, m, 0, 12));
-  const [settings, days, moved, taxis, offs, sems] = await Promise.all([
+  const [settings, days, moved, taxis, offs, sems, pay] = await Promise.all([
     supabase.from("bus_fee_settings").select("prices, weekly").eq("id", 1).maybeSingle(),
     supabase.from("bus_fee_days").select("*").gte("day", first).lte("day", last),
     supabase.from("bus_fee_days").select("*").eq("bill_month", month),
@@ -27,8 +27,9 @@ export async function loadBusMonth(month) {
       .gte("override_date", first)
       .lte("override_date", last),
     supabase.from("calendar_semesters").select("start_date, end_date"),
+    supabase.from("bus_fee_payments").select("paid_on, reported_by").eq("month", month).maybeSingle(),
   ]);
-  for (const r of [settings, days, moved, taxis, offs, sems]) if (r.error) throw r.error;
+  for (const r of [settings, days, moved, taxis, offs, sems, pay]) if (r.error) throw r.error;
   // 併到這個月請款、但日期在別的月的日子（例如 8/31 併到 9 月）
   const movedIn = (moved.data || []).filter((d) => d.day < first || d.day > last);
   let movedHolidays = [];
@@ -50,6 +51,7 @@ export async function loadBusMonth(month) {
     taxis: taxis.data || [],
     holidays: Object.fromEntries([...(offs.data || []), ...movedHolidays].map((o) => [o.override_date, o.title || "放假"])),
     semesters: sems.data || [],
+    payment: pay.data || null,
   };
 }
 
@@ -178,7 +180,7 @@ export function downloadExcel(data, built) {
 
 // ── 車行連結：每月確認後存一份定稿，車行只看得到定稿 ──
 export async function loadConfirmed(month) {
-  const { data, error } = await supabase.from("bus_fee_months").select("month, confirmed_at, snapshot").eq("month", month).maybeSingle();
+  const { data, error } = await supabase.from("bus_fee_months").select("month, confirmed_at, snapshot, locked").eq("month", month).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -195,8 +197,30 @@ export async function confirmMonth(data, built) {
   };
   const { error } = await supabase
     .from("bus_fee_months")
-    .upsert({ month: data.month, snapshot, confirmed_at: new Date().toISOString(), confirmed_by: u?.user?.id || null });
+    .upsert({ month: data.month, snapshot, locked: true, confirmed_at: new Date().toISOString(), confirmed_by: u?.user?.id || null });
   if (error) throw error;
+}
+
+/** 解除鎖單：車行仍看到上次鎖單的版本，直到再鎖一次 */
+export async function unlockMonth(month) {
+  const { error } = await supabase.from("bus_fee_months").update({ locked: false }).eq("month", month);
+  if (error) throw error;
+}
+
+/** 鎖單後推 LINE 給主管和總校主管 */
+export function pushMonth(month) {
+  return api("/api/bus-fee/push", "POST", { month });
+}
+
+/** 鎖單中的月份：畫面照定稿顯示 */
+export function builtFromSnapshot(snap) {
+  return {
+    days: (snap.days || []).map((d) => ({ ...d, wd: new Date(`${d.key}T12:00:00`).getDay(), moved: false })),
+    total: snap.total || 0,
+    taxi: snap.taxi || 0,
+    bill: snap.bill || 0,
+    movedOut: [],
+  };
 }
 
 export async function unconfirmMonth(month) {
@@ -232,4 +256,36 @@ export async function disableVendorLinks() {
 export function vendorUrl(token) {
   const base = (import.meta.env.VITE_API_BASE_URL || "https://beast-workspace-api.onrender.com").replace(/\/$/, "");
   return `${base}/bus/${token}`;
+}
+
+// ── 匯款日期、總校主管權限 ──
+async function api(path, method = "GET", body) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址。");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const r = await fetch(`${base}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.success) throw new Error(data.message || "伺服器忙碌中，請等幾秒再試一次");
+  return data;
+}
+
+/** 主管自己填 */
+export async function savePayment(month, paidOn) {
+  const { error } = await supabase
+    .from("bus_fee_payments")
+    .upsert({ month, paid_on: paidOn || null, reported_by: "秋萍老師", updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+/** 總校主管填：走後端，順便 LINE 通知主管 */
+export function reportPayment(month, paidOn) {
+  return api("/api/bus-fee/payment", "POST", { month, paid_on: paidOn || "" });
+}
+
+export function bossAccess(enabled) {
+  return enabled === undefined ? api("/api/bus-fee/boss-access") : api("/api/bus-fee/boss-access", "POST", { enabled });
 }

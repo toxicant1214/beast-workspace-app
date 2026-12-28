@@ -148,3 +148,12 @@
   -webkit-appearance: none; appearance: none; font: inherit; color: inherit; text-align: left; }
 .bf-date input::-webkit-date-and-time-value { text-align: left; }
 .bf-taxi--new input { height: 38px; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+.bf-pay { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 16px; background: #fff6e6; border: 1.5px solid #f0c27a; }
+.bf-pay.is-paid { background: #eefaf2; border-color: #bfe3cc; }
+.bf-pay__label { font-weight: 800; color: #c96a10; }
+.bf-pay.is-paid .bf-pay__label { color: #3c8d5a; }
+.bf-pay .bf-date input { border: none; padding: 0; background: transparent; height: 36px; font: inherit; -webkit-appearance: none; appearance: none; min-width: 0; }
+.bf-pay small { color: #9a8468; }
+.bf-boss { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bf-boss span { margin-right: auto; }
+.bf-page.is-viewer .bf-day { cursor: default; }

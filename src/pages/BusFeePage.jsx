@@ -5,6 +5,7 @@ import {
   PERIODS, VEHICLES_DEFAULT, loadBusMonth, buildMonth, mdOf, wdOf,
   saveDay, resetDay, saveSettings, addTaxi, deleteTaxi, downloadExcel,
   loadConfirmed, confirmMonth, unconfirmMonth, loadVendorLink, newVendorLink, disableVendorLinks, vendorUrl,
+  savePayment, reportPayment, bossAccess, unlockMonth, pushMonth, builtFromSnapshot,
 } from "../services/busFeeService";
 import "./bus-fee.css";
 
@@ -213,8 +214,42 @@ function LinkModal({ onClose }) {
   );
 }
 
-export default function BusFeePage() {
-  const [month, setMonth] = useState(thisMonth);
+function BossCard() {
+  const [boss, setBoss] = useState(undefined);
+  useEffect(() => { bossAccess().then(setBoss).catch((e) => setBoss({ error: e.message })); }, []);
+  async function toggle() {
+    const next = !boss?.enabled;
+    if (next && !(await confirmDialog(`讓總校主管（${boss?.name || "檢視帳號"}）登入後可以看遊覽車費用（全部月份，包含還沒確認的），並填匯款日期？`))) return;
+    try { setBoss(await bossAccess(next)); toast(next ? "已開放總校主管查看" : "已關閉總校主管查看"); } catch (e) { toast(e.message, "error"); }
+  }
+  return (
+    <div className="bf-card">
+      <h3>總校主管</h3>
+      {boss === undefined ? <p className="bf-hint">讀取中…</p> : boss.error ? <p className="bf-hint">{boss.error}</p> : (
+        <div className="bf-boss">
+          <span>{boss.name}（{boss.username}）{boss.enabled ? "可以看遊覽車費用、填匯款日期" : "目前看不到遊覽車費用"}</span>
+          <button className={`bf-btn${boss.enabled ? " bf-btn--ghost" : ""}`} onClick={toggle}>{boss.enabled ? "關閉" : "開放查看"}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function BusFeePage({ viewer = false }) {
+  const [month, setMonth] = useState(() => {
+    try {
+      const u = new URL(window.location.href);
+      const q = u.searchParams.get("month");
+      if (q && /^\d{4}-\d{2}$/.test(q)) {
+        u.searchParams.delete("month");
+        window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+        return q;
+      }
+    } catch {
+      // ignore
+    }
+    return thisMonth();
+  });
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [openDay, setOpenDay] = useState(null);
@@ -236,7 +271,11 @@ export default function BusFeePage() {
   }, [month]);
   useEffect(() => { setData(null); reload(); }, [reload]);
 
-  const built = useMemo(() => (data ? buildMonth(data) : null), [data]);
+  const locked = Boolean(confirmed?.locked);
+  const live = useMemo(() => (data ? buildMonth(data) : null), [data]);
+  const built = useMemo(() => (locked && confirmed?.snapshot ? builtFromSnapshot(confirmed.snapshot) : live), [locked, confirmed, live]);
+  const taxis = locked && confirmed?.snapshot ? confirmed.snapshot.taxis || [] : data?.taxis || [];
+  const canEdit = !viewer && !locked;
   const weeks = useMemo(() => {
     if (!built) return [];
     const out = [];
@@ -282,62 +321,83 @@ export default function BusFeePage() {
   const [y, m] = month.split("-").map(Number);
   const vendorMonth = month >= "2026-09";
   const changedSince = useMemo(() => {
-    if (!confirmed || !built) return false;
+    if (!confirmed || !live) return false;
     const s = confirmed.snapshot || {};
-    const now = JSON.stringify([built.days.map((d) => [d.key, d.off, d.amount, d.trips, d.note]), data.taxis.map((t) => [t.day, t.reason, t.amount])]);
+    const now = JSON.stringify([live.days.map((d) => [d.key, d.off, d.amount, d.trips, d.note]), data.taxis.map((t) => [t.day, t.reason, t.amount])]);
     const old = JSON.stringify([(s.days || []).map((d) => [d.key, d.off, d.amount, d.trips, d.note]), (s.taxis || []).map((t) => [t.day, t.reason, t.amount])]);
     return now !== old;
-  }, [confirmed, built, data]);
-  async function doConfirm() {
-    const msg = confirmed ? `用現在的內容更新 ${m} 月給車行看的版本？` : `確認 ${m} 月請款 ${money(built.bill)}，給車行看？`;
-    if (!(await confirmDialog(msg))) return;
-    try { await confirmMonth(data, built); toast("已確認，車行看得到了"); reload(); } catch (e) { toast(e.message, "error"); }
+  }, [confirmed, live, data]);
+  async function changePaid(v) {
+    try {
+      if (viewer) await reportPayment(month, v);
+      else await savePayment(month, v);
+      toast(v ? "已記下匯款日期" : "已改回未匯款");
+      reload();
+    } catch (e) {
+      toast(`存檔失敗：${e.message}`, "error");
+    }
   }
-  async function doUnconfirm() {
-    if (!(await confirmDialog(`取消確認後，車行就看不到 ${m} 月。確定？`))) return;
-    await unconfirmMonth(month); toast("已取消確認"); reload();
+  async function doLock() {
+    if (!(await confirmDialog(`鎖單 ${m} 月？\n本月請款 ${money(live.bill)}\n\n鎖單後車行看得到，也會用 LINE 推給你和總校主管；要再改得先解除鎖單。`))) return;
+    try {
+      await confirmMonth(data, live);
+    } catch (e) {
+      return toast(`鎖單失敗：${e.message}`, "error");
+    }
+    try {
+      const r = await pushMonth(month);
+      const names = (r.sent || []).map((n) => (n === "boss" ? "總校主管" : "你"));
+      toast(`已鎖單，LINE 已推給${names.join("、")}${r.boss_bound ? "" : "（總校主管還沒綁 LINE）"}`);
+    } catch (e) {
+      toast(`已鎖單，但 LINE 推送失敗：${e.message}`, "error");
+    }
+    reload();
+  }
+  async function doUnlock() {
+    if (!(await confirmDialog(`解除 ${m} 月鎖單？\n解除後可以再改；車行看到的還是上次鎖單的版本，改完要再鎖單一次。`))) return;
+    try { await unlockMonth(month); toast("已解除鎖單"); reload(); } catch (e) { toast(e.message, "error"); }
   }
 
+
   return (
-    <div className="bf-page">
+    <div className={`bf-page${canEdit ? "" : " is-viewer"}`}>
       <div className="bf-top">
         <div className="bf-monthnav">
           <button onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
           <b>{y} 年 {m} 月</b>
           <button onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
         </div>
-        <div className="bf-tabs">
+        {!viewer && <div className="bf-tabs">
           <button className={tab === "month" ? "is-on" : ""} onClick={() => setTab("month")}>本月請款</button>
           <button className={tab === "set" ? "is-on" : ""} onClick={() => setTab("set")}>固定車趟／價格</button>
-        </div>
-        <button className="bf-btn bf-btn--ghost bf-linkbtn" onClick={() => setShowLink(true)}>🔗 車行連結</button>
+        </div>}
+        {!viewer && <button className="bf-btn bf-btn--ghost bf-linkbtn" onClick={() => setShowLink(true)}>🔗 車行連結</button>}
         {built && tab === "month" && (
-          <button className="bf-btn" onClick={() => downloadExcel(data, built)}>⬇ 下載 Excel</button>
+          <button className="bf-btn" onClick={() => downloadExcel({ ...data, taxis }, built)}>⬇ 下載 Excel</button>
         )}
       </div>
 
       {err && <div className="bf-err">讀取失敗：{err}</div>}
       {!data && !err && <div className="bf-loading">讀取中…</div>}
 
-      {data && tab === "set" && <SettingsPanel key={month} data={data} onSaved={reload} />}
+      {data && tab === "set" && !viewer && <BossCard />}
+      {data && tab === "set" && !viewer && <SettingsPanel key={month} data={data} onSaved={reload} />}
 
       {data && built && tab === "month" && (
         <>
-          {vendorMonth && (
-            <div className={`bf-confirm${confirmed ? (changedSince ? " is-changed" : " is-ok") : ""}`}>
-              {confirmed ? (
+          {!viewer && (
+            <div className={`bf-confirm${locked ? " is-ok" : confirmed ? " is-changed" : ""}`}>
+              {locked ? (
                 <>
-                  <span>
-                    ✔ 已確認給車行看（{new Date(confirmed.confirmed_at).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })}）
-                    {changedSince && <b>・確認後又改過，車行看到的還是舊的</b>}
-                  </span>
-                  <button className="bf-btn bf-btn--ghost" onClick={doUnconfirm}>取消確認</button>
-                  {changedSince && <button className="bf-btn" onClick={doConfirm}>重新確認</button>}
+                  <span>🔒 已鎖單（{new Date(confirmed.confirmed_at).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })}）{vendorMonth ? "，車行看得到" : ""}</span>
+                  <button className="bf-btn bf-btn--ghost" onClick={doUnlock}>解除鎖單</button>
                 </>
               ) : (
                 <>
-                  <span>這個月車行還看不到</span>
-                  <button className="bf-btn" onClick={doConfirm}>確認給車行看</button>
+                  <span>
+                    {confirmed ? <>解除鎖單中{vendorMonth && <b>・車行看到的還是 {new Date(confirmed.confirmed_at).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })} 的版本</b>}</> : "這個月還沒鎖單"}
+                  </span>
+                  <button className="bf-btn" onClick={doLock}>🔒 鎖單並推送</button>
                 </>
               )}
             </div>
@@ -348,18 +408,30 @@ export default function BusFeePage() {
             <div className="bf-sum__bill"><small>本月請款</small><b>{money(built.bill)}</b></div>
           </div>
 
+          <div className={`bf-pay${data.payment?.paid_on ? " is-paid" : ""}`}>
+            <span className="bf-pay__label">{data.payment?.paid_on ? "✔ 已匯款" : "未匯款"}</span>
+            <label className="bf-date">
+              <span>匯款日期</span>
+              <input type="date" value={data.payment?.paid_on || ""} onChange={(e) => changePaid(e.target.value)} />
+            </label>
+            {data.payment?.paid_on && (
+              <button className="bf-btn bf-btn--ghost" onClick={() => changePaid("")}>改回未匯款</button>
+            )}
+            {data.payment?.paid_on && data.payment?.reported_by && <small>（{data.payment.reported_by}填）</small>}
+          </div>
+
           <div className="bf-card">
             <h3>計程車費（車行負擔，從請款扣掉）</h3>
-            {data.taxis.length === 0 && <p className="bf-hint">這個月沒有</p>}
-            {data.taxis.map((t) => (
-              <div className="bf-taxi" key={t.id}>
+            {taxis.length === 0 && <p className="bf-hint">這個月沒有</p>}
+            {taxis.map((t) => (
+              <div className="bf-taxi" key={t.id || t.day + t.reason}>
                 <span>{mdOf(t.day)}</span>
                 <span className="bf-taxi__r">{t.reason}</span>
                 <b>{money(t.amount)}</b>
-                <button className="bf-x" onClick={() => removeTaxi(t)}>✕</button>
+                {canEdit && <button className="bf-x" onClick={() => removeTaxi(t)}>✕</button>}
               </div>
             ))}
-            <div className="bf-taxi bf-taxi--new">
+            {canEdit && <div className="bf-taxi bf-taxi--new">
               <label className="bf-date">
                 <span>日期</span>
                 <input type="date" value={taxi.day} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setTaxi({ ...taxi, day: e.target.value })} />
@@ -367,7 +439,7 @@ export default function BusFeePage() {
               <input value={taxi.reason} placeholder="原因，例如 自行前往學校" onChange={(e) => setTaxi({ ...taxi, reason: e.target.value })} />
               <input type="number" value={taxi.amount} placeholder="金額" onChange={(e) => setTaxi({ ...taxi, amount: e.target.value })} />
               <button className="bf-btn" onClick={submitTaxi}>新增</button>
-            </div>
+            </div>}
           </div>
           <div className="bf-cal">
             <div className="bf-cal__head">{["一", "二", "三", "四", "五"].map((w) => <span key={w}>週{w}</span>)}</div>
@@ -378,7 +450,7 @@ export default function BusFeePage() {
                     <button
                       key={j}
                       className={`bf-day${d.off ? " is-off" : ""}${d.edited ? " is-edited" : ""}`}
-                      onClick={() => setOpenDay(d)}
+                      onClick={() => canEdit && setOpenDay(d)}
                     >
                       <span className="bf-day__date">{mdOf(d.key)}<small className="bf-day__wd">（{wdOf(d.key)}）</small>{d.moved ? <em>併入</em> : d.edited && <em>已調整</em>}</span>
                       {d.off ? (
@@ -404,25 +476,25 @@ export default function BusFeePage() {
                   )
                 )}
                 {w.extra.map((d) => (
-                  <button key={d.key} className="bf-day is-edited bf-day--wkend" onClick={() => setOpenDay(d)}>
+                  <button key={d.key} className="bf-day is-edited bf-day--wkend" onClick={() => canEdit && setOpenDay(d)}>
                     <span className="bf-day__date">{mdOf(d.key)}（{wdOf(d.key)}）</span>
                     <span className="bf-day__amt">{money(d.amount)}</span>
                   </button>
                 ))}
               </div>
             ))}
-            {built.movedOut.length > 0 && (
+            {(built.movedOut || []).length > 0 && (
               <div className="bf-moved">
                 {built.movedOut.map((x) => (
                   <button key={x.key} onClick={() => setMonth(x.to)}>{mdOf(x.key)} 已併到 {Number(x.to.slice(5))} 月請款 ›</button>
                 ))}
               </div>
             )}
-            <div className="bf-extra">
+            {canEdit && <div className="bf-extra">
               <span>另外加一天（例如返校日、週末，也可以選上個月或下個月的日子併進這個月）：</span>
               <input type="date" value={extraDay} min={`${shiftMonth(month, -1)}-01`} max={`${shiftMonth(month, 1)}-31`} onChange={(e) => setExtraDay(e.target.value)} />
               <button className="bf-add" onClick={addExtra}>＋ 加</button>
-            </div>
+            </div>}
           </div>
 
         </>

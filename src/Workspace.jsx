@@ -509,6 +509,7 @@ function Workspace() {
     "每月一星",
     "老師任務",
     "清潔分配",
+    "遊覽車費用", // 只有總校主管（檢視帳號）會有
   ];
 
   // 依分組整理選單；沒有任何可看項目的組會整組隱藏
@@ -991,9 +992,11 @@ function Workspace() {
     } catch {
       pageParam = null;
     }
-    if (pageParam !== "snack" && pageParam !== "star" && pageParam !== "dinner") return;
+    if (pageParam !== "snack" && pageParam !== "star" && pageParam !== "dinner" && pageParam !== "bus") return;
 
-    if (pageParam === "dinner") {
+    if (pageParam === "bus") {
+      if (pages.includes("遊覽車費用")) setActivePage("遊覽車費用");
+    } else if (pageParam === "dinner") {
       if (pages.includes("晚餐訂餐")) setActivePage("晚餐訂餐");
     } else if (pageParam === "star") {
       if (pages.includes("每月一星")) setActivePage("每月一星");
@@ -1428,7 +1431,9 @@ function Workspace() {
 
 
     if (activePage === "遊覽車費用") {
-      return currentTeacher?.role === "admin" ? <BusFeePage /> : null;
+      if (currentTeacher?.role === "admin") return <BusFeePage />;
+      if (currentTeacher?.role === "viewer" && currentTeacher?.permissions?.bus_fee?.view) return <BusFeePage viewer />;
+      return null;
     }
 
     if (

@@ -134,3 +134,135 @@ fetch(location.pathname.replace(/\/$/,"")+"/data",{cache:"no-store"}).then(funct
   show(j.months[j.months.length-1]);
 }).catch(function(){document.getElementById("body").innerHTML='<div class="empty">讀取失敗，請稍後再重新整理</div>'});
 </script></body></html>"""
+
+
+# ── 總校主管（檢視帳號）：開關權限、填匯款日期 ──
+def _boss_viewer_id():
+    rows = supabase.table("line_recipients").select("viewer_id").eq("key", "boss").limit(1).execute().data or []
+    return rows[0].get("viewer_id") if rows else None
+
+
+def boss_access(enabled=None):
+    viewer_id = _boss_viewer_id()
+    if not viewer_id:
+        return {"success": False, "message": "總校主管還沒連結檢視帳號"}, 400
+    if enabled is not None:
+        existing = (
+            supabase.table("workspace_viewer_permissions").select("id")
+            .eq("viewer_id", viewer_id).eq("module_key", "bus_fee").limit(1).execute().data or []
+        )
+        if existing:
+            supabase.table("workspace_viewer_permissions").update({"can_view": bool(enabled)}).eq("id", existing[0]["id"]).execute()
+        elif enabled:
+            supabase.table("workspace_viewer_permissions").insert({"viewer_id": viewer_id, "module_key": "bus_fee", "can_view": True}).execute()
+    perm = (
+        supabase.table("workspace_viewer_permissions").select("can_view")
+        .eq("viewer_id", viewer_id).eq("module_key", "bus_fee").limit(1).execute().data or []
+    )
+    viewer = supabase.table("workspace_viewers").select("display_name, username").eq("id", viewer_id).limit(1).execute().data or [{}]
+    return {
+        "success": True,
+        "enabled": bool(perm and perm[0].get("can_view")),
+        "name": viewer[0].get("display_name"),
+        "username": viewer[0].get("username"),
+    }, 200
+
+
+def viewer_from_token(token):
+    """回傳有遊覽車費用權限的檢視帳號；沒有就 None"""
+    try:
+        user = getattr(supabase.auth.get_user(token), "user", None)
+    except Exception:  # noqa: BLE001
+        user = None
+    if not user:
+        return None
+    viewers = (
+        supabase.table("workspace_viewers").select("id, display_name, is_active")
+        .eq("auth_user_id", user.id).limit(1).execute().data or []
+    )
+    if not viewers or not viewers[0].get("is_active"):
+        return None
+    perm = (
+        supabase.table("workspace_viewer_permissions").select("can_view")
+        .eq("viewer_id", viewers[0]["id"]).eq("module_key", "bus_fee").limit(1).execute().data or []
+    )
+    if not perm or not perm[0].get("can_view"):
+        return None
+    return viewers[0]
+
+
+def report_payment(month, paid_on, who="總校主管"):
+    import re
+    from datetime import date as _date
+
+    if not re.fullmatch(r"\d{4}-\d{2}", month or ""):
+        return {"success": False, "message": "月份不正確"}, 400
+    value = None
+    if paid_on:
+        try:
+            value = _date.fromisoformat(str(paid_on)).isoformat()
+        except ValueError:
+            return {"success": False, "message": "日期不正確"}, 400
+    old = supabase.table("bus_fee_payments").select("paid_on").eq("month", month).limit(1).execute().data or []
+    supabase.table("bus_fee_payments").upsert(
+        {"month": month, "paid_on": value, "reported_by": who, "updated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
+    ).execute()
+    if (old[0].get("paid_on") if old else None) != value:
+        try:
+            from services.line_service import send_line_message_to_user
+            import os
+
+            admin = os.getenv("ADMIN_LINE_USER_ID")
+            m = int(month[5:])
+            if admin:
+                if value:
+                    d = _date.fromisoformat(value)
+                    text = f"🚌 {who}回報 {m} 月遊覽車費用：{d.month}/{d.day} 已匯款"
+                else:
+                    text = f"🚌 {who}把 {m} 月遊覽車費用改回未匯款"
+                send_line_message_to_user(admin, text)
+        except Exception as e:  # noqa: BLE001
+            print("bus fee notify failed:", e)
+    return {"success": True}, 200
+
+
+def push_month(month):
+    """鎖單後推 LINE 卡片給主管和總校主管（點心綁定的那個 LINE）"""
+    import os
+    import re
+
+    from services.leave_workflow_service import push_link_card, WEB_APP_URL
+
+    if not re.fullmatch(r"\d{4}-\d{2}", month or ""):
+        return {"success": False, "message": "月份不正確"}, 400
+    rows = supabase.table("bus_fee_months").select("snapshot, locked").eq("month", month).limit(1).execute().data or []
+    if not rows or not rows[0].get("locked"):
+        return {"success": False, "message": "這個月還沒鎖單"}, 400
+    s = rows[0].get("snapshot") or {}
+    m = int(month[5:])
+    title = f"【遊覽車請款】{m} 月"
+    lines = [
+        f"車資合計 ${int(s.get('total') or 0):,}",
+        f"計程車費 −${int(s.get('taxi') or 0):,}",
+        f"本月請款 ${int(s.get('bill') or 0):,}",
+    ]
+    url = f"{WEB_APP_URL}/?page=bus&month={month}"
+    admin = os.getenv("ADMIN_LINE_USER_ID")
+    boss = supabase.table("line_recipients").select("line_user_id").eq("key", "boss").limit(1).execute().data or []
+    boss_id = boss[0].get("line_user_id") if boss else None
+    targets = []
+    if admin:
+        targets.append(("me", admin))
+    if boss_id and boss_id != admin:
+        targets.append(("boss", boss_id))
+    sent, failed = [], []
+    for name, uid in targets:
+        try:
+            push_link_card(uid, title + "\n" + "\n".join(lines), title, lines, "打開遊覽車費用", url)
+            sent.append(name)
+        except Exception as e:  # noqa: BLE001
+            print(f"[BUS] 推播給 {name} 失敗：", e)
+            failed.append(name)
+    if not sent:
+        return {"success": False, "message": "LINE 傳送失敗"}, 500
+    return {"success": True, "sent": sent, "failed": failed, "boss_bound": bool(boss_id)}, 200
