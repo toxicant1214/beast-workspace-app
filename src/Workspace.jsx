@@ -32,6 +32,7 @@ import ScoreManagementPage from "./pages/ScoreManagementPage";
 import CleaningPage from "./pages/CleaningPage";
 import LineReminderPage from "./pages/LineReminderPage";
 import FinancePage from "./pages/FinancePage";
+import BusFeePage from "./pages/BusFeePage";
 import TeacherEvaluationPage from "./pages/TeacherEvaluationPage";
 import SelfReviewPage from "./pages/SelfReviewPage";
 import LoginPage from "./pages/LoginPage";
@@ -202,6 +203,12 @@ const PAGE_OPTIONS = [
   {
     label: "檢視帳號管理",
     key: "viewer_management",
+    adminOnly: true,
+    group: "設定",
+  },
+  {
+    label: "遊覽車費用",
+    key: "bus_fee",
     adminOnly: true,
     group: "設定",
   },
@@ -1419,6 +1426,10 @@ function Workspace() {
       );
     }
 
+
+    if (activePage === "遊覽車費用") {
+      return currentTeacher?.role === "admin" ? <BusFeePage /> : null;
+    }
 
     if (
       activePage ===

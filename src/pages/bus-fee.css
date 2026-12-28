@@ -1,0 +1,88 @@
+/* 遊覽車費用：黏土＋玻璃 */
+.bf-page { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; color: #3b2f22; }
+.bf-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bf-monthnav { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.bf-monthnav button { width: 36px; height: 36px; border-radius: 12px; border: none; cursor: pointer; font-size: 20px;
+  background: #fff; box-shadow: 0 4px 10px var(--clay-shadow, rgba(150,110,60,.14)), inset 0 -3px 0 rgba(150,105,50,.1); }
+.bf-tabs { display: flex; gap: 6px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.9); border-radius: 14px; padding: 4px;
+  backdrop-filter: blur(14px); }
+.bf-tabs button, .bf-wdtabs button { border: none; background: transparent; padding: 7px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; color: #7a6650; }
+.bf-tabs button.is-on, .bf-wdtabs button.is-on { background: #fff; color: #3b2f22; box-shadow: 0 3px 8px rgba(150,110,60,.15); }
+.bf-top .bf-btn { margin-left: auto; }
+
+.bf-btn { border: none; cursor: pointer; padding: 9px 18px; border-radius: 14px; font-weight: 700; color: #fff;
+  background: linear-gradient(180deg, #ffb35c, #f08a2c); box-shadow: 0 6px 14px rgba(240,138,44,.3), inset 0 -3px 0 rgba(0,0,0,.12), inset 0 2px 0 rgba(255,255,255,.35);
+  transition: transform .15s; }
+.bf-btn:active { transform: scale(.95); }
+.bf-btn:disabled { opacity: .5; }
+.bf-btn--ghost { background: #fff; color: #7a6650; box-shadow: 0 3px 8px rgba(150,110,60,.15); }
+.bf-add { border: 1.5px dashed #d9c3a5; background: rgba(255,255,255,.6); color: #9a7a55; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.bf-x { border: none; background: transparent; color: #b59a7a; cursor: pointer; font-size: 15px; padding: 4px 6px; }
+.bf-x:hover { color: #d9534f; }
+
+.bf-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.bf-sum > div { background: #fff; border-radius: 20px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px;
+  box-shadow: 0 8px 20px rgba(150,110,60,.12), inset 0 -4px 0 rgba(150,105,50,.07); }
+.bf-sum small { color: #9a8468; font-weight: 600; }
+.bf-sum b { font-size: 24px; }
+.bf-neg { color: #d9534f; }
+.bf-sum__bill { background: linear-gradient(160deg, #fff4e2, #ffe3bd) !important; }
+.bf-sum__bill b { color: #c96a10; font-size: 28px; }
+
+.bf-cal, .bf-card { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9); border-radius: 22px; padding: 14px;
+  backdrop-filter: blur(16px); box-shadow: 0 8px 24px rgba(150,110,60,.08); }
+.bf-card h3 { margin: 0 0 10px; font-size: 16px; }
+.bf-cal__head, .bf-cal__row { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 8px; }
+.bf-cal__head { grid-template-columns: repeat(5, 1fr); font-weight: 700; color: #9a8468; text-align: center; margin-bottom: 6px; }
+.bf-cal__row { margin-bottom: 8px; }
+.bf-day { text-align: left; border: 2px solid transparent; background: #fff; border-radius: 14px; padding: 8px 10px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; min-height: 120px; font: inherit; color: inherit;
+  box-shadow: 0 4px 10px rgba(150,110,60,.1); transition: transform .15s; }
+.bf-day:hover { transform: translateY(-2px); }
+.bf-day--empty { background: transparent; box-shadow: none; cursor: default; }
+.bf-day--wkend { min-height: 0; min-width: 90px; }
+.bf-day.is-off { background: #f1ece4; color: #a8977f; }
+.bf-day.is-edited { border-color: #f0a04b; }
+.bf-day__date { font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.bf-day__date em { font-style: normal; font-size: 11px; background: #ffe3bd; color: #c96a10; padding: 1px 6px; border-radius: 8px; }
+.bf-day__trips { display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.35; flex: 1; }
+.bf-day__trips > span { display: flex; flex-direction: column; }
+.bf-day__trips i { font-style: normal; font-size: 11px; color: #b59a7a; }
+.bf-day__off { flex: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: line-through; }
+.bf-day__note { font-size: 11px; color: #c96a10; }
+.bf-day__amt { font-weight: 800; text-align: right; color: #c96a10; }
+.bf-day.is-off .bf-day__amt { color: #b8a993; }
+.bf-extra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #7a6650; margin-top: 4px; }
+.bf-extra input, .bf-taxi input, .bf-input, .bf-trip input, .bf-trip select, .bf-prices input, .bf-newv input {
+  border: 1.5px solid #ecdcc6; border-radius: 10px; padding: 6px 9px; font: inherit; background: #fffdf9; }
+
+.bf-taxi { display: grid; grid-template-columns: 70px 1fr 90px 30px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ecdcc6; }
+.bf-taxi--new { grid-template-columns: 150px 1fr 100px auto; border-bottom: none; padding-top: 10px; }
+.bf-taxi b { color: #d9534f; text-align: right; }
+.bf-hint { color: #9a8468; font-size: 13px; margin: 4px 0; }
+
+.bf-modal { position: fixed; inset: 0; background: rgba(60,40,20,.25); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.bf-modal__card { width: min(620px, 94vw); max-height: 88vh; overflow: auto; background: rgba(255,251,244,.95); border-radius: 24px; padding: 18px;
+  display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(60,40,20,.25); }
+.bf-modal__head { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.bf-modal__head .bf-x { margin-left: auto; }
+.bf-modal__foot { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.bf-modal__foot > span { margin-right: auto; }
+.bf-tag { font-size: 12px; background: #f1ece4; color: #8a765c; padding: 2px 8px; border-radius: 8px; }
+.bf-check { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.bf-trips { display: flex; flex-direction: column; gap: 6px; }
+.bf-trip { display: grid; grid-template-columns: 76px 1fr 84px 64px 28px; gap: 6px; align-items: center; }
+.bf-trip__price { text-align: right; color: #9a8468; font-size: 13px; }
+
+.bf-settings { display: flex; flex-direction: column; gap: 14px; }
+.bf-prices { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.bf-prices label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.bf-prices input { width: 90px; }
+.bf-newv { display: flex; gap: 4px; }
+.bf-newv input { width: 90px; }
+.bf-wdtabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.bf-wdtabs button { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,.5); }
+.bf-wdtabs small { font-weight: 500; color: #9a8468; }
+.bf-row-end { display: flex; justify-content: flex-end; }
+.bf-err { color: #d9534f; }
+.bf-loading { color: #9a8468; }

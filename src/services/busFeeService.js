@@ -1,0 +1,149 @@
+// 遊覽車費用（車行請款）：每週固定車趟 × 車型價格，放假自動不算；某天有增減就另外記
+import * as XLSX from "xlsx";
+import { supabase } from "../lib/supabase";
+
+export const VEHICLES_DEFAULT = ["九座", "中巴", "小可", "大巴"];
+export const PERIODS = ["中午", "下午"];
+const WD = "日一二三四五六";
+
+const pad = (n) => String(n).padStart(2, "0");
+export const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const mdOf = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
+export const wdOf = (key) => WD[new Date(`${key}T12:00:00`).getDay()];
+
+export async function loadBusMonth(month) {
+  const [y, m] = month.split("-").map(Number);
+  const first = `${month}-01`;
+  const last = keyOf(new Date(y, m, 0, 12));
+  const [settings, days, taxis, offs, sems] = await Promise.all([
+    supabase.from("bus_fee_settings").select("prices, weekly").eq("id", 1).maybeSingle(),
+    supabase.from("bus_fee_days").select("*").gte("day", first).lte("day", last),
+    supabase.from("bus_fee_taxis").select("*").gte("day", first).lte("day", last).order("day"),
+    supabase
+      .from("calendar_day_overrides")
+      .select("override_date, override_type, title")
+      .in("override_type", ["HOLIDAY", "CLASSROOM_CLOSED"])
+      .gte("override_date", first)
+      .lte("override_date", last),
+    supabase.from("calendar_semesters").select("start_date, end_date"),
+  ]);
+  for (const r of [settings, days, taxis, offs, sems]) if (r.error) throw r.error;
+  return {
+    month,
+    prices: settings.data?.prices || {},
+    weekly: settings.data?.weekly || {},
+    days: Object.fromEntries((days.data || []).map((d) => [d.day, d])),
+    taxis: taxis.data || [],
+    holidays: Object.fromEntries((offs.data || []).map((o) => [o.override_date, o.title || "放假"])),
+    semesters: sems.data || [],
+  };
+}
+
+/** 這個月每一個上課日（週一到週五）＋另外加的日子，算好車趟和金額 */
+export function buildMonth(data) {
+  const [y, m] = data.month.split("-").map(Number);
+  const out = [];
+  const inSemester = (k) => !data.semesters.length || data.semesters.some((s) => s.start_date <= k && k <= s.end_date);
+  for (let d = new Date(y, m - 1, 1, 12); d.getMonth() === m - 1; d.setDate(d.getDate() + 1)) {
+    const k = keyOf(d);
+    const wd = d.getDay();
+    const saved = data.days[k];
+    const weekday = wd >= 1 && wd <= 5;
+    if (!weekday && !saved?.extra) continue;
+    const base = data.weekly[String(wd)] || [];
+    let off = null;
+    if (saved?.off) off = saved.off_reason || "停駛";
+    else if (!saved?.extra && data.holidays[k]) off = data.holidays[k];
+    else if (!saved?.extra && !inSemester(k)) off = "寒暑假";
+    const trips = off ? [] : saved?.trips || base;
+    const amount = trips.reduce((s, t) => s + (Number(data.prices[t.vehicle]) || 0), 0);
+    out.push({ key: k, wd, off, trips, amount, edited: Boolean(saved && (saved.trips || saved.off || saved.extra)), extra: Boolean(saved?.extra), note: saved?.note || "", holiday: data.holidays[k] || null, outside: !inSemester(k) });
+  }
+  const total = out.reduce((s, x) => s + x.amount, 0);
+  const taxi = data.taxis.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  return { days: out, total, taxi, bill: total - taxi };
+}
+
+/** 跟手打的表一樣的寫法：「新林+南勢：中巴」，同一路線兩台寫「東湖：大巴＋中巴」，中午和下午中間放「－」 */
+export function tripsText(trips) {
+  const parts = [];
+  PERIODS.forEach((p) => {
+    const list = trips.filter((t) => (t.period || "下午") === p);
+    if (!list.length) return;
+    const byRoute = [];
+    list.forEach((t) => {
+      const r = byRoute.find((x) => x.route === t.route);
+      if (r) r.v.push(t.vehicle);
+      else byRoute.push({ route: t.route, v: [t.vehicle] });
+    });
+    parts.push(byRoute.map((r) => `${r.route}：${r.v.join("＋")}`).join("\n"));
+  });
+  return parts.join("\n－\n");
+}
+
+export async function saveSettings(prices, weekly) {
+  const { error } = await supabase.from("bus_fee_settings").upsert({ id: 1, prices, weekly, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export async function saveDay(day, patch) {
+  const { error } = await supabase.from("bus_fee_days").upsert({ day, ...patch, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export async function resetDay(day) {
+  const { error } = await supabase.from("bus_fee_days").delete().eq("day", day);
+  if (error) throw error;
+}
+
+export async function addTaxi(row) {
+  const { error } = await supabase.from("bus_fee_taxis").insert(row);
+  if (error) throw error;
+}
+
+export async function deleteTaxi(id) {
+  const { error } = await supabase.from("bus_fee_taxis").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/** 下載 Excel：照原本手打的月表格式 */
+export function downloadExcel(data, built) {
+  const [y, m] = data.month.split("-").map(Number);
+  const roc = (m >= 8 ? y : y - 1) - 1911;
+  const priceNote = `安親-a校-b校-安親\n\n${Object.entries(data.prices)
+    .map(([k, v]) => `${k}：${v}`)
+    .join("\n")}`;
+  const aoa = [[`倍思   ${roc}學年度 ${m}月請款`, "", "", "", "", "", "", priceNote], ["週一", "週二", "週三", "週四", "週五"]];
+  // 依週排：每週三列（日期、車趟、金額）
+  const weeks = [];
+  built.days.forEach((d) => {
+    const dt = new Date(`${d.key}T12:00:00`);
+    const monday = new Date(dt);
+    monday.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    const wk = keyOf(monday);
+    let w = weeks.find((x) => x.wk === wk);
+    if (!w) weeks.push((w = { wk, cells: [null, null, null, null, null] }));
+    const col = Math.min(4, Math.max(0, (dt.getDay() + 6) % 7));
+    w.cells[col] = d;
+  });
+  const sumRows = [];
+  weeks.forEach((w) => {
+    aoa.push(w.cells.map((d) => (d ? mdOf(d.key) + (d.extra && d.note ? `（${d.note}）` : "") : "")));
+    aoa.push(w.cells.map((d) => (d ? (d.off ? d.off : tripsText(d.trips)) : "")));
+    const r = aoa.length + 1;
+    aoa.push([...w.cells.map((d) => (d && !d.off && d.amount ? d.amount : "")), { f: `SUM(A${r}:E${r})` }]);
+    sumRows.push(`F${r}`);
+  });
+  while (aoa.length < 22) aoa.push([]);
+  const totalRow = aoa.length + 1;
+  aoa.push(["", "", " ", "", `${y}/${pad(m)}總額`, { f: sumRows.join("+") || "0" }]);
+  data.taxis.forEach((t, i) => {
+    const prev = i === 0 ? `F${totalRow}` : `F${totalRow + i}`;
+    aoa.push(["", "", "", "", `${mdOf(t.day)} ${t.reason || "計程車"}＄${t.amount}`, { f: `${prev}-${Number(t.amount) || 0}` }]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [{ wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 12 }, { wch: 4 }, { wch: 22 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, `${roc}學年度`);
+  XLSX.writeFile(wb, `${roc}學年度${m}月_遊覽車請款.xlsx`);
+}

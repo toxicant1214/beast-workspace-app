@@ -60,6 +60,7 @@ export const PAGE_ICONS = {
   "LINE 提醒": "message",
   檢視帳號管理: "eye",
   營運財務: "wallet",
+  遊覽車費用: "bus",
 };
 
 export function Icon({ name, size = 20, stroke = 1.8, className = "", style }) {

@@ -1,0 +1,339 @@
+// 遊覽車費用（車行請款）：只有主管能看、能改
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast, confirmDialog } from "../components/ui/ui";
+import {
+  PERIODS, VEHICLES_DEFAULT, loadBusMonth, buildMonth, mdOf, wdOf,
+  saveDay, resetDay, saveSettings, addTaxi, deleteTaxi, downloadExcel,
+} from "../services/busFeeService";
+import "./bus-fee.css";
+
+const money = (n) => `$${Number(n || 0).toLocaleString()}`;
+const thisMonth = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+const shiftMonth = (m, n) => {
+  const [y, mo] = m.split("-").map(Number);
+  const d = new Date(y, mo - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+function TripEditor({ trips, setTrips, vehicles, prices }) {
+  const upd = (i, k, v) => setTrips(trips.map((t, j) => (j === i ? { ...t, [k]: v } : t)));
+  return (
+    <div className="bf-trips">
+      {trips.map((t, i) => (
+        <div className="bf-trip" key={i}>
+          <select value={t.period || "下午"} onChange={(e) => upd(i, "period", e.target.value)}>
+            {PERIODS.map((p) => <option key={p}>{p}</option>)}
+          </select>
+          <input value={t.route} placeholder="路線，例如 新林+南勢" onChange={(e) => upd(i, "route", e.target.value)} />
+          <select value={t.vehicle} onChange={(e) => upd(i, "vehicle", e.target.value)}>
+            {vehicles.map((v) => <option key={v}>{v}</option>)}
+          </select>
+          <span className="bf-trip__price">{money(prices[t.vehicle])}</span>
+          <button className="bf-x" title="刪掉這台" onClick={() => setTrips(trips.filter((_, j) => j !== i))}>✕</button>
+        </div>
+      ))}
+      <button
+        className="bf-add"
+        onClick={() => setTrips([...trips, { period: trips.at(-1)?.period || "下午", route: trips.at(-1)?.route || "", vehicle: "大巴" }])}
+      >
+        ＋ 加一台車
+      </button>
+    </div>
+  );
+}
+
+function DayModal({ day, data, onClose, onSaved }) {
+  const vehicles = Object.keys(data.prices).length ? Object.keys(data.prices) : VEHICLES_DEFAULT;
+  const base = data.weekly[String(day.wd)] || [];
+  const saved = data.days[day.key];
+  const [trips, setTrips] = useState(saved?.trips || (day.off && !saved?.off ? [] : day.trips.length ? day.trips : base));
+  const [off, setOff] = useState(Boolean(saved?.off));
+  const [reason, setReason] = useState(saved?.off_reason || "");
+  const [note, setNote] = useState(saved?.note || "");
+  const [busy, setBusy] = useState(false);
+  const autoOff = !saved?.extra && (day.holiday || day.outside);
+  const amount = off ? 0 : trips.reduce((s, t) => s + (Number(data.prices[t.vehicle]) || 0), 0);
+
+  async function save() {
+    setBusy(true);
+    try {
+      await saveDay(day.key, {
+        trips: off ? null : trips,
+        off,
+        off_reason: off ? reason || "停駛" : null,
+        extra: Boolean(saved?.extra) || Boolean(autoOff && !off),
+        note: note || null,
+      });
+      toast("已儲存");
+      onSaved();
+    } catch (e) {
+      toast(`儲存失敗：${e.message}`, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function reset() {
+    if (!(await confirmDialog(`${mdOf(day.key)} 改回每週固定的車趟？`))) return;
+    await resetDay(day.key);
+    toast("已改回固定");
+    onSaved();
+  }
+
+  return (
+    <div className="bf-modal" onClick={onClose}>
+      <div className="bf-modal__card" onClick={(e) => e.stopPropagation()}>
+        <div className="bf-modal__head">
+          <b>{mdOf(day.key)}（{wdOf(day.key)}）</b>
+          {autoOff && <span className="bf-tag">行事曆：{day.holiday || "寒暑假"}</span>}
+          <button className="bf-x" onClick={onClose}>✕</button>
+        </div>
+        {autoOff && !saved && <p className="bf-hint">這天行事曆是放假，平常不算。這天如果有派車，直接加車儲存就會算進去。</p>}
+        <label className="bf-check">
+          <input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /> 這天停駛
+        </label>
+        {off ? (
+          <input className="bf-input" value={reason} placeholder="原因，例如 颱風假" onChange={(e) => setReason(e.target.value)} />
+        ) : (
+          <TripEditor trips={trips} setTrips={setTrips} vehicles={vehicles} prices={data.prices} />
+        )}
+        <input className="bf-input" value={note} placeholder="備註（例如 返校日；會印在 Excel 日期旁）" onChange={(e) => setNote(e.target.value)} />
+        <div className="bf-modal__foot">
+          <span>這天 <b>{money(amount)}</b></span>
+          {saved && <button className="bf-btn bf-btn--ghost" onClick={reset}>改回固定</button>}
+          <button className="bf-btn" disabled={busy} onClick={save}>儲存</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingsPanel({ data, onSaved }) {
+  const [prices, setPrices] = useState(data.prices);
+  const [weekly, setWeekly] = useState(data.weekly);
+  const [wd, setWd] = useState("1");
+  const [newV, setNewV] = useState("");
+  const vehicles = Object.keys(prices);
+  const dayTotal = (w) => (weekly[w] || []).reduce((s, t) => s + (Number(prices[t.vehicle]) || 0), 0);
+
+  async function save() {
+    try {
+      await saveSettings(
+        Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, Number(v) || 0])),
+        weekly
+      );
+      toast("固定車趟和價格已儲存");
+      onSaved();
+    } catch (e) {
+      toast(`儲存失敗：${e.message}`, "error");
+    }
+  }
+
+  return (
+    <div className="bf-settings">
+      <div className="bf-card">
+        <h3>車型價格</h3>
+        <div className="bf-prices">
+          {vehicles.map((v) => (
+            <label key={v}>
+              {v}
+              <input type="number" value={prices[v]} onChange={(e) => setPrices({ ...prices, [v]: e.target.value })} />
+            </label>
+          ))}
+          <span className="bf-newv">
+            <input value={newV} placeholder="新車型" onChange={(e) => setNewV(e.target.value)} />
+            <button className="bf-add" onClick={() => { if (newV.trim()) { setPrices({ ...prices, [newV.trim()]: 0 }); setNewV(""); } }}>＋</button>
+          </span>
+        </div>
+      </div>
+      <div className="bf-card">
+        <h3>每週固定車趟</h3>
+        <div className="bf-wdtabs">
+          {["1", "2", "3", "4", "5"].map((w) => (
+            <button key={w} className={w === wd ? "is-on" : ""} onClick={() => setWd(w)}>
+              週{"一二三四五"[w - 1]}<small>{money(dayTotal(w))}</small>
+            </button>
+          ))}
+        </div>
+        <TripEditor trips={weekly[wd] || []} setTrips={(t) => setWeekly({ ...weekly, [wd]: t })} vehicles={vehicles} prices={prices} />
+      </div>
+      <div className="bf-row-end">
+        <button className="bf-btn" onClick={save}>儲存設定</button>
+      </div>
+    </div>
+  );
+}
+
+export default function BusFeePage() {
+  const [month, setMonth] = useState(thisMonth);
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [openDay, setOpenDay] = useState(null);
+  const [tab, setTab] = useState("month");
+  const [taxi, setTaxi] = useState({ day: "", reason: "", amount: "" });
+  const [extraDay, setExtraDay] = useState("");
+
+  const reload = useCallback(async () => {
+    try {
+      setErr("");
+      setData(await loadBusMonth(month));
+    } catch (e) {
+      setErr(e.message);
+    }
+  }, [month]);
+  useEffect(() => { setData(null); reload(); }, [reload]);
+
+  const built = useMemo(() => (data ? buildMonth(data) : null), [data]);
+  const weeks = useMemo(() => {
+    if (!built) return [];
+    const out = [];
+    built.days.forEach((d) => {
+      const dt = new Date(`${d.key}T12:00:00`);
+      const col = d.wd === 0 ? 6 : d.wd - 1;
+      if (!out.length || col === 0 || (out.at(-1).last >= col)) out.push({ cells: Array(5).fill(null), extra: [], last: -1 });
+      const w = out.at(-1);
+      if (col <= 4) w.cells[col] = d; else w.extra.push(d);
+      w.last = col;
+      void dt;
+    });
+    return out;
+  }, [built]);
+
+  async function submitTaxi() {
+    const amount = Number(taxi.amount);
+    if (!taxi.day || !amount) return toast("要填日期和金額", "error");
+    try {
+      await addTaxi({ day: taxi.day, reason: taxi.reason || "計程車", amount });
+      setTaxi({ day: "", reason: "", amount: "" });
+      reload();
+    } catch (e) {
+      toast(`新增失敗：${e.message}`, "error");
+    }
+  }
+  async function removeTaxi(t) {
+    if (!(await confirmDialog(`刪掉 ${mdOf(t.day)} ${t.reason} ${money(t.amount)}？`, { danger: true }))) return;
+    await deleteTaxi(t.id);
+    reload();
+  }
+  function addExtra() {
+    if (!extraDay) return;
+    const d = new Date(`${extraDay}T12:00:00`);
+    setOpenDay({ key: extraDay, wd: d.getDay(), trips: [], off: null, holiday: null, outside: true, extraNew: true });
+    setExtraDay("");
+  }
+
+  const [y, m] = month.split("-").map(Number);
+
+  return (
+    <div className="bf-page">
+      <div className="bf-top">
+        <div className="bf-monthnav">
+          <button onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
+          <b>{y} 年 {m} 月</b>
+          <button onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
+        </div>
+        <div className="bf-tabs">
+          <button className={tab === "month" ? "is-on" : ""} onClick={() => setTab("month")}>本月請款</button>
+          <button className={tab === "set" ? "is-on" : ""} onClick={() => setTab("set")}>固定車趟／價格</button>
+        </div>
+        {built && tab === "month" && (
+          <button className="bf-btn" onClick={() => downloadExcel(data, built)}>⬇ 下載 Excel</button>
+        )}
+      </div>
+
+      {err && <div className="bf-err">讀取失敗：{err}</div>}
+      {!data && !err && <div className="bf-loading">讀取中…</div>}
+
+      {data && tab === "set" && <SettingsPanel key={month} data={data} onSaved={reload} />}
+
+      {data && built && tab === "month" && (
+        <>
+          <div className="bf-sum">
+            <div><small>車資合計</small><b>{money(built.total)}</b></div>
+            <div><small>計程車費（扣）</small><b className="bf-neg">−{money(built.taxi)}</b></div>
+            <div className="bf-sum__bill"><small>本月請款</small><b>{money(built.bill)}</b></div>
+          </div>
+
+          <div className="bf-cal">
+            <div className="bf-cal__head">{["一", "二", "三", "四", "五"].map((w) => <span key={w}>週{w}</span>)}</div>
+            {weeks.map((w, i) => (
+              <div className="bf-cal__row" key={i}>
+                {w.cells.map((d, j) =>
+                  d ? (
+                    <button
+                      key={j}
+                      className={`bf-day${d.off ? " is-off" : ""}${d.edited ? " is-edited" : ""}`}
+                      onClick={() => setOpenDay(d)}
+                    >
+                      <span className="bf-day__date">{mdOf(d.key)}{d.edited && <em>已調整</em>}</span>
+                      {d.off ? (
+                        <span className="bf-day__off">{d.off}</span>
+                      ) : (
+                        <span className="bf-day__trips">
+                          {PERIODS.map((p) => {
+                            const list = d.trips.filter((t) => (t.period || "下午") === p);
+                            return list.length ? (
+                              <span key={p}>
+                                <i>{p}</i>
+                                {list.map((t, k) => <span key={k}>{t.route}・{t.vehicle}</span>)}
+                              </span>
+                            ) : null;
+                          })}
+                        </span>
+                      )}
+                      {d.note && <span className="bf-day__note">{d.note}</span>}
+                      <span className="bf-day__amt">{d.off ? "—" : money(d.amount)}</span>
+                    </button>
+                  ) : (
+                    <span key={j} className="bf-day bf-day--empty" />
+                  )
+                )}
+                {w.extra.map((d) => (
+                  <button key={d.key} className="bf-day is-edited bf-day--wkend" onClick={() => setOpenDay(d)}>
+                    <span className="bf-day__date">{mdOf(d.key)}（{wdOf(d.key)}）</span>
+                    <span className="bf-day__amt">{money(d.amount)}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+            <div className="bf-extra">
+              <span>另外加一天（例如返校日、週末）：</span>
+              <input type="date" value={extraDay} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setExtraDay(e.target.value)} />
+              <button className="bf-add" onClick={addExtra}>＋ 加</button>
+            </div>
+          </div>
+
+          <div className="bf-card">
+            <h3>計程車費（車行負擔，從請款扣掉）</h3>
+            {data.taxis.length === 0 && <p className="bf-hint">這個月沒有</p>}
+            {data.taxis.map((t) => (
+              <div className="bf-taxi" key={t.id}>
+                <span>{mdOf(t.day)}</span>
+                <span className="bf-taxi__r">{t.reason}</span>
+                <b>{money(t.amount)}</b>
+                <button className="bf-x" onClick={() => removeTaxi(t)}>✕</button>
+              </div>
+            ))}
+            <div className="bf-taxi bf-taxi--new">
+              <input type="date" value={taxi.day} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setTaxi({ ...taxi, day: e.target.value })} />
+              <input value={taxi.reason} placeholder="原因，例如 自行前往學校" onChange={(e) => setTaxi({ ...taxi, reason: e.target.value })} />
+              <input type="number" value={taxi.amount} placeholder="金額" onChange={(e) => setTaxi({ ...taxi, amount: e.target.value })} />
+              <button className="bf-btn" onClick={submitTaxi}>新增</button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {openDay && data && (
+        <DayModal
+          day={openDay}
+          data={data}
+          onClose={() => setOpenDay(null)}
+          onSaved={() => { setOpenDay(null); reload(); }}
+        />
+      )}
+    </div>
+  );
+}
