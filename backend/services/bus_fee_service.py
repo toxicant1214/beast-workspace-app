@@ -87,7 +87,7 @@ tr.off td{color:#b0a08a}.tag{font-size:11px;background:#ffe3bd;color:#c96a10;pad
 .empty{color:#9a8468;padding:30px 0;text-align:center}
 @media(max-width:600px){.sum b{font-size:17px}.sum{gap:6px}}
 </style></head><body><div class="w">
-<div class="top"><div><h1>倍思學院四維分校・遊覽車請款</h1><div class="sub">只能查看，金額由倍思學院確認後公布</div></div>
+<div class="top"><div><h1>倍思學院・遊覽車請款</h1></div>
 <button class="btn" id="dl" hidden>⬇ 下載 Excel</button></div>
 <div class="months" id="months"></div><div id="body"><div class="empty">讀取中…</div></div>
 </div>
