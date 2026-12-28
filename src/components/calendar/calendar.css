@@ -3357,3 +3357,10 @@ background 0.15s ease;
 /* 月曆：事件文字置中 */
 .month-calendar .month-calendar-event,
 .month-calendar .month-calendar-range-event { justify-content: center !important; text-align: center; }
+
+/* 學期切換 */
+.calendar-semester-switch { display: flex; gap: 6px; margin: 4px 0 2px; flex-wrap: wrap; }
+.calendar-semester-switch button { border: 0; border-radius: 14px; padding: 6px 14px; font: inherit; background: rgba(255,255,255,.7); color: #7a6650; cursor: pointer; display: grid; line-height: 1.25; text-align: left; box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(150,110,60,.1); }
+.calendar-semester-switch button b { font-size: 16px; }
+.calendar-semester-switch button small { font-size: 11.5px; opacity: .8; }
+.calendar-semester-switch button.is-on { background: #ffd9b8; color: #7a3c12; box-shadow: inset 0 2px 1px #fff, 0 4px 10px rgba(150,110,60,.18); }

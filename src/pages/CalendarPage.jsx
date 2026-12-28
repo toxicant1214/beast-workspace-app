@@ -38,30 +38,61 @@ function todayText() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** 今天所在的學期；寒暑假中間就用剛結束的那個，都沒有才用下一個 */
+/** 今天所在的學期；寒暑假跳過，直接看下一個學期；都沒有才用最近結束的 */
 function pickCurrentSemester(list) {
   const today = todayText();
   const inside = list.find((s) => s.start_date <= today && today <= s.end_date);
   if (inside) return inside;
-  const past = list.filter((s) => s.end_date < today).sort((a, b) => b.end_date.localeCompare(a.end_date))[0];
-  if (past) return past;
-  return list.filter((s) => s.start_date > today).sort((a, b) => a.start_date.localeCompare(b.start_date))[0] || null;
+  const next = list.filter((s) => s.start_date > today).sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
+  if (next) return next;
+  return list.filter((s) => s.end_date < today).sort((a, b) => b.end_date.localeCompare(a.end_date))[0] || null;
+}
+
+const PICK_KEY = "calendar:semesterId";
+const shortName = (name) => String(name || "").replace(/行事曆$/, "").replace(/\((上|下)\)/, " $1");
+function semesterState(s) {
+  const today = todayText();
+  if (s.start_date <= today && today <= s.end_date) return "進行中";
+  if (s.start_date > today) return "規劃中";
+  return "已結束";
 }
 
 
 function CalendarPage({ currentTeacher }) {
   const [activeView, setActiveView] = useState("semester");
   const [CURRENT_SEMESTER, setCurrentSemester] = useState(FALLBACK_SEMESTER);
+  const [semesters, setSemesters] = useState([]);
+
+  function chooseSemester(s, remember) {
+    setCurrentSemester({ id: s.id, name: s.name, startDate: s.start_date, endDate: s.end_date });
+    if (remember) {
+      try {
+        localStorage.setItem(PICK_KEY, s.id);
+      } catch {
+        // 不能記就算了
+      }
+    }
+  }
 
   useEffect(() => {
     let alive = true;
     supabase
       .from("calendar_semesters")
       .select("id, name, start_date, end_date")
+      .order("start_date")
       .then(({ data, error }) => {
         if (!alive || error || !data?.length) return;
-        const s = pickCurrentSemester(data);
-        if (s) setCurrentSemester({ id: s.id, name: s.name, startDate: s.start_date, endDate: s.end_date });
+        setSemesters(data);
+        let saved = null;
+        try {
+          saved = localStorage.getItem(PICK_KEY);
+        } catch {
+          saved = null;
+        }
+        // 上次自己切過的學期優先（還沒結束才算），不然用今天所在／下一個學期
+        const mine = data.find((x) => x.id === saved && x.end_date >= todayText());
+        const s = mine || pickCurrentSemester(data);
+        if (s) chooseSemester(s, false);
       });
     return () => {
       alive = false;
@@ -154,9 +185,25 @@ function CalendarPage({ currentTeacher }) {
                 目前學期
               </span>
 
-              <strong>
-                {CURRENT_SEMESTER.name}
-              </strong>
+              {semesters.length > 1 ? (
+                <div className="calendar-semester-switch" role="tablist" aria-label="切換學期">
+                  {semesters
+                    .filter((x) => x.end_date >= todayText() || x.id === CURRENT_SEMESTER.id)
+                    .map((x) => (
+                      <button
+                        key={x.id}
+                        type="button"
+                        className={x.id === CURRENT_SEMESTER.id ? "is-on" : ""}
+                        onClick={() => chooseSemester(x, true)}
+                      >
+                        <b>{shortName(x.name)}</b>
+                        <small>{semesterState(x)}</small>
+                      </button>
+                    ))}
+                </div>
+              ) : (
+                <strong>{CURRENT_SEMESTER.name}</strong>
+              )}
 
               <p>
                 {CURRENT_SEMESTER.startDate.replaceAll("-", "/")}
@@ -193,6 +240,7 @@ function CalendarPage({ currentTeacher }) {
         <div className="calendar-workspace__content">
           {activeView === "semester" && (
             <SemesterTableView
+              key={CURRENT_SEMESTER.id}
               semesterId={CURRENT_SEMESTER.id}
               semesterName={CURRENT_SEMESTER.name}
               startDate={CURRENT_SEMESTER.startDate}
@@ -204,6 +252,7 @@ function CalendarPage({ currentTeacher }) {
 
           {activeView === "month" && (
   <MonthCalendarView
+    key={CURRENT_SEMESTER.id}
     semesterId={
       CURRENT_SEMESTER.id
     }
