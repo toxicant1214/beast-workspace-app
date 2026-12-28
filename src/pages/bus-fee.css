@@ -86,3 +86,11 @@
 .bf-row-end { display: flex; justify-content: flex-end; }
 .bf-err { color: #d9534f; }
 .bf-loading { color: #9a8468; }
+.bf-top .bf-linkbtn { margin-left: auto; }
+.bf-top .bf-linkbtn + .bf-btn { margin-left: 0; }
+.bf-confirm { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 16px;
+  background: rgba(255,255,255,.6); border: 1.5px dashed #e3cba8; color: #7a6650; font-weight: 600; }
+.bf-confirm > span { margin-right: auto; }
+.bf-confirm.is-ok { border: 1.5px solid #bfe3cc; background: #eefaf2; color: #3c8d5a; }
+.bf-confirm.is-changed { border: 1.5px solid #f0c27a; background: #fff6e6; color: #3c8d5a; }
+.bf-confirm b { color: #c96a10; }

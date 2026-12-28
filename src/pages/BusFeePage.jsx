@@ -4,6 +4,7 @@ import { toast, confirmDialog } from "../components/ui/ui";
 import {
   PERIODS, VEHICLES_DEFAULT, loadBusMonth, buildMonth, mdOf, wdOf,
   saveDay, resetDay, saveSettings, addTaxi, deleteTaxi, downloadExcel,
+  loadConfirmed, confirmMonth, unconfirmMonth, loadVendorLink, newVendorLink, disableVendorLinks, vendorUrl,
 } from "../services/busFeeService";
 import "./bus-fee.css";
 
@@ -166,6 +167,40 @@ function SettingsPanel({ data, onSaved }) {
   );
 }
 
+function LinkModal({ onClose }) {
+  const [link, setLink] = useState(undefined);
+  useEffect(() => { loadVendorLink().then(setLink).catch((e) => { toast(e.message, "error"); setLink(null); }); }, []);
+  const url = link ? vendorUrl(link.token) : "";
+  async function make() {
+    if (link && !(await confirmDialog("換新連結後，舊的連結就打不開了。確定？"))) return;
+    try { setLink(await newVendorLink()); toast("已產生新連結"); } catch (e) { toast(e.message, "error"); }
+  }
+  async function stop() {
+    if (!(await confirmDialog("停用後車行就打不開這條連結。確定？", { danger: true }))) return;
+    await disableVendorLinks(); setLink(null); toast("已停用");
+  }
+  return (
+    <div className="bf-modal" onClick={onClose}>
+      <div className="bf-modal__card" onClick={(e) => e.stopPropagation()}>
+        <div className="bf-modal__head"><b>車行連結</b><button className="bf-x" onClick={onClose}>✕</button></div>
+        <p className="bf-hint">車行打開只看得到 2026/09 起、你按過「確認給車行看」的月份，只能看和下載 Excel。</p>
+        {link === undefined ? <p className="bf-hint">讀取中…</p> : link ? (
+          <>
+            <input className="bf-input" readOnly value={url} onFocus={(e) => e.target.select()} />
+            <div className="bf-modal__foot">
+              <button className="bf-btn bf-btn--ghost" onClick={stop}>停用</button>
+              <button className="bf-btn bf-btn--ghost" onClick={make}>換新連結</button>
+              <button className="bf-btn" onClick={() => navigator.clipboard.writeText(url).then(() => toast("已複製"))}>複製連結</button>
+            </div>
+          </>
+        ) : (
+          <div className="bf-modal__foot"><span className="bf-hint">目前沒有連結</span><button className="bf-btn" onClick={make}>產生連結</button></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function BusFeePage() {
   const [month, setMonth] = useState(thisMonth);
   const [data, setData] = useState(null);
@@ -174,11 +209,15 @@ export default function BusFeePage() {
   const [tab, setTab] = useState("month");
   const [taxi, setTaxi] = useState({ day: "", reason: "", amount: "" });
   const [extraDay, setExtraDay] = useState("");
+  const [confirmed, setConfirmed] = useState(null);
+  const [showLink, setShowLink] = useState(false);
 
   const reload = useCallback(async () => {
     try {
       setErr("");
-      setData(await loadBusMonth(month));
+      const [d, c] = await Promise.all([loadBusMonth(month), loadConfirmed(month)]);
+      setData(d);
+      setConfirmed(c);
     } catch (e) {
       setErr(e.message);
     }
@@ -225,6 +264,23 @@ export default function BusFeePage() {
   }
 
   const [y, m] = month.split("-").map(Number);
+  const vendorMonth = month >= "2026-09";
+  const changedSince = useMemo(() => {
+    if (!confirmed || !built) return false;
+    const s = confirmed.snapshot || {};
+    const now = JSON.stringify([built.days.map((d) => [d.key, d.off, d.amount, d.trips, d.note]), data.taxis.map((t) => [t.day, t.reason, t.amount])]);
+    const old = JSON.stringify([(s.days || []).map((d) => [d.key, d.off, d.amount, d.trips, d.note]), (s.taxis || []).map((t) => [t.day, t.reason, t.amount])]);
+    return now !== old;
+  }, [confirmed, built, data]);
+  async function doConfirm() {
+    const msg = confirmed ? `用現在的內容更新 ${m} 月給車行看的版本？` : `確認 ${m} 月請款 ${money(built.bill)}，給車行看？`;
+    if (!(await confirmDialog(msg))) return;
+    try { await confirmMonth(data, built); toast("已確認，車行看得到了"); reload(); } catch (e) { toast(e.message, "error"); }
+  }
+  async function doUnconfirm() {
+    if (!(await confirmDialog(`取消確認後，車行就看不到 ${m} 月。確定？`))) return;
+    await unconfirmMonth(month); toast("已取消確認"); reload();
+  }
 
   return (
     <div className="bf-page">
@@ -238,6 +294,7 @@ export default function BusFeePage() {
           <button className={tab === "month" ? "is-on" : ""} onClick={() => setTab("month")}>本月請款</button>
           <button className={tab === "set" ? "is-on" : ""} onClick={() => setTab("set")}>固定車趟／價格</button>
         </div>
+        <button className="bf-btn bf-btn--ghost bf-linkbtn" onClick={() => setShowLink(true)}>🔗 車行連結</button>
         {built && tab === "month" && (
           <button className="bf-btn" onClick={() => downloadExcel(data, built)}>⬇ 下載 Excel</button>
         )}
@@ -250,6 +307,25 @@ export default function BusFeePage() {
 
       {data && built && tab === "month" && (
         <>
+          {vendorMonth && (
+            <div className={`bf-confirm${confirmed ? (changedSince ? " is-changed" : " is-ok") : ""}`}>
+              {confirmed ? (
+                <>
+                  <span>
+                    ✔ 已確認給車行看（{new Date(confirmed.confirmed_at).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })}）
+                    {changedSince && <b>・確認後又改過，車行看到的還是舊的</b>}
+                  </span>
+                  <button className="bf-btn bf-btn--ghost" onClick={doUnconfirm}>取消確認</button>
+                  {changedSince && <button className="bf-btn" onClick={doConfirm}>重新確認</button>}
+                </>
+              ) : (
+                <>
+                  <span>這個月車行還看不到</span>
+                  <button className="bf-btn" onClick={doConfirm}>確認給車行看</button>
+                </>
+              )}
+            </div>
+          )}
           <div className="bf-sum">
             <div><small>車資合計</small><b>{money(built.total)}</b></div>
             <div><small>計程車費（扣）</small><b className="bf-neg">−{money(built.taxi)}</b></div>
@@ -325,6 +401,8 @@ export default function BusFeePage() {
 
         </>
       )}
+
+      {showLink && <LinkModal onClose={() => setShowLink(false)} />}
 
       {openDay && data && (
         <DayModal

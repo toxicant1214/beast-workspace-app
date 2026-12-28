@@ -1233,6 +1233,25 @@ def _hw_resp(resp, status=200):
     return r
 
 
+@app.route("/bus/<token>", methods=["GET"])
+def bus_vendor_page(token):
+    from flask import Response
+    from services import bus_fee_service
+
+    if not bus_fee_service.get_link(token):
+        return _hw_resp(Response("<!doctype html><meta charset=utf-8><meta name=robots content=noindex><meta name=viewport content='width=device-width,initial-scale=1'><p style='font-family:sans-serif;padding:24px'>這個連結已經失效，請跟倍思學院拿新的連結。</p>", mimetype="text/html"), 404)
+    return _hw_resp(Response(bus_fee_service.PAGE, mimetype="text/html"))
+
+
+@app.route("/bus/<token>/data", methods=["GET"])
+def bus_vendor_data(token):
+    from services import bus_fee_service
+
+    if not bus_fee_service.get_link(token):
+        return _hw_resp(jsonify({"success": False, "message": "連結已失效"}), 404)
+    return _hw_resp(jsonify({"success": True, **bus_fee_service.vendor_data()}))
+
+
 @app.route("/camp/hw/<token>", methods=["GET"])
 def camp_hw_page(token):
     from flask import Response

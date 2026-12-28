@@ -147,3 +147,61 @@ export function downloadExcel(data, built) {
   XLSX.utils.book_append_sheet(wb, ws, `${roc}學年度`);
   XLSX.writeFile(wb, `${roc}學年度${m}月_遊覽車請款.xlsx`);
 }
+
+// ── 車行連結：每月確認後存一份定稿，車行只看得到定稿 ──
+export async function loadConfirmed(month) {
+  const { data, error } = await supabase.from("bus_fee_months").select("month, confirmed_at, snapshot").eq("month", month).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function confirmMonth(data, built) {
+  const { data: u } = await supabase.auth.getUser();
+  const snapshot = {
+    prices: data.prices,
+    days: built.days.map((d) => ({ key: d.key, off: d.off, trips: d.trips, amount: d.amount, edited: d.edited, extra: d.extra, note: d.note })),
+    taxis: data.taxis.map((t) => ({ day: t.day, reason: t.reason, amount: t.amount })),
+    total: built.total,
+    taxi: built.taxi,
+    bill: built.bill,
+  };
+  const { error } = await supabase
+    .from("bus_fee_months")
+    .upsert({ month: data.month, snapshot, confirmed_at: new Date().toISOString(), confirmed_by: u?.user?.id || null });
+  if (error) throw error;
+}
+
+export async function unconfirmMonth(month) {
+  const { error } = await supabase.from("bus_fee_months").delete().eq("month", month);
+  if (error) throw error;
+}
+
+export async function loadVendorLink() {
+  const { data, error } = await supabase.from("bus_fee_links").select("id, token, created_at").eq("active", true).order("created_at", { ascending: false }).limit(1);
+  if (error) throw error;
+  return data?.[0] || null;
+}
+
+function randomToken() {
+  const b = new Uint8Array(32);
+  crypto.getRandomValues(b);
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** 停用舊連結、產生新的 */
+export async function newVendorLink() {
+  await disableVendorLinks();
+  const { data, error } = await supabase.from("bus_fee_links").insert({ token: randomToken() }).select("id, token, created_at").single();
+  if (error) throw error;
+  return data;
+}
+
+export async function disableVendorLinks() {
+  const { error } = await supabase.from("bus_fee_links").update({ active: false, disabled_at: new Date().toISOString() }).eq("active", true);
+  if (error) throw error;
+}
+
+export function vendorUrl(token) {
+  const base = (import.meta.env.VITE_API_BASE_URL || "https://beast-workspace-api.onrender.com").replace(/\/$/, "");
+  return `${base}/bus/${token}`;
+}

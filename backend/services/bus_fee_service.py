@@ -1,0 +1,136 @@
+"""遊覽車費用：給車行看的公開連結（只讀已確認的月份定稿）"""
+from services.teacher_service import supabase
+
+FIRST_MONTH = "2026-09"
+
+
+def get_link(token):
+    if not token or len(token) < 32 or len(token) > 128:
+        return None
+    r = (
+        supabase.table("bus_fee_links")
+        .select("id, active")
+        .eq("token", token)
+        .eq("active", True)
+        .limit(1)
+        .execute()
+    )
+    return (r.data or [None])[0]
+
+
+def vendor_data():
+    r = (
+        supabase.table("bus_fee_months")
+        .select("month, snapshot, confirmed_at")
+        .gte("month", FIRST_MONTH)
+        .order("month")
+        .execute()
+    )
+    months = []
+    for row in r.data or []:
+        s = row.get("snapshot") or {}
+        months.append(
+            {
+                "month": row["month"],
+                "confirmed_at": row.get("confirmed_at"),
+                "prices": s.get("prices") or {},
+                "days": [
+                    {
+                        "key": d.get("key"),
+                        "off": d.get("off"),
+                        "trips": [
+                            {"period": t.get("period"), "route": t.get("route"), "vehicle": t.get("vehicle")}
+                            for t in (d.get("trips") or [])
+                        ],
+                        "amount": d.get("amount") or 0,
+                        "edited": bool(d.get("edited")),
+                        "extra": bool(d.get("extra")),
+                        "note": d.get("note") or "",
+                    }
+                    for d in (s.get("days") or [])
+                ],
+                "taxis": [
+                    {"day": t.get("day"), "reason": t.get("reason") or "", "amount": t.get("amount") or 0}
+                    for t in (s.get("taxis") or [])
+                ],
+                "total": s.get("total") or 0,
+                "taxi": s.get("taxi") or 0,
+                "bill": s.get("bill") or 0,
+            }
+        )
+    return {"months": months}
+
+
+PAGE = r"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遊覽車請款</title>
+<style>
+body{margin:0;background:#fbf5ec;font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;color:#3b2f22}
+.w{max-width:980px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#9a8468;font-size:13px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.btn{border:none;cursor:pointer;background:linear-gradient(180deg,#ffb35c,#f08a2c);color:#fff;font-weight:700;border-radius:12px;padding:9px 14px;font-size:14px;white-space:nowrap}
+.btn:active{transform:scale(.95)}
+.months{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.months button{border:none;cursor:pointer;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.6);font-weight:600;color:#7a6650;font-size:14px}
+.months button.on{background:#fff;color:#3b2f22;box-shadow:0 3px 8px rgba(150,110,60,.15)}
+.ok{color:#3c8d5a;font-size:13px;font-weight:600;margin-bottom:12px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.sum div{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 6px 16px rgba(150,110,60,.1)}
+.sum small{color:#9a8468;font-weight:600;display:block}.sum b{font-size:22px}
+.sum .bill{background:linear-gradient(160deg,#fff4e2,#ffe3bd)}.sum .bill b{color:#c96a10}
+.card{background:rgba(255,255,255,.75);border-radius:20px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 6px;border-bottom:1px dashed #ecdcc6;text-align:left;vertical-align:top}
+th{color:#9a8468}td.a{text-align:right;font-weight:700;color:#c96a10;white-space:nowrap}td.n{color:#d9534f}
+tr.off td{color:#b0a08a}.tag{font-size:11px;background:#ffe3bd;color:#c96a10;padding:1px 6px;border-radius:8px;margin-left:4px;white-space:nowrap}
+.empty{color:#9a8468;padding:30px 0;text-align:center}
+@media(max-width:600px){.sum b{font-size:17px}.sum{gap:6px}}
+</style></head><body><div class="w">
+<div class="top"><div><h1>倍思學院四維分校・遊覽車請款</h1><div class="sub">只能查看，金額由倍思學院確認後公布</div></div>
+<button class="btn" id="dl" hidden>⬇ 下載 Excel</button></div>
+<div class="months" id="months"></div><div id="body"><div class="empty">讀取中…</div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+var D=null,cur=null,WD="日一二三四五六";
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function money(n){return "$"+Number(n||0).toLocaleString()}
+function md(k){return Number(k.slice(5,7))+"/"+Number(k.slice(8,10))}
+function wd(k){return WD[new Date(k+"T12:00:00").getDay()]}
+function group(list){var out=[];list.forEach(function(t){var r=out.find(function(x){return x.route===t.route});if(r)r.v.push(t.vehicle);else out.push({route:t.route,v:[t.vehicle]})});return out.map(function(r){return r.route+"："+r.v.join("＋")})}
+function per(d,p){return group(d.trips.filter(function(t){return (t.period||"下午")===p}))}
+function show(m){
+  cur=m;document.querySelectorAll("#months button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m.month)});
+  var b=document.getElementById("body");b.innerHTML="";
+  var c=new Date(m.confirmed_at);b.appendChild(el("div","ok","✔ "+Number(m.month.slice(5))+" 月已確認（"+(c.getMonth()+1)+"/"+c.getDate()+"）"));
+  var s=el("div","sum");[["車資合計",money(m.total),""],["計程車費（扣）","−"+money(m.taxi),""],["本月請款",money(m.bill),"bill"]].forEach(function(x){var d=el("div",x[2]);d.appendChild(el("small",null,x[0]));d.appendChild(el("b",null,x[1]));s.appendChild(d)});b.appendChild(s);
+  if(m.taxis.length){var tc=el("div","card");tc.appendChild(el("b",null,"計程車費"));var tt=el("table");m.taxis.forEach(function(t){var tr=el("tr");tr.appendChild(el("td",null,md(t.day)));tr.appendChild(el("td",null,t.reason));tr.appendChild(el("td","a n",money(t.amount)));tt.appendChild(tr)});tc.appendChild(tt);b.appendChild(tc)}
+  var card=el("div","card"),tb=el("table"),h=el("tr");["日期","中午","下午",""].forEach(function(x){h.appendChild(el("th",null,x))});tb.appendChild(h);
+  m.days.forEach(function(d){var tr=el("tr",d.off?"off":"");var td=el("td",null,md(d.key)+"（"+wd(d.key)+"）");if(d.note)td.appendChild(el("span","tag",d.note));else if(d.edited)td.appendChild(el("span","tag","有調整"));tr.appendChild(td);
+    if(d.off){var o=el("td",null,d.off+"・停駛");o.colSpan=2;tr.appendChild(o);tr.appendChild(el("td","a","—"))}
+    else{["中午","下午"].forEach(function(p){var c=el("td");per(d,p).forEach(function(line,i){if(i)c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode(line))});tr.appendChild(c)});tr.appendChild(el("td","a",money(d.amount)))}
+    tb.appendChild(tr)});
+  card.appendChild(tb);b.appendChild(card);document.getElementById("dl").hidden=false;
+}
+function excel(){
+  var m=cur;if(!m||!window.XLSX)return;var y=+m.month.slice(0,4),mo=+m.month.slice(5),roc=(mo>=8?y:y-1)-1911;
+  var note="安親-a校-b校-安親\n\n"+Object.keys(m.prices).map(function(k){return k+"："+m.prices[k]}).join("\n");
+  var aoa=[["倍思   "+roc+"學年度 "+mo+"月請款","","","","","","",note],["週一","週二","週三","週四","週五"]],weeks=[],sums=[];
+  m.days.forEach(function(d){var dt=new Date(d.key+"T12:00:00"),mon=new Date(dt);mon.setDate(dt.getDate()-((dt.getDay()+6)%7));var k=mon.toDateString(),w=weeks.find(function(x){return x.k===k});if(!w){w={k:k,c:[null,null,null,null,null]};weeks.push(w)}w.c[Math.min(4,(dt.getDay()+6)%7)]=d});
+  weeks.forEach(function(w){aoa.push(w.c.map(function(d){return d?md(d.key)+(d.extra&&d.note?"（"+d.note+"）":""):""}));
+    aoa.push(w.c.map(function(d){if(!d)return "";if(d.off)return d.off;var a=per(d,"中午"),p=per(d,"下午");return [a.join("\n"),p.join("\n")].filter(Boolean).join("\n－\n")}));
+    var r=aoa.length+1;aoa.push(w.c.map(function(d){return d&&!d.off&&d.amount?d.amount:""}).concat([{f:"SUM(A"+r+":E"+r+")"}]));sums.push("F"+r)});
+  while(aoa.length<22)aoa.push([]);var tr=aoa.length+1;aoa.push(["","","","",y+"/"+String(mo).padStart(2,"0")+"總額",{f:sums.join("+")||"0"}]);
+  m.taxis.forEach(function(t,i){aoa.push(["","","","",md(t.day)+" "+(t.reason||"計程車")+"＄"+t.amount,{f:"F"+(tr+i)+"-"+(Number(t.amount)||0)}])});
+  var ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:22},{wch:22},{wch:22},{wch:22},{wch:22},{wch:12},{wch:4},{wch:22}];
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,roc+"學年度");XLSX.writeFile(wb,roc+"學年度"+mo+"月_遊覽車請款.xlsx");
+}
+document.getElementById("dl").onclick=excel;
+fetch(location.pathname.replace(/\/$/,"")+"/data",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  D=j;var box=document.getElementById("months");
+  if(!j.success||!j.months.length){document.getElementById("body").innerHTML='<div class="empty">目前還沒有確認的月份</div>';return}
+  j.months.forEach(function(m){var b=el("button",null,m.month.replace("-","/"));b.dataset.m=m.month;b.onclick=function(){show(m)};box.appendChild(b)});
+  show(j.months[j.months.length-1]);
+}).catch(function(){document.getElementById("body").innerHTML='<div class="empty">讀取失敗，請稍後再重新整理</div>'});
+</script></body></html>"""
