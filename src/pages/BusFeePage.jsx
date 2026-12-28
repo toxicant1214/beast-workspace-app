@@ -360,7 +360,10 @@ export default function BusFeePage() {
               </div>
             ))}
             <div className="bf-taxi bf-taxi--new">
-              <input type="date" value={taxi.day} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setTaxi({ ...taxi, day: e.target.value })} />
+              <label className="bf-date">
+                <span>日期</span>
+                <input type="date" value={taxi.day} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setTaxi({ ...taxi, day: e.target.value })} />
+              </label>
               <input value={taxi.reason} placeholder="原因，例如 自行前往學校" onChange={(e) => setTaxi({ ...taxi, reason: e.target.value })} />
               <input type="number" value={taxi.amount} placeholder="金額" onChange={(e) => setTaxi({ ...taxi, amount: e.target.value })} />
               <button className="bf-btn" onClick={submitTaxi}>新增</button>
