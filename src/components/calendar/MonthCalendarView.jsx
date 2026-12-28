@@ -293,6 +293,10 @@ function MonthCalendarView({
   semesterStartDate,
   semesterEndDate,
   canEdit = false,
+  semesterLabel = "",
+  initialMonth = null, // "YYYY-MM-DD"：從別的學期換過來時要停在哪個月
+  onNextSemester = null,
+  onPrevSemester = null,
 }) {
   const semesterStart =
     parseLocalDate(
@@ -309,6 +313,10 @@ function MonthCalendarView({
     currentMonth,
     setCurrentMonth,
   ] = useState(() => {
+    if (initialMonth) {
+      const d = parseLocalDate(initialMonth);
+      if (d) return new Date(d.getFullYear(), d.getMonth(), 1, 12);
+    }
     const now = new Date();
 
     const currentMonthStart =
@@ -1269,6 +1277,7 @@ function MonthCalendarView({
             年
             {currentMonth.getMonth() + 1}
             月
+            {semesterLabel ? <small className="month-calendar__sem">{semesterLabel}</small> : null}
           </h2>
         </div>
 
@@ -1285,24 +1294,18 @@ function MonthCalendarView({
         <div className="month-calendar__nav">
           <button
             type="button"
-            onClick={
-              goPreviousMonth
-            }
-            disabled={
-              !canGoPrevious
-            }
+            onClick={() => (canGoPrevious ? goPreviousMonth() : onPrevSemester?.())}
+            disabled={!canGoPrevious && !onPrevSemester}
+            title={!canGoPrevious && onPrevSemester ? "換到上一個學期" : undefined}
           >
             ← 上個月
           </button>
 
           <button
             type="button"
-            onClick={
-              goNextMonth
-            }
-            disabled={
-              !canGoNext
-            }
+            onClick={() => (canGoNext ? goNextMonth() : onNextSemester?.())}
+            disabled={!canGoNext && !onNextSemester}
+            title={!canGoNext && onNextSemester ? "換到下一個學期" : undefined}
           >
             下個月 →
           </button>

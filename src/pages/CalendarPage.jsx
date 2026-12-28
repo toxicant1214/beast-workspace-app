@@ -62,6 +62,7 @@ function CalendarPage({ currentTeacher }) {
   const [activeView, setActiveView] = useState("semester");
   const [CURRENT_SEMESTER, setCurrentSemester] = useState(FALLBACK_SEMESTER);
   const [semesters, setSemesters] = useState([]);
+  const [monthAt, setMonthAt] = useState(null); // 月曆從別的學期換過來時停在哪個月
 
   function chooseSemester(s, remember) {
     setCurrentSemester({ id: s.id, name: s.name, startDate: s.start_date, endDate: s.end_date });
@@ -194,7 +195,10 @@ function CalendarPage({ currentTeacher }) {
                         key={x.id}
                         type="button"
                         className={x.id === CURRENT_SEMESTER.id ? "is-on" : ""}
-                        onClick={() => chooseSemester(x, true)}
+                        onClick={() => {
+                          setMonthAt(null);
+                          chooseSemester(x, true);
+                        }}
                       >
                         <b>{shortName(x.name)}</b>
                         <small>{semesterState(x)}</small>
@@ -253,6 +257,18 @@ function CalendarPage({ currentTeacher }) {
           {activeView === "month" && (
   <MonthCalendarView
     key={CURRENT_SEMESTER.id}
+    semesterLabel={shortName(CURRENT_SEMESTER.name)}
+    initialMonth={monthAt}
+    onNextSemester={(() => {
+      const i = semesters.findIndex((x) => x.id === CURRENT_SEMESTER.id);
+      const n = i >= 0 ? semesters[i + 1] : null;
+      return n ? () => { setMonthAt(n.start_date); chooseSemester(n, true); } : null;
+    })()}
+    onPrevSemester={(() => {
+      const i = semesters.findIndex((x) => x.id === CURRENT_SEMESTER.id);
+      const p = i > 0 ? semesters[i - 1] : null;
+      return p ? () => { setMonthAt(p.end_date); chooseSemester(p, true); } : null;
+    })()}
     semesterId={
       CURRENT_SEMESTER.id
     }
