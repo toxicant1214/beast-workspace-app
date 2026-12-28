@@ -92,6 +92,16 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 6px;b
 th{color:#9a8468}td.a{text-align:right;font-weight:700;color:#c96a10;white-space:nowrap}td.n{color:#d9534f}
 tr.off td{color:#b0a08a}.tag{font-size:11px;background:#ffe3bd;color:#c96a10;padding:1px 6px;border-radius:8px;margin-left:4px;white-space:nowrap}
 .empty{color:#9a8468;padding:30px 0;text-align:center}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 12px rgba(150,110,60,.08)}
+.day.off{background:#f1ece4;color:#a8977f}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dd{font-weight:700;font-size:15px}.da{font-weight:800;color:#c96a10;font-size:16px}.off .da{color:#b8a993}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.pl{font-size:12px;color:#b59a7a;font-weight:700;margin-bottom:2px}
+.ln{font-size:14px;line-height:1.55;white-space:nowrap}
+.doff{font-weight:700}
+@media(max-width:520px){.dg{grid-template-columns:1fr}.dp+.dp{border-top:1px dashed #ecdcc6;padding-top:4px;margin-top:2px}}
 @media(max-width:600px){.sum b{font-size:17px}.sum{gap:6px}}
 </style></head><body><div class="w">
 <div class="top"><div><h1>倍思學院・遊覽車請款</h1></div>
@@ -113,12 +123,14 @@ function show(m){
   if(m.paid_on){var p=m.paid_on.split("-");st.appendChild(el("span","paid","💰 已匯款 "+Number(p[0])+"/"+Number(p[1])+"/"+Number(p[2])))}else st.appendChild(el("span","unpaid","尚未匯款"));b.appendChild(st);
   var s=el("div","sum");[["車資合計",money(m.total),""],["計程車費（扣）","−"+money(m.taxi),""],["本月請款",money(m.bill),"bill"]].forEach(function(x){var d=el("div",x[2]);d.appendChild(el("small",null,x[0]));d.appendChild(el("b",null,x[1]));s.appendChild(d)});b.appendChild(s);
   if(m.taxis.length){var tc=el("div","card");tc.appendChild(el("b",null,"計程車費"));var tt=el("table");m.taxis.forEach(function(t){var tr=el("tr");tr.appendChild(el("td",null,md(t.day)));tr.appendChild(el("td",null,t.reason));tr.appendChild(el("td","a n",money(t.amount)));tt.appendChild(tr)});tc.appendChild(tt);b.appendChild(tc)}
-  var card=el("div","card"),tb=el("table"),h=el("tr");["日期","中午","下午",""].forEach(function(x){h.appendChild(el("th",null,x))});tb.appendChild(h);
-  m.days.forEach(function(d){var tr=el("tr",d.off?"off":"");var td=el("td",null,md(d.key)+"（"+wd(d.key)+"）");if(d.note)td.appendChild(el("span","tag",d.note));else if(d.edited)td.appendChild(el("span","tag","有調整"));tr.appendChild(td);
-    if(d.off){var o=el("td",null,d.off+"・停駛");o.colSpan=2;tr.appendChild(o);tr.appendChild(el("td","a","—"))}
-    else{["中午","下午"].forEach(function(p){var c=el("td");per(d,p).forEach(function(line,i){if(i)c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode(line))});tr.appendChild(c)});tr.appendChild(el("td","a",money(d.amount)))}
-    tb.appendChild(tr)});
-  card.appendChild(tb);b.appendChild(card);document.getElementById("dl").hidden=false;
+  var list=el("div","days");
+  m.days.forEach(function(d){var c=el("div","day"+(d.off?" off":""));var hd=el("div","dh");var dt=el("span","dd",md(d.key)+"（"+wd(d.key)+"）");
+    if(d.note)dt.appendChild(el("span","tag",d.note));else if(d.edited)dt.appendChild(el("span","tag","有調整"));
+    hd.appendChild(dt);hd.appendChild(el("span","da",d.off?"—":money(d.amount)));c.appendChild(hd);
+    if(d.off){c.appendChild(el("div","doff",d.off+"・停駛"))}
+    else{var g=el("div","dg");["中午","下午"].forEach(function(p){var lines=per(d,p);if(!lines.length)return;var col=el("div","dp");col.appendChild(el("div","pl",p));lines.forEach(function(line){col.appendChild(el("div","ln",line))});g.appendChild(col)});c.appendChild(g)}
+    list.appendChild(c)});
+  b.appendChild(list);document.getElementById("dl").hidden=false;
 }
 function excel(){if(!cur)return;location.href=location.pathname.replace(/\/$/,"")+"/xlsx?month="+encodeURIComponent(cur.month)}
 document.getElementById("dl").onclick=excel;
