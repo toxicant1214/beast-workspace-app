@@ -1314,6 +1314,24 @@ def camp_hw_links():
     return {"success": True, "links": links, "mine": mine}
 
 
+@app.route("/api/makeup/discuss-resolve", methods=["POST"])
+@require_login(admin=True)
+def makeup_discuss_resolve():
+    """主管處理「需要商討」的補課：照原時間／改時間／取消，並 LINE 通知安親老師。"""
+    from services import makeup_import_notify_service
+
+    p = request.get_json(silent=True) or {}
+    result = makeup_import_notify_service.resolve_discussion(
+        str(p.get("id") or ""),
+        str(p.get("action") or ""),
+        request.workspace_user.get("id"),
+        p.get("date"),
+        p.get("start"),
+        p.get("end"),
+    )
+    return result, 200 if result.get("success") else 400
+
+
 @app.route("/api/camp/hw-links/send", methods=["POST"])
 @require_login(admin=True)
 def camp_hw_links_send():

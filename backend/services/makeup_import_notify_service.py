@@ -284,3 +284,77 @@ def process_makeup_import_notifications(now):
         except Exception as error:  # noqa: BLE001
             result[name] = {"error": str(error)}
     return result
+
+
+WD_TEXT = "一二三四五六日"
+
+
+def _md(day_text):
+    try:
+        d = datetime.strptime(str(day_text)[:10], "%Y-%m-%d")
+        return f"{d.month}/{d.day}（{WD_TEXT[d.weekday()]}）"
+    except Exception:  # noqa: BLE001
+        return str(day_text)
+
+
+def resolve_discussion(makeup_id, action, admin_id, new_date=None, new_start=None, new_end=None):
+    """老師回「需要商討」之後，主管處理：ok＝照原時間、reschedule＝改時間、cancel＝取消。
+    處理完用 LINE 告訴那位安親老師。"""
+    rows = (
+        supabase.table("makeup_classes")
+        .select("id, makeup_date, start_time, end_time, confirm_status, confirm_note, notify_teacher_id, status, reschedule_count, students ( chinese_name, english_name )")
+        .eq("id", makeup_id)
+        .limit(1)
+        .execute()
+    ).data or []
+    if not rows:
+        return {"success": False, "message": "找不到這筆補課"}
+    m = rows[0]
+    if m.get("confirm_status") != "DISCUSS":
+        return {"success": False, "message": "這筆已經不是「需要商討」了，請重新整理"}
+    now = datetime.now(TAIPEI_TZ).isoformat()
+    who = (m.get("students") or {}).get("english_name") or (m.get("students") or {}).get("chinese_name") or "孩子"
+    old = f"{_md(m['makeup_date'])} {str(m.get('start_time') or '')[:5]}"
+    base = {"discuss_resolved_at": now, "discuss_resolved_by": admin_id, "updated_at": now}
+    if action == "ok":
+        upd = {**base, "confirm_status": "OK", "discuss_resolution": "照原時間", "confirmed_at": now}
+        msg = f"✅ 美語補課商討結果\n{who} {old} 的補課：照原時間上課。"
+    elif action == "reschedule":
+        try:
+            d = datetime.strptime(str(new_date), "%Y-%m-%d").date()
+            s = datetime.strptime(str(new_start), "%H:%M").time()
+            e = datetime.strptime(str(new_end), "%H:%M").time() if new_end else None
+        except Exception:  # noqa: BLE001
+            return {"success": False, "message": "日期或時間格式不對"}
+        if e and e <= s:
+            return {"success": False, "message": "結束時間要晚於開始時間"}
+        new = f"{_md(d.isoformat())} {s.strftime('%H:%M')}"
+        upd = {
+            **base,
+            "confirm_status": "OK",
+            "confirmed_at": now,
+            "makeup_date": d.isoformat(),
+            "start_time": s.strftime("%H:%M:00"),
+            "end_time": e.strftime("%H:%M:00") if e else None,
+            "reschedule_count": (m.get("reschedule_count") or 0) + 1,
+            "last_rescheduled_at": now,
+            "discuss_resolution": f"改時間（原本 {old}）",
+        }
+        msg = f"🔁 美語補課商討結果\n{who} 的補課改時間了：\n原本 {old}\n改成 {new}"
+    elif action == "cancel":
+        upd = {**base, "status": "CANCELLED", "discuss_resolution": "取消"}
+        msg = f"❌ 美語補課商討結果\n{who} {old} 的補課取消了，不用安排。"
+    else:
+        return {"success": False, "message": "不認得的動作"}
+    supabase.table("makeup_classes").update(upd).eq("id", makeup_id).execute()
+    notified = False
+    tid = m.get("notify_teacher_id")
+    if tid:
+        t = (supabase.table("teachers").select("line_user_id, status").eq("id", tid).limit(1).execute().data or [None])[0]
+        if t and t.get("line_user_id") and t.get("status") == "active":
+            try:
+                send_line_message_to_user(t["line_user_id"], msg)
+                notified = True
+            except Exception as error:  # noqa: BLE001
+                print("商討結果通知失敗：", type(error).__name__, error)
+    return {"success": True, "notified": notified}

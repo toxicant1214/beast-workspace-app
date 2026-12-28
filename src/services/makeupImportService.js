@@ -335,7 +335,7 @@ export async function loadRecentBatches() {
   const since = new Date(Date.now() - 21 * 86400000).toISOString();
   const { data, error } = await supabase
     .from("makeup_classes")
-    .select("id, import_batch_id, created_at, makeup_date, start_time, end_time, confirm_status, confirm_note, students ( chinese_name, english_name ), teachers!makeup_classes_notify_teacher_id_fkey ( chinese_name )")
+    .select("id, import_batch_id, created_at, makeup_date, start_time, end_time, status, confirm_status, confirm_note, discuss_resolved_at, discuss_resolution, students ( chinese_name, english_name ), teachers!makeup_classes_notify_teacher_id_fkey ( chinese_name )")
     .not("import_batch_id", "is", null)
     .gte("created_at", since)
     .order("makeup_date");
@@ -346,4 +346,19 @@ export async function loadRecentBatches() {
     map.get(r.import_batch_id).rows.push(r);
   });
   return [...map.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** 主管處理「需要商討」：ok 照原時間／reschedule 改時間／cancel 取消（後端會 LINE 通知安親老師） */
+export async function resolveDiscussion(id, action, extra = {}) {
+  const base = import.meta.env.VITE_API_BASE_URL;
+  if (!base) throw new Error("沒有設定後端網址");
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  const res = await fetch(`${base}/api/makeup/discuss-resolve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+    body: JSON.stringify({ id, action, ...extra }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new Error(data.message || "處理失敗");
+  return data;
 }

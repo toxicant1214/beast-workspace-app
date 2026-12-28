@@ -164,3 +164,12 @@
 .mkStatus__open { border: 0; background: none !important; color: #7d6d5f; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .mkStatus__title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) { .mkStatus__titleMore { display: none; } }
+.mkStatus__discussBox { width: 100%; display: grid; gap: 6px; background: #fff6f7; border-radius: 12px; padding: 8px 10px; }
+.mkStatus__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.mkStatus__acts button, .mkStatus__resched button { border: 0; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; background: #fff; color: #6b4a2a; box-shadow: 0 2px 6px rgba(150,110,60,.12); cursor: pointer; }
+.mkStatus__acts button.is-dan { color: #b02a2a; }
+.mkStatus__acts button:disabled, .mkStatus__resched button:disabled { opacity: .5; cursor: default; }
+.mkStatus__resched { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mkStatus__resched input { height: 34px; border: 1px solid #ead9c2; border-radius: 10px; padding: 0 8px; font: inherit; font-size: 14px; background: #fffdf9; }
+.mkStatus__resched button.is-pri { background: #93592f; color: #fff; }
+.mkStatus__handled { width: 100%; color: #2f6a33; font-size: 13px; }
