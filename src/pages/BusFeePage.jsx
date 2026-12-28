@@ -377,7 +377,7 @@ export default function BusFeePage() {
                       className={`bf-day${d.off ? " is-off" : ""}${d.edited ? " is-edited" : ""}`}
                       onClick={() => setOpenDay(d)}
                     >
-                      <span className="bf-day__date">{mdOf(d.key)}{d.moved ? <em>併入</em> : d.edited && <em>已調整</em>}</span>
+                      <span className="bf-day__date">{mdOf(d.key)}<small className="bf-day__wd">（{wdOf(d.key)}）</small>{d.moved ? <em>併入</em> : d.edited && <em>已調整</em>}</span>
                       {d.off ? (
                         <span className="bf-day__off">{d.off}</span>
                       ) : (
