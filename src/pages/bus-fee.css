@@ -71,7 +71,7 @@
 .bf-tag { font-size: 12px; background: #f1ece4; color: #8a765c; padding: 2px 8px; border-radius: 8px; }
 .bf-check { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
 .bf-trips { display: flex; flex-direction: column; gap: 6px; }
-.bf-trip { display: grid; grid-template-columns: 76px 1fr 84px 64px 28px; gap: 6px; align-items: center; }
+.bf-trip { display: grid; grid-template-columns: 70px minmax(0,1fr) 78px 56px 50px; gap: 6px; align-items: center; }
 .bf-trip__price { text-align: right; color: #9a8468; font-size: 13px; }
 
 .bf-settings { display: flex; flex-direction: column; gap: 14px; }
@@ -94,3 +94,16 @@
 .bf-confirm.is-ok { border: 1.5px solid #bfe3cc; background: #eefaf2; color: #3c8d5a; }
 .bf-confirm.is-changed { border: 1.5px solid #f0c27a; background: #fff6e6; color: #3c8d5a; }
 .bf-confirm b { color: #c96a10; }
+.bf-billm { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #7a6650; }
+.bf-billm select { border: 1.5px solid #ecdcc6; border-radius: 10px; padding: 5px 8px; font: inherit; background: #fffdf9; }
+.bf-billm em { font-style: normal; color: #c96a10; }
+.bf-moved { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 8px; }
+.bf-moved button { border: none; cursor: pointer; background: #f1ece4; color: #8a765c; border-radius: 10px; padding: 5px 10px; font-weight: 600; }
+.bf-del { border: none; cursor: pointer; background: #fde8e6; color: #c9302c; border-radius: 10px; padding: 6px 0; font-weight: 700; font-size: 13px; }
+.bf-del:active { transform: scale(.94); }
+.bf-trip > * { min-width: 0; width: 100%; box-sizing: border-box; }
+.bf-modal__card { box-sizing: border-box; overflow-x: hidden; }
+@media (max-width: 560px) {
+  .bf-trip { grid-template-columns: 72px minmax(0,1fr) 72px 46px; gap: 4px; }
+  .bf-trip__price { display: none; }
+}

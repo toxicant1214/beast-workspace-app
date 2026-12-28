@@ -33,7 +33,7 @@ function TripEditor({ trips, setTrips, vehicles, prices }) {
             {vehicles.map((v) => <option key={v}>{v}</option>)}
           </select>
           <span className="bf-trip__price">{money(prices[t.vehicle])}</span>
-          <button className="bf-x" title="刪掉這台" onClick={() => setTrips(trips.filter((_, j) => j !== i))}>✕</button>
+          <button className="bf-del" onClick={() => setTrips(trips.filter((_, j) => j !== i))}>刪除</button>
         </div>
       ))}
       <button
@@ -55,14 +55,19 @@ function DayModal({ day, data, onClose, onSaved }) {
   const [reason, setReason] = useState(saved?.off_reason || "");
   const [note, setNote] = useState(saved?.note || "");
   const [busy, setBusy] = useState(false);
+  const calMonth = day.key.slice(0, 7);
+  const [billMonth, setBillMonth] = useState(saved?.bill_month || (calMonth !== data.month ? data.month : calMonth));
+  const monthOpts = [...new Set([shiftMonth(calMonth, -1), calMonth, shiftMonth(calMonth, 1), data.month, saved?.bill_month].filter(Boolean))].sort();
   const autoOff = !saved?.extra && (day.holiday || day.outside);
   const amount = off ? 0 : trips.reduce((s, t) => s + (Number(data.prices[t.vehicle]) || 0), 0);
 
   async function save() {
     setBusy(true);
     try {
+      const same = JSON.stringify(trips) === JSON.stringify(base);
       await saveDay(day.key, {
-        trips: off ? null : trips,
+        trips: off || same ? null : trips,
+        bill_month: billMonth === calMonth ? null : billMonth,
         off,
         off_reason: off ? reason || "停駛" : null,
         extra: Boolean(saved?.extra) || Boolean(autoOff && !off),
@@ -100,6 +105,13 @@ function DayModal({ day, data, onClose, onSaved }) {
         ) : (
           <TripEditor trips={trips} setTrips={setTrips} vehicles={vehicles} prices={data.prices} />
         )}
+        <label className="bf-billm">
+          算在
+          <select value={billMonth} onChange={(e) => setBillMonth(e.target.value)}>
+            {monthOpts.map((mo) => <option key={mo} value={mo}>{Number(mo.slice(5))} 月</option>)}
+          </select>
+          請款{billMonth !== calMonth && <em>（併到 {Number(billMonth.slice(5))} 月）</em>}
+        </label>
         <input className="bf-input" value={note} placeholder="備註（例如 返校日；會印在 Excel 日期旁）" onChange={(e) => setNote(e.target.value)} />
         <div className="bf-modal__foot">
           <span>這天 <b>{money(amount)}</b></span>
@@ -259,7 +271,11 @@ export default function BusFeePage() {
   function addExtra() {
     if (!extraDay) return;
     const d = new Date(`${extraDay}T12:00:00`);
-    setOpenDay({ key: extraDay, wd: d.getDay(), trips: [], off: null, holiday: null, outside: true, extraNew: true });
+    const k = extraDay;
+    const inSem = data.semesters.some((x) => x.start_date <= k && k <= x.end_date);
+    const wd = d.getDay();
+    const normal = inSem && wd >= 1 && wd <= 5;
+    setOpenDay({ key: k, wd, trips: normal ? data.weekly[String(wd)] || [] : [], off: null, holiday: null, outside: !normal, extraNew: true });
     setExtraDay("");
   }
 
@@ -361,7 +377,7 @@ export default function BusFeePage() {
                       className={`bf-day${d.off ? " is-off" : ""}${d.edited ? " is-edited" : ""}`}
                       onClick={() => setOpenDay(d)}
                     >
-                      <span className="bf-day__date">{mdOf(d.key)}{d.edited && <em>已調整</em>}</span>
+                      <span className="bf-day__date">{mdOf(d.key)}{d.moved ? <em>併入</em> : d.edited && <em>已調整</em>}</span>
                       {d.off ? (
                         <span className="bf-day__off">{d.off}</span>
                       ) : (
@@ -392,9 +408,16 @@ export default function BusFeePage() {
                 ))}
               </div>
             ))}
+            {built.movedOut.length > 0 && (
+              <div className="bf-moved">
+                {built.movedOut.map((x) => (
+                  <button key={x.key} onClick={() => setMonth(x.to)}>{mdOf(x.key)} 已併到 {Number(x.to.slice(5))} 月請款 ›</button>
+                ))}
+              </div>
+            )}
             <div className="bf-extra">
-              <span>另外加一天（例如返校日、週末）：</span>
-              <input type="date" value={extraDay} min={`${month}-01`} max={`${month}-31`} onChange={(e) => setExtraDay(e.target.value)} />
+              <span>另外加一天（例如返校日、週末，也可以選上個月或下個月的日子併進這個月）：</span>
+              <input type="date" value={extraDay} min={`${shiftMonth(month, -1)}-01`} max={`${shiftMonth(month, 1)}-31`} onChange={(e) => setExtraDay(e.target.value)} />
               <button className="bf-add" onClick={addExtra}>＋ 加</button>
             </div>
           </div>

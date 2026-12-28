@@ -15,9 +15,10 @@ export async function loadBusMonth(month) {
   const [y, m] = month.split("-").map(Number);
   const first = `${month}-01`;
   const last = keyOf(new Date(y, m, 0, 12));
-  const [settings, days, taxis, offs, sems] = await Promise.all([
+  const [settings, days, moved, taxis, offs, sems] = await Promise.all([
     supabase.from("bus_fee_settings").select("prices, weekly").eq("id", 1).maybeSingle(),
     supabase.from("bus_fee_days").select("*").gte("day", first).lte("day", last),
+    supabase.from("bus_fee_days").select("*").eq("bill_month", month),
     supabase.from("bus_fee_taxis").select("*").gte("day", first).lte("day", last).order("day"),
     supabase
       .from("calendar_day_overrides")
@@ -27,14 +28,27 @@ export async function loadBusMonth(month) {
       .lte("override_date", last),
     supabase.from("calendar_semesters").select("start_date, end_date"),
   ]);
-  for (const r of [settings, days, taxis, offs, sems]) if (r.error) throw r.error;
+  for (const r of [settings, days, moved, taxis, offs, sems]) if (r.error) throw r.error;
+  // 併到這個月請款、但日期在別的月的日子（例如 8/31 併到 9 月）
+  const movedIn = (moved.data || []).filter((d) => d.day < first || d.day > last);
+  let movedHolidays = [];
+  if (movedIn.length) {
+    const r = await supabase
+      .from("calendar_day_overrides")
+      .select("override_date, override_type, title")
+      .in("override_type", ["HOLIDAY", "CLASSROOM_CLOSED"])
+      .in("override_date", movedIn.map((d) => d.day));
+    if (r.error) throw r.error;
+    movedHolidays = r.data || [];
+  }
   return {
     month,
     prices: settings.data?.prices || {},
     weekly: settings.data?.weekly || {},
-    days: Object.fromEntries((days.data || []).map((d) => [d.day, d])),
+    days: Object.fromEntries([...(days.data || []), ...movedIn].map((d) => [d.day, d])),
+    movedIn: movedIn.map((d) => d.day),
     taxis: taxis.data || [],
-    holidays: Object.fromEntries((offs.data || []).map((o) => [o.override_date, o.title || "放假"])),
+    holidays: Object.fromEntries([...(offs.data || []), ...movedHolidays].map((o) => [o.override_date, o.title || "放假"])),
     semesters: sems.data || [],
   };
 }
@@ -44,12 +58,13 @@ export function buildMonth(data) {
   const [y, m] = data.month.split("-").map(Number);
   const out = [];
   const inSemester = (k) => !data.semesters.length || data.semesters.some((s) => s.start_date <= k && k <= s.end_date);
-  for (let d = new Date(y, m - 1, 1, 12); d.getMonth() === m - 1; d.setDate(d.getDate() + 1)) {
-    const k = keyOf(d);
+  const one = (k, force) => {
+    const d = new Date(`${k}T12:00:00`);
     const wd = d.getDay();
     const saved = data.days[k];
+    if (saved?.bill_month && saved.bill_month !== data.month) return; // 併到別的月
     const weekday = wd >= 1 && wd <= 5;
-    if (!weekday && !saved?.extra) continue;
+    if (!weekday && !saved?.extra && !force) return;
     const base = data.weekly[String(wd)] || [];
     let off = null;
     if (saved?.off) off = saved.off_reason || "停駛";
@@ -57,11 +72,24 @@ export function buildMonth(data) {
     else if (!saved?.extra && !inSemester(k)) off = "寒暑假";
     const trips = off ? [] : saved?.trips || base;
     const amount = trips.reduce((s, t) => s + (Number(data.prices[t.vehicle]) || 0), 0);
-    out.push({ key: k, wd, off, trips, amount, edited: Boolean(saved && (saved.trips || saved.off || saved.extra)), extra: Boolean(saved?.extra), note: saved?.note || "", holiday: data.holidays[k] || null, outside: !inSemester(k) });
-  }
+    out.push({
+      key: k, wd, off, trips, amount,
+      edited: Boolean(saved && (saved.trips || saved.off || saved.extra || saved.bill_month)),
+      extra: Boolean(saved?.extra), note: saved?.note || "", holiday: data.holidays[k] || null, outside: !inSemester(k),
+      moved: Boolean(saved?.bill_month && k.slice(0, 7) !== data.month),
+      movedOut: false,
+    });
+  };
+  for (let d = new Date(y, m - 1, 1, 12); d.getMonth() === m - 1; d.setDate(d.getDate() + 1)) one(keyOf(d));
+  (data.movedIn || []).forEach((k) => one(k, true));
+  out.sort((a, b) => (a.key < b.key ? -1 : 1));
+  // 這個月裡被併到別的月的日子，另外列出來讓畫面看得到
+  const movedOut = Object.values(data.days)
+    .filter((d) => d.bill_month && d.bill_month !== data.month && d.day.slice(0, 7) === data.month)
+    .map((d) => ({ key: d.day, to: d.bill_month }));
   const total = out.reduce((s, x) => s + x.amount, 0);
   const taxi = data.taxis.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  return { days: out, total, taxi, bill: total - taxi };
+  return { days: out, total, taxi, bill: total - taxi, movedOut };
 }
 
 /** 跟手打的表一樣的寫法：「新林+南勢：中巴」，同一路線兩台寫「東湖：大巴＋中巴」，中午和下午中間放「－」 */
