@@ -26,6 +26,10 @@ def vendor_data():
         .order("month")
         .execute()
     )
+    pays = {
+        p["month"]: p.get("paid_on")
+        for p in (supabase.table("bus_fee_payments").select("month, paid_on").gte("month", FIRST_MONTH).execute().data or [])
+    }
     months = []
     for row in r.data or []:
         s = row.get("snapshot") or {}
@@ -33,6 +37,7 @@ def vendor_data():
             {
                 "month": row["month"],
                 "confirmed_at": row.get("confirmed_at"),
+                "paid_on": pays.get(row["month"]),
                 "prices": s.get("prices") or {},
                 "days": [
                     {
@@ -75,7 +80,9 @@ h1{font-size:20px;margin:0 0 4px}.sub{color:#9a8468;font-size:13px;margin-bottom
 .months{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .months button{border:none;cursor:pointer;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.6);font-weight:600;color:#7a6650;font-size:14px}
 .months button.on{background:#fff;color:#3b2f22;box-shadow:0 3px 8px rgba(150,110,60,.15)}
-.ok{color:#3c8d5a;font-size:13px;font-weight:600;margin-bottom:12px}
+.status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13px;font-weight:700}
+.ok{color:#3c8d5a}.paid{background:#eefaf2;color:#3c8d5a;border:1.5px solid #bfe3cc;border-radius:10px;padding:3px 10px}
+.unpaid{background:#fff6e6;color:#c96a10;border:1.5px solid #f0c27a;border-radius:10px;padding:3px 10px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .sum div{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 6px 16px rgba(150,110,60,.1)}
 .sum small{color:#9a8468;font-weight:600;display:block}.sum b{font-size:22px}
@@ -103,7 +110,8 @@ function per(d,p){return group(d.trips.filter(function(t){return (t.period||"下
 function show(m){
   cur=m;document.querySelectorAll("#months button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m.month)});
   var b=document.getElementById("body");b.innerHTML="";
-  var c=new Date(m.confirmed_at);b.appendChild(el("div","ok","✔ "+Number(m.month.slice(5))+" 月已確認（"+(c.getMonth()+1)+"/"+c.getDate()+"）"));
+  var c=new Date(m.confirmed_at),st=el("div","status");st.appendChild(el("span","ok","✔ "+Number(m.month.slice(5))+" 月已確認（"+(c.getMonth()+1)+"/"+c.getDate()+"）"));
+  if(m.paid_on){var p=m.paid_on.split("-");st.appendChild(el("span","paid","💰 已匯款 "+Number(p[0])+"/"+Number(p[1])+"/"+Number(p[2])))}else st.appendChild(el("span","unpaid","尚未匯款"));b.appendChild(st);
   var s=el("div","sum");[["車資合計",money(m.total),""],["計程車費（扣）","−"+money(m.taxi),""],["本月請款",money(m.bill),"bill"]].forEach(function(x){var d=el("div",x[2]);d.appendChild(el("small",null,x[0]));d.appendChild(el("b",null,x[1]));s.appendChild(d)});b.appendChild(s);
   if(m.taxis.length){var tc=el("div","card");tc.appendChild(el("b",null,"計程車費"));var tt=el("table");m.taxis.forEach(function(t){var tr=el("tr");tr.appendChild(el("td",null,md(t.day)));tr.appendChild(el("td",null,t.reason));tr.appendChild(el("td","a n",money(t.amount)));tt.appendChild(tr)});tc.appendChild(tt);b.appendChild(tc)}
   var card=el("div","card"),tb=el("table"),h=el("tr");["日期","中午","下午",""].forEach(function(x){h.appendChild(el("th",null,x))});tb.appendChild(h);
