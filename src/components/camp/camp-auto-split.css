@@ -149,3 +149,18 @@
 .cas-skipList { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: #7a5a3a; background: #fff6ee; border: 1px dashed #e3c9a8; border-radius: 12px; padding: 8px 12px; }
 .cas-skipList span { display: inline-flex; gap: 4px; align-items: center; }
 .cas-skipList button { border: 0; background: none; color: #a0571f; text-decoration: underline; font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+
+/* 自動儲存、編輯鎖 */
+.cas-save { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 10px; background: rgba(255,255,255,.6); color: #9a8468; white-space: nowrap; }
+.cas-save.is-saved { background: #eefaf2; color: #3c8d5a; }
+.cas-save.is-saving, .cas-save.is-dirty { background: #fff6e6; color: #c96a10; }
+.cas-save.is-error { background: #fdecea; color: #c0392b; }
+.cas-lock { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 700; color: #8a5a10; background: #fff3dc; border: 1.5px solid #f0c27a; border-radius: 12px; padding: 6px 12px; }
+.cas-kicked { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin-bottom: 10px; padding: 10px 14px; border-radius: 14px; background: #fdecea; color: #a03228; font-weight: 700; }
+.cas-kicked button { border: none; background: #fff; color: #a03228; border-radius: 10px; padding: 5px 12px; font-weight: 700; cursor: pointer; }
+.cas-popGrade { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: #7a6650; margin: 6px 0; }
+.cas-popGrade button { border: 1.5px solid #ecdcc6; background: #fff; border-radius: 8px; padding: 3px 9px; cursor: pointer; font-weight: 700; color: #7a6650; }
+.cas-popGrade button.is-on { background: #f6a03c; border-color: #f6a03c; color: #fff; }
+.cas-ap { display: inline-flex; flex-direction: column; line-height: 1.25; font-size: 12px; font-weight: 500; color: #9a8468; }
+.cas-ap .is-max { font-size: 14px; font-weight: 800; color: #4a3a28; }
+.cas-ap small { font-size: 10.5px; color: #7a5cc0; }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { supabase } from "../../lib/supabase";
-import { confirmDialog, toast } from "../ui/ui";
+import { toast } from "../ui/ui";
 import CampSplitBoard from "./CampSplitBoard";
 
 function formatDate(dateString) {
@@ -17,7 +17,6 @@ function CampClassesPanel({ camp, englishOnly = false }) {
   const [dirtyMap, setDirtyMap] = useState({ CARE: false, ENGLISH: false });
   const dirty = dirtyMap.CARE || dirtyMap.ENGLISH;
   const [live, setLive] = useState({ CARE: null, ENGLISH: null });
-  const [saving, setSaving] = useState(false);
   const careRef = useRef(null);
   const enRef = useRef(null);
   const [loading, setLoading] = useState(true);
@@ -54,41 +53,17 @@ function CampClassesPanel({ camp, englishOnly = false }) {
   const onEnDirty = useCallback((v) => setDirtyMap((m) => (m.ENGLISH === v ? m : { ...m, ENGLISH: v })), []);
   const onState = useCallback((t, st) => setLive((m) => ({ ...m, [t]: st })), []);
 
-  async function saveBoth() {
-    const parts = [];
-    const list = [
-      ["安親", careRef.current],
-      ["美語", enRef.current],
-    ].filter(([, r]) => r?.isDirty());
-    if (!list.length) return;
-    for (const [lab, r] of list) {
-      const x = r.summary();
-      if (!x) continue;
-      let t = `${lab}分班 ${x.n} 位`;
-      if (x.un) t += `（${x.un} 位未分班）`;
-      if (x.removed) t += `，減掉 ${x.removed} 個班${lab === "安親" ? "（排班大表上這些班的老師安排也會刪除）" : ""}`;
-      parts.push(t);
-    }
-    const ok = await confirmDialog(`儲存：\n${parts.join("\n")}`, { okText: "儲存", title: "儲存分班" });
-    if (!ok) return;
-    setSaving(true);
-    let all = true;
-    for (const [, r] of list) {
-      const done = await r.save({ noConfirm: true, quiet: true });
-      if (!done) all = false;
-    }
-    setSaving(false);
-    if (all) toast("已儲存分班", "success");
-  }
-
+  // 自動儲存：切換前先把還沒存的存掉
   async function leaveOk() {
     if (!dirty) return true;
-    return confirmDialog("這一頁有變更還沒儲存，離開的話會不見。確定要切換嗎？", { okText: "不存，切換", title: "還沒儲存" });
+    await careRef.current?.flush?.();
+    await enRef.current?.flush?.();
+    return true;
   }
 
   async function syncNow() {
     if (!sync?.trigger_url || syncing) return;
-    if (dirty && !(await confirmDialog("同步完會重新讀取，還沒儲存的調整會不見。確定要同步嗎？", { okText: "同步", title: "還沒儲存" }))) return;
+    await leaveOk();
     setSyncing(true);
     try {
       const r = await fetch(sync.trigger_url);
@@ -149,10 +124,6 @@ function CampClassesPanel({ camp, englishOnly = false }) {
                 </option>
               ))}
             </select>
-            {dirty && <span className="cas-dirty">● 有變更未儲存</span>}
-            <button type="button" className="cas-btn is-pri" disabled={saving || !dirty} onClick={saveBoth}>
-              {saving ? "儲存中…" : "儲存（安親＋美語）"}
-            </button>
             {sync && (
               <div className="cas-sync">
                 <button type="button" className="cas-btn is-ghost" disabled={syncing} onClick={syncNow}>
@@ -172,8 +143,8 @@ function CampClassesPanel({ camp, englishOnly = false }) {
                 camp={camp}
                 periodId={periodId}
                 track="CARE"
-                hideSave
                 readOnly={englishOnly}
+                canGrade={!englishOnly}
                 onDirtyChange={onCareDirty}
                 onStateChange={onState}
                 otherLive={live.ENGLISH}
@@ -185,8 +156,8 @@ function CampClassesPanel({ camp, englishOnly = false }) {
                 camp={camp}
                 periodId={periodId}
                 track="ENGLISH"
-                hideSave
                 canSkip={!englishOnly}
+                canGrade={!englishOnly}
                 onDirtyChange={onEnDirty}
                 onStateChange={onState}
                 otherLive={live.CARE}

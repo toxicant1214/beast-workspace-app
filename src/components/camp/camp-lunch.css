@@ -1,0 +1,30 @@
+.cl { display: flex; flex-direction: column; gap: 14px; color: #3b2f22; }
+.cl-loading { color: #9a8468; padding: 20px; }
+.cl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.cl-head h2 { margin: 0 0 4px; font-size: 20px; }
+.cl-head p { margin: 0; color: #9a8468; font-size: 13px; }
+.cl-btn { border: none; cursor: pointer; background: linear-gradient(180deg, #ffb35c, #f08a2c); color: #fff; font-weight: 700; border-radius: 12px; padding: 9px 16px;
+  box-shadow: 0 6px 14px rgba(240,138,44,.3), inset 0 -3px 0 rgba(0,0,0,.12); }
+.cl-btn:active { transform: scale(.95); }
+.cl-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cl-day { text-align: left; border: 3px solid transparent; cursor: pointer; background: #fff; border-radius: 18px; padding: 10px 12px; font: inherit; color: inherit;
+  box-shadow: 0 6px 16px rgba(150,110,60,.1); transition: transform .15s; }
+.cl-day:hover { transform: translateY(-2px); }
+.cl-day.is-on { border-color: #f6a03c; }
+.cl-day small { color: #9a8468; font-weight: 700; }
+.cl-day b { display: block; font-size: 26px; margin: 2px 0; }
+.cl-day span { display: flex; gap: 4px; flex-wrap: wrap; }
+.cl em { font-style: normal; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 7px; }
+.cl .is-meat { background: #fde9d8; color: #c96a10; }
+.cl .is-veg { background: #e3f5e8; color: #3c8d5a; }
+.cl .is-out { background: #efe7ff; color: #7a5cc0; }
+.cl-card { background: rgba(255,255,255,.75); border: 1px solid #fff; border-radius: 20px; padding: 14px; backdrop-filter: blur(14px); }
+.cl-cardHead { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.cl-cardHead b { margin-right: 6px; font-size: 16px; }
+.cl-group { margin-bottom: 10px; }
+.cl-group h4 { margin: 0 0 6px; font-size: 14px; color: #7a6650; }
+.cl-kids { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-kid { border: none; cursor: pointer; background: #fff; border-radius: 12px; padding: 5px 10px; font: inherit; font-size: 13px; color: inherit; box-shadow: 0 2px 6px rgba(150,110,60,.1); }
+.cl-kid:active { transform: scale(.95); }
+.cl-kid.is-veg { background: #e3f5e8; color: #2f7a4a; font-weight: 700; }
+.cl-hint { font-size: 12px; color: #9a8468; margin: 6px 0 0; }

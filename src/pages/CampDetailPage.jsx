@@ -8,6 +8,7 @@ import CampRollCallPanel from "../components/camp/CampRollCallPanel";
 import CampFormModal from "../components/camp/CampFormModal";
 import CampStaffBoard, { CampTodayMobile } from "../components/camp/CampStaffBoard";
 import CampHomeworkPanel from "../components/camp/CampHomeworkPanel";
+import CampLunchPanel from "../components/camp/CampLunchPanel";
 import CampSplitMobile from "../components/camp/CampSplitMobile";
 import { supabase } from "../lib/supabase";
 import { confirmDialog, toast } from "../components/ui/ui";
@@ -25,6 +26,7 @@ const STUDENT_ITEMS = [
   ["daily", "每日報名", true],
   ["classes", "營隊編班", true],
   ["rollcall", "點名表", true],
+  ["lunch", "午餐", true],
   ["homework", "寒假作業", true],
 ];
 
@@ -114,6 +116,10 @@ function CampDetailPage({ camp, onBack, onUpdateCamp, onDeleted, englishOnly = f
 
       if (activeSection === "rollcall") {
         return <CampRollCallPanel camp={camp} onBack={() => {}} />;
+      }
+
+      if (activeSection === "lunch") {
+        return <CampLunchPanel camp={camp} />;
       }
 
       if (activeSection === "homework") {

@@ -1,4 +1,4 @@
-import { Fragment, forwardRef, useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { confirmDialog, toast } from "../ui/ui";
 import "./camp-auto-split.css";
@@ -219,7 +219,7 @@ function nextName(track, classes) {
 // 同一頁有安親、美語兩塊：Ctrl+Z 只作用在最後點過的那塊
 let lastBoard = null;
 
-const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, hideSave, readOnly, canSkip }, ref) {
+const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, track, onDirtyChange, onStateChange, otherLive, readOnly: readOnlyProp, canSkip, canGrade }, ref) {
   const isEn = track === "ENGLISH";
   const otherTrack = isEn ? "CARE" : "ENGLISH";
   const [dragCls, setDragCls] = useState(null);
@@ -237,6 +237,24 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
   const [openId, setOpenId] = useState(null);
   const [editKey, setEditKey] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // 一次只能一個人編：lock = { mine, locked, holder_name, saved_at, saved_by, can_force }
+  const [lock, setLock] = useState(null);
+  const [saveState, setSaveState] = useState(null); // { kind: "saving"|"saved"|"error", at }
+  const [kicked, setKicked] = useState(null); // 被別人接手時的提示
+  const lockRef = useRef(null);
+  lockRef.current = lock;
+  const savingRef = useRef(false);
+  const seenSavedRef = useRef(null);
+  const readOnly = readOnlyProp || Boolean(lock?.locked);
+  const lockCall = useCallback(
+    async (action) => {
+      const r = await supabase.rpc("camp_board_lock", { p_camp: camp.id, p_period: periodId, p_track: track, p_action: action });
+      if (r.error) throw r.error;
+      setLock(r.data);
+      return r.data;
+    },
+    [camp.id, periodId, track]
+  );
 
   const snap = (s) => (s ? JSON.stringify({ c: s.classes.map((c) => [c.id, c.name, c.slot ?? null]), a: s.assign }) : "");
   const dirty = !!st && snap(st) !== saved;
@@ -346,18 +364,31 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
 
   /* ---------- 變更（可上一步） ---------- */
   function commit(next) {
+    if (readOnly) return;
+    const prev = st;
     setHist((h) => [...h.slice(-49), st]);
     setFut([]);
     setSt(next);
+    if (!readOnlyProp && !lockRef.current?.mine) {
+      lockCall("acquire")
+        .then((l) => {
+          if (!l.mine) {
+            setSt(prev);
+            setHist((h) => h.slice(0, -1));
+            toast(`${l.holder_name || "其他人"}正在編輯${isEn ? "美語" : "安親"}分班，等他改完再改`, "error");
+          }
+        })
+        .catch((e) => toast(`無法開始編輯：${e.message}`, "error"));
+    }
   }
   function undo() {
-    if (!hist.length) return;
+    if (!hist.length || readOnly) return;
     setFut((f) => [st, ...f]);
     setSt(hist[hist.length - 1]);
     setHist((h) => h.slice(0, -1));
   }
   function redo() {
-    if (!fut.length) return;
+    if (!fut.length || readOnly) return;
     setHist((h) => [...h, st]);
     setSt(fut[0]);
     setFut((f) => f.slice(1));
@@ -402,9 +433,16 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
   function addClass() {
     commit({ ...st, classes: [...st.classes, { key: newKey(), id: null, name: nextName(track, st.classes) }] });
   }
-  function removeClass() {
+  async function removeClass() {
     if (st.classes.length <= 1) return;
     const last = st.classes[st.classes.length - 1];
+    if (last.id) {
+      const ok = await confirmDialog(
+        `減掉「${classLabel(last.name)}」？班上的孩子會回到未分班${isEn ? "" : "，排班大表上這班的老師安排也會一起刪除"}。`,
+        { okText: "減一班", title: "減一班" }
+      );
+      if (!ok) return;
+    }
     const assign = { ...st.assign };
     for (const k of Object.keys(assign)) if (assign[k] === last.key) assign[k] = null;
     commit({ classes: st.classes.slice(0, -1), assign });
@@ -436,6 +474,24 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     toast(on ? `${stu.name} 不上美語` : `${stu.name} 改回要上美語`, "success");
   }
 
+  async function setGrade(stu, grade) {
+    if (stu.grade === grade) return;
+    const r = await supabase.from("camp_students").update({ grade_override: grade, grade }).eq("id", stu.id);
+    if (r.error) return toast(`改不了：${r.error.message}`, "error");
+    const fix = (x) => (x.id === stu.id ? { ...x, grade, g: GRADE_NUM[grade] ?? null } : x);
+    setData((x) => ({ ...x, students: x.students.map(fix), skipped: x.skipped.map(fix) }));
+    toast(`${stu.name} 改成${GRADE_LABEL[grade]}年級（安親、美語一起改）`, "success");
+    window.dispatchEvent(new CustomEvent("camp-grade-changed", { detail: { id: stu.id, grade } }));
+  }
+  useEffect(() => {
+    const h = (e) => {
+      const { id, grade } = e.detail || {};
+      setData((x) => (x ? { ...x, students: x.students.map((y) => (y.id === id ? { ...y, grade, g: GRADE_NUM[grade] ?? null } : y)), skipped: x.skipped.map((y) => (y.id === id ? { ...y, grade } : y)) } : x));
+    };
+    window.addEventListener("camp-grade-changed", h);
+    return () => window.removeEventListener("camp-grade-changed", h);
+  }, []);
+
   function setSlot(key, slot) {
     const cur = st.classes.find((c) => c.key === key);
     if (!cur) return;
@@ -455,7 +511,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     const care = other.classes;
     if (!care.length) return toast("安親還沒分班", "error");
     const ok = await confirmDialog(
-      `美語分班會變回跟安親一樣：${care.length} 個班，名單照安親（只來戶外教學、只上上午的不排）。\n按完還沒存，看過再按「儲存」。`,
+      `美語分班會變回跟安親一樣：${care.length} 個班，名單照安親（只來戶外教學、只上上午的不排）。\n會自動儲存；不滿意可以按「上一步」。`,
       { okText: "復原", title: "復原成安親編班" }
     );
     if (!ok) return;
@@ -541,13 +597,14 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     }
     const info = {};
     for (const s of data.students) if (otherOf[s.id]) info[s.id] = otherOf[s.id];
-    return { members, unassigned, seats, spread, avg, totals, clash, clashBy, otherOf: info };
+    return { members, unassigned, seats, counts, spread, avg, totals, clash, clashBy, otherOf: info };
   }, [data, st, isEn, other]);
 
   /* ---------- 儲存 ---------- */
   async function save(opts = {}) {
     if (!grid) return false;
-    const keep = new Set(st.classes.map((c) => c.id).filter(Boolean));
+    const cur = st;
+    const keep = new Set(cur.classes.map((c) => c.id).filter(Boolean));
     const removed = savedIds.filter((id) => id && !keep.has(id));
     const n = data.students.length - grid.unassigned.length;
     let msg = `儲存${isEn ? "美語" : "安親"}分班？共 ${n} 位學生${grid.unassigned.length ? `，還有 ${grid.unassigned.length} 位未分班` : ""}。`;
@@ -561,14 +618,14 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
         if (r.error) throw r.error;
       }
       // 先把既有班改成暫時名稱，避免互換名稱時撞名
-      const existing = st.classes.filter((c) => c.id);
+      const existing = cur.classes.filter((c) => c.id);
       for (const c of existing) {
         const r = await supabase.from("camp_classes").update({ name: `__tmp_${c.id}` }).eq("id", c.id);
         if (r.error) throw r.error;
       }
       const keyToId = {};
-      for (let i = 0; i < st.classes.length; i++) {
-        const c = st.classes[i];
+      for (let i = 0; i < cur.classes.length; i++) {
+        const c = cur.classes[i];
         if (c.id) {
           const r = await supabase.from("camp_classes").update({ name: c.name, sort_order: i, slot: c.slot ?? null }).eq("id", c.id);
           if (r.error) throw r.error;
@@ -590,8 +647,8 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       const old = await supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
       if (old.error) throw old.error;
       const rows = data.students
-        .filter((s) => keyToId[st.assign[s.id]] && aliveIds.has(s.id))
-        .map((s) => ({ camp_id: camp.id, period_id: periodId, class_period_id: null, class_id: keyToId[st.assign[s.id]], student_id: s.id, track }));
+        .filter((s) => keyToId[cur.assign[s.id]] && aliveIds.has(s.id))
+        .map((s) => ({ camp_id: camp.id, period_id: periodId, class_period_id: null, class_id: keyToId[cur.assign[s.id]], student_id: s.id, track }));
       const del = await supabase.from("camp_class_students").delete().eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
       if (del.error) throw del.error;
       for (let i = 0; i < rows.length; i += 200) {
@@ -610,7 +667,14 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
         toast("已儲存分班", "success");
         celebrate();
       }
-      setReloadKey((k) => k + 1);
+      // 不重新讀取（保留上一步）：把新班的 id 補進現在和歷史版本
+      const withIds = (x) => (x ? { ...x, classes: x.classes.map((c) => (!c.id && keyToId[c.key] ? { ...c, id: keyToId[c.key] } : c)) } : x);
+      const savedNow = withIds(cur);
+      setSaved(snap(savedNow));
+      setSavedIds(savedNow.classes.map((c) => c.id));
+      setSt((x) => withIds(x));
+      setHist((h) => h.map(withIds));
+      setFut((f) => f.map(withIds));
       return true;
     } catch (e) {
       toast(`${isEn ? "美語" : "安親"}分班儲存失敗：${e.message}`, "error");
@@ -620,7 +684,83 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     }
   }
 
+  async function autoSave() {
+    if (savingRef.current || readOnlyProp) return;
+    savingRef.current = true;
+    setSaveState({ kind: "saving" });
+    try {
+      const l = await lockCall("heartbeat");
+      if (!l.mine) {
+        setKicked(`${l.holder_name || "其他人"}正在編輯，你剛才的最後一個調整沒有存到`);
+        setReloadKey((k) => k + 1);
+        setSaveState(null);
+        return;
+      }
+      const ok = await save({ noConfirm: true, quiet: true });
+      if (ok) {
+        const r = await lockCall("saved");
+        seenSavedRef.current = r.saved_at;
+        setSaveState({ kind: "saved", at: new Date() });
+      } else setSaveState({ kind: "error" });
+    } catch (e) {
+      toast(`自動儲存失敗：${e.message}`, "error");
+      setSaveState({ kind: "error" });
+    } finally {
+      savingRef.current = false;
+    }
+  }
+  // 有變更停 1.5 秒就自動存
+  useEffect(() => {
+    if (!dirty || readOnly || busy) return undefined;
+    const t = setTimeout(autoSave, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st, dirty, readOnly, busy, saved]);
+
+  // 每 5 秒看一下：有沒有人在編、有沒有人剛存過
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const before = lockRef.current;
+        const l = await lockCall("status");
+        if (!alive) return;
+        if (before?.mine && l.locked) {
+          setKicked(`${l.holder_name || "主任"}已接手編輯${isEn ? "美語" : "安親"}分班`);
+          setReloadKey((k) => k + 1);
+        } else if (!l.mine && l.saved_at && seenSavedRef.current && l.saved_at !== seenSavedRef.current && !savingRef.current) {
+          setReloadKey((k) => k + 1); // 別人存了新的版本
+        }
+        if (l.saved_at) seenSavedRef.current = l.saved_at;
+      } catch {
+        // 網路不穩就下次再看
+      }
+    };
+    tick();
+    const t = setInterval(tick, 5000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+      if (lockRef.current?.mine) lockCall("release").catch(() => {});
+    };
+  }, [lockCall, isEn]);
+
+  async function takeOver() {
+    const ok = await confirmDialog(`接手編輯${isEn ? "美語" : "安親"}分班？${lock?.holder_name || "對方"}的畫面會變成只能看。`, { okText: "接手", title: "接手編輯" });
+    if (!ok) return;
+    try {
+      await lockCall("force");
+      setKicked(null);
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
   useImperativeHandle(ref, () => ({
+    flush: async () => {
+      if (dirty && !readOnly) await autoSave();
+    },
     isDirty: () => dirty,
     summary: () => (grid ? { n: data.students.length - grid.unassigned.length, un: grid.unassigned.length, removed: savedIds.filter((id) => id && !st.classes.some((c) => c.id === id)).length } : null),
     save,
@@ -693,6 +833,16 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
               </span>
             ))}
           </div>
+          {canGrade && (
+            <div className="cas-popGrade">
+              年級
+              {["G1", "G2", "G3", "G4", "G5", "G6"].map((g) => (
+                <button key={g} type="button" className={s.grade === g ? "is-on" : ""} onClick={() => setGrade(s, g)}>
+                  {GRADE_LABEL[g]}
+                </button>
+              ))}
+            </div>
+          )}
           {isEn && canSkip && !readOnly && (
             <button type="button" className="cas-skipBtn" onClick={() => setSkip(s, true)}>🚫 不上美語</button>
           )}
@@ -726,9 +876,24 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
 
   return (
     <div className="cas-board" onMouseDown={() => (lastBoard = track)}>
+      {kicked && (
+        <div className="cas-kicked">
+          {kicked}
+          <button type="button" onClick={() => setKicked(null)}>知道了</button>
+        </div>
+      )}
       {readOnly ? (
         <div className="cas-tools">
-          <span className="cas-chk is-ro">只能看，不能修改</span>
+          {lock?.locked && !readOnlyProp ? (
+            <span className="cas-lock">
+              🔒 {lock.holder_name || "其他人"}正在編輯{isEn ? "美語" : "安親"}分班，改完會自動更新
+              {lock.can_force && (
+                <button type="button" className="cas-btn is-ghost" onClick={takeOver}>接手編輯</button>
+              )}
+            </span>
+          ) : (
+            <span className="cas-chk is-ro">只能看，不能修改</span>
+          )}
           {st.classes.length > 0 && (
             <button type="button" className="cas-btn is-ghost" onClick={() => setShowTable((v) => !v)}>
               📊 {isEn ? "每天下午人數" : "每天座位"} {showTable ? "▾" : "▸"}
@@ -757,8 +922,17 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
         )}
         <button type="button" className="cas-btn is-ghost" disabled={busy} onClick={addClass}>＋ 加一班</button>
         <button type="button" className="cas-btn is-ghost" disabled={busy || st.classes.length <= 1} onClick={removeClass}>－ 減一班</button>
-        {dirty && <span className="cas-dirty">● 有變更未儲存</span>}
-        {!hideSave && <button type="button" className="cas-btn is-pri" disabled={busy || !dirty} onClick={() => save()}>儲存</button>}
+        <span className={`cas-save is-${saveState?.kind || (dirty ? "dirty" : "idle")}`}>
+          {saveState?.kind === "saving"
+            ? "儲存中…"
+            : saveState?.kind === "error"
+            ? "⚠ 沒有存到，再動一下會重試"
+            : dirty
+            ? "● 等一下自動儲存"
+            : saveState?.kind === "saved"
+            ? `✔ 已自動儲存 ${saveState.at.toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })}`
+            : "自動儲存"}
+        </span>
         {st.classes.length > 0 && (
           <button type="button" className="cas-btn is-ghost" onClick={() => setShowTable((v) => !v)}>
             📊 {isEn ? "每天下午人數" : "每天座位"} {showTable ? "▾" : "▸"}
@@ -799,7 +973,22 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
                 <tr key={c.key}>
                   <th>{classLabel(c.name)}</th>
                   {data.days.map((d, di) => (
-                    <td key={d} className={data.outing.has(d) ? "is-out" : ""}>{grid.seats[k][di]}</td>
+                    <td key={d} className={data.outing.has(d) ? "is-out" : ""}>
+                      {isEn ? (
+                        grid.seats[k][di]
+                      ) : (() => {
+                        const c = grid.counts[k][di];
+                        const am = c.F + c.A;
+                        const pm = c.F + c.P;
+                        return (
+                          <span className="cas-ap">
+                            <span className={am >= pm && am ? "is-max" : ""}>上 {am}</span>
+                            <span className={pm > am ? "is-max" : ""}>下 {pm}</span>
+                            {c.E > 0 && <small>英 {c.E}</small>}
+                          </span>
+                        );
+                      })()}
+                    </td>
                   ))}
                 </tr>
               ))}
