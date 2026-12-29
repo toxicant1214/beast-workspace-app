@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import { supabase } from "../../lib/supabase";
 import { getStudentPickupDecision } from "./pickupStudentSchedule";
-import { breakName, loadSemesterRanges } from "./pickupBreaks";
+import { breakName, loadSemesterRanges, inPickupWindow, inPickupMonth, PICKUP_STUDENT_OR } from "./pickupBreaks";
 
 const WEEKDAYS = [
   { value: 1, label: "一", column: "monday_time" },
@@ -176,10 +176,12 @@ function MonthlyPickupPanel() {
             current_grade,
             primary_parent_phone,
             student_status,
-            is_test
+            is_test,
+            pickup_from,
+            pickup_until
           `
         )
-        .eq("student_status", "ACTIVE")
+        .or(PICKUP_STUDENT_OR)
         .order("school")
         .order("current_grade")
         .order("chinese_name"),
@@ -281,8 +283,7 @@ function MonthlyPickupPanel() {
       return;
     }
 
-    setStudents(studentsResult.data ?? []);
-    setRules(rulesResult.data ?? []);
+    setStudents(studentsResult.data ?? []);    setRules(rulesResult.data ?? []);
     setClosures(closuresResult.data ?? []);
     loadSemesterRanges().then(setSemesterRanges).catch(() => setSemesterRanges([]));
     setDayOverrides(overridesResult.data ?? []);
@@ -303,11 +304,15 @@ function MonthlyPickupPanel() {
   );
 
   const visibleStudents = useMemo(() => {
+    // 這個月有任何一天在學（含之後才退班、月中才加入）的孩子都列出來
+    const firstKey = monthDays[0]?.dateString;
+    const lastKey = monthDays[monthDays.length - 1]?.dateString;
     return students.filter((student) => {
+      if (!inPickupMonth(student, firstKey, lastKey)) return false;
       if (school !== "ALL" && student.school !== school) return false;
       return true;
     });
-  }, [students, school]);
+  }, [students, school, monthDays]);
 
   const groupedStudents = useMemo(() => {
     const groups = new Map();
@@ -436,6 +441,13 @@ function MonthlyPickupPanel() {
   }
 
   function getCell(student, day) {
+    if (!inPickupWindow(student, day.dateString)) {
+      return {
+        text: "",
+        className: "monthlyPickupCell is-none",
+        title: student.pickup_from && day.dateString < student.pickup_from ? `${student.pickup_from} 才開始接送` : "已不在接送名單",
+      };
+    }
     const closure = getClosure(student.school, day.dateString);
 
     if (closure) {

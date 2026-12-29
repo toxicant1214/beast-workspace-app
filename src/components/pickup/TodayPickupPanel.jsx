@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { getStudentPickupDecision } from "./pickupStudentSchedule";
-import { breakName, loadSemesterRanges } from "./pickupBreaks";
+import { breakName, loadSemesterRanges, inPickupWindow, PICKUP_STUDENT_OR } from "./pickupBreaks";
 
 const WEEKDAYS = [
   { value: 1, label: "星期一", column: "monday_time" },
@@ -216,7 +216,7 @@ function TodayPickupPanel({
       supabase
         .from("students")
         .select("*")
-        .eq("student_status", "ACTIVE"),
+        .or(PICKUP_STUDENT_OR),
       supabase
         .from("pickup_rules")
         .select("*")
@@ -344,7 +344,7 @@ function TodayPickupPanel({
 
     const groupMap = new Map();
 
-    students.forEach((student) => {
+    students.filter((st) => inPickupWindow(st, effectiveSelectedDate)).forEach((student) => {
       const school = student.school?.trim();
       const gradeGroup =
         GRADE_GROUP_MAP[student.current_grade];
@@ -466,6 +466,7 @@ function TodayPickupPanel({
       });
   }, [
     students,
+    effectiveSelectedDate,
     rules,
     staffRules,
     selectedConfig,

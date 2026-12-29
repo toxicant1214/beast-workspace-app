@@ -5,6 +5,7 @@ import StudentTable from "../components/StudentTable";
 import StudentDrawer from "../components/StudentDrawer";
 import StudentProfile from "../components/StudentProfile";
 import ImportStudentsDialog from "../components/ImportStudentsDialog";
+import WithdrawStudentModal from "../components/WithdrawStudentModal";
 import { canEditPage } from "../services/permissionService";
 import "../App.css";
 
@@ -61,6 +62,7 @@ function StudentPage({ currentTeacher }) {
 
 
   const [form, setForm] = useState(emptyForm);
+  const [withdrawFor, setWithdrawFor] = useState(null);
 
 
   useEffect(() => {
@@ -133,9 +135,28 @@ function StudentPage({ currentTeacher }) {
           : "NORMAL",
 
       pickup_enabled: true,
+      _care_class_id: "",
+      _english_class_id: "",
+      _start: (() => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      })(),
     });
 
     setIsDrawerOpen(true);
+    loadClassOptions();
+  }
+
+  // 新增學生時可以一起選的班級
+  const [careClasses, setCareClasses] = useState([]);
+  const [englishClasses, setEnglishClasses] = useState([]);
+  async function loadClassOptions() {
+    const [care, en] = await Promise.all([
+      supabase.from("classes").select("id, class_name").eq("is_active", true).eq("course_type", "AFTER_SCHOOL").order("class_name"),
+      supabase.from("english_classes").select("id, class_name").eq("is_active", true).order("class_name"),
+    ]);
+    if (!care.error) setCareClasses(care.data || []);
+    if (!en.error) setEnglishClasses(en.data || []);
   }
 
 
@@ -257,6 +278,17 @@ function StudentPage({ currentTeacher }) {
 
 
   function validateForm() {
+    if (!selectedStudent && form.record_scope !== "PICKUP_ONLY") {
+      if (!form._care_class_id) {
+        alert("請選擇安親班。");
+        return false;
+      }
+      if (!form._start) {
+        alert("請選擇從哪天開始。");
+        return false;
+      }
+    }
+
     if (!form.chinese_name.trim()) {
       alert("請填寫中文姓名。");
       return false;
@@ -312,8 +344,9 @@ function StudentPage({ currentTeacher }) {
     }
 
 
+    const { _care_class_id: careClassId, _english_class_id: englishClassId, _start: startDate, ...formFields } = form;
     const normalizedForm = {
-      ...form,
+      ...formFields,
 
       record_scope:
         form.record_scope ===
@@ -454,6 +487,14 @@ function StudentPage({ currentTeacher }) {
 
               student_status:
                 "ACTIVE",
+
+              // 從哪天開始：接送從這天起算；入班日期沒填就用這天
+              ...(normalizedForm.record_scope !== "PICKUP_ONLY" && startDate
+                ? {
+                    pickup_from: startDate,
+                    enrollment_date: newStudentData.enrollment_date || startDate,
+                  }
+                : {}),
             },
           ])
           .select("*")
@@ -469,6 +510,23 @@ function StudentPage({ currentTeacher }) {
           throw new Error(
             "學生資料沒有成功寫入資料庫。"
           );
+        }
+
+        // 一起加入安親班、美語班（加入日＝開始日期，點心、晚餐從這天起算）
+        if (data.record_scope !== "PICKUP_ONLY" && careClassId) {
+          const joins = [
+            supabase.from("class_students").insert([{ class_id: careClassId, student_id: data.id, joined_at: startDate, left_at: null, status: "ACTIVE", note: null }]),
+          ];
+          if (englishClassId) {
+            joins.push(
+              supabase.from("english_class_students").insert([{ english_class_id: englishClassId, student_id: data.id, joined_at: startDate, left_at: null, status: "ACTIVE", note: null }])
+            );
+          }
+          const results = await Promise.all(joins);
+          const failed = results.find((r) => r.error);
+          if (failed) {
+            alert(`學生已建立，但加入班級失敗：${failed.error.message}\n請到班級頁手動加入。`);
+          }
         }
 
 
@@ -752,7 +810,20 @@ function StudentPage({ currentTeacher }) {
                 ? openStudentDrawer
                 : () => {}
             }
+            onWithdraw={canEdit ? setWithdrawFor : undefined}
           />
+          {canEdit && withdrawFor && (
+            <WithdrawStudentModal
+              student={withdrawFor}
+              onClose={() => setWithdrawFor(null)}
+              onDone={async () => {
+                setWithdrawFor(null);
+                const { data } = await supabase.from("students").select("*").eq("id", withdrawFor.id).single();
+                if (data) setProfileStudent({ ...data });
+                await loadStudents();
+              }}
+            />
+          )}
         </div>
 
 
@@ -790,6 +861,8 @@ function StudentPage({ currentTeacher }) {
               isSaving={
                 isSaving
               }
+              careClasses={careClasses}
+              englishClasses={englishClasses}
             />
           )}
       </>
@@ -928,6 +1001,8 @@ function StudentPage({ currentTeacher }) {
             isSaving={
               isSaving
             }
+            careClasses={careClasses}
+            englishClasses={englishClasses}
           />
         )}
 

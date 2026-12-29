@@ -215,7 +215,8 @@ function PickupStudentRulesPanel({ readOnly = false }) {
             current_grade,
             primary_parent_phone,
             student_status,
-            is_test
+            is_test,
+            pickup_until
           `)
           .eq("student_status", "ACTIVE")
           .order("school")
@@ -238,7 +239,10 @@ function PickupStudentRulesPanel({ readOnly = false }) {
       if (weeklyResult.error) throw weeklyResult.error;
       if (exceptionsResult.error) throw exceptionsResult.error;
 
-      setStudents(studentsResult.data ?? []);
+      {
+      const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      setStudents((studentsResult.data ?? []).filter((st) => !st.pickup_until || st.pickup_until >= today));
+    }
       setWeeklyRules(
         (weeklyResult.data ?? []).map(
           normalizeWeeklyRule

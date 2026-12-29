@@ -180,7 +180,7 @@ export async function loadMatchData(dates) {
 
   const studentsByClass = {};
   (ecs.data || [])
-    .filter((r) => r.students && (!r.status || r.status === "ACTIVE") && !r.left_at)
+    .filter((r) => r.students && (!r.status || r.status === "ACTIVE") && (!r.left_at || r.left_at >= new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)))
     .forEach((r) => {
       (studentsByClass[r.english_class_id] ||= []).push(r.students);
     });

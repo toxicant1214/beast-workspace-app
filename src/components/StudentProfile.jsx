@@ -30,7 +30,7 @@ const WEEKDAY_LABELS = {
   7: "星期日",
 };
 
-function StudentProfile({ student, onBack, onEdit }) {
+function StudentProfile({ student, onBack, onEdit, onWithdraw }) {
   const [classHistory, setClassHistory] = useState([]);
   const [isLoadingClasses, setIsLoadingClasses] =
     useState(true);
@@ -76,7 +76,7 @@ function StudentProfile({ student, onBack, onEdit }) {
       loadEnglishClasses();
       loadTalentClasses();
     }
-  }, [student?.id]);
+  }, [student]);
 
   async function loadClassHistory() {
     try {
@@ -502,13 +502,25 @@ function StudentProfile({ student, onBack, onEdit }) {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="studentProfile__editButton"
-          onClick={() => onEdit(student)}
-        >
-          編輯資料
-        </button>
+        <div style={{ display: "flex", gap: 8 }}>
+          {onWithdraw && student.student_status !== "WITHDRAWN" && (
+            <button
+              type="button"
+              className="studentProfile__editButton studentProfile__withdrawButton"
+              style={{ background: "#fdecea", color: "#c0392b" }}
+              onClick={() => onWithdraw(student)}
+            >
+              退班
+            </button>
+          )}
+          <button
+            type="button"
+            className="studentProfile__editButton"
+            onClick={() => onEdit(student)}
+          >
+            編輯資料
+          </button>
+        </div>
       </header>
 
       <div className="studentProfile__overview">

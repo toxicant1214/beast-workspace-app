@@ -253,7 +253,8 @@ function PickupStaffPanel({ readOnly = false }) {
             id,
             school,
             current_grade,
-            student_status
+            student_status,
+            pickup_until
           `
         )
         .eq("student_status", "ACTIVE")
@@ -355,7 +356,10 @@ function PickupStaffPanel({ readOnly = false }) {
     const nextRules =
       pickupRulesResult.data ?? [];
 
-    setStudents(studentsResult.data ?? []);
+    {
+      const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      setStudents((studentsResult.data ?? []).filter((st) => !st.pickup_until || st.pickup_until >= today));
+    }
     setRules(nextRules);
 
     setStaffRules(

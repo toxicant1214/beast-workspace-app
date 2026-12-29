@@ -535,7 +535,8 @@ function SnackManagementPage({
           )
         `)
         .in("class_id", classIds)
-        .is("left_at", null)
+        // 預約退班（最後上課日還沒到）的孩子也要列出
+        .or(`left_at.is.null,left_at.gte.${new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)}`)
         .neq("status", "inactive");
 
       if (membershipError) {

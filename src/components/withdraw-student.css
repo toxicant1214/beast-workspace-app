@@ -1,0 +1,26 @@
+.wsm { position: fixed; inset: 0; z-index: 1000; background: rgba(60,40,20,.28); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.wsm-card { width: min(460px, 100%); max-height: 90vh; overflow: auto; background: rgba(255,251,244,.97); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 24px 60px rgba(60,40,20,.25); color: #3b2f22; box-sizing: border-box; }
+.wsm-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+.wsm-head button { border: none; background: transparent; font-size: 22px; cursor: pointer; color: #9a8468; }
+.wsm-sec { background: #fff; border-radius: 16px; padding: 12px; box-shadow: 0 3px 8px rgba(150,110,60,.08); }
+.wsm-sec > b { display: block; font-size: 13px; color: #7a6650; margin-bottom: 8px; }
+.wsm-ck { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 7px 0; border-bottom: 1px dashed #f0e2cf; cursor: pointer; }
+.wsm-ck input { width: 18px; height: 18px; accent-color: #d9534f; }
+.wsm-ck small { color: #b59a7a; font-size: 12px; }
+.wsm-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.wsm-chips button { border: 1.5px solid #ecdcc6; background: #fffdf9; border-radius: 10px; padding: 6px 12px; font-weight: 700; color: #8a765c; cursor: pointer; }
+.wsm-chips button.is-on { background: #f6a03c; border-color: #f6a03c; color: #fff; }
+.wsm-chips input { border: 1.5px solid #ecdcc6; border-radius: 10px; padding: 5px 8px; font: inherit; background: #fffdf9; }
+.wsm-hint { font-size: 12px; color: #9a8468; margin: 8px 0 0; line-height: 1.6; }
+.wsm-btn { border: none; cursor: pointer; border-radius: 14px; padding: 11px; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(180deg, #f28b82, #d9534f);
+  box-shadow: 0 6px 14px rgba(217,83,79,.3), inset 0 -3px 0 rgba(0,0,0,.12); }
+.wsm-btn:disabled { opacity: .5; }
+.wsm-btn:active { transform: scale(.97); }
+
+/* 新增學生：班級與開始日期 */
+.sdChips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.sdChips button { border: 1.5px solid #ecdcc6; background: #fffdf9; border-radius: 10px; padding: 6px 12px; font-weight: 700; color: #8a765c; cursor: pointer; }
+.sdChips button.is-on { background: #f6a03c; border-color: #f6a03c; color: #fff; }
+.sdChips input { width: auto; }
+.sdOpt { color: #b59a7a; font-weight: 500; font-size: 12px; }

@@ -1,3 +1,12 @@
+import "./withdraw-student.css";
+const pad2 = (n) => String(n).padStart(2, "0");
+const keyOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const todayKey = () => keyOf(new Date());
+const nextMonthKey = () => {
+  const d = new Date();
+  return keyOf(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+};
+
 function StudentDrawer({
   selectedStudent,
   form,
@@ -6,6 +15,8 @@ function StudentDrawer({
   onSave,
   onDelete,
   isSaving = false,
+  careClasses = [],
+  englishClasses = [],
 }) {
   const isOfficialStudent =
     Boolean(selectedStudent) &&
@@ -274,6 +285,73 @@ function StudentDrawer({
             />
           </label>
         </div>
+
+        {!selectedStudent && form.record_scope !== "PICKUP_ONLY" && (
+          <div className="drawerSection">
+            <p className="drawerSectionTitle">班級與開始日期</p>
+
+            <label>
+              <span>
+                安親班
+                <strong className="requiredMark">必填</strong>
+              </span>
+              <div className="sdChips">
+                {careClasses.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={form._care_class_id === c.id ? "is-on" : ""}
+                    onClick={() => updateField("_care_class_id", c.id)}
+                    disabled={isSaving}
+                  >
+                    {c.class_name}
+                  </button>
+                ))}
+              </div>
+            </label>
+
+            <label>
+              <span>
+                美語班 <small className="sdOpt">（選填，沒上美語就不用選）</small>
+              </span>
+              <div className="sdChips">
+                <button
+                  type="button"
+                  className={!form._english_class_id ? "is-on" : ""}
+                  onClick={() => updateField("_english_class_id", "")}
+                  disabled={isSaving}
+                >
+                  不上美語
+                </button>
+                {englishClasses.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={form._english_class_id === c.id ? "is-on" : ""}
+                    onClick={() => updateField("_english_class_id", c.id)}
+                    disabled={isSaving}
+                  >
+                    {c.class_name}
+                  </button>
+                ))}
+              </div>
+            </label>
+
+            <label>
+              <span>從哪天開始</span>
+              <div className="sdChips">
+                <button type="button" className={form._start === todayKey() ? "is-on" : ""} onClick={() => updateField("_start", todayKey())} disabled={isSaving}>
+                  今天
+                </button>
+                <button type="button" className={form._start === nextMonthKey() ? "is-on" : ""} onClick={() => updateField("_start", nextMonthKey())} disabled={isSaving}>
+                  {Number(nextMonthKey().slice(5, 7))}/1（下月 1 號）
+                </button>
+                <input type="date" value={form._start || ""} onChange={(e) => updateField("_start", e.target.value)} disabled={isSaving} />
+              </div>
+              <small className="sdOpt">點心、接送、晚餐從這天起把他算進去；這天以前的人數不變。</small>
+            </label>
+          </div>
+        )}
 
         <div className="drawerSection">
           <p className="drawerSectionTitle">家長聯絡資料</p>

@@ -1062,6 +1062,14 @@ def main():
     except Exception as error:  # noqa: BLE001
         camp_result = {"error": str(error)}
 
+    # 預約退班：最後上課日過了，把班級／學生狀態改成退出
+    try:
+        from services.student_lifecycle_service import apply_due as lifecycle_apply
+
+        print("預約退班結果：", lifecycle_apply(now))
+    except Exception as error:  # noqa: BLE001
+        print("預約退班失敗：", error)
+
     # 遊覽車費用：每月 15 日起自動記上個月匯款日（固定 15 日）
     try:
         from services.bus_fee_service import autofill_payment_if_due as bus_autofill

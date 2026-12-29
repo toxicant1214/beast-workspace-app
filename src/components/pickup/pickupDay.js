@@ -1,7 +1,7 @@
 // 首頁用：算出某一天的接車趟次（邏輯同 TodayPickupPanel）
 import { supabase } from "../../lib/supabase";
 import { getStudentPickupDecision } from "./pickupStudentSchedule";
-import { breakName, loadSemesterRanges } from "./pickupBreaks";
+import { breakName, loadSemesterRanges, inPickupWindow, PICKUP_STUDENT_OR, PICKUP_STUDENT_COLS } from "./pickupBreaks";
 
 const WEEKDAY_COLUMNS = {
   1: "monday_time",
@@ -64,7 +64,7 @@ export async function loadPickupDay(dateKey) {
     weeklyResult,
     exceptionsResult,
   ] = await Promise.all([
-    supabase.from("students").select("id, school, current_grade").eq("student_status", "ACTIVE"),
+    supabase.from("students").select(`id, school, current_grade, ${PICKUP_STUDENT_COLS}`).or(PICKUP_STUDENT_OR),
     supabase.from("pickup_rules").select("*").eq("is_active", true),
     supabase.from("pickup_staff_rules").select("*").eq("is_active", true),
     supabase.from("pickup_closures").select("*").eq("is_active", true).eq("closure_date", dateKey),
@@ -109,7 +109,7 @@ export async function loadPickupDay(dateKey) {
   const staffRules = staffResult.data || [];
   const groupMap = new Map();
 
-  (studentsResult.data || []).forEach((student) => {
+  (studentsResult.data || []).filter((student) => inPickupWindow(student, dateKey)).forEach((student) => {
     const school = student.school?.trim();
     const gradeGroup = GRADE_GROUP_MAP[student.current_grade];
     if (!school || !gradeGroup) return;
