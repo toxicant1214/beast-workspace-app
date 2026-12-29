@@ -144,20 +144,33 @@ function StudentPage({ currentTeacher }) {
     });
 
     setIsDrawerOpen(true);
-    loadClassOptions();
   }
 
   // 新增學生時可以一起選的班級
   const [careClasses, setCareClasses] = useState([]);
   const [englishClasses, setEnglishClasses] = useState([]);
-  async function loadClassOptions() {
+  // 照「開始日期」找那天有開的班（班級的開始～結束日期），換學年、換學期會自動換成新班
+  async function loadClassOptions(day) {
+    const d = day || form._start;
+    if (!d) return;
     const [care, en] = await Promise.all([
-      supabase.from("classes").select("id, class_name").eq("is_active", true).eq("course_type", "AFTER_SCHOOL").order("class_name"),
-      supabase.from("english_classes").select("id, class_name").eq("is_active", true).order("class_name"),
+      supabase.from("classes").select("id, class_name, academic_year, term").eq("course_type", "AFTER_SCHOOL").lte("start_date", d).gte("end_date", d).order("class_name"),
+      supabase.from("english_classes").select("id, class_name, academic_year, term").lte("start_date", d).gte("end_date", d).order("class_name"),
     ]);
     if (!care.error) setCareClasses(care.data || []);
     if (!en.error) setEnglishClasses(en.data || []);
+    // 換了日期：原本選的班那天沒開，就清掉
+    setForm((f) => ({
+      ...f,
+      _care_class_id: (care.data || []).some((c) => c.id === f._care_class_id) ? f._care_class_id : "",
+      _english_class_id: (en.data || []).some((c) => c.id === f._english_class_id) ? f._english_class_id : "",
+    }));
   }
+  useEffect(() => {
+    if (!isDrawerOpen || selectedStudent || !form._start) return;
+    loadClassOptions(form._start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form._start, isDrawerOpen, selectedStudent]);
 
 
   function openStudentProfile(student) {
@@ -278,8 +291,8 @@ function StudentPage({ currentTeacher }) {
 
 
   function validateForm() {
-    if (!selectedStudent && form.record_scope !== "PICKUP_ONLY") {
-      if (!form._care_class_id) {
+    if (!selectedStudent) {
+      if (form.record_scope !== "PICKUP_ONLY" && !form._care_class_id) {
         alert("請選擇安親班。");
         return false;
       }
@@ -489,7 +502,7 @@ function StudentPage({ currentTeacher }) {
                 "ACTIVE",
 
               // 從哪天開始：接送從這天起算；入班日期沒填就用這天
-              ...(normalizedForm.record_scope !== "PICKUP_ONLY" && startDate
+              ...(startDate
                 ? {
                     pickup_from: startDate,
                     enrollment_date: newStudentData.enrollment_date || startDate,

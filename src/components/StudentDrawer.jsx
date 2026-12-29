@@ -286,16 +286,18 @@ function StudentDrawer({
           </label>
         </div>
 
-        {!selectedStudent && form.record_scope !== "PICKUP_ONLY" && (
+        {!selectedStudent && (
           <div className="drawerSection">
-            <p className="drawerSectionTitle">班級與開始日期</p>
+            <p className="drawerSectionTitle">{form.record_scope === "PICKUP_ONLY" ? "接送開始日期" : "班級與開始日期"}</p>
 
+            {form.record_scope !== "PICKUP_ONLY" && (<>
             <label>
               <span>
                 安親班
                 <strong className="requiredMark">必填</strong>
               </span>
               <div className="sdChips">
+                {careClasses.length === 0 && <small className="sdOpt">這天沒有開的安親班，先到班級管理建立新學年的班級</small>}
                 {careClasses.map((c) => (
                   <button
                     key={c.id}
@@ -337,6 +339,8 @@ function StudentDrawer({
               </div>
             </label>
 
+            </>)}
+
             <label>
               <span>從哪天開始</span>
               <div className="sdChips">
@@ -348,7 +352,11 @@ function StudentDrawer({
                 </button>
                 <input type="date" value={form._start || ""} onChange={(e) => updateField("_start", e.target.value)} disabled={isSaving} />
               </div>
-              <small className="sdOpt">點心、接送、晚餐從這天起把他算進去；這天以前的人數不變。</small>
+              <small className="sdOpt">
+                {form.record_scope === "PICKUP_ONLY"
+                  ? "接送從這天起把他算進去；這天以前的人數不變。"
+                  : "點心、接送、晚餐從這天起把他算進去；這天以前的人數不變。班級會照這天列出當時有開的班。"}
+              </small>
             </label>
           </div>
         )}
