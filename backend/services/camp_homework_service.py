@@ -119,6 +119,9 @@ def _is_admin_link(link):
 # ---------------------------------------------------------------- 資料
 
 
+OUTING_TYPES = {"FIELD_TRIP", "OVERNIGHT"}
+
+
 def _camp_days(camp_id):
     rows = supabase.table("camp_dates").select("id, camp_date, day_type").eq("camp_id", camp_id).execute().data or []
     return sorted([r for r in rows if r.get("day_type") != "CLOSED"], key=lambda r: r["camp_date"])
@@ -129,15 +132,26 @@ def _present(rec):
 
 
 def _attendance(camp_id):
-    """{camp_date: set(student_id)}"""
-    days = {d["id"]: d["camp_date"] for d in _camp_days(camp_id)}
+    """{camp_date: set(student_id)}；只來戶外教學／過夜那幾天的孩子不用登記寒假作業，整個排除。"""
+    camp_days = _camp_days(camp_id)
+    days = {d["id"]: d["camp_date"] for d in camp_days}
+    # 戶外教學／過夜設定在梯次日期（camp_period_dates）
+    outing = {
+        str(r["camp_date"])
+        for r in (supabase.table("camp_period_dates").select("camp_date, day_type").eq("camp_id", camp_id).execute().data or [])
+        if r.get("day_type") in OUTING_TYPES
+    }
     out = {}
     recs = supabase.table("camp_student_daily_records").select("camp_date_id, student_id, attendance_status, morning, afternoon").eq("camp_id", camp_id).execute().data or []
     for r in recs:
         day = days.get(r["camp_date_id"])
         if day and _present(r):
             out.setdefault(day, set()).add(r["student_id"])
-    return out
+    eligible = set()
+    for d, sids in out.items():
+        if d not in outing:
+            eligible |= sids
+    return {d: (sids & eligible) for d, sids in out.items()}
 
 
 def _pick_date(days, wanted=None):
