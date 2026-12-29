@@ -7,7 +7,28 @@ function StudentTable({ students, onSelectStudent }) {
   };
 
   return (
-    <table>
+    <>
+    {/* 手機：一人一張卡 */}
+    <div className="stuCards">
+      {students.map((student) => (
+        <button key={student.id} type="button" className={`stuCard is-${(student.student_status || "").toLowerCase()}`} onClick={() => onSelectStudent(student)}>
+          <span className="stuCard__name">
+            {student.chinese_name}
+            {student.english_name && <em>{student.english_name}</em>}
+            {student.is_test && <span className="testBadge">測試</span>}
+          </span>
+          <span className="stuCard__meta">
+            {[student.current_grade, student.school].filter(Boolean).join("・") || "—"}
+          </span>
+          <span className="stuCard__side">
+            <span className="badge">{statusLabels[student.student_status] || student.student_status || "未設定"}</span>
+            <small>{student.student_no || ""}</small>
+          </span>
+        </button>
+      ))}
+      {students.length === 0 && <p className="stuCards__empty">目前沒有學生資料</p>}
+    </div>
+    <table className="stuTable">
       <thead>
         <tr>
           <th>學號</th>
@@ -53,6 +74,7 @@ function StudentTable({ students, onSelectStudent }) {
         )}
       </tbody>
     </table>
+    </>
   );
 }
 

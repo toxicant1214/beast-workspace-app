@@ -5250,3 +5250,53 @@ body {
 .homeMove__col li small { margin-left: 6px; color: #a3968a; font-size: 13px; }
 .homeMove__col li time { color: #a3968a; font-size: 13px; white-space: nowrap; }
 .homeMove__none { color: #b3a69a; }
+
+/* ---------- 學生資料中心：手機版（黏土＋玻璃，跟首頁一致） ---------- */
+.stuCards { display: none; }
+@media (max-width: 760px) {
+  .stuTable { display: none; }
+  /* 外層卡片變透明，讓每張學生卡浮在背景上 */
+  .card:has(> .stuCards) { background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+  .stuCards { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 90px; }
+  .stuCard { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name side" "meta side"; gap: 3px 10px; align-items: center;
+    width: 100%; text-align: left; border: 1px solid rgba(255,255,255,.9); border-radius: 20px; padding: 14px 16px;
+    background: rgba(255, 253, 249, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: #3b2f22; font: inherit; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(150, 110, 60, 0.1), inset 0 2px 1px var(--clay-in-light, #fff), inset 0 -4px 8px var(--clay-in-dark, rgba(150,105,50,.1));
+    transition: transform .3s var(--clay-bounce, ease); }
+  .stuCard:active { transform: scale(.97); }
+  .stuCard__name { grid-area: name; font-size: 18px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .stuCard__name em { font-style: normal; font-weight: 600; font-size: 14px; color: #a08a6c; }
+  .stuCard__meta { grid-area: meta; font-size: 13px; color: #9a8468; }
+  .stuCard__side { grid-area: side; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .stuCard__side .badge { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: #dff3e6; color: #2f7a4a; }
+  .stuCard.is-withdrawn .badge, .stuCard.is-graduated .badge { background: #eee6da; color: #8a765c; }
+  .stuCard.is-paused .badge { background: #fff1d6; color: #a86a10; }
+  .stuCard__side small { font-size: 11px; color: #b8a993; }
+  .stuCard.is-withdrawn, .stuCard.is-graduated { opacity: .65; }
+  .stuCards__empty { text-align: center; color: #9a8468; padding: 24px 0; }
+
+  /* 搜尋列：玻璃膠囊，一般高度；篩選放下一行 */
+  .card > .cardHeader { display: grid !important; grid-template-columns: 1fr auto; gap: 8px; padding: 0 0 6px !important; background: transparent !important; border: none !important; }
+  .card > .cardHeader input { grid-column: 1 / -1; height: 46px; min-height: 0; border-radius: 999px; padding: 0 18px; font-size: 15px; width: 100%; box-sizing: border-box;
+    background: rgba(255,253,249,.8); border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 2px 4px rgba(150,105,50,.08), 0 4px 12px rgba(150,110,60,.08); }
+  .card > .cardHeader select { height: 40px; border-radius: 999px; padding: 0 14px; font-size: 14px; min-width: 0;
+    background: rgba(255,253,249,.8); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 4px 12px rgba(150,110,60,.08); }
+  .card > .cardHeader span { align-self: center; font-size: 13px; color: #9a8468; white-space: nowrap; }
+  .topbarActions { gap: 8px; }
+  .topbarActions button { padding: 10px 16px; font-size: 15px; }
+
+  /* 新增／編輯學生：整個畫面（奶油玻璃底），蓋過下面的選單；按鈕固定在最下面 */
+  .drawerBackdrop { z-index: 120; }
+  .drawerBackdrop .drawer { width: 100%; max-width: 100%; height: 100%; border-radius: 0; border: none; padding: 18px 16px 0; box-sizing: border-box;
+    background: rgba(251, 245, 236, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .drawerBackdrop .drawerSection { padding: 14px; border-radius: 20px; gap: 12px; background: rgba(255,253,249,.78); border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 10px 24px rgba(150, 110, 60, 0.08), inset 0 2px 1px rgba(255,255,255,.9), inset 0 -4px 8px rgba(150,105,50,.08); }
+  .drawerBackdrop .drawerActions { bottom: 0; padding: 12px 0 calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 8px;
+    background: linear-gradient(to bottom, rgba(251,245,236,0), rgba(251,245,236,.98) 20px); }
+  .drawerBackdrop .drawerActions button { flex: 1; min-height: 48px; border-radius: 16px; }
+}
+@media (max-width: 760px) {
+  .drawerBackdrop .drawerActions button[type="submit"] { background: linear-gradient(180deg, #ffb35c, #f08a2c) !important; color: #fff !important; border: none;
+    box-shadow: 0 6px 14px rgba(240,138,44,.3), inset 0 -3px 0 rgba(0,0,0,.12), inset 0 2px 0 rgba(255,255,255,.35); }
+}
