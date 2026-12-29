@@ -43,7 +43,7 @@ function pmOf(c) {
 }
 
 /* ---------- 排班演算法 ---------- */
-function makeSolver(students, nDays, balanceDays, K, allowThreeTop, seatFn = seatOf) {
+function makeSolver(students, nDays, balanceDays, K, allowThreeTop, seatFn = seatOf, caps = null) {
   const n = students.length;
   const grades = students.map((s) => s.g);
   const known = grades.filter((g) => g != null);
@@ -65,7 +65,14 @@ function makeSolver(students, nDays, balanceDays, K, allowThreeTop, seatFn = sea
       let mx = -1, mn = 1e9, sum = 0;
       const col = [];
       for (let k = 0; k < K; k++) {
-        const v = seatFn(counts[k][d]);
+        const raw = seatFn(counts[k][d]);
+        // 有教室容量：超過坐不下重罰；平均用「坐滿幾成」比
+        let v = raw;
+        if (caps) {
+          const over = raw - caps[k];
+          if (over > 0) total += over * over * 2000;
+          v = (raw * 15) / caps[k];
+        }
         col.push(v);
         sum += v;
         if (v > mx) mx = v;
@@ -185,6 +192,10 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const CODE_TEXT = { F: "全天", A: "上午", P: "下午", E: "英文", ".": "—" };
 const TAG_CLASS = { 上: "t-am", 下: "t-pm", 上下: "t-ap", 英: "t-en" };
 const SLOTS = { 1: { label: "第一節", time: "13:30–15:00" }, 2: { label: "第二節", time: "15:10–16:40" } };
+const BIG_ROOM = 20;
+const SMALL_ROOM = 15;
+const MAX_BIG = 3;
+const capOf = (c) => c?.capacity || SMALL_ROOM;
 
 function halfTag(codes) {
   const a = codes.includes("A");
@@ -256,7 +267,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     [camp.id, periodId, track]
   );
 
-  const snap = (s) => (s ? JSON.stringify({ c: s.classes.map((c) => [c.id, c.name, c.slot ?? null]), a: s.assign }) : "");
+  const snap = (s) => (s ? JSON.stringify({ c: s.classes.map((c) => [c.id, c.name, c.slot ?? null, c.capacity ?? null]), a: s.assign }) : "");
   const dirty = !!st && snap(st) !== saved;
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -288,7 +299,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
         supabase.rpc("camp_split_students", { p_camp_id: camp.id }),
         supabase.from("camp_period_dates").select("camp_date, day_type").eq("camp_id", camp.id).eq("period_id", periodId).order("camp_date"),
         supabase.rpc("camp_split_attendance", { p_camp_id: camp.id }),
-        supabase.from("camp_classes").select("id, name, sort_order, slot").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track).order("sort_order").order("name"),
+        supabase.from("camp_classes").select("id, name, sort_order, slot, capacity").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track).order("sort_order").order("name"),
         supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track),
         // 另一邊（美語看安親、安親看美語）：用來比對時段打結、復原成安親編班
         supabase.from("camp_classes").select("id, name, sort_order, slot").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", otherTrack).order("sort_order").order("name"),
@@ -330,7 +341,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       const skipped = all.filter((s) => s.skip);
       const ids = new Set(students.map((s) => s.id));
 
-      let classes = (cls.data || []).map((c) => ({ key: c.id, id: c.id, name: c.name, slot: c.slot ?? null }));
+      let classes = (cls.data || []).map((c) => ({ key: c.id, id: c.id, name: c.name, slot: c.slot ?? null, capacity: c.capacity ?? null }));
       const assign = Object.fromEntries(students.map((s) => [s.id, null]));
       for (const a of asg.data || []) if (ids.has(a.student_id) && classes.some((c) => c.key === a.class_id)) assign[a.student_id] = a.class_id;
       const savedState = { classes, assign: { ...assign } };
@@ -415,7 +426,7 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     setBusy(true);
     setTimeout(() => {
       const bd = d.days.map((x, i) => (d.outing.has(x) ? -1 : i)).filter((i) => i >= 0);
-      const solver = makeSolver(d.students, d.days.length, bd, K, allowThree, isEn ? pmOf : seatOf);
+      const solver = makeSolver(d.students, d.days.length, bd, K, allowThree, isEn ? pmOf : seatOf, isEn ? null : base.classes.map(capOf));
       const r = K === 1 ? { assign: d.students.map(() => 0) } : solver.best(nextSeed * 40, 40);
       setBusy(false);
       if (!r) return toast("這個條件排不出來，試試看勾選「最高年級那班可以三個年級」或減一班", "error");
@@ -492,6 +503,14 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
     return () => window.removeEventListener("camp-grade-changed", h);
   }, []);
 
+  function setRoom(key, cap) {
+    const cur = st.classes.find((c) => c.key === key);
+    if (!cur || capOf(cur) === cap) return;
+    if (cap === BIG_ROOM && st.classes.filter((c) => capOf(c) === BIG_ROOM).length >= MAX_BIG) {
+      return toast(`大教室只有 ${MAX_BIG} 間，先把另一班改成小教室`, "error");
+    }
+    commit({ ...st, classes: st.classes.map((c) => (c.key === key ? { ...c, capacity: cap } : c)) });
+  }
   function setSlot(key, slot) {
     const cur = st.classes.find((c) => c.key === key);
     if (!cur) return;
@@ -627,13 +646,13 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
       for (let i = 0; i < cur.classes.length; i++) {
         const c = cur.classes[i];
         if (c.id) {
-          const r = await supabase.from("camp_classes").update({ name: c.name, sort_order: i, slot: c.slot ?? null }).eq("id", c.id);
+          const r = await supabase.from("camp_classes").update({ name: c.name, sort_order: i, slot: c.slot ?? null, capacity: c.capacity ?? null }).eq("id", c.id);
           if (r.error) throw r.error;
           keyToId[c.key] = c.id;
         } else {
           const r = await supabase
             .from("camp_classes")
-            .insert({ camp_id: camp.id, period_id: periodId, class_period_id: null, name: c.name, sort_order: i, track, slot: c.slot ?? null })
+            .insert({ camp_id: camp.id, period_id: periodId, class_period_id: null, name: c.name, sort_order: i, track, slot: c.slot ?? null, capacity: c.capacity ?? null })
             .select("id")
             .single();
           if (r.error) throw r.error;
@@ -971,25 +990,22 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
             <tbody>
               {st.classes.map((c, k) => (
                 <tr key={c.key}>
-                  <th>{classLabel(c.name)}</th>
-                  {data.days.map((d, di) => (
-                    <td key={d} className={data.outing.has(d) ? "is-out" : ""}>
-                      {isEn ? (
-                        grid.seats[k][di]
-                      ) : (() => {
-                        const c = grid.counts[k][di];
-                        const am = c.F + c.A;
-                        const pm = c.F + c.P;
-                        return (
-                          <span className="cas-ap">
-                            <span className={am >= pm && am ? "is-max" : ""}>上 {am}</span>
-                            <span className={pm > am ? "is-max" : ""}>下 {pm}</span>
-                            {c.E > 0 && <small>英 {c.E}</small>}
-                          </span>
-                        );
-                      })()}
-                    </td>
-                  ))}
+                  <th>{classLabel(c.name)}{!isEn && <small className="cas-capTag">{capOf(c)} 人</small>}</th>
+                  {data.days.map((d, di) =>
+                    (() => {
+                      if (isEn) return <td key={d} className={data.outing.has(d) ? "is-out" : ""}>{grid.seats[k][di]}</td>;
+                      const cnt = grid.counts[k][di];
+                      const seat = grid.seats[k][di];
+                      const cap = capOf(c);
+                      const lv = data.outing.has(d) ? "is-out" : seat > cap ? "is-over" : seat >= cap - 1 ? "is-near" : "";
+                      return (
+                        <td key={d} className={`cas-seat ${lv}`}>
+                          <b>{seat}</b>
+                          <small>上{cnt.F + cnt.A}・下{cnt.F + cnt.P}{cnt.E ? `・英${cnt.E}` : ""}</small>
+                        </td>
+                      );
+                    })()
+                  )}
                 </tr>
               ))}
               <tr className="cas-spread">
@@ -1079,6 +1095,19 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
                 </button>
               ))}
             </div>
+            {!isEn && (
+              <div className="cas-room">
+                {[BIG_ROOM, SMALL_ROOM].map((cap) => (
+                  <button key={cap} type="button" disabled={readOnly} className={capOf(c) === cap ? "is-on" : ""} onClick={() => setRoom(c.key, cap)}>
+                    {cap === BIG_ROOM ? "大教室" : "小教室"}<small>{cap} 人</small>
+                  </button>
+                ))}
+              </div>
+            )}
+            {!isEn && (() => {
+              const worst = Math.max(0, ...data.days.map((d, di) => (data.outing.has(d) ? 0 : grid.seats[k][di])));
+              return worst > capOf(c) ? <small className="cas-over">⚠ 最多 {worst} 個座位，超過 {capOf(c)} 人</small> : null;
+            })()}
             <small className="cas-mix">{gradeMix(grid.members[k])}</small>
             <div className="cas-chips">{grid.members[k].map(renderChip)}</div>
           </section>

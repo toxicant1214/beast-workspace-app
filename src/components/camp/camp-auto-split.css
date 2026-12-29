@@ -164,3 +164,18 @@
 .cas-ap { display: inline-flex; flex-direction: column; line-height: 1.25; font-size: 12px; font-weight: 500; color: #9a8468; }
 .cas-ap .is-max { font-size: 14px; font-weight: 800; color: #4a3a28; }
 .cas-ap small { font-size: 10.5px; color: #7a5cc0; }
+
+/* 教室容量 */
+.cas-room { display: flex; gap: 6px; margin: 6px 0 2px; }
+.cas-room button { flex: 1; border: 1.5px solid #ecdcc6; background: rgba(255,255,255,.7); border-radius: 10px; padding: 4px 0; cursor: pointer; font-weight: 700; font-size: 12.5px; color: #8a765c; line-height: 1.2; }
+.cas-room button small { display: block; font-weight: 500; font-size: 10.5px; }
+.cas-room button.is-on { background: linear-gradient(180deg, #d9ecff, #b9d8fb); border-color: #8fbdf0; color: #24507f; }
+.cas-room button:disabled { cursor: default; }
+.cas-over { display: block; color: #c0392b; font-weight: 700; font-size: 12px; margin: 2px 0; }
+.cas-table td.cas-seat { line-height: 1.15; }
+.cas-table td.cas-seat b { display: block; font-size: 17px; }
+.cas-table td.cas-seat small { display: block; font-size: 10.5px; font-weight: 500; color: #a8916f; white-space: nowrap; }
+.cas-table td.cas-seat.is-near { background: #fff4d6; }
+.cas-table td.cas-seat.is-over { background: #fde0dc; color: #b03a2e; }
+.cas-table td.cas-seat.is-over small { color: #c0392b; }
+.cas-capTag { margin-left: 6px; font-size: 10.5px; font-weight: 600; color: #8fa3bd; }
