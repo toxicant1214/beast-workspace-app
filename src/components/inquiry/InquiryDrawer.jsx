@@ -111,10 +111,10 @@ export default function InquiryDrawer({ initial, startWithIntro = false, schools
     }
   }
 
-  // ── 介紹網頁：已有紀錄就先存檔再打開；沒預約的，網頁上填了姓名或電話才建立新紀錄。
+  // ── 介紹網頁：表單填過姓名或電話就先存檔再打開；什麼都沒填的，網頁上填了才建立新紀錄。
   // 網頁上點的東西邊講邊存，存檔一次一筆照順序來 ──
   async function openIntro() {
-    const row = dirty && form.id ? await save() : form;
+    const row = canEdit && (form.id ? dirty : hasContact(form)) ? await save() : form;
     if (!row) return;
     introRef.current = newIntroSession(row);
     setIntroOpen(true);
