@@ -11,12 +11,12 @@ function isStandalone() {
   return window.navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches;
 }
 
-function currentBundle() {
+export function currentBundle() {
   const el = document.querySelector('script[type="module"][src*="/assets/"]');
   return el ? new URL(el.src, location.href).pathname : null;
 }
 
-async function latestBundle() {
+export async function latestBundle() {
   const res = await fetch(`/?v=${Date.now()}`, { cache: "no-store" });
   const html = await res.text();
   const m = html.match(/<script[^>]+type="module"[^>]+src="([^"]*\/assets\/[^"]+)"/) || html.match(/src="(\/assets\/index-[^"]+\.js)"/);
@@ -31,6 +31,18 @@ function scrolledAncestor(node) {
     el = el.parentElement;
   }
   return false;
+}
+
+// 存檔前用：網站已有新版本時回傳 true（一分鐘內只查一次）
+let _staleAt = 0; let _stale = false;
+export async function isOutdated() {
+  if (Date.now() - _staleAt < 60000) return _stale;
+  try {
+    const cur = currentBundle(); const next = await latestBundle();
+    _stale = !!(cur && next && cur !== next);
+  } catch { _stale = false; }
+  _staleAt = Date.now();
+  return _stale;
 }
 
 export default function AppRefresh() {
