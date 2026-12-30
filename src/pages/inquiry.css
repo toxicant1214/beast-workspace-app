@@ -1,0 +1,52 @@
+/* 問班紀錄：黏土＋玻璃 */
+.iq-page { display: flex; flex-direction: column; gap: 14px; padding-bottom: 120px; color: #3b2f22; }
+.iq-top { display: flex; flex-wrap: wrap; gap: 10px; }
+.iq-top input { flex: 1 1 220px; }
+.iq-page input, .iq-modal input, .iq-modal textarea { box-sizing: border-box; width: 100%; min-width: 0; border: 1.5px solid #ecdcc6; border-radius: 12px;
+  padding: 10px 12px; font: inherit; font-size: 16px; background: #fffdf9; color: inherit; }
+.iq-modal textarea { resize: vertical; }
+.iq-btn { border: none; cursor: pointer; padding: 11px 18px; border-radius: 14px; font: inherit; font-weight: 700; color: #4a2500; white-space: nowrap;
+  background: linear-gradient(180deg, #ffbe73, #f79a3e); box-shadow: 0 6px 14px rgba(240,138,44,.3), inset 0 -3px 0 rgba(0,0,0,.1), inset 0 2px 0 rgba(255,255,255,.35); }
+.iq-btn--ghost { background: #fff; color: #6b5640; box-shadow: 0 3px 8px rgba(150,110,60,.18); }
+.iq-btn:disabled { opacity: .5; cursor: default; }
+.iq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.iq-chip { border: 1.5px solid #ecdcc6; background: #fff; color: #6b5640; border-radius: 12px; padding: 8px 12px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.iq-chip.is-on { background: #ffe3bd; border-color: #e58a2c; color: #8a4500; }
+.iq-chip:disabled { cursor: default; }
+.iq-chip:disabled:not(.is-on) { opacity: .5; }
+.iq-link { border: none; background: none; color: #8a5a20; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 8px 4px; }
+.iq-link.is-danger { color: #b93c37; }
+.iq-error { color: #b93c37; }
+.iq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; align-items: start; }
+.iq-row { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 2px solid transparent; border-radius: 18px; background: #fff; padding: 14px 16px;
+  font: inherit; color: inherit; cursor: pointer; box-shadow: 0 8px 20px rgba(150,110,60,.12), inset 0 -4px 0 rgba(150,105,50,.07); }
+.iq-row.is-due { border-color: #f0a04b; }
+.iq-row__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.iq-row__top b { font-size: 17px; overflow-wrap: anywhere; }
+.iq-row__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: #7a6650; }
+.iq-row__meta strong { color: #a85508; }
+
+.iq-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(60,40,20,.3); display: flex; align-items: center; justify-content: center; color: #3b2f22; }
+.iq-modal__card { width: min(680px, 94vw); max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; background: #fffbf4; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(60,40,20,.25); }
+.iq-modal__head, .iq-modal__foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; }
+.iq-modal__head { justify-content: space-between; font-size: 18px; border-bottom: 1px solid #f0e4d2; }
+.iq-modal__foot { justify-content: flex-end; border-top: 1px solid #f0e4d2; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.iq-modal__foot .iq-link { margin-right: auto; }
+.iq-x { border: none; background: none; font-size: 18px; color: #7a6650; width: 44px; height: 44px; cursor: pointer; }
+.iq-modal__body { overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 20px; }
+.iq-modal__body section { display: flex; flex-direction: column; gap: 10px; }
+.iq-modal h3 { margin: 0; font-size: 16px; }
+.iq-field { display: flex; flex-direction: column; gap: 5px; }
+.iq-field, .iq-label { font-size: 14px; font-weight: 600; color: #6b5640; }
+.iq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.iq-child { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(150,110,60,.12); }
+.iq-child__head { display: flex; align-items: center; gap: 12px; }
+.iq-child__head b { margin-right: auto; font-size: 16px; }
+.iq-intro { position: fixed; inset: 0; z-index: 1100; background: #fff; }
+.iq-intro iframe { width: 100%; height: 100%; border: 0; display: block; }
+.iq-intro__close { position: absolute; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); border: none; border-radius: 999px; padding: 10px 14px; font: inherit; font-size: 13px; font-weight: 700; background: rgba(20,60,69,.82); color: #fff; cursor: pointer; }
+@media (max-width: 760px) {
+  .iq-modal { align-items: stretch; }
+  .iq-modal__card { width: 100%; max-height: none; border-radius: 0; }
+  .iq-modal__head { padding-top: max(12px, env(safe-area-inset-top)); }
+}

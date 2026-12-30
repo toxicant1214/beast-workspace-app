@@ -24,6 +24,11 @@ const PERMISSION_MODULES = [
     description: "學生基本資料與相關紀錄",
   },
   {
+    key: "inquiries",
+    label: "問班紀錄",
+    description: "家長問班、面談與後續追蹤（有家長電話和孩子姓名）。預設關閉",
+  },
+  {
     key: "teacher_assignments",
     label: "老師任務",
     description: "查看與處理自己的老師任務",

@@ -41,6 +41,7 @@ export const PAGE_ICONS = {
   任務中心: "tasks",
   行事曆: "calendar",
   學生資料: "users",
+  問班紀錄: "message",
   班級管理: "layers",
   接送管理: "bus",
   點心管理: "snack",

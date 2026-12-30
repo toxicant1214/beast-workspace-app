@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倍思學院課程介紹</title>
+<meta name="claude:search" content="倍思學院給家長看的互動課程介紹。可以先預填孩子的年級、姓名、學校和家長電話，再選在意的事，再看放學後的下午、適合的課程、新的學習方式和常見問題，點開才看細節，最後把聊到的重點複製帶走。紙雕風小怪獸、深青與奶油色。也可以叫招生簡報、面談用課程手冊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--teal:#0f4a54;--deep:#0a3841;--cream:#fee7cf;--paper:#fffaf1;--sun:#f6bd3d;--coral:#f4a09a;--rose:#c2356f;--blue:#256cac;--ink:#143c45;--soft:#4b6469;--line:#ecd2b4;--head:"Chiron GoRound TC","Noto Sans TC","PingFang TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--cream);color:var(--ink);font:17px/1.65 "Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--head);font-weight:700;margin:0;line-height:1.3;text-wrap:balance}
+h2{font-size:clamp(28px,4.2vw,42px)}h3{font-size:21px}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;padding-block:8px}
+.top img{width:46px;height:46px;background:#fff;border-radius:50%;padding:4px;object-fit:contain;flex:none}
+.top strong{white-space:nowrap;font-family:var(--head);font-size:19px;flex:1}
+.top button{font-size:14px;border-radius:22px;padding:4px 14px;background:var(--deep);color:#fff;flex:none}
+nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav div{display:flex;gap:4px;width:max-content;min-width:100%}
+nav button{padding:8px 16px;border-radius:14px 14px 0 0;white-space:nowrap;font-weight:500;color:#d8e8ea;flex:1 0 auto}
+nav button[aria-current]{background:var(--cream);color:var(--ink);font-weight:700}
+main{padding-bottom:110px}
+.view{padding-top:clamp(24px,4vw,48px)}
+.lead{color:var(--soft);margin-top:8px;max-width:38em}
+/* 第一頁 */
+#v-child{padding-top:0}
+.hero{background:var(--teal);color:#fff;position:relative}
+.hero .wrap{padding-top:clamp(26px,4vw,46px);position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,5.4vw,54px);line-height:1.2}
+.hero p{margin-top:10px;color:#dcebec;max-width:44em}
+.hero img{display:block;width:100%;height:clamp(210px,27vw,380px);object-fit:cover;object-position:72% 100%;margin-top:-10px;-webkit-mask:linear-gradient(transparent,#000 24%);mask:linear-gradient(transparent,#000 24%)}
+.ask{display:grid;gap:26px;margin-top:20px}
+.ask h2{font-size:24px;margin-bottom:12px}
+.chips{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.chips.c{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips button{background:var(--paper);border-radius:18px;padding:14px 12px;font-weight:700;box-shadow:0 3px 0 #1f4e5a26;line-height:1.4}
+.chips button[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
+/* 孩子與預填 */
+.gr{display:grid;gap:10px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.gr button,.two button{background:var(--paper);border-radius:18px;padding:12px 6px;font-weight:700;box-shadow:0 3px 0 #1f4e5a26}
+.gr button[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
+.kids{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.kid{background:var(--paper);border-radius:18px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.kid label{display:flex;align-items:center;gap:12px;flex:1 1 100%;font-weight:700;white-space:nowrap}
+.kid button{font-size:14px;text-decoration:underline;padding:0 4px;color:var(--blue)}
+input{font:16px/1.4 "Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:48px}
+input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.who button{background:var(--paper);border-radius:24px;padding:8px 18px;font-weight:700}
+.who button[aria-pressed=true]{background:var(--teal);color:#fff}
+.form{display:grid;gap:22px;margin-top:22px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.f2 label{font-weight:700}.f2 input{margin-top:6px}
+.two{display:flex;flex-wrap:wrap;gap:10px}.two button{padding:12px 22px;border-radius:26px}.two .hot{background:var(--rose);color:#fff}
+.note{font-size:15px;color:var(--soft)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--deep);color:#fff;border-radius:26px;padding:6px 20px;z-index:6;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+#toast button{color:#ffd984;font-weight:700}
+/* 下午 */
+.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:26px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:27px;top:24px;bottom:24px;border-left:3px dashed var(--coral)}
+.steps button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:5px 12px 5px 4px;border-radius:30px;font-weight:700;position:relative}
+.steps svg{width:46px;height:46px;flex:none;background:var(--paper);border-radius:50%;padding:7px}
+.steps button[aria-pressed=true]{background:var(--teal);color:#fff}
+.scene{background:var(--teal);color:#fff;border-radius:30px;padding:clamp(24px,4vw,44px);position:sticky;top:126px;min-height:400px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.scene svg{width:min(46%,190px);height:auto;background:var(--sun);border-radius:50%;padding:28px}
+.scene h3{font-size:32px}
+.scene p{font-size:18px}
+.link{align-self:flex-start;background:var(--paper);color:var(--ink);font-weight:700;border-radius:24px;padding:8px 20px}
+/* 課程 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.card{background:var(--paper);border-radius:24px;padding:20px;text-align:left;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;align-content:start;box-shadow:0 4px 0 #1f4e5a1f}
+.card svg{width:62px;height:62px;background:var(--cream);border-radius:20px;padding:10px;grid-row:span 2}
+.card h3{align-self:end}.card small{font-size:14px;color:var(--soft)}
+.card p{grid-column:1/-1;margin-top:8px}
+.card.rec{background:var(--sun)}.card.rec small{color:var(--ink)}.card.rec svg{background:var(--paper)}
+.sub{font-size:24px;margin:44px 0 4px}
+.path{margin-top:18px;background:var(--teal);color:#fff;border-radius:24px;padding:20px clamp(14px,3vw,30px)}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:center;gap:12px;padding:5px 0}
+.row>span{font-weight:700;font-size:15px}
+.track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;position:relative}
+.track b{font-size:13px;text-align:center;font-weight:500;padding:5px 0;border-radius:8px}
+.track b.me{background:var(--sun);color:var(--ink);font-weight:700}
+.bar i,.bar em{font-style:normal}.bar i{display:none}
+.bar{background:var(--coral);color:var(--deep);border-radius:12px;min-height:44px;padding:4px 12px;text-align:left;font-size:14px;font-weight:700;line-height:1.3}
+/* 新教法 */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--teal);color:#fff;border-radius:30px;overflow:hidden;margin-top:24px}
+.lab>div{padding:clamp(22px,3.6vw,40px)}
+.lab .play{background:var(--sun);color:var(--ink);text-align:center}
+.zh{display:flex;justify-content:center;align-items:center;gap:10px;font-family:var(--head);font-size:44px;margin:14px 0}
+.zh span{background:var(--paper);border-radius:18px;min-width:78px;padding:14px 12px;line-height:1.05}
+.zh .v{writing-mode:vertical-rl;text-orientation:upright;padding:12px 24px;font-size:36px}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ans button{background:var(--paper);border-radius:18px;font-family:var(--head);font-size:34px;padding:8px}
+.ans .ok{background:var(--teal);color:#fff}.ans .no{opacity:.45}
+#say{min-height:3.4em;margin-top:12px;font-weight:500}
+.lab ul{padding-left:1.2em;margin:14px 0 0}.lab li+li{margin-top:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:34px}
+.trio svg{width:64px;height:64px}.trio p{margin-top:6px}
+a{color:var(--blue);font-weight:700}
+/* 問答 */
+details{background:var(--paper);border-radius:20px;margin-top:12px}
+summary{padding:16px 20px;font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;flex:none;width:11px;height:11px;border:solid var(--rose);border-width:0 3px 3px 0;transform:rotate(45deg);margin-top:-6px}
+details[open] summary::after{transform:rotate(225deg);margin-top:6px}
+details>div{padding:0 20px 18px}
+.todo{display:block;border:2px dashed var(--rose);border-radius:12px;padding:6px 12px;margin-top:10px;font-size:15px;color:#8d1f4d;background:#fff}
+.todo b{margin-right:8px}
+body.clean .todo,body.clean .only-todo{display:none}
+/* 帶走 */
+.take{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;margin-top:24px;align-items:start}
+.sheet{background:var(--paper);border-radius:24px;padding:clamp(20px,3vw,34px)}
+.sheet ol{padding-left:1.4em;margin:12px 0 0}.sheet li{padding:8px 0}.sheet li b{display:block;font-size:18px}
+.sheet li button{font-size:14px;color:var(--rose);text-decoration:underline;padding:0 4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.seg button{border-radius:14px;background:var(--deep);color:#fff;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.go{background:var(--teal);color:#fff;border-radius:24px;padding:clamp(20px,3vw,34px)}
+.go .big{font-family:var(--head);font-size:28px}
+.go a{color:#ffd984}
+.main{background:var(--rose);color:#fff;font-weight:700;border-radius:26px;padding:12px 24px;width:100%;margin-top:18px}
+textarea{width:100%;height:190px;margin-top:12px;border:0;border-radius:14px;padding:12px;font:16px/1.6 "Noto Sans TC",sans-serif;background:var(--paper);color:var(--ink)}
+/* 底部與彈出 */
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--cream);border-top:2px solid var(--line);z-index:4;padding-bottom:env(safe-area-inset-bottom,0)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;padding-block:9px}
+footer button{border-radius:24px;padding:8px 22px;font-weight:700}
+#next{background:var(--teal);color:#fff;margin-left:auto}#prev{background:var(--paper)}
+dialog{border:0;border-radius:28px;padding:0;width:min(680px,calc(100vw - 24px));max-height:88dvh;color:var(--ink);background:var(--paper);overflow:auto}
+dialog::backdrop{background:#0a3841b3}
+.dh{background:var(--teal);color:#fff;padding:24px clamp(20px,4vw,34px);display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:16px;align-items:center;position:sticky;top:0}
+.dh svg{width:76px;height:76px;background:var(--sun);border-radius:50%;padding:13px}
+.dh h2{font-size:28px}.dh button{font-size:28px;line-height:1;border-radius:50%;background:var(--deep);width:44px}
+.db{padding:22px clamp(20px,4vw,34px) 28px}
+.db>p:first-child{font-size:20px;font-weight:700;line-height:1.5}
+.db h3{font-size:18px;margin-top:20px;color:var(--rose)}
+.db ul{margin:6px 0 0;padding-left:1.2em}.db li{padding:3px 0}
+.db .main[aria-pressed=true]{background:var(--teal)}
+@media(min-width:681px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center}.hero .wrap{margin:0;padding-block:24px;padding-left:max(4vw,calc((100vw - 1120px)/2 + 4vw));padding-right:28px}.hero img{height:auto;aspect-ratio:1624/700;margin:0;-webkit-mask:none;mask:none;border-radius:44px 0 0 0}.hero h1{font-size:clamp(34px,4.4vw,54px)}}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+.gr{grid-template-columns:repeat(4,minmax(0,1fr))}.kids,.f2{grid-template-columns:minmax(0,1fr)}.top button{padding:4px 11px}.top .n{display:none}
+body{font-size:16px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.c{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards,.day,.lab,.trio,.take{grid-template-columns:minmax(0,1fr)}
+.day{gap:16px}.scene{order:-1;min-height:262px;top:112px;z-index:2;padding:18px 20px;gap:6px}
+.scene svg{width:76px;padding:12px}.scene h3{font-size:25px}.scene p{font-size:16px}
+.row{grid-template-columns:minmax(0,1fr);gap:2px}.row>span,.bar em{display:none}.bar i{display:inline}.bar{padding:4px 8px}
+.trio{gap:22px}nav button{padding:8px 13px}}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top"><img src="logo.png" alt="Beast Academy 校徽"><strong>倍思學院</strong><button type="button" id="mode"></button><button type="button" data-go="prep" id="toprep">預填</button></div>
+  <nav aria-label="介紹章節"><div class="wrap" id="tabs"></div></nav>
+</header>
+<main>
+<section class="view" id="v-child">
+  <div class="hero"><div class="wrap"><h1 id="hi"></h1><p>選好年級和您最在意的事，接下來只看跟他有關的。想知道更多，點開就有。</p></div>
+  <img src="hero.jpg" alt="紙雕風插畫：獨眼小怪獸趴在山丘後面，旁邊有書本、鉛筆和橡皮擦"></div>
+  <div class="wrap ask">
+    <div><h2>孩子現在幾年級？不只一個孩子，可以多選</h2><div class="gr" data-grades></div><div class="kids" data-kids="c"></div></div>
+    <div><h2 id="careq"></h2><div class="who" data-who></div><div class="chips c" id="cares"></div></div>
+  </div>
+</section>
+<section class="view wrap" id="v-prep" hidden>
+  <h2 id="ptitle">預約預填</h2>
+  <p class="lead">先填好家長給的資料，再開始介紹。最在意什麼，留到現場再問。</p>
+  <div class="form">
+    <div><h3 style="margin-bottom:10px">孩子的年級，可以多選</h3><div class="gr" data-grades></div><div class="kids" data-kids="p"></div></div>
+    <div class="f2"><label for="phone">家長電話<input id="phone" type="tel" inputmode="tel" autocomplete="off"></label></div>
+    <div class="two"><button type="button" class="hot" id="savego">開始介紹</button><button type="button" id="blank">清空</button></div>
+    <p class="note" id="pnote">這一頁不會存檔，重新整理就會清空。</p>
+  </div>
+</section>
+<section class="view wrap" id="v-day" hidden>
+  <h2>放學後，他在倍思這樣過</h2>
+  <p class="lead">寫作業只是其中一段。點每一段，看看那時候他在做什麼。</p>
+  <div class="day"><ol class="steps" id="steps"></ol><div class="scene" id="scene" aria-live="polite"></div></div>
+  <span class="todo"><b>待補</b>各年級的實際時段（這裡的順序取自「倍思的一天」影片）</span>
+</section>
+<section class="view wrap" id="v-courses" hidden>
+  <h2 id="ctitle"></h2><p class="lead" id="clead"></p><div class="who" data-who style="margin:16px 0 0"></div>
+  <div class="cards" id="cards"></div>
+  <h3 class="sub">從大班到六年級，每個階段都接得上</h3>
+  <div class="path" id="path"></div>
+</section>
+<section class="view wrap" id="v-new" hidden>
+  <h2>學習方法跟著時代更新</h2>
+  <p class="lead">我們自己做教材、自己做遊戲，讓孩子回家也願意再練一次。</p>
+  <div class="lab">
+    <div><h3>注音先修，一次拼對</h3><ul><li>把「ㄧㄚ」當成一整塊，兩塊一拼就唸出來，不用拆成三段。</li><li>每個符號藏在一張圖裡，看圖就想起形狀。</li><li>回家掃 QR Code，用遊戲複習當天教的符號。</li></ul><span class="todo"><b>待補</b>正音教材與 QR 複習遊戲的完成時間</span></div>
+    <div class="play"><h3>換您試試：這是哪個字？</h3><div class="zh"><span>ㄐ</span>＋<span class="v">ㄧㄚ</span></div><div class="ans" id="ans"></div><p id="say" aria-live="polite">選一個字看看。</p></div>
+  </div>
+  <div class="trio" id="trio"></div>
+</section>
+<section class="view wrap" id="v-faq" hidden>
+  <h2>家長常問的事</h2><p class="lead">問到哪一題，點開哪一題。</p><div id="faq"></div>
+</section>
+<section class="view wrap" id="v-takeaway" hidden>
+  <h2>今天聊到的重點，帶回家</h2>
+  <div class="take">
+    <div class="sheet" id="picked"></div>
+    <div class="go"><h3>離您比較近的是</h3><div class="seg" id="campus"></div><p class="big" id="tel"></p><p id="addr"></p>
+      <p>電話時間：週一至週五 11:00–22:00</p><p style="margin-top:10px"><a href="https://lin.ee/Hi6KgdD">加入官方 LINE</a>　<a href="https://www.beast.com.tw/">倍思官網</a></p>
+      <button type="button" class="main" id="copy">複製這份重點</button><p id="copied" aria-live="polite"></p><textarea id="text" readonly hidden aria-label="重點文字"></textarea></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><button type="button" id="prev">上一步</button><button type="button" id="next"></button></div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+// ── 內容都在這一段，要改字改這裡就好。todo 是還沒確認的資料。──
+const TABS=[['child','認識孩子'],['day','放學後'],['courses','適合的課'],['new','新學習'],['faq','常見問題'],['takeaway','帶走重點']];
+const GRADES=['幼兒園','一年級','二年級','三年級','四年級','五年級','六年級'];
+const CARES={hw:'功課能不能寫完',en:'英文敢不敢開口',read:'願不願意閱讀、表達',think:'遇到要想的題目就卡住',explore:'想多嘗試不同才藝',care:'下班晚，需要安心照顧'};
+const P={ink:'#143c45',sun:'#f6bd3d',coral:'#f4a09a',blue:'#2f7fd0',rose:'#c2356f',cream:'#fee7cf',white:'#fff'};
+const I={
+bag:`<rect x="16" y="6" width="16" height="12" rx="6" fill="none" stroke="${P.ink}" stroke-width="3"/><rect x="9" y="12" width="30" height="31" rx="9" fill="${P.blue}"/><rect x="14" y="26" width="20" height="13" rx="4" fill="${P.coral}"/><path d="M14 31h20" stroke="${P.ink}" stroke-width="2"/>`,
+moon:`<path d="M31 6a18 18 0 1 0 11 27A16 16 0 0 1 31 6z" fill="${P.blue}"/><path d="M33 13h8l-8 9h8" fill="none" stroke="${P.rose}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`,
+snack:`<path d="M8 24h32a16 16 0 0 1-32 0z" fill="${P.rose}"/><circle cx="18" cy="18" r="8" fill="${P.sun}" stroke="${P.white}"/><circle cx="30" cy="17" r="9" fill="${P.coral}"/><path d="M30 9q1-5 5-5" stroke="${P.ink}" stroke-width="2.5" fill="none"/><path d="M6 24h36" stroke="${P.ink}" stroke-width="3" stroke-linecap="round"/>`,
+talk:`<path d="M5 9h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H17l-8 7v-7H5a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill="${P.blue}"/><path d="M39 19a5 5 0 0 1 5 5v9a5 5 0 0 1-4 5v5l-7-5H22a4 4 0 0 1-4-4z" fill="${P.coral}"/><text x="8" y="24" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">ABC</text>`,
+target:`<circle cx="24" cy="25" r="19" fill="${P.rose}"/><circle cx="24" cy="25" r="12.5" fill="${P.white}"/><circle cx="24" cy="25" r="6" fill="${P.rose}"/><path d="M24 25 40 8" stroke="${P.ink}" stroke-width="3" stroke-linecap="round"/><path d="m37 5 1 6 6 1-5 4-5-5z" fill="${P.blue}"/>`,
+dice:`<rect x="5" y="13" width="27" height="27" rx="7" fill="${P.blue}"/><g fill="#fff"><circle cx="12" cy="20" r="2.6"/><circle cx="25" cy="33" r="2.6"/><circle cx="18.500" cy="26.500" r="2.600"/></g><circle cx="35" cy="14" r="9" fill="${P.ink}"/><circle cx="38" cy="35" r="7" fill="#fff" stroke="${P.ink}" stroke-width="2"/>`,
+book:`<path d="M24 12C18 7 10 7 4 9v29c6-2 14-2 20 3z" fill="${P.coral}"/><path d="M24 12c6-5 14-5 20-3v29c-6-2-14-2-20 3z" fill="${P.rose}"/><path d="M9 17q6-1 10 2M9 24q6-1 10 2M39 17q-6-1-10 2M39 24q-6-1-10 2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+puzzle:`<path d="M7 15h11c-3-9 11-9 8 0h11v11c9-3 9 11 0 8v9H7z" fill="${P.blue}"/><path d="M15 30l5 5 10-11" stroke="#fff" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+pencil:`<rect x="6" y="8" width="28" height="35" rx="4" fill="#fff" stroke="${P.ink}" stroke-width="2.5"/><path d="M12 17h15M12 24h15M12 31h8" stroke="${P.blue}" stroke-width="2.500" stroke-linecap="round"/><path d="m42 13-17 20-2 8 8-4 17-19z" fill="${P.coral}" stroke="${P.ink}" stroke-width="2"/>`,
+go:`<rect x="4" y="4" width="40" height="40" rx="6" fill="#d99a3a"/><path d="M14 4v40M24 4v40M34 4v40M4 14h40M4 24h40M4 34h40" stroke="${P.ink}" stroke-width="1.500"/><circle cx="24" cy="24" r="6.500" fill="${P.ink}"/><circle cx="34" cy="24" r="6.500" fill="#fff"/><circle cx="24" cy="34" r="6.500" fill="#fff"/><circle cx="14" cy="14" r="6.500" fill="${P.ink}"/>`,
+code:`<rect x="3" y="7" width="42" height="28" rx="5" fill="${P.ink}"/><rect x="9" y="13" width="18" height="6" rx="2" fill="${P.sun}"/><rect x="13" y="21" width="22" height="6" rx="2" fill="${P.coral}"/><path d="M15 42h18" stroke="${P.ink}" stroke-width="4" stroke-linecap="round"/>`,
+star:`<path d="m24 4 6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="${P.rose}"/><circle cx="19" cy="23" r="2" fill="#fff"/><circle cx="29" cy="23" r="2" fill="#fff"/><path d="M19 29q5 4 10 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/>`,
+sprout:`<path d="M24 44V22" stroke="${P.ink}" stroke-width="3.500"/><path d="M24 24C10 26 6 17 6 10c11-1 18 4 18 14z" fill="#3f9b6b"/><path d="M24 20C24 9 32 4 42 5c1 10-6 16-18 15z" fill="#6cbd86"/><path d="M10 44h28" stroke="${P.rose}" stroke-width="5" stroke-linecap="round"/>`,
+camp:`<circle cx="36" cy="11" r="6" fill="${P.coral}"/><path d="M4 41 22 10l18 31z" fill="${P.blue}"/><path d="m22 20 9 21H14z" fill="${P.ink}"/>`};
+const svg=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${I[k]}</svg>`;
+const DAY=[
+['bag','到班','背著書包進門，先安頓好，跟老師和同學打招呼。'],
+['moon','午休','中午放學的日子，先好好睡一覺，下午才有精神。'],
+['snack','點心與餐點','餐點由合格餐廳配合。四維校有晚餐，您下班晚一點也不用趕。'],
+['talk','外師美語','外師帶著讀課文、問答，再用遊戲任務讓每個人開口。','english'],
+['target','專注力活動','用小挑戰練習穩住自己、一次做好一件事。','character'],
+['dice','益智桌遊','五子棋、疊疊棒，在輸贏裡學會等待和合作。','character'],
+['book','閱讀','老師帶讀繪本，孩子上台把故事說給大家聽。','reading'],
+['puzzle','邏輯思考','像「誰是兇手」這樣的推理題，先自己想，再和同學討論。','logic'],
+['pencil','課業複習','完成當天作業，不會的地方由老師一對一帶。','homework']];
+const C={
+homework:{i:'pencil',n:'安親課業',g:[1,6],w:'一到六年級',c:['hw','care'],s:'作業在倍思完成，回家的時間留給你們。',how:['老師陪著完成當天作業，再做課業複習','不會的題目一對一帶，弄懂再往下','作業之外，還有閱讀、邏輯、專注力和桌遊'],get:['把「自己完成該做的事」變成習慣'],todo:['班級人數與師生比','各年級上課與放學時段','可接送的學校','費用']},
+english:{i:'talk',n:'全外師美語',g:[1,6],w:'一到六年級',c:['en'],s:'全職外師，孩子每天都有機會用英文說話。',how:['教材用美國 MacMillan 出版的 Story Central，從閱讀走到寫作','一堂課四步：課前叮嚀、課文導讀、課文問答、遊戲任務','每天回家練習、每週錄音作業和課堂考試，您看得到進度'],get:['敢開口，也養成每天練一點的自律'],proof:'外師都有合格美語教學證照。2023 年師德英檢 Style Test，全數通過。',todo:['分級方式與每週堂數','近一年的英檢結果','費用']},
+reading:{i:'book',n:'閱讀悅好',g:[1,6],w:'一到六年級',c:['read'],s:'讀進去，也說得出來。',how:['從標點符號練停頓，把話說清楚、句子寫完整','用台灣傳說、繪本和新聞媒體當題材','孩子輪流上台朗讀、演故事','五感寫作：先演出來、感受到，再寫下來'],get:['一次比一次更敢表達'],todo:['這學期的主題與書單','是否包含在安親課內']},
+logic:{i:'puzzle',n:'邏輯數學',g:[1,6],w:'依能力分班',c:['think','explore'],s:'先學會怎麼想，不急著背公式。',how:['依孩子的邏輯能力分初階、中階、高階，不按年級硬分','觀察規律、拆解問題，用筆記和圖把想法畫出來','想往上挑戰，可以銜接奧數班（部分班別要先檢測）'],get:['遇到沒學過的題目，願意先試試看'],proof:'2026 年有學生獲邀參加 WMI 世界數學邀請賽總決賽。',fee:'',todo:['下一期開課日與時段','奧數班最新班表與費用']},
+go:{i:'go',n:'圍棋',g:[1,6],w:'從零基礎開始',c:['think','explore'],s:'坐得住、想得遠，也輸得起。',how:['從規則和桌遊式對戰入門，再進到專班','每一步都先觀察、預想，再落子','寒暑假有短期圍棋桌遊課，可以先體驗再決定'],get:['專注力，還有面對輸贏的勇氣'],proof:'授課的胡偉傑老師曾獲全國市長盃公開賽冠軍。',fee:'',todo:['適合的起始年級','下一期開課日與時段']},
+coding:{i:'code',n:'程式與 AI 創作',g:[1,6],w:'一、二年級／三到六年級分開',c:['explore','think'],s:'把愛玩遊戲，變成會做遊戲。',how:['一、二年級用 ScratchJr：不必識字，拖拉圖示就能說故事','三到六年級用 Scratch 和 Minecraft：學順序、迴圈、變數','營隊也帶過 AI 繪本創作，從腳本到角色都由孩子構思','由猿創力師資團隊授課'],get:['拆解問題的能力，加上一件自己完成的作品'],todo:['學期中是否固定開課','時段與費用']},
+character:{i:'star',n:'品格與專注力',g:[1,6],w:'一到六年級',c:['care','explore'],s:'會讀書之外，也學會和人相處。',how:['專注力挑戰和益智桌遊排進日常','多元主題課：身體界線、動植物、班級選舉','每月一星、節慶活動，讓努力被大家看見'],get:['懂得等待、合作，也懂得保護自己'],todo:['這學期的主題課表']},
+prep:{i:'sprout',n:'小一先修',g:[0,0],w:'大班升小一',c:['en','read','think','hw'],s:'三個晚上，三種能力，開學不緊張。',how:['週二外師美語：從打招呼到一問一答','週三先修正音：讀準注音、分辨聲調，自己拼出來','週四先修邏輯：排圖形、猜規律，說出「我怎麼知道的」'],get:['熟悉小學的上課節奏，帶著信心入學'],fee:'',time:'2027 年 3 月 2 日起，每週二、三、四 17:30–18:30，新創校。',todo:['總堂數（正音教材規劃為 12 堂）','四維校是否開班','費用與報名方式']},
+camp:{i:'camp',n:'寒暑假營隊',g:[0,6],w:'大班到六年級',c:['explore','care'],s:'寒假作業有人陪，早上運動、下午動手做。',how:['足球、樂樂棒球','Scratch 程式創作','城市造夢計畫：動手蓋一座城市','哈利波特主題全美語課'],get:['十天下來，有作品、有流汗、也開口說了英文'],time:'2027 冬令營：1 月 21 日至 2 月 3 日。',todo:['目前剩餘名額','費用']}};
+const NEW=[['dice','自己做的遊戲書房','老師出題、教室自己開發的課程小遊戲，跟著課本單元走，國語、數學、自然、社會都有。','<a href="https://gamebook-beast.com/">打開遊戲書房</a>'],['code','程式和 AI，學的是創作','孩子用程式做遊戲、用 AI 工具做繪本。工具會換，拆解問題和說故事的能力留得住。',''],['talk','孩子的狀況，不用等到期末','每週錄音作業和課堂考試看得到學習情形，平常也有聯絡簿和 LINE 通知。','']];
+const FAQ=[
+['一個月費用大概多少？','才藝課按堂計算，費用請直接問老師。中途加入，按剩餘堂數計算，教材費照收。','安親、美語、先修班的收費與優惠'],
+['一班幾個人？誰帶我的孩子？','',"各班人數、師生比與導師安排"],
+['你們會去學校接嗎？','','可接送的學校、時間與方式'],
+['我下班晚，孩子晚餐怎麼辦？','四維校有代訂晚餐，餐點由合格餐廳配合。','晚餐費用、最晚接回時間、新創校是否提供'],
+['孩子完全沒學過英文，跟得上嗎？','可以從小地方開始。先從聽得懂、敢回應練起，用遊戲、歌曲和故事帶，不會一開始就要求大量書寫。','程度檢測與分班方式'],
+['邏輯數學跟學校數學有什麼不一樣？','學校數學依課本進度走。邏輯數學練的是看出規律、拆解題目、把想法說清楚，所以依能力分班，不照年級。',''],
+['Minecraft 不就是在打電動嗎？','一般遊戲是照別人的關卡玩。課堂上孩子要用積木程式下指令，才能讓角色動起來、讓機關運作，寫錯了還得自己找原因。',''],
+['請假可以補課嗎？','','安親、美語、才藝課各自的請假與補課規則'],
+['可以先試聽或參觀嗎？','歡迎先來看看教室。可以打電話或用官方 LINE 和我們約時間。','試聽課安排與是否收費']];
+const CAMPUS={sw:['四維校','02-8601-1106','新北市林口區四維路 56 號 1 樓'],xc:['新創校','02-2601-0071','新北市林口區文化二路一段 390 號 2 樓']};
+// ── 以下是運作方式 ──
+const $=i=>document.getElementById(i),all=q=>document.querySelectorAll(q);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// 一組家庭：{id, phone, kids:[{id, rid 紀錄裡的編號或 null, grade 0幼兒園~6, name, school, cares[], picks[]}]}
+const fresh=()=>({id:null,phone:'',kids:[]});
+const nobody=()=>({id:'guest',rid:null,grade:null,name:'',school:'',cares:[],picks:[]});
+const S={fam:fresh(),guest:nobody(),kid:null,campus:'sw',clean:false,day:0};
+const K=()=>S.fam.kids.find(k=>k.id===S.kid)||S.fam.kids[0]||S.guest;
+const call=k=>k.name.trim()||(k.grade===null?'孩子':GRADES[k.grade]+(S.fam.kids.filter(x=>x.grade===k.grade).length>1?`第 ${S.fam.kids.filter(x=>x.grade===k.grade).indexOf(k)+1} 位`:''));
+const tag=k=>k.name.trim()&&k.grade!==null?`${k.name.trim()}（${GRADES[k.grade]}）`:call(k);
+const filled=()=>S.fam.kids.length||S.fam.phone.trim();
+let tt;function toast(m,undo){$('toast').innerHTML=`<span>${esc(m)}</span>`;if(undo){const b=document.createElement('button');b.type='button';b.textContent='復原';b.onclick=()=>{undo();$('toast').hidden=true};$('toast').append(b)}$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+const todo=t=>t?`<span class="todo"><b>待補</b>${t}</span>`:'';
+const fits=(c,k)=>k.grade===null||k.grade>=c.g[0]&&k.grade<=c.g[1];
+const score=(c,k)=>k.cares.filter(x=>c.c.includes(x)).length;
+const order=k=>Object.keys(C).filter(x=>fits(C[x],k)).sort((a,b)=>(k.grade===0?(b==='prep')-(a==='prep'):0)||score(C[b],k)-score(C[a],k));
+const recs=k=>k.grade===0?['prep']:k.cares.length?order(k).filter(x=>score(C[x],k)).slice(0,3):[];
+const chosen=k=>k.picks.length?k.picks:recs(k);
+const total=Object.values(C).reduce((n,c)=>n+c.todo.length,0)+FAQ.filter(f=>f[2]).length+2;
+let cur='child';
+// 從 workspace 開啟時：資料由外層傳入，有變動就傳回，網頁本身不留存
+let EMB=false,odd=[],sent='',st;
+const ORG=location.origin,post=m=>{if(parent===window||!ORG||ORG==='null')return;try{parent.postMessage(m,ORG)}catch(e){}};
+const pack=()=>({type:'beast:intro:update',v:1,id:S.fam.id,phone:S.fam.phone,children:[...S.fam.kids.map(k=>({id:k.rid,key:k.id,name:k.name,school:k.school,grade:k.grade,cares:k.cares,courses:k.picks})),...odd]});
+function flush(){clearTimeout(st);if(!EMB)return;const m=pack(),j=JSON.stringify(m);if(j!==sent){sent=j;post(m)}}
+function save(){if(EMB){clearTimeout(st);st=setTimeout(flush,400);return}try{window.claude?.hot?.snapshot(()=>({...S,cur}))}catch(e){}}
+addEventListener('pagehide',flush);
+addEventListener('message',e=>{const m=e.data;if(parent===window||e.source!==parent||ORG==='null'||e.origin!==ORG||m?.type!=='beast:intro:prefill'||m.v!==1||!m.inquiry)return;
+ flush();const q=m.inquiry,list=Array.isArray(q.children)?q.children:[],good=c=>Number.isInteger(c.grade)&&c.grade>=0&&c.grade<=6,known=(a,o)=>Array.isArray(a)?a.filter(x=>Object.hasOwn(o,x)):[];
+ EMB=true;odd=list.filter(c=>!good(c));$('toprep').textContent='家長資料';$('ptitle').textContent='家長資料';$('blank').hidden=true;$('pnote').textContent='填好或修改後，會自動帶回問班紀錄。';if($('dlg').open)$('dlg').close();
+ openFam({id:q.id,phone:String(q.phone??''),kids:list.filter(good).map(c=>({id:uid(),rid:c.id??null,grade:c.grade,name:String(c.name??''),school:String(c.school??''),cares:known(c.cares,CARES),picks:known(c.courses,C)})).sort((a,b)=>a.grade-b.grade)});
+ sent=JSON.stringify(pack());go('child')});
+// 姓名欄只在孩子增減時重畫，打字（含注音輸入）時不動它
+function drawKids(){
+ $('phone').value=S.fam.phone;
+ all('[data-kids]').forEach(box=>{const p=box.dataset.kids;box.innerHTML=S.fam.kids.map(k=>`<div class="kid"><label for="${p}-${k.id}">${GRADES[k.grade]}<input id="${p}-${k.id}" data-name="${k.id}" value="${esc(k.name)}" placeholder="孩子姓名" autocomplete="off"></label>${p==='p'?`<label for="s-${k.id}">學校<input id="s-${k.id}" data-school="${k.id}" value="${esc(k.school)}" autocomplete="off"></label>`:''}<button type="button" data-twin="${k.grade}">同年級再加一位</button><button type="button" data-less="${k.id}">移除</button></div>`).join('')});
+ draw()}
+function setKids(f){const old=S.fam.kids,ok=S.kid;S.fam.kids=f([...old]).sort((a,b)=>a.grade-b.grade);if(!S.fam.kids.some(k=>k.id===S.kid))S.kid=S.fam.kids[0]?.id||null;
+ const gone=old.filter(k=>!S.fam.kids.includes(k));drawKids();
+ if(gone.some(k=>k.name.trim()||k.cares.length||k.picks.length)){const fam=S.fam;toast(`已移除${gone.map(k=>k.name.trim()||GRADES[k.grade]).join('、')}`,()=>{if(S.fam===fam){S.fam.kids=old;S.kid=ok;drawKids()}})}}
+function addKid(g){setKids(a=>{const k={...nobody(),id:uid(),grade:g,school:a.filter(x=>(x.grade===0)===(g===0)).at(-1)?.school||''};if(!a.length){k.cares=S.guest.cares;k.picks=S.guest.picks;S.guest=nobody()}return[...a,k]})}
+function openFam(f){S.fam=f;S.kid=f.kids[0]?.id||null;S.guest=nobody();S.day=0;$('text').hidden=true;$('copied').textContent='';drawKids()}
+function draw(){
+ document.body.classList.toggle('clean',S.clean);
+ $('mode').innerHTML=`${S.clean?'顯示':'隱藏'}待補<span class="n"> ${total} 項</span>`;
+ const k0=K(),many=S.fam.kids.length>1,names=S.fam.kids.filter(k=>k.name.trim()).map(k=>k.name.trim());
+ $('hi').textContent=names.length?'先聊聊'+names.join('、'):'先聊聊您的孩子';
+ 
+ $('careq').textContent=many?`${call(k0)}放學後，您最在意什麼？可以多選`:'放學後，您最在意什麼？可以多選';
+ all('[data-who]').forEach(b=>{b.hidden=!many;b.innerHTML=S.fam.kids.map(k=>`<button type="button" data-kid="${k.id}" aria-pressed="${k===k0}">${esc(tag(k))}</button>`).join('')});
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-go="${k}" ${k===cur?'aria-current="page"':''}>${n}</button>`).join('');
+ all('[data-grades]').forEach(b=>b.innerHTML=GRADES.map((n,i)=>`<button type="button" data-g="${i}" aria-pressed="${S.fam.kids.some(k=>k.grade===i)}">${n}</button>`).join(''));
+ $('cares').innerHTML=Object.entries(CARES).map(([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${k0.cares.includes(k)}">${n}</button>`).join('');
+ $('steps').innerHTML=DAY.map((d,i)=>`<li><button type="button" data-d="${i}" aria-pressed="${S.day===i}">${svg(d[0])}${d[1]}</button></li>`).join('');
+ const d=DAY[S.day];$('scene').innerHTML=`${svg(d[0])}<h3>${d[1]}</h3><p>${d[2]}</p>${d[3]?`<button type="button" class="link" data-open="${d[3]}">看${C[d[3]].n}</button>`:''}`;
+ const r=recs(k0),o=order(k0);
+ $('ctitle').textContent=k0.grade===null?'倍思的課程，一張圖看完':tag(k0)+'，可以這樣安排';
+ $('clead').textContent=r.length?'黃色是最符合您剛才說的，先看這幾個。其他的，有興趣再點開。':'點開任一門課，看怎麼上、學到什麼。';
+ $('cards').innerHTML=[...r,...o.filter(k=>!r.includes(k))].map(k=>`<button type="button" class="card ${r.includes(k)?'rec':''}" data-open="${k}">${svg(C[k].i)}<h3>${C[k].n}</h3><small>${C[k].w}${k0.picks.includes(k)?'・已加入重點':''}</small><p>${C[k].s}</p></button>`).join('');
+ const me=[k0.grade];
+ $('path').innerHTML=`<div class="row hd"><span></span><div class="track">${['幼兒園','小一','小二','小三','小四','小五','小六'].map((n,i)=>`<b class="${me.includes(i)?'me':''}">${n}</b>`).join('')}</div></div>`+
+  ['prep','homework','english','reading','logic','go','coding','character','camp'].map(k=>`<div class="row"><span>${C[k].n}</span><div class="track"><button type="button" class="bar" data-open="${k}" aria-label="${C[k].n}，${C[k].w}" style="grid-column:${C[k].g[0]+1}/${C[k].g[1]+2}"><i>${k==='prep'?'先修':C[k].n}</i><em>${k==='prep'?'先修':C[k].w}</em></button></div></div>`).join('');
+ $('picked').innerHTML=(S.fam.kids.length?S.fam.kids:[S.guest]).map(k=>`<h3>${k.grade===null?'還沒選年級':esc(tag(k))}</h3>${k.cares.length?`<p>在意：${k.cares.map(x=>CARES[x]).join('、')}</p>`:''}<ol>${chosen(k).map(x=>`<li><b>${C[x].n}</b>${C[x].s}${C[x].time?`<br>${C[x].time}`:''} ${k.picks.includes(x)?`<button type="button" data-drop="${x}" data-of="${k.id}">移除</button>`:''}</li>`).join('')||'<li style="list-style:none">到「適合的課」點開有興趣的課，按「加入重點」，就會出現在這裡。</li>'}</ol>`).join('');
+ $('campus').innerHTML=Object.entries(CAMPUS).map(([k,v])=>`<button type="button" data-campus="${k}" aria-pressed="${S.campus===k}">${v[0]}</button>`).join('');
+ $('tel').textContent=CAMPUS[S.campus][1];$('addr').textContent=CAMPUS[S.campus][2];
+ $('text').value=message();save();
+}
+function message(){const c=CAMPUS[S.campus],ks=(S.fam.kids.length?S.fam.kids:[S.guest]).filter(k=>chosen(k).length);
+ return ['您好，謝謝您今天來倍思學院。這是我們聊到的重點：','',...ks.flatMap(k=>[...(k.grade===null?[]:[tag(k)]),...chosen(k).map((x,i)=>`${i+1}. ${C[x].n}：${C[x].s}${C[x].time?'\n   '+C[x].time:''}`),'']),`${c[0]} ${c[1]}`,c[2],'官方 LINE：https://lin.ee/Hi6KgdD','有想到什麼問題，隨時跟我們說。'].join('\n')}
+function go(k,push=true){if(k!=='prep'&&!TABS.some(t=>t[0]===k))k='child';cur=k;['prep',...TABS.map(t=>t[0])].forEach(t=>$('v-'+t).hidden=t!==k);document.querySelector('footer').hidden=k==='prep';
+ const i=TABS.findIndex(t=>t[0]===k);$('prev').hidden=i<1;$('next').textContent=i<TABS.length-1?'下一步：'+TABS[i+1][1]:'結束這次介紹';
+ draw();if(push&&!EMB&&location.hash!=='#'+k)try{location.hash=k}catch(e){}
+ scrollTo(0,0);const a=$('tabs').querySelector('[aria-current]'),n=$('tabs').parentElement;if(a)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
+function open(k){const c=C[k],ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,on=K().picks.includes(k),whose=S.fam.kids.length>1?esc(call(K()))+'的':'';
+ $('dlg').innerHTML=`<div class="dh">${svg(c.i)}<div><h2 id="dt">${c.n}</h2>${c.w}</div><button type="button" data-close aria-label="關閉">×</button></div><div class="db"><p>${c.s}</p><h3>怎麼上</h3>${ul(c.how)}<h3>孩子會帶走</h3>${ul(c.get)}${c.proof?`<h3>讓您放心的事</h3><p>${c.proof}</p>`:''}${c.time?`<h3>時間</h3><p>${c.time}</p>`:''}${c.fee?`<h3>費用</h3><p>${c.fee}</p>`:''}${todo(c.todo.join('、'))}<button type="button" class="main" data-pick="${k}" aria-pressed="${on}">${on?`已加入${whose}重點，再按一次取消`:`加入${whose}重點`}</button></div>`;
+ if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+const flip=(a,k)=>a.includes(k)?a.filter(x=>x!==k):[...a,k];
+document.addEventListener('click',e=>{
+ if(e.target===$('dlg'))return $('dlg').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);else if(d.open)open(d.open);else if('close' in d)$('dlg').close();
+ else if(d.g){const g=+d.g;S.fam.kids.some(k=>k.grade===g)?setKids(a=>a.filter(k=>k.grade!==g)):addKid(g)}
+ else if(d.twin)addKid(+d.twin);
+ else if(d.less)setKids(a=>a.filter(k=>k.id!==d.less));
+ else if(d.kid){S.kid=d.kid;draw()}
+ else if(d.c){K().cares=flip(K().cares,d.c);draw()}
+ else if(d.d){S.day=+d.d;draw()}
+ else if(d.pick){K().picks=flip(K().picks,d.pick);draw();$('dlg').close()}
+ else if(d.drop){const k=[S.guest,...S.fam.kids].find(k=>k.id===d.of);k.picks=flip(k.picks,d.drop);draw()}
+ else if(d.campus){S.campus=d.campus;draw()}
+ else if(d.a){document.querySelectorAll('#ans button').forEach(x=>x.className='');const ok=d.a==='家';b.className=ok?'ok':'no';$('say').textContent=ok?'答對了，ㄐ＋ㄧㄚ，兩塊一拼就是「家」。':d.a==='蝦'?'「蝦」是ㄒ＋ㄧㄚ，再看看前面的符號。':'「鴨」只有ㄧㄚ，前面還有一個ㄐ喔。'}
+});
+$('mode').onclick=()=>{S.clean=!S.clean;draw()};
+const at=()=>TABS.findIndex(t=>t[0]===cur);
+$('prev').onclick=()=>go(TABS[at()-1][0]);
+$('next').onclick=()=>{const i=at();if(i<TABS.length-1)return go(TABS[i+1][0]);if(EMB){flush();return post({type:'beast:intro:done',v:1,id:S.fam.id})}const done=()=>{openFam(fresh());go('child')};filled()?ask(done):done()};
+// 清空前問一次，免得誤按
+function ask(then){$('dlg').innerHTML='<div class="db"><h2 id="dt">要清空這次的資料嗎？</h2><p style="margin-top:8px">清空後就找不回來了。需要的話，先回「帶走重點」複製。</p><div class="two" style="margin-top:18px"><button type="button" class="hot" id="ay">清空</button><button type="button" data-close>先不要</button></div></div>';
+ $('ay').onclick=()=>{$('dlg').close();then()};if(!$('dlg').open)$('dlg').showModal()}
+$('savego').onclick=()=>go('child');
+$('blank').onclick=()=>{const f=()=>openFam(fresh());filled()?ask(f):f()};
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='phone')S.fam.phone=t.value;else if(t.dataset.school){const k=S.fam.kids.find(k=>k.id===t.dataset.school);if(k)k.school=t.value}else if(t.dataset.name){const k=S.fam.kids.find(k=>k.id===t.dataset.name);if(!k)return;k.name=t.value;all(`[data-name="${k.id}"]`).forEach(x=>{if(x!==t)x.value=t.value});draw()}else return;save()});
+$('copy').onclick=async()=>{const t=$('text');t.hidden=false;try{await navigator.clipboard.writeText(t.value);$('copied').textContent='已複製，貼到 LINE 就能傳。'}catch(e){t.focus();t.select();$('copied').textContent='請長按下面的文字複製。'}};
+$('ans').innerHTML=['蝦','家','鴨'].map(x=>`<button type="button" data-a="${x}">${x}</button>`).join('');
+$('trio').innerHTML=NEW.map(n=>`<div>${svg(n[0])}<h3>${n[1]}</h3><p>${n[2]}</p>${n[3]?`<p>${n[3]}</p>`:''}</div>`).join('');
+$('faq').innerHTML=FAQ.map(f=>`<details class="${f[1]?'':'only-todo'}"><summary>${f[0]}</summary><div>${f[1]?`<p>${f[1]}</p>`:''}${todo(f[2])}</div></details>`).join('');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur)go(h,false)});
+const start=d=>{d=d||{};for(const k in S)if(k in d)S[k]=d[k];drawKids();go(location.hash.slice(1)||d.cur||'child',false)};
+post({type:'beast:intro:ready',v:1});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ import TeacherPage from "./pages/TeacherPage";
 import LeaveManagementPage from "./pages/LeaveManagementPage";
 import MyLeavePage from "./pages/MyLeavePage";
 import TeacherAssignmentPage from "./pages/TeacherAssignmentPage";
+import InquiryPage from "./pages/InquiryPage";
 import ClassPage from "./pages/ClassPage";
 import CoursePage from "./pages/CoursePage";
 import CampPage from "./pages/CampPage";
@@ -87,6 +88,12 @@ const PAGE_OPTIONS = [
   {
     label: "學生資料",
     key: "students",
+    group: "學生與班級",
+  },
+  {
+    // 有家長電話：預設只有主管看得到，老師要在權限設定另外開
+    label: "問班紀錄",
+    key: "inquiries",
     group: "學生與班級",
   },
   {
@@ -1429,6 +1436,10 @@ function Workspace() {
       );
     }
 
+
+    if (activePage === "問班紀錄") {
+      return <InquiryPage currentTeacher={currentTeacher} />;
+    }
 
     if (activePage === "遊覽車費用") {
       if (currentTeacher?.role === "admin") return <BusFeePage />;
