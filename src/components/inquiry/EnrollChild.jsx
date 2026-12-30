@@ -6,13 +6,18 @@ const stateOf = (s) =>
   s.student_status === "WITHDRAWN" ? "已退班"
     : s.student_status === "GRADUATED" ? "已畢業"
       : s.className ? `在 ${s.className}`
-        : s.record_scope === "PICKUP_ONLY" ? "接送專用，還沒編班" : "還沒編班";
+        : s.record_scope === "PICKUP_ONLY" ? "接送專用" : "還沒編班";
+
+const SCOPES = [["NORMAL", "安親班"], ["PICKUP_ONLY", "接送專用"]];
+// 只是預選，可以改：一、二年級通常是接送專用；幼兒園不預選，由老師決定
+const defaultScope = (grade) => (grade === 0 ? "" : grade <= 2 ? "PICKUP_ONLY" : "NORMAL");
 
 /** 已報名的孩子 → 學生名單與班級。先找有沒有同一個人，沒有才帶資料去「新增學生」選班。 */
 export default function EnrollChild({ child, phone, busy, onPrepare, onLinked, onEnroll }) {
   const [matches, setMatches] = useState(null);
   const [working, setWorking] = useState(false);
   const [inquiryId, setInquiryId] = useState(null);
+  const [scope, setScope] = useState(() => defaultScope(child.grade));
 
   const goNew = (id) => onEnroll({
     inquiryId: id,
@@ -21,6 +26,7 @@ export default function EnrollChild({ child, phone, busy, onPrepare, onLinked, o
       chinese_name: child.name.trim(),
       school: child.school.trim(),
       current_grade: GRADES[child.grade],
+      record_scope: scope,
       primary_parent_phone: phone.trim(),
     },
   });
@@ -28,6 +34,10 @@ export default function EnrollChild({ child, phone, busy, onPrepare, onLinked, o
   async function start() {
     if (!child.name.trim()) {
       toast("請先填孩子姓名", "error");
+      return;
+    }
+    if (!scope) {
+      toast("請先選安親班或接送專用", "error");
       return;
     }
     setWorking(true);
@@ -72,8 +82,17 @@ export default function EnrollChild({ child, phone, busy, onPrepare, onLinked, o
   if (!matches) {
     return (
       <div className="iq-enroll">
+        <span className="iq-label">報名後</span>
+        <div className="iq-chips">
+          {SCOPES.map(([key, label]) => (
+            <button key={key} type="button" disabled={busy || working} aria-pressed={scope === key}
+              className={`iq-chip${scope === key ? " is-on" : ""}`} onClick={() => setScope(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
         <button type="button" className="iq-btn" disabled={busy || working} onClick={start}>
-          {working ? "查學生名單中…" : "加入學生名單並編班"}
+          {working ? "查學生名單中…" : "加入學生名單"}
         </button>
       </div>
     );
@@ -92,7 +111,7 @@ export default function EnrollChild({ child, phone, busy, onPrepare, onLinked, o
           <button type="button" className="iq-chip" disabled={working} onClick={() => link(s)}>就是這位</button>
         </div>
       ))}
-      <button type="button" className="iq-btn" disabled={working} onClick={() => goNew(inquiryId)}>都不是，新增學生並編班</button>
+      <button type="button" className="iq-btn" disabled={working} onClick={() => goNew(inquiryId)}>都不是，新增學生</button>
     </div>
   );
 }

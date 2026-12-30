@@ -32,8 +32,6 @@ function StudentPage({ currentTeacher, draft, onDraftDone }) {
     } else if (studentFilter !== "ALL") {
       // 接送專用學生不在「一般學生」裡，改找全部
       setStudentFilter("ALL");
-    } else {
-      sessionStorage.removeItem("openStudentId");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [students]);
