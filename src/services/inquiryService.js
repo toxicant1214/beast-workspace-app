@@ -1,5 +1,6 @@
 // 問班紀錄：來之前（預約）→ 來的時候（介紹網頁）→ 離開後（追蹤），共用同一筆
 import { supabase } from "../lib/supabase";
+import careList from "./inquiryCares.json";
 
 export const GRADES = ["幼兒園", "一年級", "二年級", "三年級", "四年級", "五年級", "六年級"];
 
@@ -13,15 +14,14 @@ export const STATUSES = [
 export const statusOf = (key) => STATUSES.find((s) => s.key === key) || STATUSES[0];
 export const isClosed = (row) => row.status === "enrolled" || row.status === "declined";
 
-// key 和介紹網頁（public/intro/index.html 的 CARES、C）一致，改名時兩邊要一起改
-export const CARES = {
-  hw: "功課能不能寫完",
-  en: "英文敢不敢開口",
-  read: "願不願意閱讀、表達",
-  think: "遇到要想的題目就卡住",
-  explore: "想多嘗試不同才藝",
-  care: "下班晚，需要安心照顧",
-};
+// 「最在意什麼」的選項放在 inquiryCares.json，和介紹網頁（public/intro/index.html 的 CATS、OLD）一致。
+// 紀錄只存代碼：文字可以改，代碼不要改名或刪除；停用的選項移到 legacy
+export const CARE_CATEGORIES = careList.categories.map(({ label, items }) => ({
+  label,
+  items: [...items, ...careList.legacy.filter((x) => x.category === label).map((x) => ({ ...x, legacy: true }))],
+}));
+export const CARES = Object.fromEntries(CARE_CATEGORIES.flatMap((c) => c.items.map((x) => [x.key, x.label])));
+// key 和介紹網頁的 C 一致，改名時兩邊要一起改
 export const COURSES = {
   homework: "安親課業",
   english: "全外師美語",
@@ -47,6 +47,9 @@ const FIELDS = Object.keys(emptyInquiry());
 const strings = (list) => (Array.isArray(list) ? list.filter((x) => typeof x === "string") : []);
 const text = (value, fallback = "") => (typeof value === "string" ? value : fallback);
 
+// 介紹網頁會略過它不認得的代碼，存回時要補回來，才不會弄丟
+const unknownKeys = (list, options) => strings(list).filter((key) => !(key in options));
+
 /** 把介紹網頁送回來的孩子併進紀錄。base 固定用打開網頁當下的孩子；網頁上新增的 id 是 null，
  *  用 key 認人，newIds 記住 key 對應的新 id，才不會每次都多一位。網頁上移除的孩子不自動刪，由老師在紀錄裡移除。 */
 export function mergeIntroChildren(base, incoming, newIds) {
@@ -59,7 +62,12 @@ export function mergeIntroChildren(base, incoming, newIds) {
     };
     const index = item.id ? merged.findIndex((child) => child.id === item.id) : -1;
     if (index >= 0) {
-      merged[index] = { ...merged[index], ...next };
+      const old = base[index];
+      merged[index] = {
+        ...merged[index], ...next,
+        cares: [...new Set([...next.cares, ...unknownKeys(old.cares, CARES)])],
+        courses: [...new Set([...next.courses, ...unknownKeys(old.courses, COURSES)])],
+      };
     } else if (!item.id && item.key) {
       newIds[item.key] ||= crypto.randomUUID();
       merged.push({ id: newIds[item.key], ...next });

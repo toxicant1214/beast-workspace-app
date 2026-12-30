@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { confirmDialog, toast } from "../ui/ui";
 import {
-  CARES, COURSES, GRADES, STATUSES, deleteInquiry, mergeIntroChildren, newChild, saveInquiry,
+  COURSES, GRADES, STATUSES, deleteInquiry, mergeIntroChildren, newChild, saveInquiry,
 } from "../../services/inquiryService";
 import IntroOverlay from "./IntroOverlay";
+import Toggles from "./Toggles";
+import CarePicker from "./CarePicker";
 import EnrollChild from "./EnrollChild";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -15,25 +17,6 @@ const toLocalInput = (iso) => {
   const d = new Date(iso);
   return `${dayKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
-
-function Toggles({ options, value, onChange, disabled }) {
-  return (
-    <div className="iq-chips">
-      {Object.entries(options).map(([key, label]) => {
-        const on = value.includes(key);
-        return (
-          <button
-            key={key} type="button" disabled={disabled} aria-pressed={on}
-            className={`iq-chip${on ? " is-on" : ""}`}
-            onClick={() => onChange(on ? value.filter((k) => k !== key) : [...value, key])}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 const hasContact = (row) => Boolean(row.parent_phone.trim() || row.children.some((c) => c.name.trim()));
 const newIntroSession = (row) => ({ base: row.children, row, newIds: {}, timer: null, chain: Promise.resolve(), waiting: null, error: null });
@@ -229,7 +212,7 @@ export default function InquiryDrawer({ initial, startWithIntro = false, schools
                 </label>
               </div>
               <span className="iq-label">最在意什麼（現場再問）</span>
-              <Toggles options={CARES} value={child.cares} disabled={ro} onChange={(cares) => setChild(child.id, { cares })} />
+              <CarePicker value={child.cares} disabled={ro} onChange={(cares) => setChild(child.id, { cares })} />
               <span className="iq-label">聊過的課</span>
               <Toggles options={COURSES} value={child.courses} disabled={ro} onChange={(courses) => setChild(child.id, { courses })} />
               {form.status === "enrolled" && onEnroll ? (

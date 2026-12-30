@@ -1,0 +1,327 @@
+{
+ "categories": [
+  {
+   "label": "課業",
+   "items": [
+    {
+     "key": "ch_words",
+     "label": "想記牢生字詞語",
+     "group": "國語",
+     "hasCourse": true
+    },
+    {
+     "key": "rd_comp",
+     "label": "想提升閱讀理解",
+     "group": "國語",
+     "hasCourse": true
+    },
+    {
+     "key": "rd_write",
+     "label": "造句和作文",
+     "group": "國語",
+     "hasCourse": true
+    },
+    {
+     "key": "ma_calc",
+     "label": "計算想更仔細",
+     "group": "數學",
+     "hasCourse": true
+    },
+    {
+     "key": "hw_word",
+     "label": "應用題容易卡住",
+     "group": "數學",
+     "hasCourse": true
+    },
+    {
+     "key": "ma_base",
+     "label": "想把數學觀念打穩",
+     "group": "數學",
+     "hasCourse": true
+    },
+    {
+     "key": "sc_concept",
+     "label": "想更懂自然觀念",
+     "group": "自然",
+     "hasCourse": true
+    },
+    {
+     "key": "sc_lab",
+     "label": "對實驗和觀察有興趣",
+     "group": "自然",
+     "hasCourse": false
+    },
+    {
+     "key": "ss_memory",
+     "label": "內容多，想記得更牢",
+     "group": "社會",
+     "hasCourse": true
+    },
+    {
+     "key": "ss_time",
+     "label": "想分清時間和地點",
+     "group": "社會",
+     "hasCourse": true
+    },
+    {
+     "key": "hw",
+     "label": "功課能不能寫完",
+     "group": "整體",
+     "hasCourse": true
+    },
+    {
+     "key": "hw_slow",
+     "label": "寫功課需要比較久",
+     "group": "整體",
+     "hasCourse": true
+    },
+    {
+     "key": "hw_score",
+     "label": "想讓成績更穩定",
+     "group": "整體",
+     "hasCourse": true
+    },
+    {
+     "key": "hw_exam",
+     "label": "需要考前複習",
+     "group": "整體",
+     "hasCourse": false
+    }
+   ]
+  },
+  {
+   "label": "學習習慣",
+   "items": [
+    {
+     "key": "hb_still",
+     "label": "希望能坐得住",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "hb_focus",
+     "label": "想更專注",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "hb_push",
+     "label": "希望能更主動",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "hb_careless",
+     "label": "想更細心",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "hb_time",
+     "label": "想學會安排時間",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "think",
+     "label": "遇到難題容易卡住",
+     "group": null,
+     "hasCourse": true
+    }
+   ]
+  },
+  {
+   "label": "閱讀與表達",
+   "items": [
+    {
+     "key": "rd_books",
+     "label": "想培養閱讀興趣",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "rd_stage",
+     "label": "想更敢上台說話",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "rd_point",
+     "label": "想把話說得更清楚",
+     "group": null,
+     "hasCourse": true
+    }
+   ]
+  },
+  {
+   "label": "美語",
+   "items": [
+    {
+     "key": "en",
+     "label": "想更敢開口說英文",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "en_vocab",
+     "label": "想記住更多單字",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "en_phonics",
+     "label": "發音和拼讀",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "en_school",
+     "label": "想跟上學校英文進度",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "en_test",
+     "label": "想準備英文檢定",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "en_foreign",
+     "label": "想多接觸外師",
+     "group": null,
+     "hasCourse": true
+    }
+   ]
+  },
+  {
+   "label": "人際",
+   "items": [
+    {
+     "key": "so_shy",
+     "label": "比較慢熟",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "so_friends",
+     "label": "想多交朋友",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "so_conflict",
+     "label": "想學會和同學相處",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "so_refuse",
+     "label": "想學會拒絕別人",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "so_group",
+     "label": "想適應團體生活",
+     "group": null,
+     "hasCourse": false
+    }
+   ]
+  },
+  {
+   "label": "品格與情緒",
+   "items": [
+    {
+     "key": "em_temper",
+     "label": "想學習調節情緒",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "em_lose",
+     "label": "比較在意輸贏",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "em_confident",
+     "label": "想更有自信",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "em_polite",
+     "label": "想培養禮貌",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "em_duty",
+     "label": "想培養責任感",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "em_talkback",
+     "label": "希望親子溝通更順",
+     "group": null,
+     "hasCourse": false
+    }
+   ]
+  },
+  {
+   "label": "興趣與探索",
+   "items": [
+    {
+     "key": "explore",
+     "label": "想多嘗試才藝",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "ex_unsure",
+     "label": "還不知道喜歡什麼",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "ex_screen",
+     "label": "想減少 3C 時間",
+     "group": null,
+     "hasCourse": true
+    }
+   ]
+  },
+  {
+   "label": "生活與接送",
+   "items": [
+    {
+     "key": "care",
+     "label": "下班晚，需要安心照顧",
+     "group": null,
+     "hasCourse": true
+    },
+    {
+     "key": "lf_pickup",
+     "label": "接送安全",
+     "group": null,
+     "hasCourse": false
+    },
+    {
+     "key": "lf_meal",
+     "label": "用餐和點心",
+     "group": null,
+     "hasCourse": true
+    }
+   ]
+  }
+ ],
+ "legacy": [
+  {
+   "key": "read",
+   "label": "願不願意閱讀、表達",
+   "category": "閱讀與表達"
+  }
+ ]
+}

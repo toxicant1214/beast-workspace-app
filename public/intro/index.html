@@ -53,6 +53,11 @@ main{padding-bottom:110px}
 .kid button{font-size:14px;text-decoration:underline;padding:0 4px;color:var(--blue)}
 input{font:16px/1.4 "Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:48px}
 input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.cats{display:grid;gap:4px 8px;grid-template-columns:repeat(8,auto);justify-content:space-between;margin-bottom:14px;border-bottom:2px solid #1f4e5a33}
+.cats button{font-weight:700;padding:10px 6px;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}.cats button[aria-pressed=true]{border-color:var(--rose)}
+.cats b{display:inline-block;min-width:24px;margin-left:5px;border-radius:12px;background:var(--sun);font-size:14px;line-height:24px;text-align:center}
+.sjs{display:grid;gap:12px}.sj{display:grid;grid-template-columns:3em minmax(0,1fr);gap:12px;align-items:baseline}.sj h3{font-size:19px}
+.chose{margin:14px 0 0;min-height:1.7em}.nb{display:inline-block}
 .who{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .who button{background:var(--paper);border-radius:24px;padding:8px 18px;font-weight:700}
 .who button[aria-pressed=true]{background:var(--teal);color:#fff}
@@ -146,7 +151,7 @@ dialog::backdrop{background:#0a3841b3}
 @media(min-width:681px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center}.hero .wrap{margin:0;padding-block:24px;padding-left:max(4vw,calc((100vw - 1120px)/2 + 4vw));padding-right:28px}.hero img{height:auto;aspect-ratio:1624/700;margin:0;-webkit-mask:none;mask:none;border-radius:44px 0 0 0}.hero h1{font-size:clamp(34px,4.4vw,54px)}}
 @media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){
-.gr{grid-template-columns:repeat(4,minmax(0,1fr))}.kids,.f2{grid-template-columns:minmax(0,1fr)}.top button{padding:4px 11px}.top .n{display:none}
+.gr{grid-template-columns:repeat(4,minmax(0,1fr))}.sj{grid-template-columns:minmax(0,1fr);gap:6px}.cats{grid-template-columns:repeat(4,1fr)}.cats button{font-size:15px;padding:16px 0 6px;position:relative}.cats b{position:absolute;top:0;right:0;min-width:18px;margin:0;line-height:18px;font-size:12px}.kids,.f2{grid-template-columns:minmax(0,1fr)}.top button{padding:4px 11px}.top .n{display:none}
 body{font-size:16px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.c{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cards,.day,.lab,.trio,.take{grid-template-columns:minmax(0,1fr)}
 .day{gap:16px}.scene{order:-1;min-height:262px;top:112px;z-index:2;padding:18px 20px;gap:6px}
@@ -168,7 +173,7 @@ body{font-size:16px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.
   <div class="wrap ask">
     <p class="known" id="known" hidden></p>
     <div id="askg"><h2>孩子現在幾年級？不只一個孩子，可以多選</h2><div class="gr" data-grades></div><div class="kids" data-kids="c"></div></div>
-    <div><h2 id="careq"></h2><div class="who" data-who></div><div class="chips c" id="cares"></div></div>
+    <div><h2 id="careq"></h2><div class="who" data-who></div><div class="cats" id="cats"></div><div class="chips c" id="cares"></div><p class="chose" id="chose"></p></div>
   </div>
 </section>
 <section class="view wrap" id="v-prep" hidden>
@@ -188,7 +193,7 @@ body{font-size:16px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.
   <span class="todo"><b>待補</b>各年級的實際時段（這裡的順序取自「倍思的一天」影片）</span>
 </section>
 <section class="view wrap" id="v-courses" hidden>
-  <h2 id="ctitle"></h2><p class="lead" id="clead"></p><div class="who" data-who style="margin:16px 0 0"></div>
+  <h2 id="ctitle"></h2><p class="lead" id="clead"></p><div id="gap"></div><div class="who" data-who style="margin:16px 0 0"></div>
   <div class="cards" id="cards"></div>
   <h3 class="sub">從大班到六年級，每個階段都接得上</h3>
   <div class="path" id="path"></div>
@@ -223,7 +228,24 @@ body{font-size:16px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.
 // ── 內容都在這一段，要改字改這裡就好。todo 是還沒確認的資料。──
 const TABS=[['child','認識孩子'],['day','放學後'],['courses','適合的課'],['new','新學習'],['faq','常見問題'],['takeaway','帶走重點']];
 const GRADES=['幼兒園','一年級','二年級','三年級','四年級','五年級','六年級'];
-const CARES={hw:'功課能不能寫完',en:'英文敢不敢開口',read:'願不願意閱讀、表達',think:'遇到要想的題目就卡住',explore:'想多嘗試不同才藝',care:'下班晚，需要安心照顧'};
+// 家長在意的事：[代碼, 顯示文字, 對應課程, 科目（只有課業有）]。對應是空的代表還沒有依據，介紹時標待補；代碼會存進問班紀錄，不要改名或刪除
+const CATS=[
+['課業',[
+ ['ch_words','想記牢生字詞語',['homework'],'國語'],['rd_comp','想提升閱讀理解',['reading','logic'],'國語'],['rd_write','造句和作文',['reading'],'國語'],
+ ['ma_calc','計算想更仔細',['homework'],'數學'],['hw_word','應用題容易卡住',['logic','homework'],'數學'],['ma_base','想把數學觀念打穩',['homework','logic'],'數學'],
+ ['sc_concept','想更懂自然觀念',['homework'],'自然'],['sc_lab','對實驗和觀察有興趣',[],'自然'],
+ ['ss_memory','內容多，想記得更牢',['homework'],'社會'],['ss_time','想分清時間和地點',['homework'],'社會'],
+ ['hw','功課能不能寫完',['homework'],'整體'],['hw_slow','寫功課需要比較久',['homework'],'整體'],['hw_score','想讓成績更穩定',['homework'],'整體'],['hw_exam','需要考前複習',[],'整體']]],
+['學習習慣',[['hb_still','希望能坐得住',['go','character']],['hb_focus','想更專注',['character','go']],['hb_push','希望能更主動',['homework']],['hb_careless','想更細心',[]],['hb_time','想學會安排時間',[]],['think','遇到難題容易卡住',['logic','go']]]],
+['閱讀與表達',[['rd_books','想培養閱讀興趣',['reading']],['rd_stage','想更敢上台說話',['reading']],['rd_point','想把話說得更清楚',['reading']]]],
+['美語',[['en','想更敢開口說英文',['english']],['en_vocab','想記住更多單字',['english']],['en_phonics','發音和拼讀',['english']],['en_school','想跟上學校英文進度',[]],['en_test','想準備英文檢定',['english']],['en_foreign','想多接觸外師',['english']]]],
+['人際',[['so_shy','比較慢熟',[]],['so_friends','想多交朋友',[]],['so_conflict','想學會和同學相處',[]],['so_refuse','想學會拒絕別人',[]],['so_group','想適應團體生活',[]]]],
+['品格與情緒',[['em_temper','想學習調節情緒',[]],['em_lose','比較在意輸贏',['go','character']],['em_confident','想更有自信',[]],['em_polite','想培養禮貌',[]],['em_duty','想培養責任感',[]],['em_talkback','希望親子溝通更順',[]]]],
+['興趣與探索',[['explore','想多嘗試才藝',['go','coding','camp']],['ex_unsure','還不知道喜歡什麼',['camp','go','coding']],['ex_screen','想減少 3C 時間',['go','camp']]]],
+['生活與接送',[['care','下班晚，需要安心照顧',['homework','camp']],['lf_pickup','接送安全',[]],['lf_meal','用餐和點心',['homework']]]]];
+// 舊紀錄用過的選項：選過的才會顯示，不再提供新選
+const OLD=[['read','願不願意閱讀、表達',['reading'],2]];
+const ITEMS=[...CATS.flatMap(c=>c[1]),...OLD],CARES=Object.fromEntries(ITEMS.map(x=>[x[0],x[1]])),TO=Object.fromEntries(ITEMS.map(x=>[x[0],x[2]]));
 const P={ink:'#143c45',sun:'#f6bd3d',coral:'#f4a09a',blue:'#2f7fd0',rose:'#c2356f',cream:'#fee7cf',white:'#fff'};
 const I={
 bag:`<rect x="16" y="6" width="16" height="12" rx="6" fill="none" stroke="${P.ink}" stroke-width="3"/><rect x="9" y="12" width="30" height="31" rx="9" fill="${P.blue}"/><rect x="14" y="26" width="20" height="13" rx="4" fill="${P.coral}"/><path d="M14 31h20" stroke="${P.ink}" stroke-width="2"/>`,
@@ -252,15 +274,15 @@ const DAY=[
 ['puzzle','邏輯思考','像「誰是兇手」這樣的推理題，先自己想，再和同學討論。','logic'],
 ['pencil','課業複習','完成當天作業，不會的地方由老師一對一帶。','homework']];
 const C={
-homework:{i:'pencil',n:'安親課業',g:[1,6],w:'一到六年級',c:['hw','care'],s:'作業在倍思完成，回家的時間留給你們。',how:['老師陪著完成當天作業，再做課業複習','不會的題目一對一帶，弄懂再往下','作業之外，還有閱讀、邏輯、專注力和桌遊'],get:['把「自己完成該做的事」變成習慣'],todo:['班級人數與師生比','各年級上課與放學時段','可接送的學校','費用']},
-english:{i:'talk',n:'全外師美語',g:[1,6],w:'一到六年級',c:['en'],s:'全職外師，孩子每天都有機會用英文說話。',how:['教材用美國 MacMillan 出版的 Story Central，從閱讀走到寫作','一堂課四步：課前叮嚀、課文導讀、課文問答、遊戲任務','每天回家練習、每週錄音作業和課堂考試，您看得到進度'],get:['敢開口，也養成每天練一點的自律'],proof:'外師都有合格美語教學證照。2023 年師德英檢 Style Test，全數通過。',todo:['分級方式與每週堂數','近一年的英檢結果','費用']},
-reading:{i:'book',n:'閱讀悅好',g:[1,6],w:'一到六年級',c:['read'],s:'讀進去，也說得出來。',how:['從標點符號練停頓，把話說清楚、句子寫完整','用台灣傳說、繪本和新聞媒體當題材','孩子輪流上台朗讀、演故事','五感寫作：先演出來、感受到，再寫下來'],get:['一次比一次更敢表達'],todo:['這學期的主題與書單','是否包含在安親課內']},
-logic:{i:'puzzle',n:'邏輯數學',g:[1,6],w:'依能力分班',c:['think','explore'],s:'先學會怎麼想，不急著背公式。',how:['依孩子的邏輯能力分初階、中階、高階，不按年級硬分','觀察規律、拆解問題，用筆記和圖把想法畫出來','想往上挑戰，可以銜接奧數班（部分班別要先檢測）'],get:['遇到沒學過的題目，願意先試試看'],proof:'2026 年有學生獲邀參加 WMI 世界數學邀請賽總決賽。',fee:'',todo:['下一期開課日與時段','奧數班最新班表與費用']},
-go:{i:'go',n:'圍棋',g:[1,6],w:'從零基礎開始',c:['think','explore'],s:'坐得住、想得遠，也輸得起。',how:['從規則和桌遊式對戰入門，再進到專班','每一步都先觀察、預想，再落子','寒暑假有短期圍棋桌遊課，可以先體驗再決定'],get:['專注力，還有面對輸贏的勇氣'],proof:'授課的胡偉傑老師曾獲全國市長盃公開賽冠軍。',fee:'',todo:['適合的起始年級','下一期開課日與時段']},
-coding:{i:'code',n:'程式與 AI 創作',g:[1,6],w:'一、二年級／三到六年級分開',c:['explore','think'],s:'把愛玩遊戲，變成會做遊戲。',how:['一、二年級用 ScratchJr：不必識字，拖拉圖示就能說故事','三到六年級用 Scratch 和 Minecraft：學順序、迴圈、變數','營隊也帶過 AI 繪本創作，從腳本到角色都由孩子構思','由猿創力師資團隊授課'],get:['拆解問題的能力，加上一件自己完成的作品'],todo:['學期中是否固定開課','時段與費用']},
-character:{i:'star',n:'品格與專注力',g:[1,6],w:'一到六年級',c:['care','explore'],s:'會讀書之外，也學會和人相處。',how:['專注力挑戰和益智桌遊排進日常','多元主題課：身體界線、動植物、班級選舉','每月一星、節慶活動，讓努力被大家看見'],get:['懂得等待、合作，也懂得保護自己'],todo:['這學期的主題課表']},
-prep:{i:'sprout',n:'小一先修',g:[0,0],w:'大班升小一',c:['en','read','think','hw'],s:'三個晚上，三種能力，開學不緊張。',how:['週二外師美語：從打招呼到一問一答','週三先修正音：讀準注音、分辨聲調，自己拼出來','週四先修邏輯：排圖形、猜規律，說出「我怎麼知道的」'],get:['熟悉小學的上課節奏，帶著信心入學'],fee:'',time:'2027 年 3 月 2 日起，每週二、三、四 17:30–18:30，新創校。',todo:['總堂數（正音教材規劃為 12 堂）','四維校是否開班','費用與報名方式']},
-camp:{i:'camp',n:'寒暑假營隊',g:[0,6],w:'大班到六年級',c:['explore','care'],s:'寒假作業有人陪，早上運動、下午動手做。',how:['足球、樂樂棒球','Scratch 程式創作','城市造夢計畫：動手蓋一座城市','哈利波特主題全美語課'],get:['十天下來，有作品、有流汗、也開口說了英文'],time:'2027 冬令營：1 月 21 日至 2 月 3 日。',todo:['目前剩餘名額','費用']}};
+homework:{i:'pencil',n:'安親課業',g:[1,6],w:'一到六年級',s:'作業在倍思完成，回家的時間留給你們。',how:['老師陪著完成當天作業，再做課業複習','不會的題目一對一帶，弄懂再往下','作業之外，還有閱讀、邏輯、專注力和桌遊'],get:['把「自己完成該做的事」變成習慣'],todo:['班級人數與師生比','各年級上課與放學時段','可接送的學校','費用']},
+english:{i:'talk',n:'全外師美語',g:[1,6],w:'一到六年級',s:'全職外師，孩子每天都有機會用英文說話。',how:['教材用美國 MacMillan 出版的 Story Central，從閱讀走到寫作','一堂課四步：課前叮嚀、課文導讀、課文問答、遊戲任務','每天回家練習、每週錄音作業和課堂考試，您看得到進度'],get:['敢開口，也養成每天練一點的自律'],proof:'外師都有合格美語教學證照。2023 年師德英檢 Style Test，全數通過。',todo:['分級方式與每週堂數','近一年的英檢結果','費用']},
+reading:{i:'book',n:'閱讀悅好',g:[1,6],w:'一到六年級',s:'讀進去，也說得出來。',how:['從標點符號練停頓，把話說清楚、句子寫完整','用台灣傳說、繪本和新聞媒體當題材','孩子輪流上台朗讀、演故事','五感寫作：先演出來、感受到，再寫下來'],get:['一次比一次更敢表達'],todo:['這學期的主題與書單','是否包含在安親課內']},
+logic:{i:'puzzle',n:'邏輯數學',g:[1,6],w:'依能力分班',s:'先學會怎麼想，不急著背公式。',how:['依孩子的邏輯能力分初階、中階、高階，不按年級硬分','觀察規律、拆解問題，用筆記和圖把想法畫出來','想往上挑戰，可以銜接奧數班（部分班別要先檢測）'],get:['遇到沒學過的題目，願意先試試看'],proof:'2026 年有學生獲邀參加 WMI 世界數學邀請賽總決賽。',fee:'',todo:['下一期開課日與時段','奧數班最新班表與費用']},
+go:{i:'go',n:'圍棋',g:[1,6],w:'從零基礎開始',s:'坐得住、想得遠，也輸得起。',how:['從規則和桌遊式對戰入門，再進到專班','每一步都先觀察、預想，再落子','寒暑假有短期圍棋桌遊課，可以先體驗再決定'],get:['專注力，還有面對輸贏的勇氣'],proof:'授課的胡偉傑老師曾獲全國市長盃公開賽冠軍。',fee:'',todo:['適合的起始年級','下一期開課日與時段']},
+coding:{i:'code',n:'程式與 AI 創作',g:[1,6],w:'一、二年級／三到六年級分開',s:'把愛玩遊戲，變成會做遊戲。',how:['一、二年級用 ScratchJr：不必識字，拖拉圖示就能說故事','三到六年級用 Scratch 和 Minecraft：學順序、迴圈、變數','營隊也帶過 AI 繪本創作，從腳本到角色都由孩子構思','由猿創力師資團隊授課'],get:['拆解問題的能力，加上一件自己完成的作品'],todo:['學期中是否固定開課','時段與費用']},
+character:{i:'star',n:'品格與專注力',g:[1,6],w:'一到六年級',s:'會讀書之外，也學會和人相處。',how:['專注力挑戰和益智桌遊排進日常','多元主題課：身體界線、動植物、班級選舉','每月一星、節慶活動，讓努力被大家看見'],get:['懂得等待、合作，也懂得保護自己'],todo:['這學期的主題課表']},
+prep:{i:'sprout',n:'小一先修',g:[0,0],w:'大班升小一',s:'三個晚上，三種能力，開學不緊張。',how:['週二外師美語：從打招呼到一問一答','週三先修正音：讀準注音、分辨聲調，自己拼出來','週四先修邏輯：排圖形、猜規律，說出「我怎麼知道的」'],get:['熟悉小學的上課節奏，帶著信心入學'],fee:'',time:'2027 年 3 月 2 日起，每週二、三、四 17:30–18:30，新創校。',todo:['總堂數（正音教材規劃為 12 堂）','四維校是否開班','費用與報名方式']},
+camp:{i:'camp',n:'寒暑假營隊',g:[0,6],w:'大班到六年級',s:'寒假作業有人陪，早上運動、下午動手做。',how:['足球、樂樂棒球','Scratch 程式創作','城市造夢計畫：動手蓋一座城市','哈利波特主題全美語課'],get:['十天下來，有作品、有流汗、也開口說了英文'],time:'2027 冬令營：1 月 21 日至 2 月 3 日。',todo:['目前剩餘名額','費用']}};
 const NEW=[['dice','自己做的遊戲書房','老師出題、教室自己開發的課程小遊戲，跟著課本單元走，國語、數學、自然、社會都有。','<a href="https://gamebook-beast.com/">打開遊戲書房</a>'],['code','程式和 AI，學的是創作','孩子用程式做遊戲、用 AI 工具做繪本。工具會換，拆解問題和說故事的能力留得住。',''],['talk','孩子的狀況，不用等到期末','每週錄音作業和課堂考試看得到學習情形，平常也有聯絡簿和 LINE 通知。','']];
 const FAQ=[
 ['一個月費用大概多少？','才藝課按堂計算，費用請直接問老師。中途加入，按剩餘堂數計算，教材費照收。','安親、美語、先修班的收費與優惠'],
@@ -280,19 +302,20 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 // 一組家庭：{id, phone, kids:[{id, rid 紀錄裡的編號或 null, grade 0幼兒園~6, name, school, cares[], picks[]}]}
 const fresh=()=>({id:null,phone:'',kids:[]});
 const nobody=()=>({id:'guest',rid:null,grade:null,name:'',school:'',cares:[],picks:[]});
-const S={fam:fresh(),guest:nobody(),kid:null,campus:'sw',clean:false,day:0,known:false};
+const S={fam:fresh(),guest:nobody(),kid:null,campus:'sw',clean:false,day:0,known:false,cat:0};
 const K=()=>S.fam.kids.find(k=>k.id===S.kid)||S.fam.kids[0]||S.guest;
 const call=k=>k.name.trim()||(k.grade===null?'孩子':GRADES[k.grade]+(S.fam.kids.filter(x=>x.grade===k.grade).length>1?`第 ${S.fam.kids.filter(x=>x.grade===k.grade).indexOf(k)+1} 位`:''));
 const tag=k=>k.name.trim()&&k.grade!==null?`${k.name.trim()}（${GRADES[k.grade]}）`:call(k);
+const whole=a=>a.map((t,i)=>`<span class="nb">${esc(t)}${i<a.length-1?'、':''}</span>`).join('');
 const filled=()=>S.fam.kids.length||S.fam.phone.trim();
 let tt;function toast(m,undo){$('toast').innerHTML=`<span>${esc(m)}</span>`;if(undo){const b=document.createElement('button');b.type='button';b.textContent='復原';b.onclick=()=>{undo();$('toast').hidden=true};$('toast').append(b)}$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 const todo=t=>t?`<span class="todo"><b>待補</b>${t}</span>`:'';
 const fits=(c,k)=>k.grade===null||k.grade>=c.g[0]&&k.grade<=c.g[1];
-const score=(c,k)=>k.cares.filter(x=>c.c.includes(x)).length;
-const order=k=>Object.keys(C).filter(x=>fits(C[x],k)).sort((a,b)=>(k.grade===0?(b==='prep')-(a==='prep'):0)||score(C[b],k)-score(C[a],k));
-const recs=k=>k.grade===0?['prep']:k.cares.length?order(k).filter(x=>score(C[x],k)).slice(0,3):[];
+const score=(c,k)=>k.cares.filter(x=>TO[x].includes(c)).length;
+const order=k=>Object.keys(C).filter(x=>fits(C[x],k)).sort((a,b)=>(k.grade===0?(b==='prep')-(a==='prep'):0)||score(b,k)-score(a,k));
+const recs=k=>k.grade===0?['prep']:k.cares.length?order(k).filter(x=>score(x,k)).slice(0,3):[];
 const chosen=k=>k.picks.length?k.picks:recs(k);
-const total=Object.values(C).reduce((n,c)=>n+c.todo.length,0)+FAQ.filter(f=>f[2]).length+2;
+const total=Object.values(C).reduce((n,c)=>n+c.todo.length,0)+FAQ.filter(f=>f[2]).length+2+ITEMS.filter(x=>!x[2].length).length;
 let cur='child';
 // 從 workspace 開啟時：資料由外層傳入，有變動就傳回，網頁本身不留存
 let EMB=false,odd=[],sent='',st;
@@ -315,25 +338,31 @@ function setKids(f){const old=S.fam.kids,ok=S.kid;S.fam.kids=f([...old]).sort((a
  const gone=old.filter(k=>!S.fam.kids.includes(k));drawKids();
  if(gone.some(k=>k.name.trim()||k.cares.length||k.picks.length)){const fam=S.fam;toast(`已移除${gone.map(k=>k.name.trim()||GRADES[k.grade]).join('、')}`,()=>{if(S.fam===fam){S.fam.kids=old;S.kid=ok;drawKids()}})}}
 function addKid(g){setKids(a=>{const k={...nobody(),id:uid(),grade:g,school:a.filter(x=>(x.grade===0)===(g===0)).at(-1)?.school||''};if(!a.length){k.cares=S.guest.cares;k.picks=S.guest.picks;S.guest=nobody()}return[...a,k]})}
-function openFam(f){S.fam=f;S.kid=f.kids[0]?.id||null;S.guest=nobody();S.day=0;S.known=f.kids.length>0;$('text').hidden=true;$('copied').textContent='';drawKids()}
+function openFam(f){S.fam=f;S.kid=f.kids[0]?.id||null;S.guest=nobody();S.day=0;S.cat=0;S.known=f.kids.length>0;$('text').hidden=true;$('copied').textContent='';drawKids()}
 function draw(){
  document.body.classList.toggle('clean',S.clean);
  $('mode').innerHTML=`${S.clean?'顯示':'隱藏'}待補<span class="n"> ${total} 項</span>`;
  const k0=K(),many=S.fam.kids.length>1,names=S.fam.kids.filter(k=>k.name.trim()).map(k=>k.name.trim());
- $('hi').textContent=names.length?'先聊聊'+names.join('、'):'先聊聊您的孩子';
+ $('hi').innerHTML='<span class="nb">先聊聊</span>'+whole(names.length?names:['您的孩子']);
  
  const kn=S.known&&S.fam.kids.length>0;$('askg').hidden=kn;$('known').hidden=!kn;
- $('known').innerHTML=kn?`<span>${esc(S.fam.kids.map(tag).join('、'))}</span><button type="button" id="fix">修改年級或姓名</button>`:'';
+ $('known').innerHTML=kn?`<span>${whole(S.fam.kids.map(tag))}</span><button type="button" id="fix">修改年級或姓名</button>`:'';
  $('hip').textContent=(kn?'告訴我們您最在意的事':'選好年級和您最在意的事')+'，接下來只看跟他有關的。想知道更多，點開就有。';
- $('careq').textContent=many?`${call(k0)}放學後，您最在意什麼？可以多選`:'放學後，您最在意什麼？可以多選';
+ $('careq').innerHTML=(many?whole(['關於'+call(k0)+'，']):'')+'<span class="nb">您最在意什麼？</span><span class="nb">可以跨類別多選</span>';
  all('[data-who]').forEach(b=>{b.hidden=!many;b.innerHTML=S.fam.kids.map(k=>`<button type="button" data-kid="${k.id}" aria-pressed="${k===k0}">${esc(tag(k))}</button>`).join('')});
  $('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-go="${k}" ${k===cur?'aria-current="page"':''}>${n}</button>`).join('');
  all('[data-grades]').forEach(b=>b.innerHTML=GRADES.map((n,i)=>`<button type="button" data-g="${i}" aria-pressed="${S.fam.kids.some(k=>k.grade===i)}">${n}</button>`).join(''));
- $('cares').innerHTML=Object.entries(CARES).map(([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${k0.cares.includes(k)}">${n}</button>`).join('');
+ const inCat=i=>[...CATS[i][1],...OLD.filter(x=>x[3]===i&&k0.cares.includes(x[0]))],hit=i=>inCat(i).filter(x=>k0.cares.includes(x[0])).length;
+ $('cats').innerHTML=CATS.map((c,i)=>`<button type="button" data-cat="${i}" aria-pressed="${S.cat===i}">${c[0]}${hit(i)?`<b aria-label="已選 ${hit(i)} 項">${hit(i)}</b>`:''}</button>`).join('');
+ const chip=([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${k0.cares.includes(k)}">${n}</button>`,now=inCat(S.cat),subs=[...new Set(CATS[S.cat][1].map(x=>x[3]).filter(Boolean))];
+ $('cares').className=subs.length?'sjs':'chips c';
+ $('cares').innerHTML=subs.length?subs.map(t=>`<div class="sj" role="group" aria-label="${t}"><h3>${t}</h3><div class="chips c">${now.filter(x=>x[3]===t).map(chip).join('')}</div></div>`).join(''):now.map(chip).join('');
+ $('chose').textContent=k0.cares.length?'已選：'+k0.cares.map(x=>CARES[x]).join('、'):'';
+ const gap=k0.cares.filter(x=>!TO[x].length);$('gap').innerHTML=gap.length?todo(`這幾項還沒有課程說明：${gap.map(x=>CARES[x]).join('、')}`):'';
  $('steps').innerHTML=DAY.map((d,i)=>`<li><button type="button" data-d="${i}" aria-pressed="${S.day===i}">${svg(d[0])}${d[1]}</button></li>`).join('');
  const d=DAY[S.day];$('scene').innerHTML=`${svg(d[0])}<h3>${d[1]}</h3><p>${d[2]}</p>${d[3]?`<button type="button" class="link" data-open="${d[3]}">看${C[d[3]].n}</button>`:''}`;
  const r=recs(k0),o=order(k0);
- $('ctitle').textContent=k0.grade===null?'倍思的課程，一張圖看完':tag(k0)+'，可以這樣安排';
+ $('ctitle').innerHTML=k0.grade===null?'倍思的課程，一張圖看完':whole([tag(k0)+'，'])+'<span class="nb">可以這樣安排</span>';
  $('clead').textContent=r.length?'黃色是最符合您剛才說的，先看這幾個。其他的，有興趣再點開。':'點開任一門課，看怎麼上、學到什麼。';
  $('cards').innerHTML=[...r,...o.filter(k=>!r.includes(k))].map(k=>`<button type="button" class="card ${r.includes(k)?'rec':''}" data-open="${k}">${svg(C[k].i)}<h3>${C[k].n}</h3><small>${C[k].w}${k0.picks.includes(k)?'・已加入重點':''}</small><p>${C[k].s}</p></button>`).join('');
  const me=[k0.grade];
@@ -363,6 +392,7 @@ document.addEventListener('click',e=>{
  else if(d.twin)addKid(+d.twin);
  else if(d.less)setKids(a=>a.filter(k=>k.id!==d.less));
  else if(d.kid){S.kid=d.kid;draw()}
+ else if(d.cat){S.cat=+d.cat;draw()}
  else if(d.c){K().cares=flip(K().cares,d.c);draw()}
  else if(d.d){S.day=+d.d;draw()}
  else if(d.pick){K().picks=flip(K().picks,d.pick);draw();$('dlg').close()}

@@ -14,6 +14,13 @@
 .iq-chip.is-on { background: #ffe3bd; border-color: #e58a2c; color: #8a4500; }
 .iq-chip:disabled { cursor: default; }
 .iq-chip:disabled:not(.is-on) { opacity: .5; }
+.iq-cares { display: grid; gap: 10px; }
+.iq-cares__tabs { display: flex; flex-wrap: wrap; gap: 0 4px; border-bottom: 1.5px solid #ecdcc6; }
+.iq-cares__tabs button { border: none; border-bottom: 3px solid transparent; margin-bottom: -1.5px; background: none; color: #6b5640; padding: 8px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.iq-cares__tabs button.is-active { border-color: #e58a2c; color: #8a4500; }
+.iq-cares__tabs b { display: inline-block; min-width: 18px; margin-left: 4px; border-radius: 9px; background: #ffe3bd; font-size: 12px; line-height: 18px; text-align: center; }
+.iq-cares__group { display: grid; grid-template-columns: 40px 1fr; align-items: center; }
+.iq-cares__chosen { margin: 0; font-size: 14px; color: #6b5640; }
 .iq-link { border: none; background: none; color: #8a5a20; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 8px 4px; }
 .iq-link.is-danger { color: #b93c37; }
 .iq-error { color: #b93c37; }
