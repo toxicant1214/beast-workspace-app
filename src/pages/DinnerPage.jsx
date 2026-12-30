@@ -870,6 +870,30 @@ function AdminDayTab({ currentTeacher }) {
   );
 }
 
+// 選帳期：上一期／下一期按鈕＋下拉選單（Safari 沒有月份選擇器，打字會打到一半）
+function shiftMonth(m, n) {
+  const [y, mm] = m.split("-").map(Number);
+  const d = new Date(y, mm - 1 + n, 1, 12);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function MonthPicker({ value, onChange }) {
+  const now = billingMonthOf(localDay());
+  const opts = [];
+  for (let i = 2; i >= -24; i -= 1) opts.push(shiftMonth(now, i));
+  if (!opts.includes(value)) opts.push(value);
+  const label = (m) => `${m.slice(0, 4)} 年 ${Number(m.slice(5))} 月`;
+  const arrow = { ...btn, padding: "6px 12px", fontSize: 16, lineHeight: 1 };
+  return (
+    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+      <button type="button" style={arrow} onClick={() => onChange(shiftMonth(value, -1))} aria-label="上一期">‹</button>
+      <select style={{ ...input, width: "auto" }} value={value} onChange={(e) => onChange(e.target.value)}>
+        {opts.map((m) => <option key={m} value={m}>{label(m)}</option>)}
+      </select>
+      <button type="button" style={arrow} onClick={() => onChange(shiftMonth(value, 1))} aria-label="下一期">›</button>
+    </span>
+  );
+}
+
 function AdminMonthTab({ currentTeacher, viewer = false }) {
   const [month, setMonth] = useState(() => billingMonthOf(localDay()));
   const [data, setData] = useState(null);
@@ -1200,7 +1224,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
   return (
     <div style={{ display: "grid", gap: 12 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <input type="month" style={input} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+        <MonthPicker value={month} onChange={setMonth} />
         <span style={{ color: C.muted }}>帳期 {rangeLabel}</span>
         {table ? <strong>合計 {table.grand.toLocaleString()} 元</strong> : null}
         <button type="button" style={btn} onClick={exportExcel} disabled={!table}>匯出 Excel</button>

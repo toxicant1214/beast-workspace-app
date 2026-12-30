@@ -38,6 +38,8 @@ export function isPastCutoff(day, now = new Date()) {
  * 例：2026-12 → 11/30（一）～12/27（日）
  */
 export function billingRange(month) {
+  // 格式不對（例如打字打到一半）就用本月，避免下面的迴圈跑不停讓頁面當掉
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || "")) month = localDay(new Date()).slice(0, 7);
   const [y, m] = month.split("-").map(Number);
   const first = new Date(y, m - 1, 1, 12);
   while (first.getDay() !== 5) first.setDate(first.getDate() + 1);
