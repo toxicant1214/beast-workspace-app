@@ -659,15 +659,20 @@ const CampSplitBoard = forwardRef(function CampSplitBoard({ camp, periodId, trac
           keyToId[c.key] = r.data.id;
         }
       }
-      // 試算表同步可能剛刪掉某些孩子：只寫入還在的學生
-      const alive = await supabase.from("camp_students").select("id").eq("camp_id", camp.id);
+      // 試算表同步可能剛刪掉某些孩子：只寫入還在的學生。
+      // 用 camp_split_students（主管、美語檢視帳號都讀得到）；直接讀 camp_students 檢視帳號會讀到空的，曾經因此把美語分班整個清掉。
+      const alive = await supabase.rpc("camp_split_students", { p_camp_id: camp.id });
       if (alive.error) throw alive.error;
       const aliveIds = new Set((alive.data || []).map((x) => x.id));
+      if (!aliveIds.size) throw new Error("讀不到學生名單，先不存，請重新整理再試");
       const old = await supabase.from("camp_class_students").select("class_id, student_id").eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
       if (old.error) throw old.error;
       const rows = data.students
         .filter((s) => keyToId[cur.assign[s.id]] && aliveIds.has(s.id))
         .map((s) => ({ camp_id: camp.id, period_id: periodId, class_period_id: null, class_id: keyToId[cur.assign[s.id]], student_id: s.id, track }));
+      // 保險：畫面上有分班，寫入卻變成很少，代表哪裡讀錯了，不要把資料清掉
+      const shownCount = data.students.filter((s) => keyToId[cur.assign[s.id]]).length;
+      if (shownCount > 0 && rows.length < shownCount * 0.5) throw new Error("要存的分班人數不對，先不存，請重新整理再試");
       const del = await supabase.from("camp_class_students").delete().eq("camp_id", camp.id).eq("period_id", periodId).eq("track", track);
       if (del.error) throw del.error;
       for (let i = 0; i < rows.length; i += 200) {
