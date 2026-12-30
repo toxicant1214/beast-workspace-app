@@ -22,7 +22,7 @@ function sortRows(rows) {
     || b.created_at.localeCompare(a.created_at));
 }
 
-export default function InquiryPage({ currentTeacher }) {
+export default function InquiryPage({ currentTeacher, openId, onOpened, onEnroll }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [schools, setSchools] = useState([]);
@@ -31,6 +31,8 @@ export default function InquiryPage({ currentTeacher }) {
   const [open, setOpen] = useState(null);
   const canEdit = canEditPage(currentTeacher, "inquiries");
   const isAdmin = checkAdmin(currentTeacher);
+  // 建立學生和編班用的是另外兩頁的權限
+  const canEnroll = canEdit && canEditPage(currentTeacher, "students") && canEditPage(currentTeacher, "classes");
 
   const reload = useCallback(() => {
     loadInquiries()
@@ -41,6 +43,14 @@ export default function InquiryPage({ currentTeacher }) {
     reload();
     loadSchoolNames().then(setSchools);
   }, [reload]);
+
+  // 編班完回來：打開原本那筆，方便接著處理下一個孩子
+  useEffect(() => {
+    if (!openId || !rows) return;
+    const row = rows.find((r) => r.id === openId);
+    if (row) setOpen(row);
+    onOpened();
+  }, [openId, rows, onOpened]);
 
   const today = todayKey();
   const isDue = (r) => !isClosed(r) && r.next_contact_on && r.next_contact_on <= today;
@@ -118,6 +128,7 @@ export default function InquiryPage({ currentTeacher }) {
 
       {open ? (
         <InquiryDrawer initial={open} startWithIntro={Boolean(open.startWithIntro)} schools={schools} canEdit={canEdit} isAdmin={isAdmin}
+          onEnroll={canEnroll ? onEnroll : undefined}
           onClose={() => setOpen(null)} onSaved={saved}
           onDeleted={(id) => { setRows((c) => c.filter((r) => r.id !== id)); setOpen(null); }} />
       ) : null}

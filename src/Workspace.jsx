@@ -1,6 +1,7 @@
 import GlobalSearch from "./components/GlobalSearch";
 import FortuneGate from "./components/home/FortuneGate";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -41,6 +42,7 @@ import TeacherDashboard from "./pages/TeacherDashboard";
 import AnnouncementPublicPage from "./pages/AnnouncementPublicPage";
 
 import { supabase } from "./lib/supabase";
+import { linkInquiryStudent } from "./services/inquiryService";
 
 import {
   hasPagePermission,
@@ -380,6 +382,36 @@ function Workspace() {
       // 記不住就算了
     }
   }, [activePage]);
+
+  // 問班紀錄 → 新增學生並編班 → 回到原本那筆問班紀錄
+  const [enrollDraft, setEnrollDraft] = useState(null);
+  const [inquiryToOpen, setInquiryToOpen] = useState(null);
+  const clearInquiryToOpen = useCallback(() => setInquiryToOpen(null), []);
+
+  // 中途自己切到別頁，就當作取消，之後進學生資料不會再跳出來
+  useEffect(() => {
+    if (activePage !== "學生資料") setEnrollDraft(null);
+  }, [activePage]);
+
+  function startEnroll({ openStudentId, ...draft }) {
+    if (openStudentId) sessionStorage.setItem("openStudentId", openStudentId);
+    else setEnrollDraft(draft);
+    setActivePage("學生資料");
+  }
+
+  async function finishEnroll(student) {
+    const { inquiryId, childId } = enrollDraft;
+    if (student) {
+      try {
+        await linkInquiryStudent(inquiryId, childId, student.id);
+      } catch (error) {
+        window.alert(`學生已建立，但問班紀錄沒有標記成功：${error.message}`);
+      }
+    }
+    setEnrollDraft(null);
+    setInquiryToOpen(inquiryId);
+    setActivePage("問班紀錄");
+  }
 
   const [
     session,
@@ -1188,6 +1220,8 @@ function Workspace() {
           currentTeacher={
             currentTeacher
           }
+          draft={enrollDraft}
+          onDraftDone={finishEnroll}
         />
       );
     }
@@ -1438,7 +1472,14 @@ function Workspace() {
 
 
     if (activePage === "問班紀錄") {
-      return <InquiryPage currentTeacher={currentTeacher} />;
+      return (
+        <InquiryPage
+          currentTeacher={currentTeacher}
+          openId={inquiryToOpen}
+          onOpened={clearInquiryToOpen}
+          onEnroll={startEnroll}
+        />
+      );
     }
 
     if (activePage === "遊覽車費用") {

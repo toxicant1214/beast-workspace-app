@@ -93,6 +93,37 @@ export async function saveInquiry(form) {
   return data;
 }
 
+/** 學生名單裡同名或同電話的人（含接送專用、已退班），sameName 的排前面。 */
+export async function findStudentMatches(name, phone) {
+  const digits = (value) => String(value || "").replace(/\D/g, "");
+  const [students, joins] = await Promise.all([
+    supabase.from("students").select("id, student_no, chinese_name, school, current_grade, student_status, record_scope, primary_parent_phone, secondary_parent_phone"),
+    supabase.from("class_students").select("student_id, classes ( class_name )").eq("status", "ACTIVE"),
+  ]);
+  if (students.error) throw students.error;
+  if (joins.error) throw joins.error;
+  const wanted = digits(phone);
+  return (students.data || [])
+    .map((s) => ({
+      ...s,
+      sameName: s.chinese_name.trim() === name.trim(),
+      samePhone: wanted.length >= 8 && [s.primary_parent_phone, s.secondary_parent_phone].some((p) => digits(p) === wanted),
+      className: joins.data.find((j) => j.student_id === s.id)?.classes?.class_name || "",
+    }))
+    .filter((s) => s.sameName || s.samePhone)
+    .sort((a, b) => b.sameName - a.sameName);
+}
+
+/** 把問班紀錄裡的孩子連到學生名單的學生。先讀最新的一筆再改，不蓋掉別人的修改。 */
+export async function linkInquiryStudent(inquiryId, childId, studentId) {
+  const { data, error } = await supabase.from("inquiries").select("*").eq("id", inquiryId).single();
+  if (error) throw error;
+  return saveInquiry({
+    ...data,
+    children: data.children.map((c) => (c.id === childId ? { ...c, student_id: studentId } : c)),
+  });
+}
+
 export async function deleteInquiry(id) {
   const { error } = await supabase.from("inquiries").delete().eq("id", id);
   if (error) throw error;

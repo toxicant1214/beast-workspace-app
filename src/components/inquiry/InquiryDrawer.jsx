@@ -5,6 +5,7 @@ import {
   CARES, COURSES, GRADES, STATUSES, deleteInquiry, mergeIntroChildren, newChild, saveInquiry,
 } from "../../services/inquiryService";
 import IntroOverlay from "./IntroOverlay";
+import EnrollChild from "./EnrollChild";
 
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -37,7 +38,7 @@ function Toggles({ options, value, onChange, disabled }) {
 const hasContact = (row) => Boolean(row.parent_phone.trim() || row.children.some((c) => c.name.trim()));
 const newIntroSession = (row) => ({ base: row.children, row, newIds: {}, timer: null, chain: Promise.resolve(), waiting: null, error: null });
 
-export default function InquiryDrawer({ initial, startWithIntro = false, schools, canEdit, isAdmin, onClose, onSaved, onDeleted }) {
+export default function InquiryDrawer({ initial, startWithIntro = false, schools, canEdit, isAdmin, onEnroll, onClose, onSaved, onDeleted }) {
   const [form, setForm] = useState(initial);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -231,6 +232,15 @@ export default function InquiryDrawer({ initial, startWithIntro = false, schools
               <Toggles options={CARES} value={child.cares} disabled={ro} onChange={(cares) => setChild(child.id, { cares })} />
               <span className="iq-label">聊過的課</span>
               <Toggles options={COURSES} value={child.courses} disabled={ro} onChange={(courses) => setChild(child.id, { courses })} />
+              {form.status === "enrolled" && onEnroll ? (
+                <EnrollChild
+                  child={child} phone={form.parent_phone} busy={busy}
+                  // 先存檔，之後連到學生名單時才不會漏掉剛改的內容
+                  onPrepare={async () => (dirty || !form.id ? await save() : form)}
+                  onLinked={(row) => { setForm(row); onSaved(row); }}
+                  onEnroll={onEnroll}
+                />
+              ) : null}
             </section>
           ))}
           <datalist id="iq-schools">{schools.map((s) => <option key={s} value={s} />)}</datalist>

@@ -10,7 +10,7 @@ import { canEditPage } from "../services/permissionService";
 import "../App.css";
 
 
-function StudentPage({ currentTeacher }) {
+function StudentPage({ currentTeacher, draft, onDraftDone }) {
   const [students, setStudents] = useState([]);
   const [searchText, setSearchText] = useState("");
   const [studentFilter, setStudentFilter] = useState("NORMAL");
@@ -29,7 +29,13 @@ function StudentPage({ currentTeacher }) {
     if (hit) {
       sessionStorage.removeItem("openStudentId");
       setProfileStudent(hit);
+    } else if (studentFilter !== "ALL") {
+      // 接送專用學生不在「一般學生」裡，改找全部
+      setStudentFilter("ALL");
+    } else {
+      sessionStorage.removeItem("openStudentId");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [students]);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -119,7 +125,14 @@ function StudentPage({ currentTeacher }) {
   }
 
 
-  function openNewStudentDrawer() {
+  // 從問班紀錄帶資料過來：直接打開「新增學生」
+  useEffect(() => {
+    if (draft) openNewStudentDrawer(draft.student);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
+
+
+  function openNewStudentDrawer(prefill = {}) {
     if (!canEdit) {
       return;
     }
@@ -141,6 +154,7 @@ function StudentPage({ currentTeacher }) {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       })(),
+      ...prefill,
     });
 
     setIsDrawerOpen(true);
@@ -427,6 +441,8 @@ function StudentPage({ currentTeacher }) {
     };
 
 
+    let createdStudent = null;
+
     try {
       setIsSaving(true);
 
@@ -524,6 +540,7 @@ function StudentPage({ currentTeacher }) {
             "學生資料沒有成功寫入資料庫。"
           );
         }
+        createdStudent = data;
 
         // 一起加入安親班、美語班（加入日＝開始日期，點心、晚餐從這天起算）
         if (data.record_scope !== "PICKUP_ONLY" && careClassId) {
@@ -559,6 +576,11 @@ function StudentPage({ currentTeacher }) {
 
 
       closeDrawer();
+
+      if (draft && !selectedStudent) {
+        await onDraftDone(createdStudent);
+        return;
+      }
 
       await loadStudents();
     } catch (error) {
@@ -918,7 +940,7 @@ function StudentPage({ currentTeacher }) {
               type="button"
               className="primary"
               onClick={
-                openNewStudentDrawer
+                () => openNewStudentDrawer()
               }
             >
               ＋ 新增學生
@@ -1003,7 +1025,7 @@ function StudentPage({ currentTeacher }) {
               setForm
             }
             onClose={
-              closeDrawer
+              draft ? () => { closeDrawer(); onDraftDone(null); } : closeDrawer
             }
             onSave={
               saveStudent
