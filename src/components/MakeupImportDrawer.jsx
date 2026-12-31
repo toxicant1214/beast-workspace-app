@@ -77,9 +77,19 @@ export default function MakeupImportDrawer({ onClose, onDone }) {
     setResult((r) => ({ ...r, review: r.review.filter((x) => x.key !== item.key), skipped: [...r.skipped, { ...item, reason: "你選擇略過" }] }));
   }
 
+  // 課表上讀不到時間的，讓你自己補
+  function setTime(key, field, value) {
+    setResult((r) => ({ ...r, ready: r.ready.map((x) => (x.key === key ? { ...x, [field]: value || null, manualTime: true } : x)) }));
+  }
+
   async function create() {
     const items = result.ready.filter((x) => !off.has(x.key));
     if (!items.length) return;
+    const noTime = items.filter((x) => !x.start);
+    if (noTime.length) {
+      setError(`有 ${noTime.length} 筆課表上沒寫時間（標紅色的），請補上開始時間，或取消勾選。`);
+      return;
+    }
     setStep("saving");
     try {
       await createImportedMakeups(items);
@@ -135,7 +145,19 @@ export default function MakeupImportDrawer({ onClose, onDone }) {
                       }
                     />
                     <span className="mkImport__when">
-                      {dayLabel(it.date)} {it.start || "？"}–{it.end || "？"}
+                      {it.start && !it.manualTime ? (
+                        <>
+                          {dayLabel(it.date)} {it.start}–{it.end || "？"}
+                        </>
+                      ) : (
+                        <span className={`mkImport__fix${it.start ? "" : " is-missing"}`}>
+                          {dayLabel(it.date)}
+                          <input type="time" value={it.start || ""} onChange={(e) => setTime(it.key, "start", e.target.value)} aria-label="開始時間" />
+                          –
+                          <input type="time" value={it.end || ""} onChange={(e) => setTime(it.key, "end", e.target.value)} aria-label="結束時間" />
+                          {!it.start ? <small title={it.rawText}>課表沒寫時間</small> : null}
+                        </span>
+                      )}
                       {it.regular ? <em>每週固定</em> : null}
                     </span>
                     <span className="mkImport__who">

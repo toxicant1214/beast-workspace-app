@@ -8,7 +8,9 @@ import { supabase } from "../lib/supabase";
 
 const DATE_RE = /(\d{1,2})\s*\/\s*(\d{1,2})/;
 const WEEKDAY_RE = /\b(mon|tue|wed|thu|fri|sat|sun)/i;
-const TIME_RANGE_RE = /(\d{1,2})[:：](\d{2})\s*[-–—~～]\s*(\d{1,2})[:：](\d{2})/g;
+const TIME_RANGE_RE = /(\d{1,2})[:：.](\d{2})\s*(?:[ap]\.?m\.?)?\s*(?:[-–—~～]|to|至)\s*(\d{1,2})[:：.](\d{2})/gi;
+// 只有開始時間（例如 "Make up 6:40"）
+const TIME_ONE_RE = /(\d{1,2})[:：](\d{2})/;
 
 export function normClassCode(text) {
   return String(text || "")
@@ -108,7 +110,11 @@ export async function parseMakeupWorkbook(file) {
         const date = colDate[c];
         if (!date) continue;
         const times = [...t.matchAll(TIME_RANGE_RE)];
-        const tm = times[times.length - 1];
+        let tm = times[times.length - 1];
+        if (!tm) {
+          const one = t.match(TIME_ONE_RE);
+          if (one) tm = [one[0], one[1], one[2], null, null];
+        }
         const cls = t.match(/\(([A-Za-z0-9\- ]+)\)/);
         const regular = /regular/i.test(t);
         const names = namesFrom(t);
@@ -117,7 +123,7 @@ export async function parseMakeupWorkbook(file) {
             key: `${sheetName}:${r}:${c}:${rawName}`,
             date,
             start: tm ? to24(tm[1], tm[2]) : null,
-            end: tm ? to24(tm[3], tm[4]) : null,
+            end: tm && tm[3] ? to24(tm[3], tm[4]) : null,
             classCode: cls ? normClassCode(cls[1]) : "",
             classLabel: cls ? cls[1].trim() : "",
             rawName,

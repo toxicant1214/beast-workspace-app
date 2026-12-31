@@ -173,3 +173,8 @@
 .mkStatus__resched input { height: 34px; border: 1px solid #ead9c2; border-radius: 10px; padding: 0 8px; font: inherit; font-size: 14px; background: #fffdf9; }
 .mkStatus__resched button.is-pri { background: #93592f; color: #fff; }
 .mkStatus__handled { width: 100%; color: #2f6a33; font-size: 13px; }
+
+.mkImport__fix { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mkImport__fix input { height: 32px; border: 1px solid #e3d6c6; border-radius: 8px; padding: 0 6px; font: inherit; background: #fffaf3; }
+.mkImport__fix.is-missing input { border-color: #e06a4f; background: #fff1ec; }
+.mkImport__fix small { color: #c2410c; font-size: 12px; }
