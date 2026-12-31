@@ -124,7 +124,7 @@ def build_day_summary(day_text, reminded=None):
     day = date.fromisoformat(day_text)
     orders = (
         supabase.table("dinner_orders")
-        .select("id, class_id, student_id, teacher_id, is_late, is_other, other_vendor, students ( chinese_name ), teachers ( chinese_name )")
+        .select("id, class_id, student_id, teacher_id, extra_diner_id, is_late, is_other, other_vendor, students ( chinese_name ), teachers ( chinese_name ), dinner_extra_diners ( name )")
         .eq("order_date", day_text)
         .execute()
     ).data or []
@@ -159,6 +159,8 @@ def build_day_summary(day_text, reminded=None):
         cname = classes.get(o.get("class_id")) or ("老師" if o.get("teacher_id") else "其他")
         if o.get("teacher_id"):
             label = f"{given_name((o.get('teachers') or {}).get('chinese_name'))}老師"
+        elif o.get("extra_diner_id"):
+            label = given_name((o.get("dinner_extra_diners") or {}).get("name"))
         else:
             label = given_name((o.get("students") or {}).get("chinese_name"))
         if o.get("is_late"):

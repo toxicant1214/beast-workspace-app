@@ -96,7 +96,7 @@ function memberActive(m, day) {
 
 /** 某一天：班級、每班學生、老師、訂單、店家設定 */
 export async function loadDinnerDay(day, { teacherId = null } = {}) {
-  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes, lockRes] = await Promise.all([
+  const [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes, lockRes, extraRes] = await Promise.all([
     supabase
       .from("classes")
       .select("id, class_name, start_date, end_date, is_active, course_type")
@@ -109,8 +109,12 @@ export async function loadDinnerDay(day, { teacherId = null } = {}) {
     supabase.from("cleaning_teacher_directory").select("id, chinese_name, english_name"),
     supabase.from("dinner_confirmations").select("*").eq("order_date", day),
     supabase.from("dinner_billing_locks").select("month").lte("start_date", day).gte("end_date", day),
+    supabase.from("dinner_extra_diners").select("id, name, teacher_id, note").eq("is_active", true).order("name"),
   ]);
   for (const r of [classRes, linkRes, orderRes, dayRes, vendorRes, dirRes, confRes, lockRes]) if (r.error) throw r.error;
+  // 不是安親學生、但會訂晚餐的人（例如老師的孩子）
+  const allExtras = extraRes.error ? [] : extraRes.data || [];
+  const extras = teacherId ? allExtras.filter((x) => x.teacher_id === teacherId) : allExtras;
 
   let classes = (classRes.data || []).filter(
     (c) =>
@@ -159,13 +163,15 @@ export async function loadDinnerDay(day, { teacherId = null } = {}) {
     confirmations: confRes.data || [],
     locked: (lockRes.data || []).length > 0,
     teacherName,
+    extras,
+    extraName: (id) => allExtras.find((x) => x.id === id)?.name || "其他",
   };
 }
 
-export async function addOrder({ day, classId, studentId = null, teacherId = null }) {
+export async function addOrder({ day, classId, studentId = null, teacherId = null, extraDinerId = null }) {
   const { data, error } = await supabase
     .from("dinner_orders")
-    .insert({ order_date: day, class_id: classId || null, student_id: studentId, teacher_id: teacherId })
+    .insert({ order_date: day, class_id: classId || null, student_id: studentId, teacher_id: teacherId, extra_diner_id: extraDinerId })
     .select()
     .single();
   if (error) throw error;
@@ -223,7 +229,7 @@ export async function loadDinnerMonth(month) {
   const [orderRes, dayRes, classRes, dirRes, vendorRes, acctRes] = await Promise.all([
     supabase
       .from("dinner_orders")
-      .select("*, students ( chinese_name, english_name )")
+      .select("*, students ( chinese_name, english_name ), dinner_extra_diners ( name )")
       .gte("order_date", start)
       .lte("order_date", end),
     supabase.from("dinner_days").select("*").gte("order_date", start).lte("order_date", end),
@@ -258,14 +264,14 @@ async function notifyLate(orderIds) {
 
 /** 群組格式的彙整文字（給主管複製） */
 export function buildSummaryText(data) {
-  const { day, classes, orders, dayRow, teacherName } = data;
+  const { day, classes, orders, dayRow, teacherName, extraName } = data;
   const lines = [`🍱 ${dayLabel(day)} 晚餐｜共 ${orders.length} 份`];
   if (dayRow?.vendor_name || dayRow?.price) {
     lines.push(`店家：${dayRow.vendor_name || "未填"}${dayRow.price !== null && dayRow.price !== undefined ? `｜${dayRow.price} 元` : ""}`);
   }
   lines.push("");
   for (const c of classes) {
-    const names = orderNamesForClass(c, orders, teacherName);
+    const names = orderNamesForClass(c, orders, teacherName, extraName);
     if (names.length) lines.push(`${c.class_name}：${names.length}（${names.map((n) => n.label).join("、")}）`);
   }
   const others = orders.filter((o) => !classes.some((c) => c.id === o.class_id));
@@ -274,13 +280,15 @@ export function buildSummaryText(data) {
   return lines.join("\n");
 }
 
-export function orderNamesForClass(c, orders, teacherName) {
+export function orderNamesForClass(c, orders, teacherName, extraName = () => "其他") {
   return orders
     .filter((o) => o.class_id === c.id)
     .map((o) => {
       const base = o.teacher_id
         ? `${givenName(teacherName(o.teacher_id))}老師`
-        : givenName(c.students.find((s) => s.id === o.student_id)?.name);
+        : o.extra_diner_id
+          ? givenName(extraName(o.extra_diner_id))
+          : givenName(c.students.find((s) => s.id === o.student_id)?.name);
       let label = base;
       if (o.is_late) label += `（加訂${o.other_vendor ? `：${o.other_vendor}` : ""}）`;
       else if (o.is_other) label += `（另${o.other_vendor ? `：${o.other_vendor}` : ""}）`;
@@ -306,6 +314,7 @@ export async function submitDinner({ day, adds, removes, classIds, teacherId, co
           class_id: a.classId || null,
           student_id: a.studentId || null,
           teacher_id: a.teacherId || null,
+          extra_diner_id: a.extraDinerId || null,
           is_other: Boolean(a.isOther),
           other_vendor: a.isOther ? a.otherVendor || null : null,
         }))
