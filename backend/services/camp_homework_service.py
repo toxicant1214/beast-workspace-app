@@ -306,11 +306,45 @@ def page_data(link, wanted_date=None):
                     hist.setdefault((lg["student_id"], ch["item"]), []).append(
                         {"date": lg["camp_date"], "by": by, "from": ch.get("from"), "to": ch.get("to"), "at": lg.get("created_at") or ""}
                     )
+    # 每個孩子每天：誰登記、有沒有帶作業（只算進度登記）
+    day_log = {}
+    for lg in logs:
+        if (lg.get("kind") or "progress") != "progress":
+            continue
+        e = day_log.setdefault((lg["student_id"], lg["camp_date"]), {"by": [], "nohw": False})
+        by = staff_names.get(lg.get("staff_id"), "")
+        if by and by not in e["by"]:
+            e["by"].append(by)
+        if any(ch.get("nohw") for ch in (lg.get("changes") or [])):
+            e["nohw"] = True
+    all_days = [d["camp_date"] for d in days]
     for sid, its in by_student.items():
+        came = [d for d in all_days if sid in att.get(d, set()) and d <= day] if mode == "camp" else []
         for it in its:
             h = sorted(hist.get((sid, it["name"]), []), key=lambda x: x["at"])
             it["history"] = [{k: v for k, v in x.items() if k != "at"} for x in h][-8:]
-    all_days = [d["camp_date"] for d in days]
+            # 每一天一行（新到舊）：寫了幾頁／沒寫／沒帶作業／沒登記
+            per = {}
+            for x in h:
+                e = per.setdefault(x["date"], {"from": x["from"], "to": x["to"], "by": []})
+                e["to"] = x["to"]
+                if x["by"] and x["by"] not in e["by"]:
+                    e["by"].append(x["by"])
+            timeline = []
+            for d in came:
+                if it["created_on"] and d < it["created_on"] and d not in per:
+                    continue
+                if it.get("returned") and it.get("returned_on") and d > it["returned_on"]:
+                    continue
+                if d in per:
+                    timeline.append({"date": d, "kind": "write", "from": per[d]["from"], "to": per[d]["to"], "by": "、".join(per[d]["by"])})
+                elif (sid, d) in day_log:
+                    e = day_log[(sid, d)]
+                    timeline.append({"date": d, "kind": "nohw" if e["nohw"] else "none", "by": "、".join(e["by"])})
+                else:
+                    timeline.append({"date": d, "kind": "missing", "by": ""})
+            timeline.reverse()
+            it["timeline"] = timeline
     rows = []
     for sid, name in students.items():
         its = by_student.get(sid, [])

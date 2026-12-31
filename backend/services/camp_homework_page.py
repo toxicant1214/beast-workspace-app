@@ -83,6 +83,14 @@ textarea{height:70px;padding:8px 10px;resize:vertical;font-family:inherit}
 .add{grid-template-columns:1fr 1fr}.add input:first-child{grid-column:1/-1}
 .rec.lst b{font-weight:500;color:#6b5a4a}
 .bar button:disabled{opacity:.5;box-shadow:none}
+.addrow{display:flex;gap:8px;align-items:center;margin-top:8px}.addrow input,.addrow select{height:44px;border:1px solid #e3d6c6;border-radius:12px;background:#fffaf3;font-size:16px;padding:0 10px;color:#433426}
+.addrow .nm{flex:1;min-width:0;width:100%}.addrow .n{width:70px;text-align:center}.addrow select{width:96px;flex:none;padding:0 6px}.addrow span{font-size:15px;color:#6b5a4a}
+.addbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;height:44px;background:#93592f;color:#fff;font-size:15px;font-weight:800}
+.cpy{background:#fff7ea;border-radius:14px;padding:10px 12px;margin-bottom:10px}.cpy .copy{margin-top:6px}
+.tln{margin-top:9px;border-top:1px dashed #eadfcf;padding-top:6px}
+.tr{display:flex;gap:8px;align-items:baseline;font-size:13.5px;padding:3px 0}.tr .d{width:46px;flex:none;color:#8a7a6c;font-size:12.5px}.tr .w{flex:1}.tr .b{color:#9a8b7d;font-size:12.5px;white-space:nowrap}
+.tr.none .w{color:#c2410c}.tr.missing .w{color:#b08968;font-style:italic}.tr.nohw .w{color:#a0571f}.tr.write .w b{color:#2f6a33}
+.more{border:0;background:none;color:#a0571f;font-size:13px;padding:4px 0 0}
 </style></head><body><div class="wrap" id="app"><div class="empty">讀取中…</div></div><div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -116,8 +124,10 @@ function render(){var a=document.getElementById("app");a.innerHTML="";var d=S.da
  var un=d.students.filter(function(s){return !s.cls}).length;
  if(un)chips.appendChild(el("button",{cls:S.filter==="c:"?"on":"",text:"未分班 "+un,onclick:function(){S.filter="c:";render()}}));
  a.appendChild(chips);
+ var isTodo=function(s){return pre?!s.items.length:!s.logged};
  var list=S.filter==="todo"?todo:S.filter.slice(0,2)==="c:"?d.students.filter(function(s){return (s.cls||"")===S.filter.slice(2)}):d.students;
  if(!list.length)a.appendChild(el("div",{cls:"empty",text:d.students.length?(pre?"都建好清單了 🎉":"都登記好了 🎉"):"沒有孩子"}));
+ list=list.slice().sort(function(x,y){return (x.cls||"~").localeCompare(y.cls||"~")||(isTodo(y)-isTodo(x))||0});
  var lastCls=null;
  list.forEach(function(k){if(k.cls!==lastCls){lastCls=k.cls;var n=list.filter(function(x){return x.cls===k.cls}).length;a.appendChild(el("div",{cls:"grp",text:(k.cls?k.cls+" 班":"未分班")+"・"+n+" 位"}))}
   var p=pct(k.items);var ring=el("div",{cls:"ring",style:"background:conic-gradient("+(p===100?"#5b8f4e":"#e48b4a")+" "+p+"%,#f1e6d8 0)"},[el("span",{text:k.items.length?(p===100?"✓":p+"%"):"—"})]);
@@ -137,22 +147,28 @@ function sugg(k,i){var t=tot(i);if(!t||i.done>=t)return null;var n=Math.max(1,k.
 function pending(D){var n=0;for(var x in D.to)n++;for(var y in D.ret)if(D.ret[y])n++;return n}
 function saveItems(k,items,msg){return api("/save",{method:"POST",body:JSON.stringify({date:S.date,student_id:k.id,items:items})}).then(function(){toast(msg||"已儲存");return load(S.date)})}
 function itemsPayload(k){return k.items.map(function(i){return {id:i.id,name:i.name,unit:i.unit,total:i.total,done:i.done,returned:i.returned}})}
-function addForm(k,D){var f=el("div",{cls:"card"});f.appendChild(el("div",{cls:"ct"},[el("b",{text:"＋ 新增作業"}),el("button",{cls:"link",text:"取消",onclick:function(){D.adding=false;render()}})]));
- var nm=el("input",{placeholder:"作業名稱：例如 數學習作",maxlength:"40"});
- var unit=el("select",{},[["page","頁"],["piece","篇"],["sheet","張"],["q","題"],["check","勾選（沒有頁數）"]].map(function(o){return el("option",{value:o[0],text:o[1]})}));
- var t=el("input",{type:"number",inputmode:"numeric",placeholder:"總共幾頁",min:"1"});
- var dn=el("input",{type:"number",inputmode:"numeric",placeholder:"已經寫到（可不填）",min:"0"});
- unit.addEventListener("change",function(){var c=unit.value==="check";t.style.display=c?"none":"";dn.style.display=c?"none":"";t.placeholder="總共幾"+(UL[unit.value]||"頁")});
- f.appendChild(el("div",{cls:"add"},[nm,unit,t,dn,el("button",{cls:"soft",text:"加入",onclick:function(e){var n=nm.value.trim();if(!n)return toast("請輸入作業名稱");if(k.items.some(function(x){return x.name===n}))return toast("已經有「"+n+"」了");
-  var u=unit.value,T=u==="check"?1:parseInt(t.value,10);if(!(T>0))return toast("請輸入總共幾"+UL[u]);var done=u==="check"?0:Math.min(T,parseInt(dn.value,10)||0);
-  e.target.disabled=true;var items=itemsPayload(k);items.push({name:n,unit:u,total:T,done:done});saveItems(k,items,"已加入「"+n+"」").then(function(){D.adding=false;render()}).catch(function(x){toast(x.message);e.target.disabled=false})}})]));
- if(D.copy&&D.copy.length){var c=el("div",{cls:"copy"},[el("span",{cls:"lbl",text:"或從同校同年級複製整份清單："})]);D.copy.forEach(function(m){c.appendChild(el("button",{text:m.name,onclick:function(){api("/copy",{method:"POST",body:JSON.stringify({from_id:m.id,to_id:k.id,date:S.date})}).then(function(j){toast("已複製 "+j.added+" 項");D.adding=false;return load(S.date)}).catch(function(e){toast(e.message)})}}))});f.appendChild(c)}
+function copyBox(k,D){if(!D.copy||!D.copy.length)return null;var c=el("div",{cls:"copy"});D.copy.forEach(function(m){c.appendChild(el("button",{text:"跟 "+m.name+" 一樣",onclick:function(){api("/copy",{method:"POST",body:JSON.stringify({from_id:m.id,to_id:k.id,date:S.date})}).then(function(j){toast("已複製 "+j.added+" 項，記得核對頁數");D.adding=false;return load(S.date)}).catch(function(e){toast(e.message)})}}))});
+ return el("div",{cls:"cpy"},[el("div",{cls:"lbl",style:"margin:0",text:"同校同年級的同學已經建好清單，可以直接套用："}),c])}
+function addForm(k,D){var f=el("div",{cls:"card"});
+ if(k.items.length)f.appendChild(el("div",{cls:"ct"},[el("b",{text:"新增一項作業"}),el("button",{cls:"link",text:"取消",onclick:function(){D.adding=false;render()}})]));
+ else f.appendChild(el("div",{cls:"ct"},[el("b",{text:"第一項作業"})]));
+ var nm=el("input",{cls:"nm",placeholder:"作業名稱，例如 寒假作業本",maxlength:"40"});
+ var t=el("input",{cls:"n",type:"number",inputmode:"numeric",placeholder:"幾",min:"1"});
+ var unit=el("select",{"aria-label":"單位"},[["page","頁"],["sheet","張"],["piece","篇"],["q","題"],["check","只勾完成"]].map(function(o){return el("option",{value:o[0],text:o[1]})}));
+ var cnt=el("span",{text:"共"});
+ unit.addEventListener("change",function(){var c=unit.value==="check";t.style.display=c?"none":"";cnt.style.display=c?"none":""});
+ f.appendChild(el("div",{cls:"addrow"},[nm]));
+ f.appendChild(el("div",{cls:"addrow"},[cnt,t,unit,el("span",{cls:"lbl",style:"margin:0;flex:1",text:"頁＝一面"})]));
+ f.appendChild(el("button",{cls:"addbtn",text:"加入",onclick:function(e){var n=nm.value.trim();if(!n)return toast("請輸入作業名稱");if(k.items.some(function(x){return x.name===n}))return toast("已經有「"+n+"」了");
+  var u=unit.value,T=u==="check"?1:parseInt(t.value,10);if(!(T>0))return toast("請輸入總共幾"+UL[u]);
+  e.target.disabled=true;var items=itemsPayload(k);items.push({name:n,unit:u,total:T,done:0});saveItems(k,items,"已加入「"+n+"」").then(function(){D.adding=false;render()}).catch(function(x){toast(x.message);e.target.disabled=false})}}));
  return f}
 function editForm(k,i,D){var f=el("div",{cls:"edit"});var nm=el("input",{value:i.name,maxlength:"40"});var t=el("input",{type:"number",inputmode:"numeric",min:"1",value:String(i.total||"")});
- var row=[el("label",{cls:"lbl",text:"名稱"}),nm];if(i.unit!=="check"){row.push(el("label",{cls:"lbl",text:"總共幾"+UL[i.unit]}));row.push(t)}
+ var dn=el("input",{type:"number",inputmode:"numeric",min:"0",value:String(i.done||0)});var preM=S.data.mode==="pre";
+ var row=[el("label",{cls:"lbl",text:"名稱"}),nm];if(i.unit!=="check"){row.push(el("label",{cls:"lbl",text:"總共幾"+UL[i.unit]}));row.push(t);if(preM){row.push(el("label",{cls:"lbl",text:"放寒假前已經寫到（沒有就 0）"}));row.push(dn)}}
  row.forEach(function(x){f.appendChild(x)});
  var btns=el("div",{cls:"ebtn"},[el("button",{cls:"soft",text:"儲存",onclick:function(){var n=nm.value.trim();if(!n)return toast("請輸入名稱");if(n!==i.name&&k.items.some(function(x){return x.name===n}))return toast("已經有「"+n+"」了");
-  var items=itemsPayload(k).map(function(x){if(x.id!==i.id)return x;var T=i.unit==="check"?1:parseInt(t.value,10);return Object.assign({},x,{name:n,total:T>0?T:x.total})});saveItems(k,items).then(function(){D.edit=null;render()}).catch(function(e){toast(e.message)})}}),
+  var items=itemsPayload(k).map(function(x){if(x.id!==i.id)return x;var T=i.unit==="check"?1:parseInt(t.value,10);var tt=T>0?T:x.total;var o={name:n,total:tt};if(preM&&i.unit!=="check")o.done=Math.max(0,Math.min(tt,parseInt(dn.value,10)||0));return Object.assign({},x,o)});saveItems(k,items).then(function(){D.edit=null;render()}).catch(function(e){toast(e.message)})}}),
   i.returned?el("button",{cls:"soft",text:"取消發回",onclick:function(){var items=itemsPayload(k).map(function(x){return x.id===i.id?Object.assign({},x,{returned:false}):x});saveItems(k,items,"已取消發回").then(function(){D.edit=null;render()}).catch(function(e){toast(e.message)})}}):null,
   el("button",{cls:"soft red",text:"刪除這項",onclick:function(){if(!confirm("刪掉「"+i.name+"」這項作業？"))return;var items=itemsPayload(k).map(function(x){return x.id===i.id?Object.assign({},x,{delete:true}):x});saveItems(k,items,"已刪除").then(function(){D.edit=null;render()}).catch(function(e){toast(e.message)})}}),
   el("button",{cls:"link",text:"取消",onclick:function(){D.edit=null;render()}})]);
@@ -167,7 +183,14 @@ function itemCard(k,i,D,d){var pre=d.mode==="pre";var t=tot(i);var has=Object.pr
  if(i.unit!=="check"){var pb=el("div",{cls:"pb2"},[el("i",{cls:"now",style:"width:"+(t?Math.min(100,v/t*100):0)+"%"}),el("i",{style:"width:"+(t?Math.min(100,i.done/t*100):0)+"%"})]);c.appendChild(pb);
   var s=pre?null:sugg(k,i);
   c.appendChild(el("div",{cls:"nums"},[el("span",{text:(has&&v!==i.done?i.done+" → "+v:v)+" / "+t+" "+UL[i.unit]+(v>=t?"　✓ 寫完":"")}),el("span",{text:s&&v<t?"今天建議寫到 "+s:""})]))}
- if(i.history&&i.history.length)c.appendChild(el("div",{cls:"tl",text:i.history.map(function(h){return md(h.date)+" "+h.by+" "+(i.unit==="check"?(h.to?"完成":"未完成"):h.from+"→"+h.to)}).join("　")}));
+ var tlist=i.timeline||[];
+ if(tlist.length){var box=el("div",{cls:"tln"});var showAll=D.all&&D.all[i.id];
+  (showAll?tlist:tlist.slice(0,3)).forEach(function(h){var w;
+   if(h.kind==="write"){var diff=(h.to||0)-(h.from||0);w=el("span",{cls:"w"},[document.createTextNode(i.unit==="check"?(h.to?"完成 ":"改成未完成 "):h.from+" → "+h.to+" "+UL[i.unit]+" "),el("b",{text:i.unit==="check"?"":(diff>0?"+"+diff:String(diff))})])}
+   else w=el("span",{cls:"w",text:h.kind==="none"?"沒寫":h.kind==="nohw"?"沒帶作業":(h.date===S.date?"今天還沒登記":"沒有人登記")});
+   box.appendChild(el("div",{cls:"tr "+h.kind},[el("span",{cls:"d",text:md(h.date)}),w,el("span",{cls:"b",text:h.by||""})]))});
+  if(tlist.length>3)box.appendChild(el("button",{cls:"more",text:showAll?"收起":"看全部 "+tlist.length+" 天",onclick:function(){D.all=D.all||{};D.all[i.id]=!showAll;render()}}));
+  c.appendChild(box)}
  if(pre){if(i.done&&i.unit!=="check")c.appendChild(el("div",{cls:"lbl",text:"寒假前已經寫到 "+i.done}));return c}
  var setv=function(n){n=Math.max(0,Math.min(t,n));if(n===i.done)delete D.to[i.id];else D.to[i.id]=n;render()};
  if(i.unit==="check"){c.appendChild(el("div",{cls:"ent"},[el("button",{cls:"q"+(v?" g on":""),text:v?"✓ 完成":"☐ 完成",onclick:function(){setv(v?0:1)}})]))}
@@ -183,14 +206,15 @@ function renderKid(a){var d=S.data;var k=d.students.find(function(s){return s.id
  a.appendChild(el("div",{cls:"info",text:pre?("營隊會來 "+k.left+" 天"+(ds?"（"+ds+"）":"")+"。先把作業清單建好，營隊開始後每天登記進度。"):(k.final?"🎒 今天是他最後一天來，記得把寒假作業發回、帶回家。":"今天是他第 "+k.nth+" 次來，之後還來 "+k.left+" 天"+(ds?"（"+ds+"）":""))}));
  var top=el("div",{cls:"tops"});
  if(!pre)top.appendChild(el("button",{cls:"dash"+(D.nohw?" on":""),text:(D.nohw?"✓ ":"")+"🎒 今天沒帶作業",onclick:function(){D.nohw=!D.nohw;render()}}));
- top.appendChild(el("button",{cls:"dash",text:"＋ 新增作業",onclick:function(){D.adding=!D.adding;render()}}));
- a.appendChild(top);
- if(D.adding||!k.items.length)a.appendChild(addForm(k,D));
+ if(k.items.length&&!D.adding)top.appendChild(el("button",{cls:"dash",text:"＋ 新增作業",onclick:function(){D.adding=true;render()}}));
+ if(top.childNodes.length)a.appendChild(top);
+ if(!k.items.length){var cb=copyBox(k,D);if(cb)a.appendChild(cb)}
  k.items.forEach(function(i){a.appendChild(itemCard(k,i,D,d))});
+ if(D.adding||!k.items.length)a.appendChild(addForm(k,D));
  if(!pre&&(k.items.length||D.nohw)){var nt=el("textarea",{placeholder:"備註（可不寫）：例如 p.20 應用題不會，要再教",maxlength:"500"});nt.value=D.note;nt.addEventListener("input",function(){D.note=nt.value;bar()});a.appendChild(el("div",{cls:"card"},[nt]))}
- var r=el("div",{cls:"card"});r.appendChild(el("div",{cls:"ct"},[el("b",{text:"📋 紀錄"})]));
+ var r=el("div",{cls:"card"});r.appendChild(el("div",{cls:"ct"},[el("b",{text:"📋 全部登記紀錄（"+k.records.length+"）"}),k.records.length?el("button",{cls:"link",text:D.recs?"收起":"打開",onclick:function(){D.recs=!D.recs;render()}}):null]));
  if(!k.records.length)r.appendChild(el("div",{cls:"lbl",text:"還沒有紀錄"}));
- k.records.forEach(function(x){var txt=x.changes.map(recText).join("・")||"（只寫了備註）";
+ (D.recs?k.records:[]).forEach(function(x){var txt=x.changes.map(recText).join("・")||"（只寫了備註）";
   var row=el("div",{cls:"rec"+(x.kind==="list"?" lst":"")},[el("div",{cls:"rd",text:md(x.date)+"\n"+(x.time||"")}),el("div",{style:"flex:1"},[el("b",{text:txt}),el("small",{text:x.by+(x.note?"・"+x.note:"")})])]);
   if(x.kind!=="list"&&(x.mine||d.is_admin))row.appendChild(el("button",{cls:"del",title:"刪掉這筆",text:"×",onclick:function(){if(!confirm("刪掉這筆登記？這筆造成的進度會改回去。"))return;api("/record/delete",{method:"POST",body:JSON.stringify({id:x.id})}).then(function(){toast("已刪除");return load(S.date)}).catch(function(e){toast(e.message)})}}));
   r.appendChild(row)});
