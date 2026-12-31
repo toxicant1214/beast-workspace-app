@@ -271,7 +271,8 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
         }
         if (e.added || e.changed) pushAdd(e.key, myClassId, null, null, e.x.id);
       });
-      const counts = Object.fromEntries(plan.perClass.map((p) => [p.c.id, p.normal.length + p.other.length]));
+      const extraCount = plan.extras.filter((e) => e.state).length;
+      const counts = Object.fromEntries(plan.perClass.map((p) => [p.c.id, p.normal.length + p.other.length + (p.c.id === myClassId ? extraCount : 0)]));
       const result = await submitDinner({ day, adds, removes, classIds: classes.map((c) => c.id), teacherId: myId, counts });
       setConfirming(false);
       setMsg(result.lateCount ? "已送出加訂，主管會收到 LINE 通知。" : "已送出 ✓");
@@ -357,23 +358,14 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
                 </button>
               );
             })()}
-            {myExtras.map((x) => {
-              const key = `x:${x.id}`;
-              const st = draft.get(key);
-              const o = orderByKey.get(key);
-              return (
-                <button key={x.id} type="button" style={{ ...chip(st, o?.is_late, past && o), width: "100%", marginTop: 8 }} onClick={() => toggle(key)}>
-                  {st ? (st.other ? `另｜${x.name}（別家）` : `✓ ${x.name}要吃`) : `${x.name}（點一下幫他訂）`}
-                </button>
-              );
-            })}
           </div>
 
           {classes.length === 0 ? (
             <p style={{ color: C.muted }}>你目前沒有負責的班級，請主管在班級管理設定班級老師。</p>
           ) : (
             classes.map((c) => {
-              const count = c.students.filter((s) => draft.has(`s:${s.id}`)).length;
+              const classExtras = c.id === myClassId ? myExtras : [];
+              const count = c.students.filter((s) => draft.has(`s:${s.id}`)).length + classExtras.filter((x) => draft.has(`x:${x.id}`)).length;
               const confirmed = confirmedClassIds.has(c.id);
               return (
                 <div key={c.id} style={card}>
@@ -392,6 +384,16 @@ function TeacherDinner({ currentTeacher, canAddAfterLock = false }) {
                       return (
                         <button key={s.id} type="button" style={chip(st, o?.is_late, past && o)} onClick={() => toggle(key)}>
                           {chipText(st, givenName(s.name))}
+                        </button>
+                      );
+                    })}
+                    {classExtras.map((x) => {
+                      const key = `x:${x.id}`;
+                      const st = draft.get(key);
+                      const o = orderByKey.get(key);
+                      return (
+                        <button key={x.id} type="button" style={chip(st, o?.is_late, past && o)} onClick={() => toggle(key)}>
+                          {chipText(st, givenName(x.name))}
                         </button>
                       );
                     })}
@@ -693,13 +695,17 @@ function AdminDayTab({ currentTeacher }) {
     }
   }
 
+  // 掛在負責老師的班（老師畫面用的是第一個班，這裡一樣）
+  function extraClassId(x) {
+    const order = data?.orders.find((o) => o.extra_diner_id === x.id);
+    if (order?.class_id) return order.class_id;
+    return (data?.classes || []).find((c) => c.teachers.some((t) => t.id === x.teacher_id))?.id || null;
+  }
+
   async function toggleExtra(x, order) {
     try {
       if (order) await removeOrder(order.id);
-      else {
-        const cls = (data?.classes || []).find((c) => c.teachers.some((t) => t.id === x.teacher_id));
-        await addOrder({ day, classId: cls?.id || null, extraDinerId: x.id });
-      }
+      else await addOrder({ day, classId: extraClassId(x), extraDinerId: x.id });
       reload();
     } catch (e) {
       setMsg(e.message);
@@ -879,6 +885,33 @@ function AdminDayTab({ currentTeacher }) {
                       </span>
                     );
                   })}
+                  {(data.extras || []).filter((x) => extraClassId(x) === c.id).map((x) => {
+                    const order = data.orders.find((o) => o.extra_diner_id === x.id);
+                    return (
+                      <span key={x.id} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <button
+                          type="button"
+                          onClick={() => toggleExtra(x, order)}
+                          style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: order ? C.green : C.line, background: order ? "#f8f3eb" : "#fff", color: order ? C.green : C.muted, fontWeight: order ? 700 : 400 }}
+                          title={order ? "點一下取消" : "點一下訂餐"}
+                        >
+                          {givenName(x.name)}
+                        </button>
+                        {order ? (
+                          <input
+                            style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13 }}
+                            type="number"
+                            placeholder={dayPrice ?? "價"}
+                            defaultValue={order.price ?? ""}
+                            onBlur={(e) => {
+                              const v = e.target.value;
+                              if (String(v) !== String(order.price ?? "")) setOrderPrice(order.id, v).then(reload).catch((er) => setMsg(er.message));
+                            }}
+                          />
+                        ) : null}
+                      </span>
+                    );
+                  })}
                 </div>
                 <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 13 }}>
                   {teacherOrders.map((o) => (
@@ -912,41 +945,6 @@ function AdminDayTab({ currentTeacher }) {
               </div>
             );
           })}
-        </div>
-      ) : null}
-      {data && data.extras?.length ? (
-        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: 12, pointerEvents: data.locked ? "none" : "auto", opacity: data.locked ? 0.6 : 1 }}>
-          <strong style={{ display: "block", marginBottom: 8 }}>其他訂餐的人（不是安親學生）</strong>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {data.extras.map((x) => {
-              const order = data.orders.find((o) => o.extra_diner_id === x.id);
-              return (
-                <span key={x.id} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                  <button
-                    type="button"
-                    onClick={() => toggleExtra(x, order)}
-                    style={{ ...btn, padding: "5px 10px", fontSize: 13, borderColor: order ? C.green : C.line, background: order ? "#f8f3eb" : "#fff", color: order ? C.green : C.muted, fontWeight: order ? 700 : 400 }}
-                    title={order ? "點一下取消" : "點一下訂餐"}
-                  >
-                    {x.name}
-                    <span style={{ fontWeight: 400, marginLeft: 4, fontSize: 12 }}>（{x.note || `${givenName(data.teacherName(x.teacher_id))}老師`}）</span>
-                  </button>
-                  {order ? (
-                    <input
-                      style={{ ...input, width: 64, padding: "4px 6px", fontSize: 13 }}
-                      type="number"
-                      placeholder={dayPrice ?? "價"}
-                      defaultValue={order.price ?? ""}
-                      onBlur={(e) => {
-                        const v = e.target.value;
-                        if (String(v) !== String(order.price ?? "")) setOrderPrice(order.id, v).then(reload).catch((er) => setMsg(er.message));
-                      }}
-                    />
-                  ) : null}
-                </span>
-              );
-            })}
-          </div>
         </div>
       ) : null}
       <p style={{ color: C.muted, fontSize: 13 }}>
@@ -1122,7 +1120,7 @@ function AdminMonthTab({ currentTeacher, viewer = false }) {
       if (!rows.has(key)) {
         rows.set(key, {
           key,
-          className: o.teacher_id ? "老師" : o.extra_diner_id ? "其他" : classMap.get(o.class_id) || "",
+          className: o.teacher_id ? "老師" : classMap.get(o.class_id) || (o.extra_diner_id ? "其他" : ""),
           name: o.teacher_id
             ? `${dirMap.get(o.teacher_id)}`
             : o.extra_diner_id
